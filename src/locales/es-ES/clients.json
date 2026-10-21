@@ -780,6 +780,20 @@
       "createFailed": "No se pudo crear la cuenta de depósito recurrente."
     }
   },
+  "standingInstructions": {
+    "title": "Instrucciones Permanentes",
+    "loading": "Cargando instrucciones permanentes...",
+    "empty": "Este cliente no tiene instrucciones permanentes.",
+    "failedLoad": "No se pudieron cargar las instrucciones permanentes. Inténtelo de nuevo.",
+    "columnName": "Nombre",
+    "columnFromAccount": "Cuenta de Origen",
+    "columnBeneficiary": "Beneficiario",
+    "columnToAccount": "Cuenta de Destino",
+    "columnAmount": "Monto",
+    "columnValidity": "Validez",
+    "columnStatus": "Estado",
+    "validityRange": "{{from}} a {{till}}"
+  },
   "approvalDialog": {
     "title": "Aprobar clientes",
     "description_one": "¿Está seguro de que desea aprobar {{count}} cliente seleccionado?",
