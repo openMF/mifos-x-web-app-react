@@ -84,7 +84,6 @@ const System = () => {
       icon: faFileAlt,
       name: t('manageSurveys'),
       path: '/system/surveys',
-      disabled: true,
     },
     {
       icon: faKey,
