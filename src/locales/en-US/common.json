@@ -670,6 +670,7 @@
     "savingsAccount": "Savings Account",
     "sharesAccount": "Shares Account",
     "recurringDepositAccount": "Recurring Deposit Account",
+    "fixedDepositAccount": "Fixed Deposit Account",
     "tabs": {
       "general": "General",
       "accountDetails": "Account Details",

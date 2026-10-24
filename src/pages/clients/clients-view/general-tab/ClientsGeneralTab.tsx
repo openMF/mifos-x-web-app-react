@@ -194,7 +194,7 @@ const shownDate = (value: unknown) =>
 
 /**
  * The client's fixed or recurring deposit accounts. Rows open the account when
- * `accountPath` is given; fixed deposits have no account view yet.
+ * `accountPath` is given.
  */
 const DepositAccounts = ({
   title,
@@ -904,6 +904,9 @@ const ClientsGeneralTab = () => {
           title={t('general.fixedDepositAccounts')}
           accounts={fixedDeposits}
           money={money}
+          accountPath={acc =>
+            `/clients/${id}/fixed-deposits-accounts/${acc.id}/general`
+          }
         />
       )}
       {accountsLoaded && recurringDeposits.length > 0 && (

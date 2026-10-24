@@ -670,6 +670,7 @@
     "savingsAccount": "Compte d'épargne",
     "sharesAccount": "Compte d'actions",
     "recurringDepositAccount": "Compte de dépôt récurrent",
+    "fixedDepositAccount": "Compte de dépôt à terme",
     "tabs": {
       "general": "Général",
       "accountDetails": "Détails du compte",
