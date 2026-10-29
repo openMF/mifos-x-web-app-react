@@ -6,7 +6,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { cleanup, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import i18next from 'i18next'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,11 +43,15 @@ const renderTab = () =>
     <MemoryRouter initialEntries={['/clients/1/general']}>
       <Routes>
         <Route path="/clients/:id/general" element={<ClientsGeneralTab />} />
+        <Route
+          path="/clients/1/recurring-deposits-accounts/42/general"
+          element={<h1>Recurring deposit account</h1>}
+        />
       </Routes>
     </MemoryRouter>
   )
 
-describe('ClientsGeneralTab loan accounts', () => {
+describe('ClientsGeneralTab account tables', () => {
   beforeEach(() => {
     if (!i18next.hasResourceBundle('en-US', 'clients')) {
       i18next.addResourceBundle('en-US', 'clients', clientsLocale)
@@ -78,5 +88,35 @@ describe('ClientsGeneralTab loan accounts', () => {
     expect(await screen.findByText('Individual')).toBeTruthy()
     expect(screen.queryByText('accountType.individual')).toBeNull()
     expect(screen.getByText('accountType.jlg')).toBeTruthy()
+  })
+
+  it('opens a recurring deposit through its account-number link in a native row', async () => {
+    retrieveAssociatedAccountsMock.mockResolvedValue({
+      data: {
+        savingsAccounts: [
+          {
+            id: 42,
+            accountNo: '000000042',
+            status: { active: true },
+            depositType: { code: 'depositAccountType.recurringDeposit' },
+          },
+        ],
+      },
+    })
+
+    renderTab()
+
+    const row = await screen.findByRole('row', { name: /000000042/ })
+    const accountNumber = within(row).getByRole('cell', { name: '000000042' })
+    const link = within(accountNumber).getByRole('link', { name: '000000042' })
+    expect(row.hasAttribute('tabindex')).toBe(false)
+    expect(link.getAttribute('href')).toBe(
+      '/clients/1/recurring-deposits-accounts/42/general'
+    )
+
+    fireEvent.click(link)
+    expect(
+      screen.getByRole('heading', { name: 'Recurring deposit account' })
+    ).toBeTruthy()
   })
 })
