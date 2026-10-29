@@ -665,6 +665,7 @@
     "loanAccount": "Conto prestito",
     "savingsAccount": "Conto di risparmio",
     "sharesAccount": "Conto azioni",
+    "recurringDepositAccount": "Conto di deposito ricorrente",
     "tabs": {
       "general": "Generale",
       "accountDetails": "Dettagli conto",
@@ -672,7 +673,9 @@
       "charges": "Commissioni",
       "documents": "Documenti",
       "notes": "Note",
-      "dashboard": "Cruscotto"
+      "dashboard": "Cruscotto",
+      "interestRateChart": "Tabella dei tassi di interesse",
+      "standingInstructions": "Ordini permanenti"
     }
   }
 }
