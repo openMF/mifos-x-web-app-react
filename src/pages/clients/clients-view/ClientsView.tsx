@@ -14,6 +14,7 @@ import { Building2, Menu } from 'lucide-react'
 import { ClientApi, type GetClientsClientIdResponse } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import { useSetCopilotEntity } from '@/hooks/use-copilot-context'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import {
@@ -124,6 +125,15 @@ const ClientsView = () => {
       stale = true
     }
   }, [id])
+
+  useSetCopilotEntity(
+    client && (!id || client.id == null || client.id === Number(id))
+      ? {
+          clientName: client.displayName,
+          clientId: client.id ?? (id ? Number(id) : null),
+        }
+      : null
+  )
 
   return (
     <div className="px-6 py-8 max-w-7xl mx-auto">
@@ -388,38 +398,38 @@ const ClientsView = () => {
         tabs={[
           {
             label: t('view.tabs.general'),
-            href: `clients/${client?.id}/general`,
+            href: `clients/${id}/general`,
           },
           {
             label: t('view.tabs.personalData'),
-            href: `clients/${client?.id}/personal-data`,
+            href: `clients/${id}/personal-data`,
           },
           // Only legal entities have the KYC data this tab shows.
           ...(isLegalEntity(client)
             ? [
                 {
                   label: t('view.tabs.generalData'),
-                  href: `clients/${client?.id}/general-data`,
+                  href: `clients/${id}/general-data`,
                 },
               ]
             : []),
           {
             label: t('view.tabs.address'),
-            href: `clients/${client?.id}/address`,
+            href: `clients/${id}/address`,
           },
           {
             label: t('view.tabs.familyMembers'),
-            href: `clients/${client?.id}/family-members`,
+            href: `clients/${id}/family-members`,
           },
           {
             label: t('view.tabs.identities'),
-            href: `clients/${client?.id}/identities`,
+            href: `clients/${id}/identities`,
           },
           {
             label: t('view.tabs.documents'),
-            href: `clients/${client?.id}/documents`,
+            href: `clients/${id}/documents`,
           },
-          { label: t('view.tabs.notes'), href: `clients/${client?.id}/notes` },
+          { label: t('view.tabs.notes'), href: `clients/${id}/notes` },
           // Built from the route id: the registrations can arrive before the
           // client does, and `client?.id` would put `undefined` in the link.
           ...datatablesForClient(datatables, client).map(datatable => ({

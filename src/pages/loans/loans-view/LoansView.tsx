@@ -10,6 +10,7 @@ import { Outlet, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
+import { useSetCopilotEntity } from '@/hooks/use-copilot-context'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import AppTabs from '@/components/custom/tabs/AppTabs'
@@ -241,6 +242,7 @@ const LoansView = () => {
   // fetch loan data, with the associations the tabs read (charges, original
   // schedule, tranches...), like the Angular web app
   useEffect(() => {
+    setLoan(undefined)
     if (!loanId) return
     let cancelled = false
     ;(async () => {
@@ -253,13 +255,23 @@ const LoansView = () => {
         )
         if (!cancelled) setLoan(res.data as ExtendedLoan)
       } catch (err) {
-        console.error('Failed to fetch loan', err)
+        if (!cancelled) console.error('Failed to fetch loan', err)
       }
     })()
     return () => {
       cancelled = true
     }
   }, [loanId, reloadKey])
+
+  useSetCopilotEntity(
+    loan && (!loanId || loan.id == null || loan.id === Number(loanId))
+      ? {
+          clientName: loan.clientName ?? loan.group?.name ?? null,
+          clientId: loan.clientId ?? null,
+          loanId: loan.id ?? (loanId ? Number(loanId) : null),
+        }
+      : null
+  )
 
   // status handling
   const s = loan?.status ?? loan?.loanStatus ?? ({} as GetLoansLoanIdStatus)

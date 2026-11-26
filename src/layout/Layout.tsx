@@ -18,6 +18,7 @@ import SessionTimeout from '@/components/custom/session/SessionTimeout'
 import { CopilotLauncher } from '@/components/copilot/CopilotLauncher'
 import { CopilotProvider } from '@/components/copilot/CopilotProvider'
 import { PermissionGuard } from '@/components/custom/permissions/PermissionGuard'
+import { CopilotContextProvider } from '@/hooks/use-copilot-context'
 
 const LayoutShortcuts = () => {
   const navigate = useNavigate()
@@ -36,26 +37,30 @@ const LayoutShortcuts = () => {
 const Layout = () => {
   useTheme()
   return (
-    // The Copilot conversation lives here, around every signed-in page, so
-    // it carries on while the officer moves between them.
-    <CopilotProvider>
-      <SidebarProvider style={{ '--sidebar-width': '255px' } as CSSProperties}>
-        <LayoutShortcuts />
-        <SessionTimeout />
-        <CopilotLauncher />
-        <div className="flex min-h-screen w-full">
-          <AppSidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <MfNavbar />
-            <main className="min-w-0 flex-1 p-6 bg-gray-50 dark:bg-zinc-900">
-              <PermissionGuard>
-                <Outlet />
-              </PermissionGuard>
-            </main>
+    <CopilotContextProvider>
+      {/* The Copilot conversation lives here, around every signed-in page, so
+          it carries on while the officer moves between them. */}
+      <CopilotProvider>
+        <SidebarProvider
+          style={{ '--sidebar-width': '255px' } as CSSProperties}
+        >
+          <LayoutShortcuts />
+          <SessionTimeout />
+          <CopilotLauncher />
+          <div className="flex min-h-screen w-full">
+            <AppSidebar />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <MfNavbar />
+              <main className="min-w-0 flex-1 p-6 bg-gray-50 dark:bg-zinc-900">
+                <PermissionGuard>
+                  <Outlet />
+                </PermissionGuard>
+              </main>
+            </div>
           </div>
-        </div>
-      </SidebarProvider>
-    </CopilotProvider>
+        </SidebarProvider>
+      </CopilotProvider>
+    </CopilotContextProvider>
   )
 }
 

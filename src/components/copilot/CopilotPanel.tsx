@@ -51,6 +51,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useCopilotActions, useCopilotState } from '@/hooks/use-copilot'
+import { useCopilotContext } from '@/hooks/use-copilot-context'
 import {
   copilotGatewayMode,
   isTurnActive,
@@ -107,6 +108,7 @@ export default function CopilotPanel({
   const { t } = useTranslation('copilot')
   const { thread, draft, newFrom } = useCopilotState()
   const { send, stop, reset, setDraft } = useCopilotActions()
+  const context = useCopilotContext()
   const busy = isTurnActive(thread.phase)
   const username = useAppSelector(
     state => (state.auth.user as { username?: unknown } | null)?.username
@@ -309,6 +311,7 @@ export default function CopilotPanel({
                   name={typeof username === 'string' ? username : undefined}
                   orbState={orbStateFor(thread.phase, typing)}
                   spacious={mode === 'fullscreen'}
+                  context={context}
                 />
               </div>
             ) : (
