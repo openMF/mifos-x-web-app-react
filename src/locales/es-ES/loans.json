@@ -177,7 +177,8 @@
     "loansApproved": "Préstamos aprobados exitosamente.",
     "loansDisbursed": "Préstamos seleccionados desembolsados exitosamente.",
     "rescheduleApproved": "Solicitudes de reprogramación de préstamos aprobadas exitosamente.",
-    "rescheduleRejected": "Solicitudes de reprogramación de préstamos rechazadas exitosamente."
+    "rescheduleRejected": "Solicitudes de reprogramación de préstamos rechazadas exitosamente.",
+    "officerAssigned": "Oficial de crédito asignado correctamente."
   },
   "termVariations": "Variaciones de plazos",
   "title": "Préstamos",
@@ -207,5 +208,15 @@
     "noMatchingLoans": "No hay préstamos que coincidan con su filtro.",
     "unnamedOffice": "Oficina sin nombre",
     "unassigned": "Sin asignar"
+  },
+  "assignOfficer": {
+    "toLoanOfficer": "Al oficial de crédito*",
+    "selectOfficer": "Seleccionar oficial",
+    "assignmentDate": "Fecha de asignación*",
+    "noOfficers": "No hay oficiales de crédito disponibles.",
+    "errors": {
+      "failedLoad": "No se pudieron cargar las opciones de oficial de crédito. Inténtelo de nuevo.",
+      "failedAssign": "No se pudo asignar el oficial de crédito. Inténtelo de nuevo."
+    }
   }
 }

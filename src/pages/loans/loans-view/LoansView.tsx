@@ -11,6 +11,7 @@ import { Outlet, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import { useEntityDatatables } from '@/components/datatables/useEntityDatatables'
 
@@ -442,6 +443,8 @@ const LoansView = () => {
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* breadcrumbs */}
       <AppBreadCrumbs items={breadcrumbs} />
+
+      <RouteSuccessMessage className="mt-6" />
 
       {/* loan header card */}
       <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex justify-between items-start relative">
