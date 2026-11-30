@@ -135,7 +135,29 @@
     "daily": "DIARIO",
     "weekly": "SEMANAL",
     "monthly": "MENSUAL",
-    "yearly": "ANUAL"
+    "yearly": "ANUAL",
+    "labelRepeatsOnDay": "Se repite el día*",
+    "placeholderRepeatsOnDay": "Seleccionar día",
+    "frequency": {
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "yearly": "Anual"
+    },
+    "weekdays": {
+      "monday": "Lunes",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles",
+      "thursday": "Jueves",
+      "friday": "Viernes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "errors": {
+      "dateRequired": "Ingrese una fecha de inicio de reunión.",
+      "dayRequired": "Seleccione un día para la repetición semanal.",
+      "failedAttachMeeting": "No se pudo adjuntar la reunión al grupo."
+    }
   },
   "manageMembers": {
     "heading": "Gestionar Miembros",
@@ -180,6 +202,7 @@
     "failedFetchGroup": "Error al cargar los detalles del grupo."
   },
   "success": {
-    "groupActivated": "Grupo activado con éxito."
+    "groupActivated": "Grupo activado con éxito.",
+    "meetingAttached": "Reunión adjuntada al grupo correctamente."
   }
 }
