@@ -24,6 +24,7 @@ import MultiStepForm from '@/components/custom/multi-step-form/MultiStepForm'
 import { useNavigate } from 'react-router-dom'
 import { datatableErrorMessage } from '@/lib/datatables-api'
 import { incompleteMappings, missingAccounts } from '../loanProductAccounting'
+import { validateLoanProductTerms } from './loanProductTermsValidation'
 
 const loanProductApi = new LoanProductsApi(getConfiguration())
 
@@ -48,7 +49,8 @@ const CreateLoanProducts = () => {
 
   const handleSubmit = async () => {
     try {
-      await loanProductApi.createLoanProduct(formData)
+      const { isZeroInterest: _isZeroInterest, ...payload } = formData
+      await loanProductApi.createLoanProduct(payload)
       navigate(`/products/loan-products`)
     } catch (error) {
       console.error('Error while submitting', error)
@@ -60,7 +62,9 @@ const CreateLoanProducts = () => {
   }
 
   //some form details are kept manually because they are broken in OpenApi
-  const [formData, setFormData] = useState<PostLoanProductsRequest>({
+  const [formData, setFormData] = useState<
+    PostLoanProductsRequest & { isZeroInterest?: boolean }
+  >({
     locale: 'en',
     dateFormat: 'dd MMMM yyyy',
     isInterestRecalculationEnabled: false,
@@ -112,6 +116,7 @@ const CreateLoanProducts = () => {
           template={loanProducts}
         />
       ),
+      validate: () => validateLoanProductTerms(formData),
     },
     {
       title: 'CHARGES',
