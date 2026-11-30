@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
 import {
@@ -20,11 +21,38 @@ import { Separator } from '@radix-ui/react-separator'
 // API instance for FD products
 const fdApi = new FixedDepositProductApi(getConfiguration())
 
+/** Fineract sends depositAmount; the generated type leaves it out (ISSUES.md) */
+type FixedDepositProduct = GetFixedDepositProductsProductIdResponse & {
+  depositAmount?: number
+}
+
 const ViewFixedDepositProducts = () => {
   const { id } = useParams() // product ID from route params
 
-  const [fdProducts, setFdProducts] =
-    useState<GetFixedDepositProductsProductIdResponse>()
+  const [fdProducts, setFdProducts] = useState<FixedDepositProduct>()
+
+  const { i18n } = useTranslation()
+
+  /** An amount in the product's currency, e.g. $1,250.00, or "—". */
+  const money = (value?: number) => {
+    if (typeof value !== 'number') return '—'
+    const currency = fdProducts?.currency
+    const digits = currency?.decimalPlaces ?? 2
+    const options = {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }
+    try {
+      return new Intl.NumberFormat(i18n.language, {
+        ...options,
+        style: 'currency',
+        currency: currency?.code,
+      }).format(value)
+    } catch {
+      // no currency, or a code Intl does not know
+      return new Intl.NumberFormat(i18n.language, options).format(value)
+    }
+  }
 
   // Fetch FD product details on mount
   useEffect(() => {
@@ -105,7 +133,7 @@ const ViewFixedDepositProducts = () => {
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Deposit Amount:
           </div>
-          <div>{fdProducts?.maxDepositTerm}</div>
+          <div>{money(fdProducts?.depositAmount)}</div>
 
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Interest Compounding Period:
