@@ -116,9 +116,21 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostFixedDepositProductsChartSlabs`
 
+### `/fixeddepositproducts/{productId}`
+
+**Missing in `GetFixedDepositProductsProductIdResponse`:**
+
+- `depositAmount`
+
 ### `/recurringdepositproducts`
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostRecurringDepositProductsChartSlabs`
+
+### `/recurringdepositproducts/{productId}`
+
+**Missing in `GetRecurringDepositProductsProductIdResponse`:**
+
+- `depositAmount`
 
 ### `/taxes/component`
 
