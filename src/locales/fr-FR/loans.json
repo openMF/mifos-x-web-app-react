@@ -28,7 +28,8 @@
     "failedRefreshReschedule": "Les demandes de rééchelonnement ont été mises à jour, mais la liste n'a pas pu être actualisée. Veuillez réessayer.",
     "failedRejectReschedule": "Échec du rejet des demandes de rééchelonnement de prêt.",
     "noLoansSelectedApproval": "Aucun prêt sélectionné pour approbation.",
-    "noLoansSelectedDisbursal": "Aucun prêt sélectionné pour décaissement."
+    "noLoansSelectedDisbursal": "Aucun prêt sélectionné pour décaissement.",
+    "failedRefreshLoans": "L'action a été effectuée, mais la liste des prêts n'a pas pu être actualisée. Veuillez réessayer."
   },
   "foreclosure": "Forclusion",
   "goodwillCredit": "Crédit de bonne volonté",
@@ -159,5 +160,27 @@
   "undoDisbursal": "Annuler le décaissement",
   "waiveInterest": "Annuler les intérêts",
   "withdrawal": "Retrait",
-  "writeOff": "Passer en perte"
+  "writeOff": "Passer en perte",
+  "approvalDialog": {
+    "title": "Approuver les prêts",
+    "description_one": "Êtes-vous sûr de vouloir approuver {{count}} prêt sélectionné ?",
+    "description_other": "Êtes-vous sûr de vouloir approuver {{count}} prêts sélectionnés ?"
+  },
+  "disbursalDialog": {
+    "title": "Décaisser les prêts",
+    "description_one": "Êtes-vous sûr de vouloir décaisser {{count}} prêt sélectionné ?",
+    "description_other": "Êtes-vous sûr de vouloir décaisser {{count}} prêts sélectionnés ?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filtrer par nom du client",
+    "loanProduct": "Produit de prêt",
+    "accountNo": "N° de compte",
+    "amount": "Montant",
+    "purpose": "Objet",
+    "noPendingApproval": "Aucun prêt en attente d'approbation.",
+    "noPendingDisbursal": "Aucun prêt approuvé disponible pour le décaissement.",
+    "noMatchingLoans": "Aucun prêt ne correspond à votre filtre.",
+    "unnamedOffice": "Agence sans nom",
+    "unassigned": "Non assigné"
+  }
 }

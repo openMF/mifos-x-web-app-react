@@ -12,14 +12,14 @@
   "errors": {
     "failedActivateClient": "Impossibile attivare il cliente.",
     "failedCloseClient": "Impossibile chiudere il cliente.",
-    "failedFetchClient": "Impossibile caricare i dettagli del cliente.",
-    "failedApproveClients": "Impossibile approvare uno o più clienti.",
     "failedFetchClient": "Impossibile recuperare i dettagli del cliente.",
+    "failedApproveClients": "Impossibile approvare uno o più clienti.",
     "failedLoadCenters": "Impossibile caricare i centri. Riprova.",
     "failedLoadClients": "Impossibile caricare i clienti. Riprova.",
     "failedLoadGroups": "Impossibile caricare i gruppi. Riprova.",
     "failedTransferClient": "Impossibile trasferire il cliente.",
-    "noClientsSelected": "Nessun cliente selezionato per l'approvazione."
+    "noClientsSelected": "Nessun cliente selezionato per l'approvazione.",
+    "failedRefreshClients": "I clienti sono stati approvati, ma non è stato possibile aggiornare l'elenco. Riprova."
   },
   "groups": "Gruppi",
   "holder": "Intestatario: ",
@@ -739,5 +739,16 @@
       "productFailed": "Impossibile caricare il prodotto selezionato.",
       "createFailed": "Impossibile creare il conto di deposito ricorrente."
     }
+  },
+  "approvalDialog": {
+    "title": "Approva clienti",
+    "description_one": "Sei sicuro di voler approvare {{count}} cliente selezionato?",
+    "description_other": "Sei sicuro di voler approvare {{count}} clienti selezionati?"
+  },
+  "checkerTable": {
+    "filterByName": "Filtra per nome",
+    "staff": "Personale",
+    "unassigned": "Non assegnato",
+    "noMatchingClients": "Nessun cliente corrisponde al filtro."
   }
 }
