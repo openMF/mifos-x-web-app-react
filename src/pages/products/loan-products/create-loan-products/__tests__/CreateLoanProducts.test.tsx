@@ -106,6 +106,12 @@ const stepHeaders = () =>
  * every footer shows Next until the last step is reached, then Submit.
  */
 const walkToLastStep = () => {
+  const defaultRate = screen.queryByLabelText(
+    'Default*'
+  ) as HTMLInputElement | null
+  if (defaultRate && defaultRate.value === '') {
+    fireEvent.change(defaultRate, { target: { value: '10' } })
+  }
   // Exact name: "Default · Next installment" is a button too. Capped, so a
   // step whose validation blocks fails the test instead of looping
   for (let step = 0; step < 10; step++) {
@@ -255,6 +261,88 @@ describe('CreateLoanProducts schedule type and payment allocation', () => {
       expect(createLoanProductMock).not.toHaveBeenCalled()
       expect(
         screen.getAllByText(/with Horizontal processing/).length
+      ).toBeGreaterThan(0)
+      expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull()
+    },
+    WALK_TIMEOUT
+  )
+
+  it(
+    'associates inline interest rate errors with their inputs via ARIA attributes',
+    async () => {
+      await renderPage()
+      fireEvent.click(
+        screen.getByRole('button', { name: /^LOAN PRODUCT :\s*TERMS$/ })
+      )
+
+      const minInput = screen.getByLabelText('Minimum')
+      const defaultInput = screen.getByLabelText('Default*')
+      const maxInput = screen.getByLabelText('Maximum')
+
+      fireEvent.change(minInput, { target: { value: '-1' } })
+      fireEvent.change(defaultInput, { target: { value: '0' } })
+      fireEvent.change(maxInput, { target: { value: '-2' } })
+
+      for (const [input, errorId] of [
+        [minInput, 'minInterestRatePerPeriod-error'],
+        [defaultInput, 'interestRatePerPeriod-error'],
+        [maxInput, 'maxInterestRatePerPeriod-error'],
+      ] as const) {
+        expect(input.getAttribute('aria-invalid')).toBe('true')
+        expect(input.getAttribute('aria-describedby')).toBe(errorId)
+        expect(document.getElementById(errorId)?.textContent).toBeTruthy()
+      }
+    },
+    WALK_TIMEOUT
+  )
+
+  it(
+    'strips stale nominal interest rates when linked to floating interest rates',
+    async () => {
+      await renderPage()
+      fireEvent.change(screen.getByLabelText('Minimum'), {
+        target: { value: '15' },
+      })
+      fireEvent.change(screen.getByLabelText('Default*'), {
+        target: { value: '10' },
+      })
+      fireEvent.change(screen.getByLabelText('Maximum'), {
+        target: { value: '5' },
+      })
+      fireEvent.click(
+        screen.getByLabelText('Is Linked to floating interest rates?')
+      )
+
+      const payload = await submitAll()
+
+      expect(payload.isLinkedToFloatingInterestRates).toBe(true)
+      expect(payload).not.toHaveProperty('minInterestRatePerPeriod')
+      expect(payload).not.toHaveProperty('interestRatePerPeriod')
+      expect(payload).not.toHaveProperty('maxInterestRatePerPeriod')
+      expect(payload).not.toHaveProperty('isZeroInterest')
+    },
+    WALK_TIMEOUT
+  )
+
+  it(
+    'blocks jumping forward from TERMS to a completed step when default rate is set to 0',
+    async () => {
+      await renderPage()
+      walkToLastStep()
+      fireEvent.click(
+        screen.getByRole('button', { name: /^LOAN PRODUCT :\s*TERMS$/ })
+      )
+      fireEvent.change(screen.getByLabelText('Default*'), {
+        target: { value: '0' },
+      })
+      fireEvent.click(
+        screen.getByRole('button', { name: /^LOAN PRODUCT :\s*CHARGES$/ })
+      )
+
+      expect(
+        screen.getAllByText(
+          'Default nominal interest rate must be greater than 0.'
+        ).length
       ).toBeGreaterThan(0)
       expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull()
     },
