@@ -216,6 +216,7 @@ import AssignLoanOfficer from '@/pages/loans/loans-view/loan-account-actions/ass
 import Disburse from '@/pages/loans/loans-view/loan-account-actions/disburse/Disburse'
 import DisburseToSavingsAccount from '@/pages/loans/loans-view/loan-account-actions/disburse-to-savings-account/DisburseToSavingsAccount'
 import UndoApproval from '@/pages/loans/loans-view/loan-account-actions/undo-approval/UndoApproval'
+import DeleteLoan from '@/pages/loans/loans-view/loan-account-actions/delete-loan/DeleteLoan'
 import Foreclosure from '@/pages/loans/loans-view/loan-account-actions/foreclosure/Foreclosure'
 import UndoDisbursal from '@/pages/loans/loans-view/loan-account-actions/undo-disbursal/UndoDisbursal'
 import AddInterestPause from '@/pages/loans/loans-view/loan-account-actions/add-interest-pause/AddInterestPause'
@@ -1123,6 +1124,10 @@ const AppRoutes = () => {
             element={<UndoApproval />}
           />
           <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/Delete"
+            element={<DeleteLoan />}
+          />
+          <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/Foreclosure"
             element={<Foreclosure />}
           />
@@ -1400,6 +1405,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/UndoApproval"
             element={<UndoApproval />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/Delete"
+            element={<DeleteLoan />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/Foreclosure"
