@@ -115,6 +115,7 @@ import EditSmsCampaign from '@/pages/organization/sms-campaigns/EditSmsCampaign'
 import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
 import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
+import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
 import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
@@ -712,6 +713,10 @@ const AppRoutes = () => {
           <Route path="/products/loan-products" element={<LoanProducts />} />
           <Route
             path="/products/loan-products/create"
+            element={<LoanProductTemplateLanding />}
+          />
+          <Route
+            path="/products/loan-products/create/classic"
             element={<CreateLoanProducts />}
           />
           <Route
