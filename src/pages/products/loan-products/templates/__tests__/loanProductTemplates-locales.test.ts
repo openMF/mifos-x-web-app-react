@@ -1,0 +1,79 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+import { describe, expect, it } from 'vitest'
+import en from '@/locales/en-US/products.json'
+import es from '@/locales/es-ES/products.json'
+import fr from '@/locales/fr-FR/products.json'
+import it_ from '@/locales/it-IT/products.json'
+import {
+  cardTextKey,
+  PRODUCT_CARDS,
+  TEMPLATE_CATEGORIES,
+} from '../config/productCards'
+
+/** Every key path that holds text, e.g. "landing.title". */
+function keys(value: unknown, prefix = ''): string[] {
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, child]) =>
+      keys(child, prefix ? `${prefix}.${key}` : key)
+    )
+  }
+  return [prefix]
+}
+
+function lookup(catalogue: unknown, path: string): unknown {
+  return path
+    .split('.')
+    .reduce<unknown>(
+      (node, key) => (node as Record<string, unknown>)?.[key],
+      catalogue
+    )
+}
+
+/** {{placeholders}} a translation has to keep. */
+const placeholders = (catalogue: unknown, path: string) =>
+  String(lookup(catalogue, path))
+    .match(/{{\w+}}/g)
+    ?.sort() ?? []
+
+describe('loan product template translations', () => {
+  const english = en.loanProductTemplates
+  const englishKeys = keys(english).sort()
+
+  it.each([
+    ['es-ES', es.loanProductTemplates],
+    ['fr-FR', fr.loanProductTemplates],
+    ['it-IT', it_.loanProductTemplates],
+  ])(
+    '%s has exactly the English keys and placeholders',
+    (_locale, catalogue) => {
+      expect(keys(catalogue).sort()).toEqual(englishKeys)
+      for (const key of englishKeys) {
+        expect(placeholders(catalogue, key), key).toEqual(
+          placeholders(english, key)
+        )
+      }
+    }
+  )
+
+  it('names and describes every card', () => {
+    for (const card of PRODUCT_CARDS) {
+      for (const part of ['name', 'description'] as const) {
+        const text = lookup(en, cardTextKey(card.id, part))
+        expect(typeof text, cardTextKey(card.id, part)).toBe('string')
+        expect(text).not.toBe('')
+      }
+    }
+  })
+
+  it('labels every category', () => {
+    for (const category of TEMPLATE_CATEGORIES) {
+      expect(english.categories[category]).toBeTruthy()
+    }
+  })
+})

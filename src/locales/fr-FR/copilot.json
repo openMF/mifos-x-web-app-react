@@ -5,7 +5,8 @@
     "working": "Mifos X Copilot traite votre demande. Ouvrir Copilot.",
     "replying": "Mifos X Copilot répond. Ouvrir Copilot.",
     "minimise": "Réduire Mifos X Copilot",
-    "unread": "Mifos X Copilot a une nouvelle réponse. Ouvrir Copilot."
+    "unread": "Mifos X Copilot a une nouvelle réponse. Ouvrir Copilot.",
+    "approval": "Mifos X Copilot attend votre confirmation. Ouvrir Copilot."
   },
   "close": "Fermer",
   "newChat": "Nouvelle discussion",
@@ -25,6 +26,10 @@
   "aiBadge": {
     "label": "IA",
     "title": "Rédigé par l'IA. Vérifiez les chiffres importants dans le dossier du client."
+  },
+  "demoBadge": {
+    "label": "Démo",
+    "title": "Mode démonstration : ce sont des réponses d'exemple enregistrées, pas des données de vos dossiers."
   },
   "greeting": {
     "morning": "Bonjour",
@@ -50,6 +55,7 @@
   },
   "you": "Vous",
   "jumpToLatest": "Aller au plus récent",
+  "newDivider": "Nouveau",
   "input": {
     "label": "Message pour Mifos X Copilot",
     "placeholder": "Posez une question sur un client, un prêt ou un compte",
@@ -60,7 +66,8 @@
   "disclaimer": "Mifos X Copilot vous aide à trouver des réponses. Toute opération qui déplace de l'argent requiert toujours votre validation.",
   "a11y": {
     "working": "Traitement de votre question",
-    "replyReady": "Réponse prête"
+    "replyReady": "Réponse prête",
+    "approvalNeeded": "Votre confirmation est nécessaire"
   },
   "trail": {
     "thinking": "Réflexion",
@@ -104,6 +111,7 @@
     "permissionDenied": "Vous n'avez pas l'autorisation d'effectuer cette action.",
     "rateLimited": "L'assistant est occupé pour le moment. Veuillez réessayer dans un instant.",
     "toolFailed": "Le système bancaire n'a pas pu terminer cette étape. Veuillez réessayer.",
+    "decisionUnconfirmed": "Aucune réponse n'est arrivée : cette modification a peut-être été effectuée, ou peut-être pas. Vérifiez le compte avant de réessayer.",
     "invalidLength": "Le message est vide ou trop long. Veuillez le raccourcir et réessayer.",
     "injectionBlocked": "Le message ressemble à une tentative de contournement des instructions, il n'a donc pas été envoyé. Veuillez le reformuler."
   }

@@ -12,14 +12,14 @@
   "errors": {
     "failedActivateClient": "Failed to activate client.",
     "failedCloseClient": "Failed to close client.",
-    "failedFetchClient": "Failed to load client details.",
-    "failedApproveClients": "Failed to approve one or more clients.",
     "failedFetchClient": "Failed to fetch client details.",
+    "failedApproveClients": "Failed to approve one or more clients.",
     "failedLoadCenters": "Failed to load centers. Please try again.",
     "failedLoadClients": "Failed to load clients. Please try again.",
     "failedLoadGroups": "Failed to load groups. Please try again.",
     "failedTransferClient": "Failed to transfer client.",
-    "noClientsSelected": "No clients selected for approval."
+    "noClientsSelected": "No clients selected for approval.",
+    "failedRefreshClients": "Clients were approved, but the list could not be refreshed. Please try again."
   },
   "groups": "Groups",
   "holder": "Holder: ",
@@ -48,7 +48,8 @@
     "familyMemberUpdated": "Family member updated successfully.",
     "familyMemberDeleted": "Family member deleted successfully.",
     "fixedDepositAccountCreated": "Fixed deposit account created successfully.",
-    "recurringDepositAccountCreated": "Recurring deposit account created successfully."
+    "recurringDepositAccountCreated": "Recurring deposit account created successfully.",
+    "chargeAdded": "Client charge added successfully."
   },
   "title": "Clients",
   "unnamedClient": "Unnamed Client",
@@ -70,6 +71,24 @@
       "dateRequired": "Please enter an activation date.",
       "dateInFuture": "The activation date cannot be in the future.",
       "dateBeforeSubmitted": "The activation date cannot be before the submitted on date."
+    }
+  },
+  "addCharge": {
+    "title": "Add Client Charge",
+    "charge": "Charge",
+    "amount": "Amount",
+    "chargeCalculation": "Charge Calculation",
+    "chargeTimeType": "Charge time type",
+    "dueDate": "Due for collection on",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "errors": {
+      "chargeRequired": "Please select a charge.",
+      "amountPositive": "Amount must be greater than zero.",
+      "dueDateRequired": "Please select a due date.",
+      "dueDateBeforeActivation": "The due date cannot be before the activation date.",
+      "failedAddCharge": "Failed to add charge to client.",
+      "failedLoadTemplate": "Failed to load charge options."
     }
   },
   "assignStaff": {
@@ -283,6 +302,17 @@
     "buttonPay": "Pay",
     "buttonWaive": "Waive Charge",
     "buttonDelete": "Delete",
+    "waiveDialogTitle": "Waive Client Charge",
+    "waiveDialogDesc": "Are you sure you want to waive this charge?",
+    "waiveSuccess": "Charge waived successfully.",
+    "waiveError": "Failed to waive charge.",
+    "deleteDialogTitle": "Delete Client Charge",
+    "deleteDialogDesc": "Are you sure you want to delete this charge? This action cannot be undone.",
+    "deleteSuccess": "Charge deleted successfully.",
+    "deleteError": "Failed to delete charge.",
+    "loadError": "Failed to load charge details.",
+    "refreshError": "Charge was waived, but failed to refresh details.",
+    "retry": "Try again",
     "labelCurrency": "Currency",
     "labelChargeTimeType": "Charge Time Type",
     "labelChargeCalculationType": "Charge Calculation Type",
@@ -709,5 +739,16 @@
       "productFailed": "Could not load the selected product.",
       "createFailed": "Failed to create the recurring deposit account."
     }
+  },
+  "approvalDialog": {
+    "title": "Approve Clients",
+    "description_one": "Are you sure you want to approve {{count}} selected client?",
+    "description_other": "Are you sure you want to approve {{count}} selected clients?"
+  },
+  "checkerTable": {
+    "filterByName": "Filter by name",
+    "staff": "Staff",
+    "unassigned": "Unassigned",
+    "noMatchingClients": "No clients matching your filter."
   }
 }

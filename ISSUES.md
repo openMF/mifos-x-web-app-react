@@ -116,9 +116,21 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostFixedDepositProductsChartSlabs`
 
+### `/fixeddepositproducts/{productId}`
+
+**Missing in `GetFixedDepositProductsProductIdResponse`:**
+
+- `depositAmount`
+
 ### `/recurringdepositproducts`
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostRecurringDepositProductsChartSlabs`
+
+### `/recurringdepositproducts/{productId}`
+
+**Missing in `GetRecurringDepositProductsProductIdResponse`:**
+
+- `depositAmount`
 
 ### `/taxes/component`
 
@@ -154,6 +166,10 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 **Serialization issue in `PostTaxesGroupRequest` and `PutTaxesGroupTaxGroupIdRequest`:**
 
 - `taxComponents` is typed as `Set` but must be sent as array for correct JSON serialization
+
+**Serialization issue in `PostSavingsProductsRequest`:**
+
+- `charges` is typed as `Set` but must be sent as array for correct JSON serialization
 
 ---
 
@@ -210,6 +226,15 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 - `retrieveAuditEntries` (GET `/audits`) typed as `string`; the paged response has `totalFilteredRecords` and `pageItems`
 - `retrieveAuditEntry` (GET `/audits/{id}`) typed as `AuditData`, which only has `createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate`; the entry has `actionName`, `entityName`, `resourceId`, `maker`, `madeOnDate`, `checker`, `checkedOnDate`, `processingResult`, `commandAsJson`, `officeName` and more
 - `AppUserData` (in `appUsers` of GET `/audits/searchtemplate`) missing `id`, `username`
+
+---
+
+## Tasks
+
+### `/checker-inbox-and-tasks/checker-inbox`
+
+- `retrieveCommands` (GET `/makercheckers`) typed as `AuditData[]`, which has none of the fields of the entries (`id`, `actionName`, `entityName`, `resourceId`, `maker`, `madeOnDate`, `processingResult` and more)
+- `AppUserData` (in `appUsers` of GET `/makercheckers/searchtemplate`) missing `id`, `username`
 
 ---
 
@@ -292,6 +317,10 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 ### `/clients/{id}/charges/{chargeId}`
 
 - `GetClientsChargesPageItems` missing `clientTransactionDatas`
+
+### `/clients/{id}/charges`
+
+- `PostClientsClientIdChargesRequest` declares `amount` as `integer` (`int32`), but Fineract processes charge amounts as `BigDecimal` (allowing decimal values).
 
 ### `/clients/template`
 

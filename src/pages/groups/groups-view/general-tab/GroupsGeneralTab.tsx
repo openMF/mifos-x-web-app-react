@@ -6,14 +6,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
 
 import {
   GroupsApi,
   RunReportsApi,
+  type GetGroupsGroupIdAccountsLoanAccounts,
   type GetGroupsGroupIdAccountsResponse,
+  type GetGroupsGroupIdAccountsSavingAccounts,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { formatDate } from '@/lib/date-utils'
+import type { ExtendedGroupResponse } from '@/pages/groups/types'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -30,10 +34,32 @@ import { Check, Undo2, ArrowUp, ArrowDown, CheckCircle } from 'lucide-react'
 const runReportApi = new RunReportsApi(getConfiguration())
 const accountApi = new GroupsApi(getConfiguration())
 
+/**
+ * Fields Fineract sends for each account on /groups/{id}/accounts that the
+ * generated types leave out.
+ */
+interface AccountSummary {
+  currency?: { code?: string; decimalPlaces?: number }
+  timeline?: { closedOnDate?: number[] | string }
+  loanType?: { code?: string; value?: string }
+  originalLoan?: number
+  loanBalance?: number
+  amountPaid?: number
+  accountBalance?: number
+  lastActiveTransactionDate?: number[] | string
+}
+
+const memberStatusColor = (code?: string) =>
+  code === 'clientStatusType.active'
+    ? 'bg-green-500'
+    : code === 'clientStatusType.pending'
+      ? 'bg-yellow-500'
+      : 'bg-zinc-400'
+
 const GroupsGeneralTab = () => {
   const navigate = useNavigate()
   const { id } = useParams()
-  const { t } = useTranslation('groups')
+  const { t, i18n } = useTranslation('groups')
   const { t: tc } = useTranslation('common')
 
   // State for summary data and accounts
@@ -67,11 +93,41 @@ const GroupsGeneralTab = () => {
     })()
   }, [id])
 
+  // client members come from the group loaded by GroupsView
+  const outlet = useOutletContext<
+    { group?: ExtendedGroupResponse } | undefined
+  >()
+  const clientMembers = outlet?.group?.clientMembers ?? []
+
   // organize accounts from response
-  const loanAccounts = Array.from(accounts?.loanAccounts ?? [])
+  const loanAccounts = Array.from(accounts?.loanAccounts ?? []) as Array<
+    GetGroupsGroupIdAccountsLoanAccounts & AccountSummary
+  >
   const gsimAccounts = Array.from(accounts?.memberSavingsAccounts ?? [])
   const glimAccounts = Array.from(accounts?.memberLoanAccounts ?? [])
-  const savingAccounts = Array.from(accounts?.savingsAccounts ?? [])
+  const savingAccounts = Array.from(accounts?.savingsAccounts ?? []) as Array<
+    GetGroupsGroupIdAccountsSavingAccounts & AccountSummary
+  >
+
+  /** An amount in its account's currency, e.g. $1,000.00, or "—". */
+  const money = (value: unknown, currency?: AccountSummary['currency']) => {
+    if (typeof value !== 'number') return '—'
+    const digits = currency?.decimalPlaces ?? 2
+    const options = {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }
+    try {
+      return new Intl.NumberFormat(i18n.language, {
+        ...options,
+        style: 'currency',
+        currency: currency?.code,
+      }).format(value)
+    } catch {
+      // no currency, or a code Intl does not know
+      return new Intl.NumberFormat(i18n.language, options).format(value)
+    }
+  }
 
   // helper to render status dot based on account status flags
   const statusDot = (acc: { status?: unknown }) => (
@@ -132,7 +188,56 @@ const GroupsGeneralTab = () => {
         </div>
       </div>
 
-      {/* TODO: Client members should be passed from parent GroupsView which has group.clientMembers */}
+      {/*Client Members*/}
+      <div>
+        <h2 className="text-lg font-semibold mb-2">
+          {t('general.clientMembers')}
+        </h2>
+        <div className="bg-white dark:bg-zinc-800 rounded-lg border shadow-sm">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('general.tableName')}</TableHead>
+                <TableHead>{t('general.tableAccountNo')}</TableHead>
+                <TableHead>{t('general.tableOffice')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {clientMembers.map(client => (
+                <TableRow
+                  key={client.id}
+                  onClick={() => navigate(`/clients/${client.id}/general`)}
+                  className="cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700"
+                >
+                  <TableCell className="flex items-center gap-2">
+                    <span
+                      className={`inline-block w-3 h-3 rounded-sm ${memberStatusColor(
+                        client.status?.code
+                      )}`}
+                      title={client.status?.value || tc('status.unknown')}
+                    />
+                    <span>{client.displayName}</span>
+                  </TableCell>
+                  <TableCell>{client.accountNo}</TableCell>
+                  <TableCell>{client.officeName}</TableCell>
+                </TableRow>
+              ))}
+              {clientMembers.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={3}
+                    className="py-6 text-center text-zinc-500"
+                  >
+                    {outlet?.group
+                      ? t('manageMembers.noMembers')
+                      : tc('actions.loading')}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
 
       {/*Loan Accounts*/}
       <div>
@@ -190,12 +295,20 @@ const GroupsGeneralTab = () => {
                       <span>{acc.accountNo}</span>
                     </TableCell>
                     <TableCell>{acc.productName}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{acc.loanType?.code}</TableCell>
+                    <TableCell>
+                      {money(acc.originalLoan, acc.currency)}
+                    </TableCell>
+                    <TableCell>
+                      {money(acc.loanBalance, acc.currency)}
+                    </TableCell>
+                    <TableCell>{money(acc.amountPaid, acc.currency)}</TableCell>
+                    <TableCell>
+                      {acc.loanType?.value ?? acc.loanType?.code ?? '—'}
+                    </TableCell>
                     {showClosedLoanAccounts && (
-                      <TableCell>{t('view.missingInOpenAPI')}</TableCell>
+                      <TableCell>
+                        {formatDate(acc.timeline?.closedOnDate)}
+                      </TableCell>
                     )}
                     <TableCell
                       onClick={e => e.stopPropagation()}
@@ -352,12 +465,16 @@ const GroupsGeneralTab = () => {
                     </TableCell>
                     <TableCell>{acc.productName}</TableCell>
                     <TableCell>
-                      {showClosedSavingAccounts
-                        ? t('view.missingInOpenAPI')
-                        : t('view.missingInOpenAPI')}
+                      {formatDate(
+                        showClosedSavingAccounts
+                          ? acc.timeline?.closedOnDate
+                          : acc.lastActiveTransactionDate
+                      )}
                     </TableCell>
                     {!showClosedSavingAccounts && (
-                      <TableCell>{t('view.missingInOpenAPI')}</TableCell>
+                      <TableCell>
+                        {money(acc.accountBalance, acc.currency)}
+                      </TableCell>
                     )}
                     <TableCell
                       onClick={e => e.stopPropagation()}

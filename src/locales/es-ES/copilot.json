@@ -5,7 +5,8 @@
     "working": "Mifos X Copilot está trabajando en su solicitud. Abrir Copilot.",
     "replying": "Mifos X Copilot está respondiendo. Abrir Copilot.",
     "minimise": "Minimizar Mifos X Copilot",
-    "unread": "Mifos X Copilot tiene una respuesta nueva. Abrir Copilot."
+    "unread": "Mifos X Copilot tiene una respuesta nueva. Abrir Copilot.",
+    "approval": "Mifos X Copilot necesita su confirmación. Abrir Copilot."
   },
   "close": "Cerrar",
   "newChat": "Nuevo chat",
@@ -25,6 +26,10 @@
   "aiBadge": {
     "label": "IA",
     "title": "Escrito por IA. Verifique las cifras importantes con el expediente del cliente."
+  },
+  "demoBadge": {
+    "label": "Demo",
+    "title": "Modo de demostración: son respuestas de ejemplo grabadas, no datos de sus registros."
   },
   "greeting": {
     "morning": "Buenos días",
@@ -50,6 +55,7 @@
   },
   "you": "Usted",
   "jumpToLatest": "Ir al final",
+  "newDivider": "Nuevo",
   "input": {
     "label": "Mensaje para Mifos X Copilot",
     "placeholder": "Pregunte por un cliente, un préstamo o una cuenta",
@@ -60,7 +66,8 @@
   "disclaimer": "Mifos X Copilot le ayuda a encontrar respuestas. Todo lo que mueve dinero sigue necesitando su aprobación.",
   "a11y": {
     "working": "Trabajando en su pregunta",
-    "replyReady": "Respuesta lista"
+    "replyReady": "Respuesta lista",
+    "approvalNeeded": "Se necesita su confirmación"
   },
   "trail": {
     "thinking": "Pensando",
@@ -104,6 +111,7 @@
     "permissionDenied": "No tiene permiso para hacer eso.",
     "rateLimited": "El asistente está ocupado en este momento. Por favor, inténtelo de nuevo en unos instantes.",
     "toolFailed": "El sistema bancario no pudo completar ese paso. Por favor, inténtelo de nuevo.",
+    "decisionUnconfirmed": "No llegó ninguna respuesta, así que es posible que este cambio se haya realizado o no. Revise la cuenta antes de volver a intentarlo.",
     "invalidLength": "El mensaje está vacío o es demasiado largo. Por favor, acórtelo e inténtelo de nuevo.",
     "injectionBlocked": "El mensaje parece un intento de anular las instrucciones, por lo que no se envió. Por favor, reformúlelo."
   }

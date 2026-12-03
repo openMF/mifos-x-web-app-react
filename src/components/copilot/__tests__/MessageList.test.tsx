@@ -10,7 +10,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { MessageList } from '@/components/copilot/MessageList'
-import type { CopilotThread } from '@/lib/copilot'
+import { copilotReducer, type CopilotThread } from '@/lib/copilot'
 import {
   approved,
   loanSummary,
@@ -24,9 +24,9 @@ import {
 const ASK = 'Summarise loan 000004521'
 const REPAY = 'Record a repayment of 1,500'
 
-function renderThread(thread: CopilotThread) {
+function renderThread(thread: CopilotThread, newFrom?: string) {
   const onAsk = vi.fn()
-  render(<MessageList thread={thread} onAsk={onAsk} />)
+  render(<MessageList thread={thread} onAsk={onAsk} newFrom={newFrom} />)
   return onAsk
 }
 
@@ -99,5 +99,52 @@ describe('MessageList', () => {
     expect(receipt.textContent).toContain('Loan account')
     expect(receipt.textContent).toContain('000004521')
     expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('asks the officer to check the account, not to retry, when a decision got no answer', () => {
+    const sent = replay(
+      [
+        { ask: REPAY, frames: writeCard('repayment', 'card-1') },
+        { decide: 'approve', frames: [] },
+      ],
+      { last: 0 }
+    )
+    // What the transport reports when a decision's stream dies unanswered.
+    renderThread(
+      copilotReducer(sent, {
+        type: 'event',
+        event: {
+          type: 'RunError',
+          code: 'INTERNAL',
+          retryable: false,
+          outcomeUnknown: true,
+        },
+      })
+    )
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Check the account before you try again.'
+    )
+    expect(screen.queryByRole('button', { name: 'Ask again' })).toBeNull()
+  })
+
+  it('puts "New" above the question whose answer arrived while the panel was closed', () => {
+    const thread = turns(
+      { ask: ASK, frames: loanSummary() },
+      { ask: REPAY, frames: rateLimited() }
+    )
+    renderThread(thread, thread.messages[3].id)
+
+    const divider = screen.getByRole('separator', { name: 'New' })
+    const order = (node: Node) =>
+      divider.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(order(screen.getByText(ASK))).toBe(0)
+    expect(order(screen.getByText(REPAY))).not.toBe(0)
+  })
+
+  it('shows no "New" divider when nothing arrived unseen', () => {
+    renderThread(turns({ ask: ASK, frames: loanSummary() }))
+
+    expect(screen.queryByRole('separator', { name: 'New' })).toBeNull()
   })
 })
