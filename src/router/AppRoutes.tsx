@@ -208,6 +208,7 @@ import GroupsCommitteeTab from '@/pages/groups/groups-view/commitee-tab/GroupsCo
 import MakeRepayment from '@/pages/loans/loans-view/loan-account-actions/make-repayment/MakeRepayment'
 import AddLoanCharge from '@/pages/loans/loans-view/loan-account-actions/add-loan-charge/AddLoanCharge'
 import ApproveLoan from '@/pages/loans/loans-view/loan-account-actions/approve-loan/ApproveLoan'
+import RejectLoan from '@/pages/loans/loans-view/loan-account-actions/reject-loan/RejectLoan'
 import WithdrawByClient from '@/pages/loans/loans-view/loan-account-actions/withdraw-by-client/WithdrawByClient'
 import AddCollateral from '@/pages/loans/loans-view/loan-account-actions/add-collateral/AddCollateral'
 import ViewGuarantors from '@/pages/loans/loans-view/loan-account-actions/view-guarantors/ViewGuarantors'
@@ -1092,6 +1093,10 @@ const AppRoutes = () => {
             element={<ApproveLoan />}
           />
           <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/Reject"
+            element={<RejectLoan />}
+          />
+          <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/WithdrawnByClient"
             element={<WithdrawByClient />}
           />
@@ -1369,6 +1374,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/Approve"
             element={<ApproveLoan />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/Reject"
+            element={<RejectLoan />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/WithdrawnByClient"

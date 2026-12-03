@@ -12,14 +12,14 @@
   "errors": {
     "failedActivateClient": "Failed to activate client.",
     "failedCloseClient": "Failed to close client.",
-    "failedFetchClient": "Failed to load client details.",
-    "failedApproveClients": "Failed to approve one or more clients.",
     "failedFetchClient": "Failed to fetch client details.",
+    "failedApproveClients": "Failed to approve one or more clients.",
     "failedLoadCenters": "Failed to load centers. Please try again.",
     "failedLoadClients": "Failed to load clients. Please try again.",
     "failedLoadGroups": "Failed to load groups. Please try again.",
     "failedTransferClient": "Failed to transfer client.",
-    "noClientsSelected": "No clients selected for approval."
+    "noClientsSelected": "No clients selected for approval.",
+    "failedRefreshClients": "Clients were approved, but the list could not be refreshed. Please try again."
   },
   "groups": "Groups",
   "holder": "Holder: ",
@@ -739,5 +739,16 @@
       "productFailed": "Could not load the selected product.",
       "createFailed": "Failed to create the recurring deposit account."
     }
+  },
+  "approvalDialog": {
+    "title": "Approve Clients",
+    "description_one": "Are you sure you want to approve {{count}} selected client?",
+    "description_other": "Are you sure you want to approve {{count}} selected clients?"
+  },
+  "checkerTable": {
+    "filterByName": "Filter by name",
+    "staff": "Staff",
+    "unassigned": "Unassigned",
+    "noMatchingClients": "No clients matching your filter."
   }
 }
