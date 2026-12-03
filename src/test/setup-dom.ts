@@ -30,7 +30,8 @@ void i18next.use(initReactI18next).init({
 })
 
 // Browser features jsdom does not have. Each stands in with the quietest
-// answer: no media query matches, and nothing is ever resized.
+// answer: no media query matches, nothing is ever resized, no pointer is
+// captured and nothing scrolls (Radix Select uses the last two).
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
@@ -51,4 +52,13 @@ if (typeof window.ResizeObserver === 'undefined') {
     unobserve() {}
     disconnect() {}
   }
+}
+
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false
+  Element.prototype.releasePointerCapture = () => undefined
+}
+
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => undefined
 }

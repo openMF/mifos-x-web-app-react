@@ -27,6 +27,12 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `isSelfServiceUser` [TO BE REMOVED]
 
+### `/users/{id}/edit`
+
+**Mistyped in `PutUsersUserIdRequest`:**
+
+- `staffId` is typed as a number, but Fineract also accepts `null`, which unlinks the staff
+
 ---
 
 ## Admin Products
