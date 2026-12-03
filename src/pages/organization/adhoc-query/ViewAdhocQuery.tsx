@@ -149,7 +149,7 @@ const ViewAdhocQuery = () => {
           <Button
             variant="outline"
             className="w-28 cursor-pointer"
-            onClick={() => navigate('/organization/adhoc-queries')}
+            onClick={() => navigate('/organization/adhoc-query')}
           >
             Back
           </Button>
