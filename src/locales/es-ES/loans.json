@@ -53,7 +53,8 @@
     "failedRefreshReschedule": "Las solicitudes de reprogramación se actualizaron, pero no se pudo actualizar la lista. Por favor, inténtelo de nuevo.",
     "failedRejectReschedule": "Error al rechazar las solicitudes de reprogramación de préstamos.",
     "noLoansSelectedApproval": "No se seleccionaron préstamos para aprobación.",
-    "noLoansSelectedDisbursal": "No se seleccionaron préstamos para desembolso."
+    "noLoansSelectedDisbursal": "No se seleccionaron préstamos para desembolso.",
+    "failedRefreshLoans": "La acción se completó, pero no se pudo actualizar la lista de préstamos. Inténtelo de nuevo."
   },
   "foreclosure": "Ejecución hipotecaria",
   "goodwillCredit": "Crédito de buena voluntad",
@@ -184,5 +185,27 @@
   "undoDisbursal": "Deshacer desembolso",
   "waiveInterest": "Exonerar interés",
   "withdrawal": "Retiro",
-  "writeOff": "Castigo contable"
+  "writeOff": "Castigo contable",
+  "approvalDialog": {
+    "title": "Aprobar préstamos",
+    "description_one": "¿Está seguro de que desea aprobar {{count}} préstamo seleccionado?",
+    "description_other": "¿Está seguro de que desea aprobar {{count}} préstamos seleccionados?"
+  },
+  "disbursalDialog": {
+    "title": "Desembolsar préstamos",
+    "description_one": "¿Está seguro de que desea desembolsar {{count}} préstamo seleccionado?",
+    "description_other": "¿Está seguro de que desea desembolsar {{count}} préstamos seleccionados?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filtrar por nombre de cliente",
+    "loanProduct": "Producto de préstamo",
+    "accountNo": "N.º de cuenta",
+    "amount": "Monto",
+    "purpose": "Propósito",
+    "noPendingApproval": "No hay préstamos pendientes de aprobación.",
+    "noPendingDisbursal": "No hay préstamos aprobados disponibles para desembolso.",
+    "noMatchingLoans": "No hay préstamos que coincidan con su filtro.",
+    "unnamedOffice": "Oficina sin nombre",
+    "unassigned": "Sin asignar"
+  }
 }

@@ -564,5 +564,101 @@
       "load": "No se pudo cargar el producto de acciones.",
       "invalidId": "El ID de este producto de acciones no es válido."
     }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Crear producto de préstamo (clásico)",
+      "convenient": "Crear producto de préstamo (simplificado)"
+    },
+    "landing": {
+      "title": "Creación de producto de préstamo",
+      "subtitle": "Seleccione un producto a continuación",
+      "searchPlaceholder": "Buscar plantillas",
+      "categoryLabel": "Categoría de plantilla",
+      "resultCount_one": "{{count}} plantilla",
+      "resultCount_other": "{{count}} plantillas",
+      "empty": "Ninguna plantilla coincide con «{{query}}»",
+      "clearFilters": "Borrar filtros"
+    },
+    "status": {
+      "upcoming": "Próximamente"
+    },
+    "categories": {
+      "retail": "Personales y consumo",
+      "vehicle": "Vehículos y bienes duraderos",
+      "secured": "Con garantía",
+      "groupAgri": "Grupales y agrícolas",
+      "creditBusiness": "Crédito y empresas"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Personalizado / Avanzado",
+        "description": "Control total sobre cada aspecto del comportamiento del producto — desde la moratoria y la subvención hasta las estructuras de varios tramos, las reglas de prorrateo y mucho más."
+      },
+      "personal": {
+        "name": "Préstamo personal",
+        "description": "Financiación sin garantía para necesidades personales como viajes, gastos médicos o bodas, con plazos flexibles y documentación mínima."
+      },
+      "twoWheeler": {
+        "name": "Préstamo para motos",
+        "description": "Financiación de motos nuevas o usadas, con aprobación rápida y opciones flexibles de entrada."
+      },
+      "jlg": {
+        "name": "Préstamo JLG",
+        "description": "Microcréditos respaldados por el grupo para miembros de un grupo de responsabilidad solidaria, normalmente para actividades generadoras de ingresos."
+      },
+      "education": {
+        "name": "Préstamo para estudios",
+        "description": "Financiación de la matrícula y gastos asociados para estudios en el país o en el extranjero, con opciones de devolución ajustadas a la duración de los estudios."
+      },
+      "home": {
+        "name": "Préstamo para vivienda",
+        "description": "Financiación a largo plazo para comprar, construir o reformar una vivienda."
+      },
+      "mortgage": {
+        "name": "Préstamo hipotecario (LAP)",
+        "description": "Préstamo garantizado con un inmueble residencial o comercial existente que se aporta como garantía."
+      },
+      "agriculture": {
+        "name": "Préstamo agrícola",
+        "description": "Crédito para necesidades agrícolas como la producción de cultivos, la maquinaria o el acondicionamiento de terrenos, normalmente ligado a los ciclos agrícolas."
+      },
+      "auto": {
+        "name": "Préstamo para coche",
+        "description": "Financiación para la compra de coches nuevos o usados con cuotas mensuales fijas durante el plazo elegido."
+      },
+      "gold": {
+        "name": "Préstamo con garantía de oro",
+        "description": "Préstamo rápido con garantía de joyas o monedas de oro pignoradas, con desembolso ágil y trámites mínimos."
+      },
+      "consumerDurable": {
+        "name": "Préstamo para bienes duraderos",
+        "description": "Financiación en el punto de venta para electrónica, electrodomésticos y otros bienes duraderos, a menudo con cuotas sin intereses."
+      },
+      "loanAgainstSecurities": {
+        "name": "Préstamo sobre valores / depósito a plazo",
+        "description": "Crédito concedido sobre acciones, fondos de inversión o depósitos a plazo sin liquidar la inversión subyacente."
+      },
+      "creditCardEmi": {
+        "name": "Pago a plazos con tarjeta de crédito",
+        "description": "Convierte los gastos con tarjeta o el límite de crédito disponible en cuotas mensuales fijas."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Financiación de compra ahora y paga después para compras a corto plazo, a menudo sin intereses, liquidada en cuotas fijas."
+      },
+      "invoiceDiscounting": {
+        "name": "Descuento de facturas",
+        "description": "Financiación a corto plazo sobre facturas pendientes de cobro para mejorar la tesorería de la empresa antes del vencimiento del pago del cliente."
+      },
+      "merchantCashAdvance": {
+        "name": "Anticipo de efectivo para comercios",
+        "description": "Capital circulante anticipado sobre ventas futuras con tarjeta o digitales, devuelto como un porcentaje de las transacciones diarias."
+      },
+      "lineOfCredit": {
+        "name": "Línea de crédito",
+        "description": "Un límite de crédito renovable que puede disponerse, devolverse y reutilizarse según sea necesario, con intereses cobrados solo sobre el importe dispuesto."
+      }
+    }
   }
 }

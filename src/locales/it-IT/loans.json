@@ -53,7 +53,8 @@
     "failedRefreshReschedule": "Le richieste di rischedulazione sono state aggiornate, ma non è stato possibile aggiornare l'elenco. Riprova.",
     "failedRejectReschedule": "Impossibile rifiutare le richieste di rischedulazione del prestito.",
     "noLoansSelectedApproval": "Nessun prestito selezionato per l'approvazione.",
-    "noLoansSelectedDisbursal": "Nessun prestito selezionato per l'erogazione."
+    "noLoansSelectedDisbursal": "Nessun prestito selezionato per l'erogazione.",
+    "failedRefreshLoans": "L'operazione è stata completata, ma non è stato possibile aggiornare l'elenco dei prestiti. Riprova."
   },
   "foreclosure": "Preclusione",
   "goodwillCredit": "Credito di buona volontà",
@@ -184,5 +185,27 @@
   "undoDisbursal": "Annulla erogazione",
   "waiveInterest": "Rinuncia agli interessi",
   "withdrawal": "Prelievo",
-  "writeOff": "Svalutazione"
+  "writeOff": "Svalutazione",
+  "approvalDialog": {
+    "title": "Approva prestiti",
+    "description_one": "Sei sicuro di voler approvare {{count}} prestito selezionato?",
+    "description_other": "Sei sicuro di voler approvare {{count}} prestiti selezionati?"
+  },
+  "disbursalDialog": {
+    "title": "Eroga prestiti",
+    "description_one": "Sei sicuro di voler erogare {{count}} prestito selezionato?",
+    "description_other": "Sei sicuro di voler erogare {{count}} prestiti selezionati?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filtra per nome cliente",
+    "loanProduct": "Prodotto di prestito",
+    "accountNo": "N. conto",
+    "amount": "Importo",
+    "purpose": "Scopo",
+    "noPendingApproval": "Nessun prestito in attesa di approvazione.",
+    "noPendingDisbursal": "Nessun prestito approvato disponibile per l'erogazione.",
+    "noMatchingLoans": "Nessun prestito corrisponde al filtro.",
+    "unnamedOffice": "Ufficio senza nome",
+    "unassigned": "Non assegnato"
+  }
 }
