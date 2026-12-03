@@ -167,6 +167,10 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `taxComponents` is typed as `Set` but must be sent as array for correct JSON serialization
 
+**Serialization issue in `PostSavingsProductsRequest`:**
+
+- `charges` is typed as `Set` but must be sent as array for correct JSON serialization
+
 ---
 
 ## Admin Organization
