@@ -28,7 +28,8 @@
     "failedRefreshReschedule": "Rescheduled loan requests were updated, but the list could not be refreshed. Please try again.",
     "failedRejectReschedule": "Failed to reject rescheduled loan requests.",
     "noLoansSelectedApproval": "No loans selected for approval.",
-    "noLoansSelectedDisbursal": "No loans selected for disbursal."
+    "noLoansSelectedDisbursal": "No loans selected for disbursal.",
+    "failedRefreshLoans": "Action completed, but the loan list could not be refreshed. Please try again."
   },
   "foreclosure": "Foreclosure",
   "goodwillCredit": "Goodwill Credit",
@@ -159,5 +160,27 @@
   "undoDisbursal": "Undo Disbursal",
   "waiveInterest": "Waive Interest",
   "withdrawal": "Withdrawal",
-  "writeOff": "Write Off"
+  "writeOff": "Write Off",
+  "approvalDialog": {
+    "title": "Approve Loans",
+    "description_one": "Are you sure you want to approve {{count}} selected loan?",
+    "description_other": "Are you sure you want to approve {{count}} selected loans?"
+  },
+  "disbursalDialog": {
+    "title": "Disburse Loans",
+    "description_one": "Are you sure you want to disburse {{count}} selected loan?",
+    "description_other": "Are you sure you want to disburse {{count}} selected loans?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filter by client name",
+    "loanProduct": "Loan Product",
+    "accountNo": "Account No.",
+    "amount": "Amount",
+    "purpose": "Purpose",
+    "noPendingApproval": "No pending loans for approval.",
+    "noPendingDisbursal": "No approved loans available for disbursal.",
+    "noMatchingLoans": "No loans matching your filter.",
+    "unnamedOffice": "Unnamed Office",
+    "unassigned": "Unassigned"
+  }
 }
