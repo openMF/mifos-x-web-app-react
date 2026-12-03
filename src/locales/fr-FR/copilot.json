@@ -6,7 +6,19 @@
     "replying": "Mifos X Copilot répond. Ouvrir Copilot.",
     "minimise": "Réduire Mifos X Copilot",
     "unread": "Mifos X Copilot a une nouvelle réponse. Ouvrir Copilot.",
-    "approval": "Mifos X Copilot attend votre confirmation. Ouvrir Copilot."
+    "approval": "Mifos X Copilot attend votre confirmation. Ouvrir Copilot.",
+    "error": "Mifos X Copilot n'a pas pu terminer votre demande. Ouvrir Copilot.",
+    "pill": {
+      "working": "Traitement de votre question…",
+      "replying": "Réponse en cours…",
+      "ready": "Réponse prête",
+      "approval": "Confirmation nécessaire",
+      "timeLeft": "Encore {{time}}",
+      "expired": "Confirmation expirée",
+      "expiredHint": "Reposez la question pour recommencer.",
+      "hide": "Masquer",
+      "expiredShort": "Expirée. Répétez."
+    }
   },
   "close": "Fermer",
   "newChat": "Nouvelle discussion",

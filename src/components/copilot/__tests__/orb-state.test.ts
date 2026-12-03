@@ -12,9 +12,11 @@ import {
   ORB_AT_REST,
   ORB_MOTION,
   advanceMotion,
+  atRest,
   ease,
   easeMotion,
   orbStateFor,
+  orbStateForStatus,
   type OrbMotion,
 } from '../orb/orb-state'
 
@@ -100,5 +102,38 @@ describe('orb motion', () => {
     const step = advanceMotion(ORB_MOTION.thinking, 'thinking', 60_000, 16)
     expect(step.stopped).toBe(false)
     expect(step.motion.speed).toBeGreaterThan(0)
+  })
+})
+
+describe('orbStateForStatus', () => {
+  it('shows the launcher status on the orb', () => {
+    expect(orbStateForStatus('working')).toBe('thinking')
+    expect(orbStateForStatus('replying')).toBe('speaking')
+    expect(orbStateForStatus('ready')).toBe('ready')
+    expect(orbStateForStatus('approval')).toBe('attention')
+    expect(orbStateForStatus('error')).toBe('idle')
+    expect(orbStateForStatus('idle')).toBe('idle')
+  })
+})
+
+describe('ready and attention orbs', () => {
+  it.each(['ready', 'attention'] as const)(
+    'a %s orb holds still, in its own shape, once IDLE_STOP_MS has passed',
+    state => {
+      const step = advanceMotion(ORB_MOTION[state], state, IDLE_STOP_MS, 16)
+      expect(step.stopped).toBe(true)
+      expect(step.delta).toBe(0)
+      expect(step.motion).toEqual(atRest(state))
+    }
+  )
+
+  it('keeps a working orb moving, however long it works', () => {
+    const step = advanceMotion(
+      ORB_MOTION.thinking,
+      'thinking',
+      IDLE_STOP_MS * 10,
+      16
+    )
+    expect(step.stopped).toBe(false)
   })
 })

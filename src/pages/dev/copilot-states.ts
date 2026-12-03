@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import type { LauncherStatus } from '@/components/copilot/copilot-ui'
 import { initialThread, type CopilotThread } from '@/lib/copilot'
 import {
   approved,
@@ -220,5 +221,50 @@ export const COPILOT_STATES: CopilotState[] = [
       ],
       { last: 'cut', sentAt: ASKED_AT }
     ),
+  },
+]
+
+export interface LauncherPillState {
+  id: string
+  title: string
+  note: string
+  status: LauncherStatus
+  thread: CopilotThread
+}
+
+/**
+ * The status pill beside the closed Copilot button, one per thing it can
+ * say. The live confirmation counts down from when the page was opened.
+ */
+export const LAUNCHER_PILLS: LauncherPillState[] = [
+  {
+    id: 'pill-working',
+    title: 'Working, panel closed',
+    note: 'The orb thinks; the text shimmers until the first word arrives.',
+    status: 'working',
+    thread: replay([{ ask: LOAN, frames: summary }], { last: 0 }),
+  },
+  {
+    id: 'pill-ready',
+    title: 'Reply ready',
+    note: 'The first line of the answer, as plain text. Folds into a blue dot after 8 seconds.',
+    status: 'ready',
+    thread: replay([{ ask: LOAN, frames: summary }], { sentAt: ASKED_AT }),
+  },
+  {
+    id: 'pill-approval',
+    title: 'Confirmation waiting',
+    note: 'Amber orb and a ring that empties over five minutes; red in the last one.',
+    status: 'approval',
+    thread: replay([
+      { ask: REPAY, frames: writeCard('repayment', 'card-2', new Date()) },
+    ]),
+  },
+  {
+    id: 'pill-expired',
+    title: 'Confirmation expired',
+    note: 'The gateway no longer accepts a decision; the officer asks again.',
+    status: 'approval',
+    thread: replay([{ ask: REPAY, frames: card }], { sentAt: ASKED_AT }),
   },
 ]
