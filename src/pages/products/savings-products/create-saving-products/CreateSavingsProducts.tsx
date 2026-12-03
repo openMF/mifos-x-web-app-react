@@ -22,6 +22,7 @@ import {
   type PostSavingsProductsRequest,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { toSavingsProductRequest } from './savings-product-payload'
 
 const savingsProductApi = new SavingsProductApi(getConfiguration())
 
@@ -52,7 +53,7 @@ const CreateSavingsProducts = () => {
   const handleSubmit = async () => {
     setIsLoading(true)
     try {
-      await savingsProductApi.create13(formData)
+      await savingsProductApi.create13(toSavingsProductRequest(formData))
       navigate('/products/saving-products')
     } catch (err) {
       console.error('Failed to create Savings Product', err)

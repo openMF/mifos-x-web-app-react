@@ -116,9 +116,21 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostFixedDepositProductsChartSlabs`
 
+### `/fixeddepositproducts/{productId}`
+
+**Missing in `GetFixedDepositProductsProductIdResponse`:**
+
+- `depositAmount`
+
 ### `/recurringdepositproducts`
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostRecurringDepositProductsChartSlabs`
+
+### `/recurringdepositproducts/{productId}`
+
+**Missing in `GetRecurringDepositProductsProductIdResponse`:**
+
+- `depositAmount`
 
 ### `/taxes/component`
 
@@ -154,6 +166,10 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 **Serialization issue in `PostTaxesGroupRequest` and `PutTaxesGroupTaxGroupIdRequest`:**
 
 - `taxComponents` is typed as `Set` but must be sent as array for correct JSON serialization
+
+**Serialization issue in `PostSavingsProductsRequest`:**
+
+- `charges` is typed as `Set` but must be sent as array for correct JSON serialization
 
 ---
 

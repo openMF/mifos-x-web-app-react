@@ -5,59 +5,15 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import type { AxiosError } from 'axios'
-import type { BatchRequest, BatchResponse } from '@/fineract-api'
+import type { BatchRequest } from '@/fineract-api'
 import { formatDate } from '@/lib/date-utils'
+import {
+  getApiErrorMessage,
+  getBatchErrorMessage,
+  toggleSelectAll,
+} from '../checker-batch-utils'
 
-type FineractErrorBody = {
-  defaultUserMessage?: string
-  errors?: Array<{ defaultUserMessage?: string }>
-}
-
-const extractFineractMessage = (data: unknown): string | null => {
-  if (!data || typeof data !== 'object') return null
-  const err = data as FineractErrorBody
-  const nested = err.errors?.[0]?.defaultUserMessage?.trim()
-  if (nested) return nested
-  const top = err.defaultUserMessage?.trim()
-  return top || null
-}
-
-/**
- * Inspect Fineract batch responses for any non-200 item and return its user message.
- * Returns null when every item succeeded.
- */
-export function getBatchErrorMessage(
-  responses: BatchResponse[] | undefined,
-  fallback: string
-): string | null {
-  if (!Array.isArray(responses)) return null
-  const failedItem = responses.find(item => item.statusCode !== 200)
-  if (!failedItem) return null
-
-  if (failedItem.body) {
-    try {
-      const parsed: unknown =
-        typeof failedItem.body === 'string'
-          ? JSON.parse(failedItem.body)
-          : failedItem.body
-      const msg = extractFineractMessage(parsed)
-      if (msg) return msg
-    } catch {
-      // Fall back to generic message when body is not valid JSON
-    }
-  }
-  return fallback
-}
-
-/**
- * Extract Fineract's user-facing message from an Axios error, or return the fallback.
- */
-export function getApiErrorMessage(err: unknown, fallback: string): string {
-  const data = (err as AxiosError<FineractErrorBody> | undefined)?.response
-    ?.data
-  return extractFineractMessage(data) ?? fallback
-}
+export { getApiErrorMessage, getBatchErrorMessage, toggleSelectAll }
 
 /**
  * Format a Date object to dd MMMM yyyy string (e.g. 24 November 2026).
@@ -96,23 +52,6 @@ export function buildRescheduleBatchRequests(
           }
     ),
   }))
-}
-
-/**
- * Calculate next selected IDs after master toggle.
- */
-export function toggleSelectAll(
-  currentSelected: number[],
-  visibleIds: Array<number | undefined | null>
-): number[] {
-  const validIds = visibleIds.filter((id): id is number => id != null)
-  const allSelected =
-    validIds.length > 0 && validIds.every(id => currentSelected.includes(id))
-
-  if (allSelected) {
-    return currentSelected.filter(id => !validIds.includes(id))
-  }
-  return Array.from(new Set([...currentSelected, ...validIds]))
 }
 
 /**

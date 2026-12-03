@@ -116,6 +116,7 @@ import EditSmsCampaign from '@/pages/organization/sms-campaigns/EditSmsCampaign'
 import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
 import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
+import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
 import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
@@ -208,6 +209,7 @@ import GroupsCommitteeTab from '@/pages/groups/groups-view/commitee-tab/GroupsCo
 import MakeRepayment from '@/pages/loans/loans-view/loan-account-actions/make-repayment/MakeRepayment'
 import AddLoanCharge from '@/pages/loans/loans-view/loan-account-actions/add-loan-charge/AddLoanCharge'
 import ApproveLoan from '@/pages/loans/loans-view/loan-account-actions/approve-loan/ApproveLoan'
+import RejectLoan from '@/pages/loans/loans-view/loan-account-actions/reject-loan/RejectLoan'
 import WithdrawByClient from '@/pages/loans/loans-view/loan-account-actions/withdraw-by-client/WithdrawByClient'
 import AddCollateral from '@/pages/loans/loans-view/loan-account-actions/add-collateral/AddCollateral'
 import ViewGuarantors from '@/pages/loans/loans-view/loan-account-actions/view-guarantors/ViewGuarantors'
@@ -714,6 +716,10 @@ const AppRoutes = () => {
           <Route path="/products/loan-products" element={<LoanProducts />} />
           <Route
             path="/products/loan-products/create"
+            element={<LoanProductTemplateLanding />}
+          />
+          <Route
+            path="/products/loan-products/create/classic"
             element={<CreateLoanProducts />}
           />
           <Route
@@ -1089,6 +1095,10 @@ const AppRoutes = () => {
             element={<ApproveLoan />}
           />
           <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/Reject"
+            element={<RejectLoan />}
+          />
+          <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/WithdrawnByClient"
             element={<WithdrawByClient />}
           />
@@ -1366,6 +1376,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/Approve"
             element={<ApproveLoan />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/Reject"
+            element={<RejectLoan />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/WithdrawnByClient"
