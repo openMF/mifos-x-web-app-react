@@ -660,5 +660,93 @@
         "description": "Un límite de crédito renovable que puede disponerse, devolverse y reutilizarse según sea necesario, con intereses cobrados solo sobre el importe dispuesto."
       }
     }
+  },
+  "loanProductPaymentAllocation": {
+    "stepTitle": "Asignación de pagos",
+    "intro": "Para cada tipo de transacción, defina el orden en que un pago cubre las partes de una cuota.",
+    "reorderHint": "Arrastre una fila por su asa, o use las flechas, para cambiar el orden.",
+    "principalOnlyHint": "Con Solo capital, todo el importe se aplica al capital, así que no hay orden que definir.",
+    "strategyLocked": "Los calendarios progresivos usan la estrategia de asignación de pagos avanzada.",
+    "futureInstallmentRule": "Regla de asignación de cuotas futuras",
+    "creditStrategy": "Estrategia de asignación de crédito",
+    "remove": "Quitar {{type}}",
+    "moveUp": "Subir {{rule}}",
+    "moveDown": "Bajar {{rule}}",
+    "moved": "{{rule}} movido a la posición {{position}} de {{total}}",
+    "problemsTitle": "Corrija la asignación de pagos antes de continuar:",
+    "columns": {
+      "order": "Orden",
+      "paymentRule": "Regla de asignación de pagos",
+      "creditRule": "Regla de asignación de crédito",
+      "dueType": "Vencimiento",
+      "move": "Mover"
+    },
+    "dueTypes": {
+      "pastDue": "Vencido",
+      "due": "Exigible",
+      "inAdvance": "Anticipado"
+    },
+    "addType": {
+      "label": "Añadir un tipo de transacción",
+      "placeholder": "Seleccione un tipo de transacción",
+      "payment": "Pago",
+      "credit": "Crédito",
+      "add": "Añadir"
+    },
+    "problems": {
+      "missingDefault": "Añada la asignación de pagos Predeterminado.",
+      "duplicateType": "{{type}} tiene más de una asignación.",
+      "ruleCount": "{{type}} debe incluir {{expected}} reglas, pero tiene {{actual}}.",
+      "missingFutureRule": "{{type}}: elija una regla de asignación de cuotas futuras.",
+      "mixedDueTypes": "{{type}}: con el procesamiento horizontal, mantenga juntas las reglas vencidas, exigibles y anticipadas."
+    },
+    "rules": {
+      "PAST_DUE_PENALTY": "Penalización vencida",
+      "PAST_DUE_FEE": "Comisión vencida",
+      "PAST_DUE_PRINCIPAL": "Capital vencido",
+      "PAST_DUE_INTEREST": "Interés vencido",
+      "DUE_PENALTY": "Penalización exigible",
+      "DUE_FEE": "Comisión exigible",
+      "DUE_PRINCIPAL": "Capital exigible",
+      "DUE_INTEREST": "Interés exigible",
+      "IN_ADVANCE_PENALTY": "Penalización anticipada",
+      "IN_ADVANCE_FEE": "Comisión anticipada",
+      "IN_ADVANCE_PRINCIPAL": "Capital anticipado",
+      "IN_ADVANCE_INTEREST": "Interés anticipado"
+    },
+    "transactionTypes": {
+      "DEFAULT": "Predeterminado",
+      "REPAYMENT": "Pago",
+      "DOWN_PAYMENT": "Pago inicial",
+      "MERCHANT_ISSUED_REFUND": "Reembolso emitido por el comercio",
+      "PAYOUT_REFUND": "Reembolso de pago",
+      "GOODWILL_CREDIT": "Crédito de cortesía",
+      "CHARGE_REFUND": "Reembolso de cargo",
+      "CHARGE_ADJUSTMENT": "Ajuste de cargo",
+      "WAIVE_INTEREST": "Condonación de intereses",
+      "CHARGE_PAYMENT": "Pago de cargo",
+      "REFUND_FOR_ACTIVE_LOAN": "Reembolso de préstamo activo",
+      "INTEREST_PAYMENT_WAIVER": "Condonación del pago de intereses",
+      "INTEREST_REFUND": "Reembolso de intereses",
+      "CAPITALIZED_INCOME_ADJUSTMENT": "Ajuste de ingresos capitalizados",
+      "FEE_REFUND": "Reembolso de comisión",
+      "CHARGEBACK": "Contracargo"
+    },
+    "futureRules": {
+      "NEXT_INSTALLMENT": "Próxima cuota",
+      "LAST_INSTALLMENT": "Última cuota",
+      "NEXT_LAST_INSTALLMENT": "Próxima/última cuota",
+      "REAMORTIZATION": "Reamortización"
+    },
+    "creditRules": {
+      "PENALTY": "Penalización",
+      "FEE": "Comisión",
+      "PRINCIPAL": "Capital",
+      "INTEREST": "Interés"
+    },
+    "strategies": {
+      "RULE_BASED": "Basada en reglas",
+      "PRINCIPAL_ONLY": "Solo capital"
+    }
   }
 }

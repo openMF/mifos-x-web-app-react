@@ -660,5 +660,93 @@
         "description": "Une ligne de crédit renouvelable pouvant être utilisée, remboursée et réutilisée selon les besoins, avec des intérêts calculés uniquement sur le montant utilisé."
       }
     }
+  },
+  "loanProductPaymentAllocation": {
+    "stepTitle": "Répartition des paiements",
+    "intro": "Pour chaque type de transaction, définissez l'ordre dans lequel un paiement règle les parties d'une échéance.",
+    "reorderHint": "Faites glisser une ligne par sa poignée, ou utilisez les flèches, pour changer l'ordre.",
+    "principalOnlyHint": "Avec Principal uniquement, tout le montant va au principal : il n'y a pas d'ordre à définir.",
+    "strategyLocked": "Les échéanciers progressifs utilisent la stratégie de répartition avancée des paiements.",
+    "futureInstallmentRule": "Règle de répartition des échéances futures",
+    "creditStrategy": "Stratégie de répartition du crédit",
+    "remove": "Supprimer {{type}}",
+    "moveUp": "Monter {{rule}}",
+    "moveDown": "Descendre {{rule}}",
+    "moved": "{{rule}} déplacé en position {{position}} sur {{total}}",
+    "problemsTitle": "Corrigez la répartition des paiements avant de continuer :",
+    "columns": {
+      "order": "Ordre",
+      "paymentRule": "Règle de répartition des paiements",
+      "creditRule": "Règle de répartition du crédit",
+      "dueType": "Échéance",
+      "move": "Déplacer"
+    },
+    "dueTypes": {
+      "pastDue": "En souffrance",
+      "due": "Dû",
+      "inAdvance": "Anticipé"
+    },
+    "addType": {
+      "label": "Ajouter un type de transaction",
+      "placeholder": "Sélectionnez un type de transaction",
+      "payment": "Paiement",
+      "credit": "Crédit",
+      "add": "Ajouter"
+    },
+    "problems": {
+      "missingDefault": "Ajoutez la répartition Par défaut.",
+      "duplicateType": "{{type}} a plus d'une répartition.",
+      "ruleCount": "{{type}} doit compter {{expected}} règles, mais en a {{actual}}.",
+      "missingFutureRule": "{{type}} : choisissez une règle de répartition des échéances futures.",
+      "mixedDueTypes": "{{type}} : avec le traitement horizontal, gardez ensemble les règles en souffrance, dues et anticipées."
+    },
+    "rules": {
+      "PAST_DUE_PENALTY": "Pénalité en souffrance",
+      "PAST_DUE_FEE": "Frais en souffrance",
+      "PAST_DUE_PRINCIPAL": "Principal en souffrance",
+      "PAST_DUE_INTEREST": "Intérêts en souffrance",
+      "DUE_PENALTY": "Pénalité due",
+      "DUE_FEE": "Frais dus",
+      "DUE_PRINCIPAL": "Principal dû",
+      "DUE_INTEREST": "Intérêts dus",
+      "IN_ADVANCE_PENALTY": "Pénalité anticipée",
+      "IN_ADVANCE_FEE": "Frais anticipés",
+      "IN_ADVANCE_PRINCIPAL": "Principal anticipé",
+      "IN_ADVANCE_INTEREST": "Intérêts anticipés"
+    },
+    "transactionTypes": {
+      "DEFAULT": "Par défaut",
+      "REPAYMENT": "Remboursement",
+      "DOWN_PAYMENT": "Acompte",
+      "MERCHANT_ISSUED_REFUND": "Remboursement émis par le commerçant",
+      "PAYOUT_REFUND": "Remboursement du paiement",
+      "GOODWILL_CREDIT": "Geste commercial",
+      "CHARGE_REFUND": "Remboursement des frais",
+      "CHARGE_ADJUSTMENT": "Ajustement des frais",
+      "WAIVE_INTEREST": "Remise d'intérêts",
+      "CHARGE_PAYMENT": "Paiement des frais",
+      "REFUND_FOR_ACTIVE_LOAN": "Remboursement pour un prêt actif",
+      "INTEREST_PAYMENT_WAIVER": "Remise du paiement des intérêts",
+      "INTEREST_REFUND": "Remboursement des intérêts",
+      "CAPITALIZED_INCOME_ADJUSTMENT": "Ajustement des revenus capitalisés",
+      "FEE_REFUND": "Remboursement de commission",
+      "CHARGEBACK": "Rétrofacturation"
+    },
+    "futureRules": {
+      "NEXT_INSTALLMENT": "Prochaine échéance",
+      "LAST_INSTALLMENT": "Dernière échéance",
+      "NEXT_LAST_INSTALLMENT": "Prochaine/dernière échéance",
+      "REAMORTIZATION": "Réamortissement"
+    },
+    "creditRules": {
+      "PENALTY": "Pénalité",
+      "FEE": "Frais",
+      "PRINCIPAL": "Principal",
+      "INTEREST": "Intérêts"
+    },
+    "strategies": {
+      "RULE_BASED": "Basée sur des règles",
+      "PRINCIPAL_ONLY": "Principal uniquement"
+    }
   }
 }

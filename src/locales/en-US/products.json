@@ -660,5 +660,93 @@
         "description": "A revolving credit limit that can be drawn, repaid, and reused as needed, with interest charged only on the amount utilized."
       }
     }
+  },
+  "loanProductPaymentAllocation": {
+    "stepTitle": "Payment Allocation",
+    "intro": "For each transaction type, set the order in which a payment pays the parts of an installment.",
+    "reorderHint": "Drag a row by its handle, or use the arrows, to change the order.",
+    "principalOnlyHint": "With Principal only, the whole amount goes to principal, so there is no order to set.",
+    "strategyLocked": "Progressive schedules use the advanced payment allocation strategy.",
+    "futureInstallmentRule": "Future installment allocation rule",
+    "creditStrategy": "Credit allocation strategy",
+    "remove": "Remove {{type}}",
+    "moveUp": "Move {{rule}} up",
+    "moveDown": "Move {{rule}} down",
+    "moved": "{{rule}} moved to {{position}} of {{total}}",
+    "problemsTitle": "Fix the payment allocation before going on:",
+    "columns": {
+      "order": "Order",
+      "paymentRule": "Payment allocation rule",
+      "creditRule": "Credit allocation rule",
+      "dueType": "Due type",
+      "move": "Move"
+    },
+    "dueTypes": {
+      "pastDue": "Past due",
+      "due": "Due",
+      "inAdvance": "In advance"
+    },
+    "addType": {
+      "label": "Add a transaction type",
+      "placeholder": "Select a transaction type",
+      "payment": "Payment",
+      "credit": "Credit",
+      "add": "Add"
+    },
+    "problems": {
+      "missingDefault": "Add the Default payment allocation.",
+      "duplicateType": "{{type}} has more than one allocation.",
+      "ruleCount": "{{type}} must list {{expected}} rules, but has {{actual}}.",
+      "missingFutureRule": "{{type}}: choose a future installment allocation rule.",
+      "mixedDueTypes": "{{type}}: with Horizontal processing, keep the past due, due and in advance rules together."
+    },
+    "rules": {
+      "PAST_DUE_PENALTY": "Past due penalty",
+      "PAST_DUE_FEE": "Past due fee",
+      "PAST_DUE_PRINCIPAL": "Past due principal",
+      "PAST_DUE_INTEREST": "Past due interest",
+      "DUE_PENALTY": "Due penalty",
+      "DUE_FEE": "Due fee",
+      "DUE_PRINCIPAL": "Due principal",
+      "DUE_INTEREST": "Due interest",
+      "IN_ADVANCE_PENALTY": "In advance penalty",
+      "IN_ADVANCE_FEE": "In advance fee",
+      "IN_ADVANCE_PRINCIPAL": "In advance principal",
+      "IN_ADVANCE_INTEREST": "In advance interest"
+    },
+    "transactionTypes": {
+      "DEFAULT": "Default",
+      "REPAYMENT": "Repayment",
+      "DOWN_PAYMENT": "Down payment",
+      "MERCHANT_ISSUED_REFUND": "Merchant issued refund",
+      "PAYOUT_REFUND": "Payout refund",
+      "GOODWILL_CREDIT": "Goodwill credit",
+      "CHARGE_REFUND": "Charge refund",
+      "CHARGE_ADJUSTMENT": "Charge adjustment",
+      "WAIVE_INTEREST": "Waive interest",
+      "CHARGE_PAYMENT": "Charge payment",
+      "REFUND_FOR_ACTIVE_LOAN": "Refund for active loan",
+      "INTEREST_PAYMENT_WAIVER": "Interest payment waiver",
+      "INTEREST_REFUND": "Interest refund",
+      "CAPITALIZED_INCOME_ADJUSTMENT": "Capitalized income adjustment",
+      "FEE_REFUND": "Fee refund",
+      "CHARGEBACK": "Chargeback"
+    },
+    "futureRules": {
+      "NEXT_INSTALLMENT": "Next installment",
+      "LAST_INSTALLMENT": "Last installment",
+      "NEXT_LAST_INSTALLMENT": "Next/Last installment",
+      "REAMORTIZATION": "Reamortization"
+    },
+    "creditRules": {
+      "PENALTY": "Penalty",
+      "FEE": "Fee",
+      "PRINCIPAL": "Principal",
+      "INTEREST": "Interest"
+    },
+    "strategies": {
+      "RULE_BASED": "Rule based",
+      "PRINCIPAL_ONLY": "Principal only"
+    }
   }
 }

@@ -12,9 +12,22 @@ import { cn } from '@/lib/utils'
 import { Check, Pencil, Loader2, ArrowLeft, ArrowRight } from 'lucide-react'
 
 export interface MultiStepFormStep {
+  /**
+   * Stable identity of the step. Needed when steps come and go (the loan
+   * product Payment Allocation step): without it a step is known by its
+   * position, so an inserted step would take over the next one's "done" tick
+   * and remount every step after it.
+   */
+  id?: string
   title: string
   component: ReactNode
   validate?: () => string | null
+}
+
+/** Prefixed, so an id such as "2" never matches the step at position 2. */
+const stepKey = (steps: MultiStepFormStep[], index: number) => {
+  const { id } = steps[index]
+  return id ? `id:${id}` : `position:${index}`
 }
 
 interface MultiStepFormProps {
@@ -90,7 +103,7 @@ export function MultiStepForm({
 }: MultiStepFormProps) {
   const { t } = useTranslation('common')
   const [currentStep, setCurrentStep] = useState(0)
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set())
   const [stepError, setStepError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -111,7 +124,7 @@ export function MultiStepForm({
 
   const handleNext = () => {
     if (!validateCurrent()) return
-    setCompletedSteps(prev => new Set(prev).add(currentStep))
+    setCompletedSteps(prev => new Set(prev).add(stepKey(steps, currentStep)))
     setCurrentStep(s => s + 1)
   }
 
@@ -129,7 +142,7 @@ export function MultiStepForm({
       return
     }
 
-    if (completedSteps.has(index)) {
+    if (completedSteps.has(stepKey(steps, index))) {
       setStepError(null)
       setCurrentStep(index)
       return
@@ -138,15 +151,37 @@ export function MultiStepForm({
     if (index === currentStep + 1) {
       if (!validateCurrent()) return
 
-      setCompletedSteps(prev => new Set(prev).add(currentStep))
+      setCompletedSteps(prev => new Set(prev).add(stepKey(steps, currentStep)))
       setStepError(null)
       setCurrentStep(index)
     }
   }
 
+  /**
+   * Checks every step again before submitting: an earlier change can break a
+   * step already done, and done headers let the user jump past it. Opens the
+   * first step that fails and takes its tick away.
+   */
+  const validateAll = (): boolean => {
+    for (const [index, step] of steps.entries()) {
+      const error = step.validate?.()
+      if (!error) continue
+      setCompletedSteps(prev => {
+        const next = new Set(prev)
+        next.delete(stepKey(steps, index))
+        return next
+      })
+      setCurrentStep(index)
+      setStepError(error)
+      return false
+    }
+    setStepError(null)
+    return true
+  }
+
   const handleSubmit = async () => {
-    if (!validateCurrent()) return
-    setCompletedSteps(prev => new Set(prev).add(currentStep))
+    if (!validateAll()) return
+    setCompletedSteps(prev => new Set(prev).add(stepKey(steps, currentStep)))
     setSubmitting(true)
     try {
       await onSubmit()
@@ -165,10 +200,10 @@ export function MultiStepForm({
     <div className={cn('w-full', className)}>
       {steps.map((step, index) => {
         const isActive = index === currentStep
-        const isCompleted = completedSteps.has(index)
+        const isCompleted = completedSteps.has(stepKey(steps, index))
 
         return (
-          <div key={index} className="border-b last:border-b-0">
+          <div key={stepKey(steps, index)} className="border-b last:border-b-0">
             <button
               type="button"
               onClick={() => handleStepClick(index)}
