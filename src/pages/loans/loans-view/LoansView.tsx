@@ -9,8 +9,10 @@ import { useEffect, useState } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
+import { useEntityDatatables } from '@/components/datatables/useEntityDatatables'
 
 import type {
   GetLoansLoanIdResponse,
@@ -58,6 +60,8 @@ const granted = new Set<string>([
   'INTEREST_PAYMENT_WAIVER',
   'PAYOUT_REFUND',
   'MERCHANT_ISSUED_REFUND',
+  'ATTACH_LOAN_ORIGINATOR',
+  'DETACH_LOAN_ORIGINATOR',
 ])
 const hasPerm = (p: string) => granted.has(p)
 
@@ -114,6 +118,11 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
         'UPDATE_LOAN'
       )
       add('Reject', `loans-accounts/${id}/actions/Reject`, 'REJECT_LOAN')
+      add(
+        'Attach Loan Originator',
+        `loans-accounts/${id}/actions/AttachLoanOriginator`,
+        'ATTACH_LOAN_ORIGINATOR'
+      )
 
       const more = compact([
         allow(
@@ -403,6 +412,12 @@ const LoansView = () => {
   const productName = loan?.loanProductName ?? '—'
   const accountNo = loan?.accountNo ?? '—'
   const borrowerName = loan?.group?.name ?? loan?.clientName ?? '—'
+  const breadcrumbs = useAccountBreadcrumbs({
+    ownerLabel: loan?.group?.name ?? loan?.clientName,
+    accountLabel: loan?.accountNo,
+  })
+
+  const datatables = useEntityDatatables('m_loan')
 
   // build actions + tabs
   const actions = loan ? buildLoanMenu(loan, groupId, loanId) : []
@@ -416,19 +431,17 @@ const LoansView = () => {
     { label: 'Term Variations', href: `${base}/term-variations` },
     { label: 'Loan Documents', href: `${base}/loan-documents` },
     { label: 'Notes', href: `${base}/notes` },
+    { label: 'Originators', href: `${base}/originators` },
+    ...datatables.map(datatable => ({
+      label: datatable.label,
+      href: `${base}/datatables/${encodeURIComponent(datatable.name)}`,
+    })),
   ]
 
   return (
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* breadcrumbs */}
-      <AppBreadCrumbs
-        items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Groups', href: '/groups' },
-          { label: borrowerName, href: `/groups/${groupId}/general` },
-          { label: 'Loans', href: `/groups/${groupId}/loans-accounts` },
-        ]}
-      />
+      <AppBreadCrumbs items={breadcrumbs} />
 
       {/* loan header card */}
       <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex justify-between items-start relative">
@@ -471,7 +484,12 @@ const LoansView = () => {
       {/* tabs + outlet */}
       <AppTabs tabs={tabs} />
       <div className="bg-white dark:bg-zinc-800 rounded-b-lg border p-6 border-zinc-200 dark:border-zinc-700 shadow-sm">
-        <Outlet />
+        <Outlet
+          context={{
+            loan,
+            canDetachOriginator: hasPerm('DETACH_LOAN_ORIGINATOR'),
+          }}
+        />
       </div>
     </div>
   )

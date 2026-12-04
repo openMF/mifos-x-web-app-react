@@ -51,7 +51,7 @@ const Navigation = () => {
   useEffect(() => {
     ;(async () => {
       try {
-        const res = await fineract.get('/offices')
+        const res = await fineract.get('/v1/offices')
         setOffices(res.data ?? [])
       } catch (err) {
         console.error('Failed to fetch offices', err)
@@ -68,7 +68,7 @@ const Navigation = () => {
     }
     ;(async () => {
       try {
-        const res = await fineract.get('/staff', {
+        const res = await fineract.get('/v1/staff', {
           params: { officeId: Number(selectedOfficeId) },
         })
         const list = res.data?.pageItems ?? res.data ?? []
@@ -93,7 +93,7 @@ const Navigation = () => {
     }
     ;(async () => {
       try {
-        const res = await fineract.get('/runreports/GroupNamesByStaff', {
+        const res = await fineract.get('/v1/runreports/GroupNamesByStaff', {
           params: {
             R_staffId: Number(selectedOfficerId),
             genericResultSet: false,
@@ -118,6 +118,8 @@ const Navigation = () => {
   }, [selectedOfficerId])
 
   // Groups by center
+  // The /v1/groups endpoint does not accept `centerId`, so fetch the selected
+  // center with the `groupMembers` association and use only its groups.
   useEffect(() => {
     if (!selectedCenterId) {
       setGroups([])
@@ -126,10 +128,10 @@ const Navigation = () => {
     }
     ;(async () => {
       try {
-        const res = await fineract.get('/groups', {
-          params: { centerId: Number(selectedCenterId) },
+        const res = await fineract.get(`/v1/centers/${selectedCenterId}`, {
+          params: { associations: 'groupMembers' },
         })
-        const list = res.data?.pageItems ?? []
+        const list: Record<string, unknown>[] = res.data?.groupMembers ?? []
         setGroups(
           list.map((g: Record<string, unknown>) => ({
             id: g.id as number,
@@ -144,6 +146,8 @@ const Navigation = () => {
   }, [selectedCenterId])
 
   // Clients by group
+  // The /v1/clients endpoint does not accept `groupId`, so fetch the selected
+  // group with the `clientMembers` association and use only its clients.
   useEffect(() => {
     if (!selectedGroupId) {
       setClients([])
@@ -152,10 +156,10 @@ const Navigation = () => {
     }
     ;(async () => {
       try {
-        const res = await fineract.get('/clients', {
-          params: { groupId: Number(selectedGroupId) },
+        const res = await fineract.get(`/v1/groups/${selectedGroupId}`, {
+          params: { associations: 'clientMembers' },
         })
-        const list = res.data?.pageItems ?? []
+        const list: Record<string, unknown>[] = res.data?.clientMembers ?? []
         setClients(
           list.map((c: Record<string, unknown>) => ({
             id: c.id as number,
@@ -178,9 +182,9 @@ const Navigation = () => {
         ]}
       />
 
-      <div className="flex gap-10 py-4">
+      <div className="flex flex-wrap gap-10 py-4">
         {/* LEFT Select  */}
-        <div className="bg-white p-8 w-[36rem] dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm flex flex-col gap-6">
+        <div className="bg-white p-8 grow basis-[22rem] min-w-0 max-w-[36rem] dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm flex flex-col gap-6">
           {/* Office */}
           <div className="w-full space-y-2">
             <AppSelect
@@ -303,7 +307,7 @@ const Navigation = () => {
         </div>
 
         {/* RIGHT Details */}
-        <div className="bg-white h-full p-8 w-[36rem] dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm flex flex-col">
+        <div className="bg-white h-full p-8 grow basis-[22rem] min-w-0 max-w-[36rem] dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm flex flex-col">
           {selectedClientId ? (
             <ClientNavigation clientId={parseInt(selectedClientId)} />
           ) : selectedGroupId ? (

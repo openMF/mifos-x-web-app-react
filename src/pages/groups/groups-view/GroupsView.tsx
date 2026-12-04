@@ -6,8 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage, {
+  type RouteSuccessState,
+} from '@/components/custom/route-success-message/RouteSuccessMessage'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
+import { useEntityDatatables } from '@/components/datatables/useEntityDatatables'
 import { GroupsApi } from '@/fineract-api'
 import type { ExtendedGroupResponse } from '@/pages/groups/types'
 import { getConfiguration } from '@/lib/fineract-openapi'
@@ -15,8 +19,8 @@ import { formatDate } from '@/lib/date-utils'
 import { faCircle, faPeopleGroup } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Menu } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { Outlet, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 const groupsApi = new GroupsApi(getConfiguration())
@@ -53,9 +57,19 @@ const GroupsView = () => {
   const { id } = useParams()
   const { t, i18n } = useTranslation('groups')
   const { t: tc } = useTranslation('common')
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [group, setGroup] = useState<ExtendedGroupResponse>()
+  const [deleteError, setDeleteError] = useState('')
+  const deletingRef = useRef(false)
+  const routeGroupIdRef = useRef<number | undefined>(undefined)
+  const datatables = useEntityDatatables('m_group')
 
   useEffect(() => {
+    let ignore = false
+    routeGroupIdRef.current = Number(id)
+    setGroup(undefined)
+    setDeleteError('')
     ;(async () => {
       try {
         // bring all associations so we can gate menu items
@@ -67,14 +81,21 @@ const GroupsView = () => {
             params: { associations: 'all' },
           }
         )
+        if (ignore) return
         setGroup(res.data as ExtendedGroupResponse)
       } catch (err) {
+        if (ignore) return
         console.error('Failed to fetch group', err)
       }
     })()
+    return () => {
+      ignore = true
+      routeGroupIdRef.current = undefined
+    }
   }, [id])
 
   const isActive = group?.status?.value === 'Active' || Boolean(group?.active)
+  const isPending = group?.status?.value === 'Pending'
   const hasMembers =
     Array.isArray(group?.clientMembers) && group.clientMembers.length > 0
   const hasCalendar = Boolean(group?.collectionMeetingCalendar)
@@ -86,10 +107,10 @@ const GroupsView = () => {
       label: string
       path?: string
       onClick?: () => void
-      children?: { label: string; path: string; onClick?: () => void }[]
+      children?: { label: string; path?: string; onClick?: () => void }[]
     }[] = []
 
-    if (!isActive && hasPerm('UPDATE_GROUP')) {
+    if (isPending && hasPerm('UPDATE_GROUP')) {
       opts.push({
         label: t('view.menu.activate'),
         path: `groups/${group?.id}/actions/activate`,
@@ -151,7 +172,7 @@ const GroupsView = () => {
       }
     }
 
-    const more: { label: string; path: string; onClick?: () => void }[] = []
+    const more: { label: string; path?: string; onClick?: () => void }[] = []
     if (hasCalendar && hasPerm('SAVEORUPDATEATTENDANCE_MEETING')) {
       more.push({
         label: t('view.menu.attendance'),
@@ -185,10 +206,44 @@ const GroupsView = () => {
     if (hasPerm('DELETE_GROUP')) {
       more.push({
         label: t('view.menu.delete'),
-        path: '#',
-        onClick: () => {
-          if (confirm(t('view.confirmDelete'))) {
-            // wire your delete call here
+        onClick: async () => {
+          if (
+            deletingRef.current ||
+            group?.id !== Number(id) ||
+            !confirm(t('view.confirmDelete'))
+          )
+            return
+          const groupId = group.id
+          deletingRef.current = true
+          setDeleteError('')
+          try {
+            await groupsApi.delete11(groupId)
+            if (routeGroupIdRef.current !== groupId) return
+            const state: RouteSuccessState = {
+              successMessage: t('view.deleted'),
+            }
+            navigate('/groups', { state })
+          } catch (err) {
+            console.error('Failed to delete group', err)
+            if (routeGroupIdRef.current !== groupId) return
+            // Fineract explains the refusal, e.g. a group that is not Pending
+            const data = (
+              err as {
+                response?: {
+                  data?: {
+                    defaultUserMessage?: string
+                    errors?: Array<{ defaultUserMessage?: string }>
+                  }
+                }
+              }
+            )?.response?.data
+            setDeleteError(
+              data?.errors?.[0]?.defaultUserMessage ??
+                data?.defaultUserMessage ??
+                t('view.deleteFailed')
+            )
+          } finally {
+            deletingRef.current = false
           }
         },
       })
@@ -198,10 +253,31 @@ const GroupsView = () => {
     }
 
     return opts
-  }, [group, isActive, hasMembers, hasCalendar, hasStaff, inCenter, t])
+  }, [
+    group,
+    id,
+    isActive,
+    isPending,
+    hasMembers,
+    hasCalendar,
+    hasStaff,
+    inCenter,
+    navigate,
+    t,
+  ])
 
   // status value for tooltip + color
   const statusVal = group?.status?.value
+
+  // Derive the active tab from the URL segment after /groups/:id
+  const tabSegment = pathname.split(`/groups/${id}/`)[1]?.split('/')[0] ?? ''
+  const activeTabLabel = (
+    {
+      general: t('view.tabs.general'),
+      notes: t('view.tabs.notes'),
+      committee: t('view.tabs.committee'),
+    } as Record<string, string>
+  )[tabSegment]
 
   return (
     <div className="px-6 py-8 max-w-7xl mx-auto">
@@ -211,11 +287,19 @@ const GroupsView = () => {
           { label: t('title'), href: '/groups' },
           {
             label: `${group?.name ?? ''}`,
-            href: `/groups/${group?.id}/general`,
+            href: `/groups/${id}/general`,
           },
-          { label: t('view.tabs.general'), current: true },
+          ...(activeTabLabel ? [{ label: activeTabLabel }] : []),
         ]}
       />
+
+      <RouteSuccessMessage className="mt-6" />
+
+      {deleteError && (
+        <div className="mt-6 text-sm text-red-600" role="alert">
+          {deleteError}
+        </div>
+      )}
 
       <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex justify-between items-start relative">
         <div className="space-y-2">
@@ -278,11 +362,17 @@ const GroupsView = () => {
             label: t('view.tabs.committee'),
             href: `groups/${group?.id}/committee`,
           },
+          // Built from the route id: the registrations can arrive before the
+          // group does, and `group?.id` would put `undefined` in the link.
+          ...datatables.map(datatable => ({
+            label: datatable.label,
+            href: `groups/${id}/datatables/${encodeURIComponent(datatable.name)}`,
+          })),
         ]}
       />
 
       <div className="bg-white dark:bg-zinc-800 rounded-b-lg border p-6 border-zinc-200 dark:border-zinc-700 shadow-sm">
-        <Outlet />
+        <Outlet context={{ group }} />
       </div>
     </div>
   )

@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
-import { Outlet, useNavigate, useParams } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircle } from '@fortawesome/free-solid-svg-icons'
 
@@ -26,6 +26,7 @@ interface ExtendedCenterResponse extends GetCentersCenterIdResponse {
   staffId?: number
 }
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { Building2, Menu } from 'lucide-react'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
@@ -43,6 +44,7 @@ const CentersView = () => {
   const { id } = useParams()
   const { t, i18n } = useTranslation('centers')
   const { t: tc } = useTranslation('common')
+  const { pathname } = useLocation()
 
   // State to hold center details
   const [center, setCenter] = useState<ExtendedCenterResponse>()
@@ -88,19 +90,41 @@ const CentersView = () => {
   const statusClass = statusColorMap[statusVal ?? ''] ?? 'text-zinc-400'
 
   // Derived flags
-  const isActive = statusVal === 'Active'
-  const isClosed = statusVal === 'Closed'
+  const isActive =
+    Boolean(center.active) ||
+    statusVal === 'groupingStatusType.active' ||
+    center.status?.description === 'Active' ||
+    (center.status as { value?: string } | undefined)?.value === 'Active' ||
+    center.status?.id === 300
+  const isClosed =
+    statusVal === 'groupingStatusType.closed' ||
+    center.status?.description === 'Closed' ||
+    (center.status as { value?: string } | undefined)?.value === 'Closed' ||
+    center.status?.id === 600
+  const isPending =
+    statusVal === 'groupingStatusType.pending' ||
+    center.status?.description === 'Pending' ||
+    center.status?.id === 100
   const hasCal = !!center?.collectionMeetingCalendar // calendar check
   const hasStaff = !!center?.staffId // staff check
 
+  // Derive the active tab from the URL segment after /centers/:id
+  const tabSegment = pathname.split(`/centers/${id}/`)[1]?.split('/')[0] ?? ''
+  const activeTabLabel = (
+    {
+      general: t('view.tabs.general'),
+      notes: t('view.tabs.notes'),
+    } as Record<string, string>
+  )[tabSegment]
+
   // Dropdown menu options
   const menuOptions = [
-    // Activate if not active
-    ...(!isActive
+    // Activate if pending
+    ...(isPending
       ? [
           {
             label: t('view.menu.activate'),
-            onClick: () => alert(t('view.activateTodo')),
+            path: `centers/${center.id}/actions/activate`,
           },
         ]
       : []),
@@ -128,7 +152,12 @@ const CentersView = () => {
 
         // Assign/unassign staff
         ...(!hasStaff
-          ? [{ label: t('view.menu.assignStaff'), path: 'email' }]
+          ? [
+              {
+                label: t('view.menu.assignStaff'),
+                path: `centers/${center.id}/actions/assign-staff`,
+              },
+            ]
           : [{ label: t('view.menu.unassignStaff'), path: 'email' }]),
 
         // Delete only if active
@@ -145,15 +174,24 @@ const CentersView = () => {
             ]
           : []),
 
-        // Always allow closing
-        {
-          label: t('view.menu.close'),
-          path: `centers/${center.id}/actions/close`,
-        },
+        // Close only if active and not already closed
+        ...(isActive && !isClosed
+          ? [
+              {
+                label: t('view.menu.close'),
+                path: `centers/${center.id}/actions/close`,
+              },
+            ]
+          : []),
 
         // Attach meeting only if active and no calendar yet
         ...(isActive && !hasCal
-          ? [{ label: t('view.menu.attachMeeting'), path: 'meeting' }]
+          ? [
+              {
+                label: t('view.menu.attachMeeting'),
+                path: `centers/${center.id}/actions/attach-meeting`,
+              },
+            ]
           : []),
 
         // Disabled history option
@@ -173,10 +211,12 @@ const CentersView = () => {
         items={[
           { label: tc('nav.home'), href: '/home' },
           { label: t('title'), href: '/centers' },
-          { label: String(center.name), href: `/centers/${id}` },
-          { label: t('view.tabs.general'), current: true },
+          { label: String(center.name), href: `/centers/${id}/general` },
+          ...(activeTabLabel ? [{ label: activeTabLabel }] : []),
         ]}
       />
+
+      <RouteSuccessMessage className="mt-6" />
 
       {/* Header card with blue background */}
       <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex justify-between items-start relative">
