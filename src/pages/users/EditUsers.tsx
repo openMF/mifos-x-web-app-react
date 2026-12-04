@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
+import AppMultiSelect from '@/components/custom/select/AppMultiSelect'
 
 import {
   StaffApi,
@@ -37,6 +38,12 @@ type UserApiErrorResponse = {
     defaultUserMessage?: string
     developerMessage?: string
   }>
+}
+
+// A null staffId unlinks the staff; the generated type does not allow it
+// (see ISSUES.md)
+type UserUpdate = Omit<PutUsersUserIdRequest, 'staffId'> & {
+  staffId?: number | null
 }
 
 const parseId = (value: string) => {
@@ -61,7 +68,7 @@ const getUserErrorMessage = (error: unknown) => {
 const EditUsers = () => {
   const [users, setUsers] = useState<GetUsersTemplateResponse>()
   const [staff, setStaff] = useState<StaffData[] | null>(null)
-  const [_user, setUser] = useState<GetUsersResponse | null>(null) // Reserved for future use: _user
+  const [user, setUser] = useState<GetUsersResponse | null>(null)
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -71,8 +78,9 @@ const EditUsers = () => {
     sendPasswordToEmail: true,
     office: '',
     staff: '',
-    roles: '',
+    roles: [] as string[],
   })
+  const [submitting, setSubmitting] = useState(false)
 
   const { id } = useParams()
   const navigate = useNavigate()
@@ -98,6 +106,18 @@ const EditUsers = () => {
     option => option.officeId?.toString() === formData.office
   )
 
+  // The template lists only active roles. The user's other roles are disabled
+  // ones; they are listed too, so that they can be seen and removed
+  const availableRoles = users?.availableRoles || []
+  const roleOptions = [
+    ...availableRoles,
+    ...(user?.selectedRoles || [])
+      .filter(role => !availableRoles.some(option => option.id === role.id))
+      .map(role =>
+        users ? { ...role, name: `${role.name} (disabled)` } : role
+      ),
+  ]
+
   // fetch user details for editing
   useEffect(() => {
     if (!id) return
@@ -113,8 +133,10 @@ const EditUsers = () => {
           firstName: data.firstname || '',
           lastName: data.lastname || '',
           office: data.officeId?.toString() || '',
-          staff: data.staff?.toString() || '',
-          roles: data.selectedRoles?.[0]?.id?.toString() || '',
+          staff: data.staff?.id?.toString() || '',
+          roles: (data.selectedRoles || [])
+            .filter(role => role.id !== undefined)
+            .map(role => role.id!.toString()),
           passwordNeverExpiers: data.passwordNeverExpires || false,
         }))
       })
@@ -124,9 +146,7 @@ const EditUsers = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!id) return
-
-    const requiresStaff = staffOptions.length > 0
+    if (!id || submitting) return
 
     // basic validation
     if (
@@ -135,38 +155,47 @@ const EditUsers = () => {
       !formData.firstName.trim() ||
       !formData.lastName.trim() ||
       !formData.office ||
-      !formData.roles ||
-      (requiresStaff && !formData.staff)
+      formData.roles.length === 0
     ) {
       alert('Please fill all required fields.')
       return
     }
 
     const officeId = parseId(formData.office)
-    const roleId = parseId(formData.roles)
-    const staffId = formData.staff ? parseId(formData.staff) : undefined
+    const roleIds = formData.roles
+      .map(parseId)
+      .filter((roleId): roleId is number => roleId !== undefined)
+    // An empty Staff sends null, which unlinks the old staff (e.g. after an
+    // office change)
+    const staffId = formData.staff ? parseId(formData.staff) : null
 
-    if (!officeId || !roleId || (formData.staff && !staffId)) {
+    if (
+      !officeId ||
+      roleIds.length !== formData.roles.length ||
+      (formData.staff && !staffId)
+    ) {
       alert('Please select valid office, role, and staff values.')
       return
     }
 
-    const payload: PutUsersUserIdRequest = {
+    const payload: UserUpdate = {
       email: formData.email.trim(),
       firstname: formData.firstName.trim(),
       lastname: formData.lastName.trim(),
       officeId,
-      roles: [roleId],
+      roles: roleIds,
       staffId,
     }
 
+    setSubmitting(true)
     try {
-      await userApi.update26(Number(id), payload)
+      await userApi.update26(Number(id), payload as PutUsersUserIdRequest)
       alert('User updated successfully!')
       navigate('/appusers')
     } catch (err) {
       console.error('Failed to update user', err)
       alert(getUserErrorMessage(err))
+      setSubmitting(false)
     }
   }
 
@@ -256,9 +285,12 @@ const EditUsers = () => {
             <AppSelect
               selectLabel="Office *"
               selectValue={formData.office}
-              selectOnChange={value =>
-                setFormData(prev => ({ ...prev, office: value, staff: '' }))
-              }
+              // Radix Select can report '' for the prefilled office; a user
+              // always has an office, so that is ignored
+              selectOnChange={value => {
+                if (value)
+                  setFormData(prev => ({ ...prev, office: value, staff: '' }))
+              }}
               selectPlaceholder="Select office"
               selectOptions={(users?.allowedOffices || [])
                 .filter(option => option.id !== undefined)
@@ -269,11 +301,13 @@ const EditUsers = () => {
             />
 
             <AppSelect
-              selectLabel="Staff *"
+              selectLabel="Staff"
               selectValue={formData.staff}
-              selectOnChange={value =>
-                setFormData(prev => ({ ...prev, staff: value }))
-              }
+              // Staff is optional, but the select has no empty option, so ''
+              // can only be Radix reporting the prefilled staff
+              selectOnChange={value => {
+                if (value) setFormData(prev => ({ ...prev, staff: value }))
+              }}
               selectPlaceholder="Select staff"
               selectOptions={staffOptions.map(option => ({
                 id: option.id!,
@@ -283,14 +317,14 @@ const EditUsers = () => {
           </div>
 
           <div className="flex flex-wrap gap-6">
-            <AppSelect
+            <AppMultiSelect
               selectLabel="Roles *"
-              selectValue={formData.roles}
-              selectOnChange={value =>
-                setFormData(prev => ({ ...prev, roles: value }))
+              selectValues={formData.roles}
+              selectOnChange={values =>
+                setFormData(prev => ({ ...prev, roles: values }))
               }
-              selectPlaceholder="Select role"
-              selectOptions={(users?.availableRoles || [])
+              selectPlaceholder="Select roles"
+              selectOptions={roleOptions
                 .filter(option => option.id !== undefined)
                 .map(option => ({
                   id: option.id!,
@@ -309,9 +343,10 @@ const EditUsers = () => {
             </Button>
             <Button
               type="submit"
+              disabled={submitting}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {submitting ? 'Submitting...' : 'Submit'}
             </Button>
           </div>
         </form>
