@@ -359,6 +359,8 @@
     "noDataFound": "Nessun dato trovato",
     "noNotifications": "Non hai notifiche",
     "noResults": "Nessun risultato trovato.",
+    "notAuthorized": "Il tuo ruolo non include l'autorizzazione richiesta da questa pagina. Chiedila a un amministratore se ti serve.",
+    "notAuthorizedTitle": "Non hai l'autorizzazione per questa pagina",
     "overpaid": "Pagato in eccesso",
     "pageNotExist": "Oops... Sembra che questa pagina non esista.",
     "pending": "In attesa",
