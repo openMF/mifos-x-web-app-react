@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import type { RouteSuccessState } from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -53,7 +52,6 @@ const AttachMeeting = () => {
 
   const [groupName, setGroupName] = useState<string>('')
   const [startDate, setStartDate] = useState<string>(todayInputValue())
-  const [repeats, setRepeats] = useState(false)
   const [frequency, setFrequency] = useState<string>('1')
   const [interval, setInterval] = useState<string>('1')
   const [repeatsOnDay, setRepeatsOnDay] = useState<string>('1')
@@ -166,7 +164,7 @@ const AttachMeeting = () => {
       setError(t('attachMeeting.errors.dateRequired'))
       return
     }
-    if (repeats && isWeekly && !repeatsOnDay) {
+    if (isWeekly && !repeatsOnDay) {
       setError(t('attachMeeting.errors.dayRequired'))
       return
     }
@@ -180,7 +178,6 @@ const AttachMeeting = () => {
       const payload = buildGroupCalendarPayload({
         groupId: submitGroupId,
         startDate,
-        repeats,
         frequency,
         interval,
         repeatsOnDay,
@@ -252,112 +249,95 @@ const AttachMeeting = () => {
             />
           </div>
 
-          {/* Repeats? */}
-          <div className="flex items-center gap-3">
-            <Checkbox
-              id="repeats"
-              checked={repeats}
-              onCheckedChange={checked => {
-                setRepeats(Boolean(checked))
-                setError(null)
-              }}
-            />
-            <Label htmlFor="repeats" className="cursor-pointer">
-              {t('attachMeeting.labelRepeats')}
-            </Label>
-          </div>
+          {/* Recurrence Frequency, Interval, and optional Day */}
+          <div className="space-y-5">
+            <div>
+              <Label htmlFor="meeting-frequency">
+                {t('attachMeeting.labelFrequency')}
+              </Label>
+              <Select
+                value={frequency}
+                onValueChange={val => {
+                  setFrequency(val)
+                  setInterval('1')
+                  setError(null)
+                }}
+              >
+                <SelectTrigger id="meeting-frequency" className="mt-2">
+                  <SelectValue
+                    placeholder={t('attachMeeting.placeholderFrequency')}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {frequencyOptions.map(opt => (
+                    <SelectItem
+                      key={String(opt.id)}
+                      value={String(opt.id ?? '')}
+                    >
+                      {getFrequencyLabel(opt)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          {/* When "Repeats?" checked, show Frequency, Interval, and optional Day */}
-          {repeats && (
-            <div className="space-y-5">
+            <div>
+              <Label htmlFor="meeting-interval">
+                {t('attachMeeting.labelInterval')}
+              </Label>
+              <Select
+                value={interval}
+                onValueChange={val => {
+                  setInterval(val)
+                  setError(null)
+                }}
+              >
+                <SelectTrigger id="meeting-interval" className="mt-2">
+                  <SelectValue
+                    placeholder={t('attachMeeting.placeholderInterval')}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {getRepetitionIntervals(frequency).map(val => (
+                    <SelectItem key={val} value={val}>
+                      {val}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {isWeekly && (
               <div>
-                <Label htmlFor="meeting-frequency">
-                  {t('attachMeeting.labelFrequency')}
+                <Label htmlFor="meeting-repeats-on-day">
+                  {t('attachMeeting.labelRepeatsOnDay')}
                 </Label>
                 <Select
-                  value={frequency}
+                  value={repeatsOnDay}
                   onValueChange={val => {
-                    setFrequency(val)
-                    setInterval('1')
+                    setRepeatsOnDay(val)
                     setError(null)
                   }}
                 >
-                  <SelectTrigger id="meeting-frequency" className="mt-2">
+                  <SelectTrigger id="meeting-repeats-on-day" className="mt-2">
                     <SelectValue
-                      placeholder={t('attachMeeting.placeholderFrequency')}
+                      placeholder={t('attachMeeting.placeholderRepeatsOnDay')}
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    {frequencyOptions.map(opt => (
+                    {dayOptions.map(opt => (
                       <SelectItem
                         key={String(opt.id)}
                         value={String(opt.id ?? '')}
                       >
-                        {getFrequencyLabel(opt)}
+                        {getDayLabel(opt)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
-
-              <div>
-                <Label htmlFor="meeting-interval">
-                  {t('attachMeeting.labelInterval')}
-                </Label>
-                <Select
-                  value={interval}
-                  onValueChange={val => {
-                    setInterval(val)
-                    setError(null)
-                  }}
-                >
-                  <SelectTrigger id="meeting-interval" className="mt-2">
-                    <SelectValue
-                      placeholder={t('attachMeeting.placeholderInterval')}
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {getRepetitionIntervals(frequency).map(val => (
-                      <SelectItem key={val} value={val}>
-                        {val}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {isWeekly && (
-                <div>
-                  <Label htmlFor="meeting-repeats-on-day">
-                    {t('attachMeeting.labelRepeatsOnDay')}
-                  </Label>
-                  <Select
-                    value={repeatsOnDay}
-                    onValueChange={val => {
-                      setRepeatsOnDay(val)
-                      setError(null)
-                    }}
-                  >
-                    <SelectTrigger id="meeting-repeats-on-day" className="mt-2">
-                      <SelectValue
-                        placeholder={t('attachMeeting.placeholderRepeatsOnDay')}
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {dayOptions.map(opt => (
-                        <SelectItem
-                          key={String(opt.id)}
-                          value={String(opt.id ?? '')}
-                        >
-                          {getDayLabel(opt)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-            </div>
-          )}
+            )}
+          </div>
 
           {error && (
             <div

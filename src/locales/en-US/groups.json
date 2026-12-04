@@ -127,7 +127,6 @@
     "heading": "Attach Meeting",
     "breadcrumb": "Attach Meeting",
     "labelStartDate": "Meeting Start Date*",
-    "labelRepeats": "Repeats?",
     "labelFrequency": "Repetition Frequency",
     "labelInterval": "Repetition Interval",
     "placeholderFrequency": "Select frequency",

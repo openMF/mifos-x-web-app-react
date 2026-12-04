@@ -105,13 +105,10 @@ describe('AttachMeeting', () => {
     cleanup()
   })
 
-  it('associates recurrence labels with their select triggers', async () => {
+  it('renders recurrence controls without a Repeats? checkbox and associates labels with their select triggers', async () => {
     renderAttachMeeting()
 
-    const repeatsCheckbox = screen.getByRole('checkbox', {
-      name: groupsLocale.attachMeeting.labelRepeats,
-    })
-    fireEvent.click(repeatsCheckbox)
+    expect(screen.queryByRole('checkbox')).toBeNull()
 
     const frequencyTrigger = await screen.findByLabelText(
       groupsLocale.attachMeeting.labelFrequency
@@ -124,7 +121,7 @@ describe('AttachMeeting', () => {
     expect(intervalTrigger.getAttribute('id')).toBe('meeting-interval')
   })
 
-  it('navigates to group general page on successful submit when still active', async () => {
+  it('always submits repeating: true and navigates to group general page on success when still active', async () => {
     createCalendarMock.mockResolvedValue({ data: { resourceId: 1 } })
     renderAttachMeeting()
 
@@ -132,6 +129,15 @@ describe('AttachMeeting', () => {
     fireEvent.click(submitButton)
 
     await waitFor(() => {
+      expect(createCalendarMock).toHaveBeenCalledWith(
+        'groups',
+        42,
+        expect.objectContaining({
+          repeating: 'true',
+          frequency: '1',
+          interval: '1',
+        })
+      )
       expect(screen.getByTestId('group-general-page')).toBeTruthy()
     })
   })

@@ -35,32 +35,11 @@ describe('attach-meeting-utils', () => {
   })
 
   describe('buildGroupCalendarPayload', () => {
-    it('builds non-repeating group calendar payload without frequency fields', () => {
+    it('always sets repeating to true and includes frequency and interval for daily meetings without repeatsOnDay', () => {
       expect(
         buildGroupCalendarPayload({
           groupId: 42,
           startDate: '2026-11-30',
-          repeats: false,
-          frequency: '2',
-          interval: '1',
-          repeatsOnDay: '3',
-        })
-      ).toEqual({
-        title: 'groups_42_CollectionMeeting',
-        startDate: '2026-11-30',
-        typeId: '1',
-        repeating: 'false',
-        dateFormat: 'yyyy-MM-dd',
-        locale: 'en',
-      })
-    })
-
-    it('includes frequency and interval for daily repeating meetings without repeatsOnDay', () => {
-      expect(
-        buildGroupCalendarPayload({
-          groupId: 42,
-          startDate: '2026-11-30',
-          repeats: true,
           frequency: '1',
           interval: '2',
           repeatsOnDay: '1',
@@ -82,7 +61,6 @@ describe('attach-meeting-utils', () => {
         buildGroupCalendarPayload({
           groupId: 42,
           startDate: '2026-11-30',
-          repeats: true,
           frequency: '2',
           interval: '1',
           repeatsOnDay: '5',

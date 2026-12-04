@@ -60,29 +60,25 @@ export function getRepetitionIntervals(frequency: string | number): string[] {
 export function buildGroupCalendarPayload(params: {
   groupId: number
   startDate: string
-  repeats: boolean
   frequency: string
   interval: string
   repeatsOnDay: string
 }): CalendarRequest {
-  const { groupId, startDate, repeats, frequency, interval, repeatsOnDay } =
-    params
+  const { groupId, startDate, frequency, interval, repeatsOnDay } = params
 
   const payload: CalendarRequest = {
     title: `groups_${groupId}_CollectionMeeting`,
     startDate,
     typeId: '1',
-    repeating: (repeats ? 'true' : 'false') as unknown as string,
+    repeating: 'true',
     dateFormat: 'yyyy-MM-dd',
     locale: 'en',
+    frequency: String(frequency),
+    interval: String(interval),
   }
 
-  if (repeats) {
-    payload.frequency = String(frequency)
-    payload.interval = String(interval)
-    if (Number(frequency) === 2) {
-      payload.repeatsOnDay = String(repeatsOnDay)
-    }
+  if (Number(frequency) === 2) {
+    payload.repeatsOnDay = String(repeatsOnDay)
   }
 
   return payload
