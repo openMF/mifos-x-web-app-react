@@ -30,14 +30,13 @@ import RouteSuccessMessage from '@/components/custom/route-success-message/Route
 import { Building2, Menu } from 'lucide-react'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
+import type { DropdownOption } from '@/components/custom/navbar/dropdown-options'
+import { CENTER_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
 
 // API instance
 const centersApi = new CentersApi(getConfiguration())
-
-// Permission checker (stub — replace with real implementation later)
-const can = (_perm: string) => true
 
 const CentersView = () => {
   const navigate = useNavigate()
@@ -118,25 +117,32 @@ const CentersView = () => {
   )[tabSegment]
 
   // Dropdown menu options
-  const menuOptions = [
+  // Each option names the permission it needs; Dropdown hides the rest.
+  const menuOptions: DropdownOption[] = [
     // Activate if pending
     ...(isPending
       ? [
           {
             label: t('view.menu.activate'),
             path: `centers/${center.id}/actions/activate`,
+            permission: CENTER_ACTION_PERMISSIONS.activate,
           },
         ]
       : []),
 
-    // Edit allowed by permission
-    ...(can('UPDATE_CENTER')
-      ? [{ label: t('view.menu.edit'), path: `centers/${center.id}/edit` }]
-      : []),
+    {
+      label: t('view.menu.edit'),
+      path: `centers/${center.id}/edit`,
+      permission: 'UPDATE_CENTER',
+    },
 
     // Group-related actions
     { label: t('view.menu.addGroup'), path: 'groups', disabled: true },
-    { label: t('view.menu.manageGroups'), path: 'centers' },
+    {
+      label: t('view.menu.manageGroups'),
+      path: 'centers',
+      permission: 'ASSOCIATEGROUPS_CENTER',
+    },
     {
       label: t('view.menu.centersSavingApplication'),
       path: 'accounting',
@@ -148,7 +154,15 @@ const CentersView = () => {
       label: t('view.menu.more'),
       children: [
         // Attendance only if a calendar exists
-        ...(hasCal ? [{ label: t('view.menu.attendance'), path: 'pdf' }] : []),
+        ...(hasCal
+          ? [
+              {
+                label: t('view.menu.attendance'),
+                path: 'pdf',
+                permission: 'SAVEORUPDATEATTENDANCE_MEETING',
+              },
+            ]
+          : []),
 
         // Assign/unassign staff
         ...(!hasStaff
@@ -156,15 +170,23 @@ const CentersView = () => {
               {
                 label: t('view.menu.assignStaff'),
                 path: `centers/${center.id}/actions/assign-staff`,
+                permission: CENTER_ACTION_PERMISSIONS['assign-staff'],
               },
             ]
-          : [{ label: t('view.menu.unassignStaff'), path: 'email' }]),
+          : [
+              {
+                label: t('view.menu.unassignStaff'),
+                path: 'email',
+                permission: 'UNASSIGNSTAFF_GROUP',
+              },
+            ]),
 
         // Delete only if active
         ...(isActive
           ? [
               {
                 label: t('view.menu.delete'),
+                permission: 'DELETE_CENTER',
                 onClick: () => {
                   if (confirm(t('view.confirmDelete'))) {
                     handleDelete()
@@ -180,6 +202,7 @@ const CentersView = () => {
               {
                 label: t('view.menu.close'),
                 path: `centers/${center.id}/actions/close`,
+                permission: CENTER_ACTION_PERMISSIONS.close,
               },
             ]
           : []),
@@ -190,6 +213,7 @@ const CentersView = () => {
               {
                 label: t('view.menu.attachMeeting'),
                 path: `centers/${center.id}/actions/attach-meeting`,
+                permission: CENTER_ACTION_PERMISSIONS['attach-meeting'],
               },
             ]
           : []),
