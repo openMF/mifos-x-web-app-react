@@ -1,8 +1,9 @@
 {
   "title": "Centres",
   "addCenter": "Ajouter un Centre",
-  "searchPlaceholder": "Rechercher par Nom ou ID Externe...",
-  "showPending": "Afficher les Centres en Attente",
+  "searchPlaceholder": "Rechercher par Nom...",
+  "searchExternalId": "Rechercher par ID Externe...",
+  "showClosed": "Afficher les Centres Fermés",
   "failedToLoad": "Échec du chargement des centres. Veuillez réessayer.",
   "table": {
     "name": "Nom",
