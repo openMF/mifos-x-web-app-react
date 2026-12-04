@@ -177,7 +177,8 @@
     "loansApproved": "Prêts approuvés avec succès.",
     "loansDisbursed": "Prêts sélectionnés décaissés avec succès.",
     "rescheduleApproved": "Demandes de rééchelonnement de prêt sélectionnées approuvées avec succès.",
-    "rescheduleRejected": "Demandes de rééchelonnement de prêt sélectionnées rejetées avec succès."
+    "rescheduleRejected": "Demandes de rééchelonnement de prêt sélectionnées rejetées avec succès.",
+    "officerAssigned": "Chargé de prêt affecté avec succès."
   },
   "termVariations": "Variations des conditions",
   "title": "Prêts",
@@ -207,5 +208,15 @@
     "noMatchingLoans": "Aucun prêt ne correspond à votre filtre.",
     "unnamedOffice": "Agence sans nom",
     "unassigned": "Non assigné"
+  },
+  "assignOfficer": {
+    "toLoanOfficer": "Vers le chargé de prêt*",
+    "selectOfficer": "Sélectionner un chargé de prêt",
+    "assignmentDate": "Date d'affectation*",
+    "noOfficers": "Aucun chargé de prêt disponible.",
+    "errors": {
+      "failedLoad": "Impossible de charger les chargés de prêt. Veuillez réessayer.",
+      "failedAssign": "Impossible d'affecter le chargé de prêt. Veuillez réessayer."
+    }
   }
 }
