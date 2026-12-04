@@ -660,5 +660,93 @@
         "description": "Un fido rotativo che può essere utilizzato, rimborsato e riutilizzato secondo necessità, con interessi addebitati solo sull'importo utilizzato."
       }
     }
+  },
+  "loanProductPaymentAllocation": {
+    "stepTitle": "Ripartizione dei pagamenti",
+    "intro": "Per ogni tipo di transazione, imposta l'ordine in cui un pagamento copre le parti di una rata.",
+    "reorderHint": "Trascina una riga dalla maniglia, o usa le frecce, per cambiare l'ordine.",
+    "principalOnlyHint": "Con Solo capitale, l'intero importo va al capitale, quindi non c'è un ordine da impostare.",
+    "strategyLocked": "I piani progressivi usano la strategia di ripartizione avanzata dei pagamenti.",
+    "futureInstallmentRule": "Regola di ripartizione delle rate future",
+    "creditStrategy": "Strategia di ripartizione del credito",
+    "remove": "Rimuovi {{type}}",
+    "moveUp": "Sposta su {{rule}}",
+    "moveDown": "Sposta giù {{rule}}",
+    "moved": "{{rule}} spostato in posizione {{position}} di {{total}}",
+    "problemsTitle": "Correggi la ripartizione dei pagamenti prima di continuare:",
+    "columns": {
+      "order": "Ordine",
+      "paymentRule": "Regola di ripartizione dei pagamenti",
+      "creditRule": "Regola di ripartizione del credito",
+      "dueType": "Scadenza",
+      "move": "Sposta"
+    },
+    "dueTypes": {
+      "pastDue": "Scaduto",
+      "due": "Dovuto",
+      "inAdvance": "Anticipato"
+    },
+    "addType": {
+      "label": "Aggiungi un tipo di transazione",
+      "placeholder": "Seleziona un tipo di transazione",
+      "payment": "Pagamento",
+      "credit": "Credito",
+      "add": "Aggiungi"
+    },
+    "problems": {
+      "missingDefault": "Aggiungi la ripartizione Predefinito.",
+      "duplicateType": "{{type}} ha più di una ripartizione.",
+      "ruleCount": "{{type}} deve elencare {{expected}} regole, ma ne ha {{actual}}.",
+      "missingFutureRule": "{{type}}: scegli una regola di ripartizione delle rate future.",
+      "mixedDueTypes": "{{type}}: con l'elaborazione orizzontale, tieni insieme le regole scadute, dovute e anticipate."
+    },
+    "rules": {
+      "PAST_DUE_PENALTY": "Penale scaduta",
+      "PAST_DUE_FEE": "Commissione scaduta",
+      "PAST_DUE_PRINCIPAL": "Capitale scaduto",
+      "PAST_DUE_INTEREST": "Interessi scaduti",
+      "DUE_PENALTY": "Penale dovuta",
+      "DUE_FEE": "Commissione dovuta",
+      "DUE_PRINCIPAL": "Capitale dovuto",
+      "DUE_INTEREST": "Interessi dovuti",
+      "IN_ADVANCE_PENALTY": "Penale anticipata",
+      "IN_ADVANCE_FEE": "Commissione anticipata",
+      "IN_ADVANCE_PRINCIPAL": "Capitale anticipato",
+      "IN_ADVANCE_INTEREST": "Interessi anticipati"
+    },
+    "transactionTypes": {
+      "DEFAULT": "Predefinito",
+      "REPAYMENT": "Rimborso",
+      "DOWN_PAYMENT": "Acconto",
+      "MERCHANT_ISSUED_REFUND": "Rimborso emesso dall'esercente",
+      "PAYOUT_REFUND": "Rimborso del pagamento",
+      "GOODWILL_CREDIT": "Credito di cortesia",
+      "CHARGE_REFUND": "Rimborso addebito",
+      "CHARGE_ADJUSTMENT": "Rettifica addebito",
+      "WAIVE_INTEREST": "Rinuncia agli interessi",
+      "CHARGE_PAYMENT": "Pagamento addebito",
+      "REFUND_FOR_ACTIVE_LOAN": "Rimborso per prestito attivo",
+      "INTEREST_PAYMENT_WAIVER": "Rinuncia al pagamento degli interessi",
+      "INTEREST_REFUND": "Rimborso degli interessi",
+      "CAPITALIZED_INCOME_ADJUSTMENT": "Rettifica dei proventi capitalizzati",
+      "FEE_REFUND": "Rimborso commissione",
+      "CHARGEBACK": "Riaddebito"
+    },
+    "futureRules": {
+      "NEXT_INSTALLMENT": "Prossima rata",
+      "LAST_INSTALLMENT": "Ultima rata",
+      "NEXT_LAST_INSTALLMENT": "Prossima/ultima rata",
+      "REAMORTIZATION": "Riammortamento"
+    },
+    "creditRules": {
+      "PENALTY": "Penale",
+      "FEE": "Commissione",
+      "PRINCIPAL": "Capitale",
+      "INTEREST": "Interessi"
+    },
+    "strategies": {
+      "RULE_BASED": "Basata su regole",
+      "PRINCIPAL_ONLY": "Solo capitale"
+    }
   }
 }
