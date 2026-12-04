@@ -93,10 +93,10 @@ const MfNavbar = () => {
   }
 
   const institutionOptions = [
-    { label: t('clients:title'), path: 'clients' },
-    { label: t('loans:title'), path: 'loans' },
-    { label: t('clients:groups'), path: 'groups' },
-    { label: t('clients:centers'), path: 'centers' },
+    { label: t('clients:title'), path: 'clients', permission: 'READ_CLIENT' },
+    { label: t('loans:title'), path: 'loans', permission: 'READ_LOAN' },
+    { label: t('clients:groups'), path: 'groups', permission: 'READ_GROUP' },
+    { label: t('clients:centers'), path: 'centers', permission: 'READ_CENTER' },
     { label: t('accounting:title'), path: 'accounting' },
   ]
   const reportOptions = [
@@ -108,11 +108,15 @@ const MfNavbar = () => {
     { label: t('accounting:title'), path: 'reports/accounting' },
   ]
   const adminOptions = [
-    { label: t('common:nav.users'), path: 'appusers' },
+    { label: t('common:nav.users'), path: 'appusers', permission: 'READ_USER' },
     { label: t('organization:title'), path: 'organization' },
     { label: t('common:nav.system'), path: 'system' },
     { label: t('products:title'), path: 'products' },
-    { label: t('common:nav.templates'), path: 'templates' },
+    {
+      label: t('common:nav.templates'),
+      path: 'templates',
+      permission: 'READ_TEMPLATE',
+    },
   ]
 
   const activePath = findActivePath(

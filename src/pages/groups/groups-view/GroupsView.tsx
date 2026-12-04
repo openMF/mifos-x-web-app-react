@@ -22,25 +22,10 @@ import { Menu } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { usePermissions } from '@/hooks/use-permissions'
+import { GROUP_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 
 const groupsApi = new GroupsApi(getConfiguration())
-
-// TODO: wire this to your real auth/perm source
-const granted = new Set<string>([
-  'UPDATE_GROUP',
-  'ASSOCIATECLIENTS_GROUP',
-  'TRANSFERCLIENTS_GROUP',
-  'CREATE_LOAN',
-  'CREATE_SAVINGSACCOUNT',
-  'CREATE_GSIMACCOUNT',
-  'SAVEORUPDATEATTENDANCE_MEETING',
-  'ASSIGNSTAFF_GROUP',
-  'UNASSIGNSTAFF_GROUP',
-  'CREATE_MEETING',
-  'CLOSE_GROUP',
-  'DELETE_GROUP',
-])
-const hasPerm = (p: string) => granted.has(p)
 
 // status color helper
 const statusColor = (v?: string) =>
@@ -55,6 +40,7 @@ const statusColor = (v?: string) =>
 
 const GroupsView = () => {
   const { id } = useParams()
+  const { can: hasPerm } = usePermissions()
   const { t, i18n } = useTranslation('groups')
   const { t: tc } = useTranslation('common')
   const { pathname } = useLocation()
@@ -110,7 +96,7 @@ const GroupsView = () => {
       children?: { label: string; path?: string; onClick?: () => void }[]
     }[] = []
 
-    if (isPending && hasPerm('UPDATE_GROUP')) {
+    if (isPending && hasPerm(GROUP_ACTION_PERMISSIONS.activate)) {
       opts.push({
         label: t('view.menu.activate'),
         path: `groups/${group?.id}/actions/activate`,
@@ -122,13 +108,13 @@ const GroupsView = () => {
         path: `groups/${group?.id}/edit`,
       })
     }
-    if (hasPerm('ASSOCIATECLIENTS_GROUP')) {
+    if (hasPerm(GROUP_ACTION_PERMISSIONS['transfer-clients'])) {
       opts.push({
         label: t('view.menu.transferClients'),
         path: `groups/${group?.id}/actions/transfer-clients`,
       })
     }
-    if (hasPerm('TRANSFERCLIENTS_GROUP')) {
+    if (hasPerm(GROUP_ACTION_PERMISSIONS['manage-members'])) {
       opts.push({
         label: t('view.menu.manageMembers'),
         path: `groups/${group?.id}/actions/manage-members`,
@@ -173,31 +159,36 @@ const GroupsView = () => {
     }
 
     const more: { label: string; path?: string; onClick?: () => void }[] = []
-    if (hasCalendar && hasPerm('SAVEORUPDATEATTENDANCE_MEETING')) {
+    if (hasCalendar && hasPerm(GROUP_ACTION_PERMISSIONS.attendance)) {
       more.push({
         label: t('view.menu.attendance'),
         path: `groups/${group?.id}/actions/attendance`,
       })
     }
-    if (!hasStaff && hasPerm('ASSIGNSTAFF_GROUP')) {
+    if (!hasStaff && hasPerm(GROUP_ACTION_PERMISSIONS['assign-staff'])) {
       more.push({
         label: t('view.menu.assignStaff'),
         path: `groups/${group?.id}/actions/assign-staff`,
       })
     }
-    if (hasStaff && hasPerm('UNASSIGNSTAFF_GROUP')) {
+    if (hasStaff && hasPerm(GROUP_ACTION_PERMISSIONS['unassign-staff'])) {
       more.push({
         label: t('view.menu.unassignStaff'),
         path: `groups/${group?.id}/actions/unassign-staff`,
       })
     }
-    if (!inCenter && !hasCalendar && isActive && hasPerm('CREATE_MEETING')) {
+    if (
+      !inCenter &&
+      !hasCalendar &&
+      isActive &&
+      hasPerm(GROUP_ACTION_PERMISSIONS['attach-meeting'])
+    ) {
       more.push({
         label: t('view.menu.attachMeeting'),
         path: `groups/${group?.id}/actions/attach-meeting`,
       })
     }
-    if (hasPerm('CLOSE_GROUP')) {
+    if (hasPerm(GROUP_ACTION_PERMISSIONS.close)) {
       more.push({
         label: t('view.menu.close'),
         path: `groups/${group?.id}/actions/close`,
@@ -264,6 +255,7 @@ const GroupsView = () => {
     inCenter,
     navigate,
     t,
+    hasPerm,
   ])
 
   // status value for tooltip + color
