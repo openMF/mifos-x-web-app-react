@@ -7,6 +7,7 @@
  */
 import type {
   GetGroupsGroupIdResponse,
+  PostGroupsRequest,
   PostGroupsGroupIdRequest,
 } from '@/fineract-api'
 
@@ -67,3 +68,23 @@ export interface ClientMember {
   accountNo?: string
   status?: { code?: string; value?: string }
 }
+
+/**
+ * Fields missing from both PostGroupsRequest and PutGroupsGroupIdRequest in
+ * the generated OpenAPI types. Extracted here so both extended interfaces stay
+ * in sync if more fields are discovered later.
+ */
+interface GroupRequestExtras {
+  staffId?: number
+  externalId?: string
+  submittedOnDate?: string
+  activationDate?: string
+  dateFormat?: string
+  locale?: string
+}
+
+export interface ExtendedPostGroupsRequest
+  extends PostGroupsRequest, GroupRequestExtras {}
+
+export interface ExtendedPutGroupsRequest
+  extends PutGroupsGroupIdRequest, GroupRequestExtras {}
