@@ -46,6 +46,19 @@ for (const theme of ['light', 'dark'] as const) {
       page.locator('#approved').getByRole('heading', { name: 'Loan updated' })
     ).toBeVisible()
 
+    // The launcher's status pill, in each thing it can say. Each is read
+    // from the pill's own button: a section's heading says the same words
+    // whether or not the pill rendered.
+    const pill = (id: string) =>
+      page.locator(`#${id}`).locator('button[data-content]')
+    await expect(pill('pill-working')).toContainText('Working on your question')
+    await expect(pill('pill-ready')).toContainText('Reply ready')
+    await expect(pill('pill-ready')).toContainText('Loan account 000004521')
+    await expect(pill('pill-approval')).toContainText('Confirmation needed')
+    await expect(pill('pill-approval')).toContainText(/\d:\d\d left/)
+    await expect(pill('pill-expired')).toContainText('Confirmation expired')
+    await expect(pill('pill-expired')).toContainText('Ask again to start over.')
+
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()

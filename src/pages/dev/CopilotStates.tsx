@@ -13,10 +13,11 @@ import MifosLogo from '@/assets/images/MifosX_logo.png'
 import { AiBadge } from '@/components/copilot/AiBadge'
 import { Composer } from '@/components/copilot/Composer'
 import { MessageList } from '@/components/copilot/MessageList'
+import StatusPill from '@/components/copilot/launcher/StatusPill'
 import { WelcomeScreen } from '@/components/copilot/WelcomeScreen'
 import { useTheme } from '@/hooks/use-theme'
 import { isTurnActive, type CopilotThread } from '@/lib/copilot'
-import { COPILOT_STATES } from './copilot-states'
+import { COPILOT_STATES, LAUNCHER_PILLS } from './copilot-states'
 
 /**
  * Every Copilot state on one page, for development and review only: the
@@ -82,6 +83,46 @@ export default function CopilotStates() {
             <StateFrame thread={state.thread} />
           </section>
         ))}
+        <section
+          aria-labelledby="launcher-title"
+          className="col-span-full flex flex-col gap-4"
+        >
+          <div>
+            <h2 id="launcher-title" className="text-base font-semibold">
+              Launcher status pill
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Beside the closed Copilot button, bottom right. Here each one
+              stays out; in the app a ready reply folds away after 8 seconds.
+            </p>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26.25rem),1fr))] gap-6">
+            {LAUNCHER_PILLS.map(pill => (
+              <section
+                key={pill.id}
+                id={pill.id}
+                aria-labelledby={`${pill.id}-title`}
+                className="flex flex-col gap-2"
+              >
+                <div>
+                  <h3 id={`${pill.id}-title`} className="text-sm font-semibold">
+                    {pill.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">{pill.note}</p>
+                </div>
+                <div className="flex min-h-32 items-center rounded-2xl border border-zinc-200 bg-zinc-100 p-5 dark:border-white/10 dark:bg-zinc-950">
+                  <StatusPill
+                    status={pill.status}
+                    thread={pill.thread}
+                    hidden={false}
+                    onOpen={() => undefined}
+                    inline
+                  />
+                </div>
+              </section>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   )

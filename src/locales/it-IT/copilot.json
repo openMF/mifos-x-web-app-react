@@ -6,7 +6,19 @@
     "replying": "Mifos X Copilot sta rispondendo. Apri Copilot.",
     "minimise": "Riduci Mifos X Copilot",
     "unread": "Mifos X Copilot ha una nuova risposta. Apri Copilot.",
-    "approval": "Mifos X Copilot attende la tua conferma. Apri Copilot."
+    "approval": "Mifos X Copilot attende la tua conferma. Apri Copilot.",
+    "error": "Mifos X Copilot non è riuscito a completare la richiesta. Apri Copilot.",
+    "pill": {
+      "working": "Sto elaborando la tua domanda…",
+      "replying": "Sto rispondendo…",
+      "ready": "Risposta pronta",
+      "approval": "Serve la tua conferma",
+      "timeLeft": "Ancora {{time}}",
+      "expired": "Conferma scaduta",
+      "expiredHint": "Chiedi di nuovo per ricominciare.",
+      "hide": "Nascondi",
+      "expiredShort": "Scaduta. Richiedi."
+    }
   },
   "close": "Chiudi",
   "newChat": "Nuova chat",

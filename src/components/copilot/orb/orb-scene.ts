@@ -29,6 +29,20 @@ const PALETTES = {
   dark: { deep: '#0b5a91', brand: '#2a90d6', glow: '#c2e7fc' },
 } as const
 
+/** Amber, for a confirmation that is waiting for the officer. */
+const ATTENTION_PALETTES = {
+  light: { deep: '#8a4b06', brand: '#d97706', glow: '#fcd34d' },
+  dark: { deep: '#92400e', brand: '#f59e0b', glow: '#fde68a' },
+} as const
+
+function paletteFor(state: OrbState, dark: boolean) {
+  const set = state === 'attention' ? ATTENTION_PALETTES : PALETTES
+  return set[dark ? 'dark' : 'light']
+}
+
+/** How quickly the colours follow a change of state, per second. */
+const COLOUR_RATE = 4
+
 /**
  * 3D simplex noise, from webgl-noise by Ian McEwan and Stefan Gustavson.
  * Copyright (C) 2011 Ashima Arts. All rights reserved. Distributed under the
@@ -223,7 +237,7 @@ export function createOrbScene(
   const camera = new PerspectiveCamera(32, 1, 0.1, 10)
   camera.position.z = 4.8
 
-  const palette = PALETTES[dark ? 'dark' : 'light']
+  const palette = paletteFor(state, dark)
   const uniforms = {
     uFlow: { value: 0 },
     uAmplitude: { value: ORB_MOTION[state].amplitude },
@@ -243,6 +257,24 @@ export function createOrbScene(
   scene.add(mesh)
 
   let current: OrbState = state
+  let isDark = dark
+  // The colours each state wants; the uniforms glide towards them.
+  const target = {
+    deep: new Color(palette.deep),
+    brand: new Color(palette.brand),
+    glow: new Color(palette.glow),
+  }
+  const aimColours = () => {
+    const next = paletteFor(current, isDark)
+    target.deep.set(next.deep)
+    target.brand.set(next.brand)
+    target.glow.set(next.glow)
+  }
+  const blendColours = (share: number) => {
+    uniforms.uDeep.value.lerp(target.deep, share)
+    uniforms.uBrand.value.lerp(target.brand, share)
+    uniforms.uGlow.value.lerp(target.glow, share)
+  }
   let motion: OrbMotion = { ...ORB_MOTION[state] }
   let idleSince = performance.now()
   let clock = 0
@@ -265,6 +297,8 @@ export function createOrbScene(
     motion = step.motion
     uniforms.uFlow.value += step.delta * motion.speed
     mesh.rotation.y += step.delta * motion.speed * 0.6
+    // A settled orb has its colours too, wherever the glide had got to.
+    blendColours(step.stopped ? 1 : 1 - Math.exp(-COLOUR_RATE * step.delta))
     draw()
 
     if (step.stopped) {
@@ -277,9 +311,11 @@ export function createOrbScene(
   const start = () => {
     if (running || disposed || document.hidden) return
     if (!animate) {
-      // Reduced motion: each state has its own shape, shown without moving.
+      // Reduced motion: each state has its own shape and colour, shown
+      // without moving.
       motion = { ...ORB_MOTION[current] }
       uniforms.uFlow.value = 2
+      blendColours(1)
       draw()
       return
     }
@@ -309,14 +345,15 @@ export function createOrbScene(
     setState(next) {
       if (next === current) return
       current = next
+      aimColours()
       idleSince = performance.now()
       start()
     },
     setDark(nextDark) {
-      const next = PALETTES[nextDark ? 'dark' : 'light']
-      uniforms.uDeep.value.set(next.deep)
-      uniforms.uBrand.value.set(next.brand)
-      uniforms.uGlow.value.set(next.glow)
+      // A theme change is instant, as it is for the rest of the page.
+      isDark = nextDark
+      aimColours()
+      blendColours(1)
       if (!running) draw()
     },
     wake() {
