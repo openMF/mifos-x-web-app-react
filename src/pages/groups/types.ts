@@ -8,8 +8,19 @@
 import type {
   GetGroupsGroupIdResponse,
   PostGroupsRequest,
-  PutGroupsGroupIdRequest,
+  PostGroupsGroupIdRequest,
 } from '@/fineract-api'
+
+/**
+ * Request payload for activating a group via POST /groups/{groupId}?command=activate.
+ * The OpenAPI spec only defines `clients` and `destinationGroupId` on `PostGroupsGroupIdRequest`,
+ * omitting command-specific parameters such as `activationDate`.
+ */
+export interface ActivateGroupRequest extends PostGroupsGroupIdRequest {
+  activationDate: string
+  dateFormat: string
+  locale: string
+}
 
 /**
  * The generated `GetGroupsGroupIdResponse` is incomplete — the real API
@@ -54,6 +65,8 @@ export interface ClientMember {
   id?: number
   displayName?: string
   officeName?: string
+  accountNo?: string
+  status?: { code?: string; value?: string }
 }
 
 /**

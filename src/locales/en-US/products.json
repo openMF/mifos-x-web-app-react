@@ -1,18 +1,664 @@
 {
   "addCharge": "Add Charge",
   "charges": "Charges",
+  "createFixedDepositProduct": {
+    "title": "Create Fixed Deposit Product",
+    "stepPrefix": "Fixed Deposit Product",
+    "select": "Select",
+    "none": "None",
+    "actions": "Actions",
+    "addSlab": "Add Slab",
+    "noSlabs": "No interest rate slabs have been added yet.",
+    "noCharges": "No charges have been added.",
+    "noChargeOptions": "No charges are available for this currency",
+    "noTaxGroups": "No tax groups have been set up",
+    "noAccounts": "No accounts of this type are available",
+    "success": "Fixed deposit product created successfully.",
+    "steps": {
+      "details": "Details",
+      "currency": "Currency",
+      "terms": "Terms",
+      "settings": "Settings",
+      "interestRateChart": "Interest Rate Chart",
+      "charges": "Charges",
+      "accounting": "Accounting"
+    },
+    "headings": {
+      "depositAmount": "Deposit Amount",
+      "interest": "Interest",
+      "lockinPeriod": "Lock-in Period",
+      "depositTerm": "Deposit Term",
+      "preClosure": "Pre-mature Closure",
+      "slabs": "Interest Rate Slabs",
+      "assets": "Assets",
+      "liabilities": "Liabilities",
+      "expenses": "Expenses",
+      "income": "Income"
+    },
+    "fields": {
+      "productName": "Product Name",
+      "shortName": "Short Name",
+      "description": "Description",
+      "currency": "Currency",
+      "decimalPlaces": "Decimal Places",
+      "inMultiplesOf": "Currency in Multiples Of",
+      "minDepositAmount": "Minimum Deposit Amount",
+      "depositAmount": "Default Deposit Amount",
+      "maxDepositAmount": "Maximum Deposit Amount",
+      "interestCompoundingPeriod": "Interest Compounding Period",
+      "interestPostingPeriod": "Interest Posting Period",
+      "interestCalculatedUsing": "Interest Calculated Using",
+      "daysInYear": "Days in Year",
+      "frequency": "Frequency",
+      "type": "Type",
+      "minDepositTerm": "Minimum Deposit Term",
+      "minDepositTermType": "Minimum Deposit Term Type",
+      "inMultiplesOfDepositTerm": "And Thereafter, in Multiples Of",
+      "maxDepositTerm": "Maximum Deposit Term",
+      "lockinPeriodFrequency": "Lock-in Period Frequency",
+      "lockinPeriodType": "Lock-in Period Type",
+      "inMultiplesOfDepositTermType": "In Multiples of Deposit Term Type",
+      "maxDepositTermType": "Maximum Deposit Term Type",
+      "preClosurePenalApplicable": "Apply penal interest on pre-mature closure",
+      "penalInterest": "Penal Interest (%)",
+      "penalInterestOn": "Penal Interest On",
+      "withHoldTax": "Is withhold tax applicable",
+      "taxGroup": "Tax Group",
+      "chartName": "Chart Name",
+      "chartDescription": "Chart Description",
+      "fromDate": "From Date",
+      "endDate": "End Date",
+      "primaryGroupingByAmount": "Group slabs by amount first",
+      "periodType": "Period Type",
+      "periodFrom": "Period From",
+      "periodTo": "Period To",
+      "amountRangeFrom": "Amount Range From",
+      "amountRangeTo": "Amount Range To",
+      "annualInterestRate": "Annual Interest Rate (%)",
+      "slabDescription": "Slab Description",
+      "period": "Period",
+      "amountRange": "Amount Range",
+      "charge": "Charge",
+      "name": "Name",
+      "amount": "Amount",
+      "collectedOn": "Collected On"
+    },
+    "accountingRules": {
+      "none": "None",
+      "cash": "Cash",
+      "accrualPeriodic": "Accrual (Periodic)"
+    },
+    "accounts": {
+      "savingsReferenceAccountId": "Savings Reference",
+      "feesReceivableAccountId": "Fees Receivable",
+      "penaltiesReceivableAccountId": "Penalties Receivable",
+      "savingsControlAccountId": "Savings Control",
+      "transfersInSuspenseAccountId": "Transfers in Suspense",
+      "interestPayableAccountId": "Interest Payable",
+      "interestOnSavingsAccountId": "Interest on Savings",
+      "incomeFromFeeAccountId": "Income from Fees",
+      "incomeFromPenaltyAccountId": "Income from Penalties"
+    },
+    "validation": {
+      "required": "{{field}} is required.",
+      "atLeastOne": "{{field}} must be at least 1.",
+      "minAboveDefault": "The minimum deposit amount cannot be more than the default deposit amount.",
+      "defaultAboveMax": "The default deposit amount cannot be more than the maximum deposit amount.",
+      "minTermAboveMax": "The minimum deposit term cannot be more than the maximum deposit term.",
+      "endBeforeFrom": "The end date cannot be before the from date.",
+      "slabRequired": "Add at least one interest rate slab.",
+      "periodRange": "Period To cannot be less than Period From.",
+      "amountRange": "Amount Range To cannot be less than Amount Range From.",
+      "invalidNumber": "{{field}} must be a valid number.",
+      "stepInvalid": "Check the {{step}} step: {{error}}",
+      "greaterThanZero": "{{field}} must be greater than 0.",
+      "wholeNumber": "{{field}} must be a whole number.",
+      "decimalPlacesRange": "{{field}} must be between 0 and 6.",
+      "pairRequired": "{{field}} is required when {{other}} is set."
+    },
+    "errors": {
+      "createFailed": "Failed to create the fixed deposit product.",
+      "templateFailed": "Unable to load the fixed deposit product options. Please try again later."
+    }
+  },
+  "createRecurringDepositProduct": {
+    "heading": "Create Recurring Deposit Product",
+    "breadcrumb": "Create",
+    "prefix": "Recurring Deposit Product",
+    "submit": "Submit",
+    "select": "Select",
+    "created": "Recurring deposit product created successfully.",
+    "createFailed": "Failed to create the recurring deposit product.",
+    "templateFailed": "Failed to load the product options. Please refresh the page.",
+    "steps": {
+      "details": "Details",
+      "currency": "Currency",
+      "terms": "Terms",
+      "settings": "Settings",
+      "interestRateChart": "Interest Rate Chart",
+      "charges": "Charges",
+      "accounting": "Accounting"
+    },
+    "details": {
+      "name": "Product Name*",
+      "shortName": "Short Name*",
+      "description": "Description*"
+    },
+    "currency": {
+      "currency": "Currency*",
+      "decimalPlaces": "Decimal Places*",
+      "inMultiplesOf": "Currency in Multiples Of"
+    },
+    "terms": {
+      "minDepositAmount": "Minimum Deposit Amount",
+      "depositAmount": "Default Deposit Amount*",
+      "maxDepositAmount": "Maximum Deposit Amount",
+      "compounding": "Interest Compounding Period*",
+      "posting": "Interest Posting Period*",
+      "calculation": "Interest Calculated Using*",
+      "daysInYear": "Days in Year*"
+    },
+    "settings": {
+      "isMandatoryDeposit": "Is Mandatory Deposit",
+      "adjustAdvancePayments": "Adjust Advance Payments Toward Future Installments",
+      "allowWithdrawal": "Allow Withdrawals",
+      "lockinPeriod": "Lock-in Period",
+      "lockinPeriodType": "Lock-in Period Type",
+      "minDepositTerm": "Minimum Deposit Term*",
+      "minDepositTermType": "Minimum Deposit Term Type*",
+      "inMultiplesOfTerm": "In Multiples Of",
+      "inMultiplesOfTermType": "In Multiples Of Type",
+      "maxDepositTerm": "Maximum Deposit Term",
+      "maxDepositTermType": "Maximum Deposit Term Type",
+      "preClosurePenal": "Apply Penal Interest on Pre-closure",
+      "penalInterest": "Penal Interest (%)*",
+      "penalOn": "Penal Interest Applied On*",
+      "minBalance": "Balance Required for Interest Calculation",
+      "withHoldTax": "Is Withhold Tax Applicable",
+      "taxGroup": "Tax Group*"
+    },
+    "chart": {
+      "name": "Chart Name",
+      "description": "Chart Description",
+      "fromDate": "Valid From Date*",
+      "endDate": "End Date",
+      "groupingByAmount": "Primary Grouping by Amount",
+      "slabs": "Interest Rate Slabs",
+      "addSlab": "Add Slab",
+      "removeSlab": "Remove slab",
+      "slabNumber": "Slab {{number}}",
+      "periodType": "Period Type",
+      "fromPeriod": "From Period",
+      "toPeriod": "To Period",
+      "amountRangeFrom": "Amount Range From",
+      "amountRangeTo": "Amount Range To",
+      "annualInterestRate": "Annual Interest Rate (%)*",
+      "slabDescription": "Slab Description"
+    },
+    "charges": {
+      "charge": "Charge",
+      "none": "No charges are available for deposit products.",
+      "add": "+ Add",
+      "remove": "Remove charge",
+      "name": "Name",
+      "type": "Type",
+      "amount": "Amount",
+      "collectedOn": "Collected On",
+      "actions": "Actions"
+    },
+    "accounting": {
+      "none": "None",
+      "cash": "Cash",
+      "accrualPeriodic": "Accrual (Periodic)",
+      "assets": "Assets",
+      "liabilities": "Liabilities",
+      "income": "Income",
+      "expenses": "Expenses",
+      "savingsReferenceAccountId": "Saving Reference*",
+      "savingsControlAccountId": "Saving Control*",
+      "transfersInSuspenseAccountId": "Savings Transfers in Suspense*",
+      "interestOnSavingsAccountId": "Interest on Savings*",
+      "incomeFromFeeAccountId": "Income from Fees*",
+      "incomeFromPenaltyAccountId": "Income from Penalties*",
+      "feesReceivableAccountId": "Fees Receivable*",
+      "penaltiesReceivableAccountId": "Penalties Receivable*",
+      "interestPayableAccountId": "Interest Payable*"
+    },
+    "validation": {
+      "nameRequired": "Enter a product name.",
+      "shortNameRequired": "Enter a short name.",
+      "descriptionRequired": "Enter a description.",
+      "currencyRequired": "Select a currency.",
+      "decimalPlacesRequired": "Enter the number of decimal places.",
+      "decimalPlacesRange": "Decimal places must be between 0 and 6.",
+      "inMultiplesOfRequired": "Enter a value greater than zero for currency in multiples of.",
+      "depositAmountRequired": "Enter a default deposit amount greater than zero.",
+      "depositLimitsPositive": "The minimum and maximum deposit amounts must be greater than zero.",
+      "depositAmountRange": "The default deposit amount must lie between the minimum and maximum deposit amounts.",
+      "interestRequired": "Select all four interest settings.",
+      "minDepositTermRequired": "Enter a minimum deposit term greater than zero.",
+      "depositTermsPositive": "The maximum deposit term and its \"in multiples of\" value must be greater than zero.",
+      "depositTermRange": "The minimum deposit term cannot be longer than the maximum deposit term.",
+      "periodIncomplete": "Select a type for each period you enter.",
+      "penalRequired": "Enter the penal interest and choose what it is applied on.",
+      "taxGroupRequired": "Select a tax group.",
+      "fromDateRequired": "Select the date the chart is valid from.",
+      "endDateBeforeFromDate": "The end date cannot be before the valid from date.",
+      "slabRequired": "Add at least one interest rate slab.",
+      "slabFieldsRequired": "Each slab needs a period type, a from period and an annual interest rate.",
+      "slabAmountFieldsRequired": "Each slab needs an amount range from and an annual interest rate.",
+      "slabPeriodIncomplete": "Select a period type for each slab that has a from period.",
+      "slabToPeriodPositive": "A slab's to period must be greater than zero.",
+      "slabPeriodRange": "A slab's to period cannot be less than its from period.",
+      "slabAmountRange": "A slab's amount range to cannot be less than its amount range from.",
+      "slabRangeGap": "There is a gap between two slabs. Each slab must start right after the previous one ends (previous end + 1).",
+      "slabRangeOverlap": "Two slabs overlap. Each slab must start after the previous one ends.",
+      "slabPeriodTypeMismatch": "All slabs must use the same period type.",
+      "wholeNumber": "{{field}} must be a whole number.",
+      "notNegative": "{{field}} cannot be negative.",
+      "slabAmountRangeToPositive": "A slab's amount range to must be greater than zero.",
+      "slabPeriodStart": "The first slab's from period must be 0 or 1.",
+      "slabAmountStart": "The first slab's amount range from must be 0 or 1.",
+      "slabGroupAmountStart": "Within each period, the amount ranges must start from 0 or 1.",
+      "slabGroupPeriodStart": "Within each amount range, the periods must start from 0 or 1.",
+      "glMappingsRequired": "Select a GL account for every mapping."
+    }
+  },
+  "createShareProduct": {
+    "heading": "Create Share Product",
+    "breadcrumb": "Create",
+    "prefix": "Share Product",
+    "submit": "Submit",
+    "select": "Select",
+    "created": "Share product created successfully.",
+    "createFailed": "Failed to create the share product.",
+    "templateFailed": "Failed to load the product options. Please refresh the page.",
+    "steps": {
+      "details": "Details",
+      "currency": "Currency",
+      "terms": "Terms",
+      "settings": "Settings",
+      "marketPrice": "Market Price",
+      "charges": "Charges",
+      "accounting": "Accounting"
+    },
+    "details": {
+      "name": "Product Name*",
+      "shortName": "Short Name*",
+      "description": "Description*"
+    },
+    "currency": {
+      "currency": "Currency*",
+      "decimalPlaces": "Decimal Places*",
+      "inMultiplesOf": "Currency in Multiples Of*"
+    },
+    "terms": {
+      "totalShares": "Total Number of Shares*",
+      "sharesIssued": "Shares to be Issued",
+      "unitPrice": "Nominal/Unit Price*",
+      "shareCapital": "Capital Value",
+      "shareCapitalHint": "Shares to be issued multiplied by the nominal price (calculated automatically)."
+    },
+    "settings": {
+      "sharesPerClient": "Shares per Client",
+      "minimumShares": "Minimum",
+      "nominalShares": "Default*",
+      "maximumShares": "Maximum",
+      "minimumActivePeriod": "Minimum Active Period for Dividends",
+      "lockinPeriod": "Lock-in Period",
+      "frequency": "Frequency",
+      "type": "Type",
+      "noLockinPeriod": "None",
+      "allowDividendsForInactiveClients": "Allow dividends for inactive clients"
+    },
+    "marketPrice": {
+      "fromDate": "From Date",
+      "shareValue": "Nominal/Unit Price",
+      "add": "Add",
+      "remove": "Remove market price period",
+      "none": "No market price periods have been added.",
+      "actions": "Actions"
+    },
+    "charges": {
+      "charge": "Charge",
+      "add": "Add",
+      "none": "No charges available for this currency",
+      "name": "Name",
+      "type": "Type",
+      "amount": "Amount",
+      "collectedOn": "Collected On",
+      "actions": "Actions",
+      "remove": "Remove charge"
+    },
+    "accounting": {
+      "none": "None",
+      "cash": "Cash",
+      "assets": "Assets",
+      "liabilities": "Liabilities",
+      "equity": "Share Equity",
+      "income": "Income",
+      "shareReferenceId": "Share Reference*",
+      "shareSuspenseId": "Share Suspense Control*",
+      "shareEquityId": "Equity*",
+      "incomeFromFeeAccountId": "Income from Fees*"
+    },
+    "validation": {
+      "nameRequired": "Product name is required.",
+      "shortNameRequired": "Short name is required.",
+      "descriptionRequired": "Description is required.",
+      "currencyRequired": "Currency is required.",
+      "decimalPlacesRequired": "Decimal places must be zero or more.",
+      "inMultiplesOfInvalid": "Currency in multiples of must be a whole number greater than zero.",
+      "totalSharesRequired": "Total number of shares must be a whole number greater than zero.",
+      "sharesIssuedInvalid": "Shares to be issued must be a whole number greater than zero.",
+      "sharesIssuedTooHigh": "Shares to be issued cannot be more than the total number of shares.",
+      "unitPriceRequired": "Nominal/unit price must be greater than zero.",
+      "nominalSharesRequired": "Default shares per client must be a whole number greater than zero.",
+      "sharesPerClientInvalid": "Minimum and maximum shares per client must be whole numbers greater than zero.",
+      "sharesPerClientOrder": "Shares per client must satisfy minimum ≤ default ≤ maximum.",
+      "minimumActivePeriodInvalid": "Minimum active period frequency must be a whole number greater than zero, and needs a type.",
+      "lockinPeriodIncomplete": "Enter both the lock-in period frequency and its type, or leave both empty.",
+      "lockinPeriodInvalid": "Lock-in period frequency must be a whole number greater than zero.",
+      "glMappingsRequired": "Select a GL account for every required mapping."
+    }
+  },
   "delinquencyBucket": "Delinquency Bucket",
   "fixedDepositProducts": "Fixed Deposit Products",
+  "floatingRate": {
+    "created": "Floating rate created successfully.",
+    "createTitle": "Create Floating Rate",
+    "errors": {
+      "createFailed": "Failed to create the floating rate."
+    },
+    "fields": {
+      "active": "Active",
+      "isBaseLendingRate": "Is Base Lending Rate",
+      "nameRequired": "Floating Rate Name *"
+    },
+    "periods": {
+      "add": "Add Rate Period",
+      "baseRateNote": "Periods of a base lending rate cannot be differential to the base lending rate.",
+      "empty": "No rate periods added yet. Add at least one period.",
+      "fieldForRow": "{{field}} for period {{row}}",
+      "fromDate": "From Date",
+      "fromDateRequired": "From Date *",
+      "interestRate": "Interest Rate",
+      "interestRateRequired": "Interest Rate (%) *",
+      "isDifferential": "Is Differential",
+      "remove": "Remove period {{row}}",
+      "title": "Rate Periods"
+    },
+    "validation": {
+      "duplicateFromDate": "Two rate periods cannot have the same From Date.",
+      "fillEveryField": "Enter the From Date and Interest Rate for period {{row}}.",
+      "fromDateInFuture": "The From Date for period {{row}} must be after the business date.",
+      "nameRequired": "Floating Rate Name is required.",
+      "periodRequired": "Add at least one rate period.",
+      "rateNegative": "The Interest Rate for period {{row}} cannot be negative.",
+      "rateNotNumber": "The Interest Rate for period {{row}} must be a number."
+    }
+  },
   "floatingRates": "Floating Rates",
   "loanProduct": "Loan Product",
   "loanProducts": "Loan Products",
   "loanProvisioningCriteria": "Loan Provisioning Criteria",
   "paymentType": "Payment Type",
   "product": "Product",
+  "productMix": {
+    "columns": {
+      "productName": "Product Name",
+      "restrictedProducts": "Restricted Products"
+    },
+    "created": "Product mix created successfully.",
+    "createTitle": "Create Product Mix",
+    "errors": {
+      "createFailed": "Failed to create the product mix.",
+      "restrictionsFailed": "Failed to load the products that can be restricted.",
+      "templateFailed": "Failed to load the loan products."
+    },
+    "fields": {
+      "productRequired": "Product *",
+      "restrictedProductsRequired": "Restricted Products *"
+    },
+    "placeholders": {
+      "noProducts": "Every loan product already has a product mix",
+      "noRestrictedProducts": "No other loan products available",
+      "selectProduct": "Select a loan product",
+      "selectRestrictedProducts": "Select products that cannot be combined"
+    }
+  },
   "productsMix": "Products Mix",
   "recurringDepositProducts": "Recurring Deposit Products",
   "savingsProducts": "Savings Products",
   "shareProduct": "Share Product",
   "shareProducts": "Share Products",
-  "title": "Products"
+  "title": "Products",
+  "loanProductAccounting": {
+    "rules": {
+      "none": "None",
+      "cash": "Cash",
+      "accrualPeriodic": "Accrual (Periodic)",
+      "accrualUpfront": "Accrual (Upfront)"
+    },
+    "sections": {
+      "assets": "Assets",
+      "income": "Income",
+      "expenses": "Expenses",
+      "liabilities": "Liabilities"
+    },
+    "fields": {
+      "fundSource": "Fund source",
+      "loanPortfolio": "Loan portfolio",
+      "transfersInSuspense": "Transfers in suspense",
+      "interestReceivable": "Interest receivable",
+      "feesReceivable": "Fees receivable",
+      "penaltiesReceivable": "Penalties receivable",
+      "incomeFromInterest": "Income from interest",
+      "incomeFromFees": "Income from fees",
+      "incomeFromPenalties": "Income from penalties",
+      "incomeFromRecovery": "Income from recovery repayments",
+      "incomeFromChargeOffInterest": "Income from charge-off interest",
+      "incomeFromChargeOffFees": "Income from charge-off fees",
+      "incomeFromChargeOffPenalty": "Income from charge-off penalties",
+      "incomeFromGoodwillCreditInterest": "Income from goodwill credit interest",
+      "incomeFromGoodwillCreditFees": "Income from goodwill credit fees",
+      "incomeFromGoodwillCreditPenalty": "Income from goodwill credit penalties",
+      "lossesWrittenOff": "Losses written off",
+      "goodwillCreditExpense": "Expenses from goodwill credit",
+      "chargeOffExpense": "Charge-off expense",
+      "chargeOffFraudExpense": "Charge-off fraud expense",
+      "overpaymentLiability": "Overpayment liability"
+    },
+    "enableAccrualActivityPosting": "Enable accrual activity posting on the installment due date",
+    "selectAccount": "Select an account",
+    "noAccounts": "No GL accounts of this type. Add them in the Chart of Accounts.",
+    "missingAccounts": "Select the GL accounts this accounting rule requires: {{accounts}}.",
+    "saveFailed": "The loan product could not be created.",
+    "type": "Type",
+    "notMapped": "Not mapped",
+    "advanced": {
+      "title": "Advanced accounting rules",
+      "add": "Add",
+      "remove": "Remove",
+      "noRows": "No mappings yet. The default accounts above are used.",
+      "incompleteRows": "Choose both values in each row of the advanced accounting rules, or remove the row: {{tables}}.",
+      "paymentChannels": {
+        "title": "Fund sources for payment channels",
+        "value": "Payment type",
+        "selectValue": "Select a payment type",
+        "account": "Fund source",
+        "noOptions": "No payment types. Add them under Organization > Payment Types."
+      },
+      "fees": {
+        "title": "Fees to specific income accounts",
+        "value": "Fee",
+        "selectValue": "Select a fee",
+        "account": "Income account",
+        "noOptions": "No loan fees. Add them under Products > Charges."
+      },
+      "penalties": {
+        "title": "Penalties to specific income accounts",
+        "value": "Penalty",
+        "selectValue": "Select a penalty",
+        "account": "Income account",
+        "noOptions": "No loan penalties. Add them under Products > Charges."
+      },
+      "chargeOffReasons": {
+        "title": "Charge-off reasons to expense accounts",
+        "value": "Charge-off reason",
+        "selectValue": "Select a charge-off reason",
+        "account": "Expense account",
+        "noOptions": "No charge-off reasons. Add values to the ChargeOffReasons code under System > Manage Codes."
+      },
+      "writeOffReasons": {
+        "title": "Write-off reasons to expense accounts",
+        "value": "Write-off reason",
+        "selectValue": "Select a write-off reason",
+        "account": "Expense account",
+        "noOptions": "No write-off reasons. Add values to the WriteOffReasons code under System > Manage Codes."
+      }
+    }
+  },
+  "viewShareProduct": {
+    "sections": {
+      "details": "Details",
+      "currency": "Currency",
+      "terms": "Terms",
+      "settings": "Settings",
+      "marketPrice": "Market Price Periods",
+      "charges": "Charges",
+      "accounting": "Accounting"
+    },
+    "fields": {
+      "name": "Name",
+      "shortName": "Short Name",
+      "description": "Description",
+      "currency": "Currency",
+      "decimalPlaces": "Decimal Places",
+      "inMultiplesOf": "Currency in Multiples Of",
+      "totalShares": "Total Number of Shares",
+      "sharesIssued": "Shares to be Issued",
+      "unitPrice": "Nominal/Unit Price",
+      "capitalValue": "Capital Value",
+      "sharesPerClient": "Shares per Client",
+      "minimumActivePeriod": "Minimum Active Period",
+      "lockinPeriod": "Lock-in Period",
+      "allowDividendsForInactive": "Allow Dividends for Inactive Clients",
+      "fromDate": "From Date",
+      "type": "Type",
+      "amount": "Amount",
+      "collectedOn": "Collected On"
+    },
+    "accounting": {
+      "none": "None",
+      "cashBased": "Cash Based",
+      "shareReference": "Share Reference",
+      "shareSuspense": "Share Suspense Control",
+      "equity": "Equity",
+      "incomeFromFees": "Income from Fees"
+    },
+    "sharesPerClient": "{{value}} (Min: {{min}}, Max: {{max}})",
+    "noMarketPrice": "No market price periods have been set for this product.",
+    "noCharges": "No charges are attached to this product.",
+    "errors": {
+      "load": "The share product could not be loaded.",
+      "invalidId": "This share product ID is not valid."
+    }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Create Loan Product (Classic)",
+      "convenient": "Create Loan Product (Convenient)"
+    },
+    "landing": {
+      "title": "Loan product creation",
+      "subtitle": "Select a product below",
+      "searchPlaceholder": "Search templates",
+      "categoryLabel": "Template category",
+      "resultCount_one": "{{count}} template",
+      "resultCount_other": "{{count}} templates",
+      "empty": "No templates match \"{{query}}\"",
+      "clearFilters": "Clear filters"
+    },
+    "status": {
+      "upcoming": "Upcoming"
+    },
+    "categories": {
+      "retail": "Personal & retail",
+      "vehicle": "Vehicle & durables",
+      "secured": "Secured",
+      "groupAgri": "Group & agri",
+      "creditBusiness": "Credit & business"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Custom / Advanced",
+        "description": "Complete control over every aspect of product behavior — from moratorium and subvention to multi-tranche structures, apportionment rules, and beyond."
+      },
+      "personal": {
+        "name": "Personal Loan",
+        "description": "Unsecured funding for personal needs like travel, medical expenses, or weddings, with flexible tenure and minimal documentation."
+      },
+      "twoWheeler": {
+        "name": "Two Wheeler Loan",
+        "description": "Finance for new or used two-wheelers with quick approval and flexible down payment options."
+      },
+      "jlg": {
+        "name": "JLG Loan",
+        "description": "Group-backed microloans for individuals in a Joint Liability Group, typically for income-generating activities."
+      },
+      "education": {
+        "name": "Education Loan",
+        "description": "Funding for tuition and related expenses for domestic or international studies, with repayment options aligned to course duration."
+      },
+      "home": {
+        "name": "Home Loan",
+        "description": "Long-tenure financing to purchase, construct, or renovate a residential property."
+      },
+      "mortgage": {
+        "name": "Mortgage Loan (LAP)",
+        "description": "Loan against property where an existing residential or commercial asset is pledged as collateral."
+      },
+      "agriculture": {
+        "name": "Agriculture Loan",
+        "description": "Credit for farming-related needs such as crop production, equipment, or land development, often tied to agricultural cycles."
+      },
+      "auto": {
+        "name": "Auto Loan",
+        "description": "Financing for new or used car purchases with structured EMIs over a chosen tenure."
+      },
+      "gold": {
+        "name": "Gold Loan",
+        "description": "Quick secured loan against pledged gold ornaments or coins, with fast disbursal and minimal paperwork."
+      },
+      "consumerDurable": {
+        "name": "Consumer Durable Loan",
+        "description": "Point-of-sale financing for electronics, appliances, and other durable goods, often with zero-cost EMI options."
+      },
+      "loanAgainstSecurities": {
+        "name": "Loan vs Securities / FD",
+        "description": "Credit extended against shares, mutual funds, or fixed deposits without liquidating the underlying investment."
+      },
+      "creditCardEmi": {
+        "name": "Credit Card EMI",
+        "description": "Converts card spends or available credit limit into structured EMIs."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Buy now, pay later financing for short-term, often interest-free purchases, settled in fixed installments."
+      },
+      "invoiceDiscounting": {
+        "name": "Invoice Discounting",
+        "description": "Short-term financing against unpaid invoices to improve business cash flow before customer payment is due."
+      },
+      "merchantCashAdvance": {
+        "name": "Merchant Cash Advance",
+        "description": "Working capital advanced against future card or digital sales, repaid as a percentage of daily transactions."
+      },
+      "lineOfCredit": {
+        "name": "Line of Credit",
+        "description": "A revolving credit limit that can be drawn, repaid, and reused as needed, with interest charged only on the amount utilized."
+      }
+    }
+  }
 }

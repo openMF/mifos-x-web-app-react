@@ -46,6 +46,8 @@
     "meetingFrequency": "Frecuencia de Reunión:",
     "missingInOpenAPI": "Falta en OpenApi",
     "confirmDelete": "¿Está seguro de que desea eliminar este grupo?",
+    "deleted": "Grupo eliminado correctamente.",
+    "deleteFailed": "No se pudo eliminar el grupo. Inténtelo de nuevo.",
     "tabs": {
       "general": "General",
       "notes": "Notas",
@@ -107,11 +109,6 @@
     "tableSavingAccount": "Cuenta de Ahorro",
     "tableLastActive": "Último Activo"
   },
-  "notes": {
-    "heading": "Notas",
-    "placeholder": "Escribir una nota ....",
-    "addButton": "+ Agregar"
-  },
   "committee": {
     "heading": "Miembros Clientes",
     "addButton": "+ Agregar"
@@ -130,7 +127,6 @@
     "heading": "Adjuntar Reunión",
     "breadcrumb": "Adjuntar Reunión",
     "labelStartDate": "Fecha de inicio de la reunión*",
-    "labelRepeats": "¿Se repite?",
     "labelFrequency": "Frecuencia de repetición",
     "labelInterval": "Intervalo de repetición",
     "placeholderFrequency": "Seleccionar frecuencia",
@@ -138,7 +134,29 @@
     "daily": "DIARIO",
     "weekly": "SEMANAL",
     "monthly": "MENSUAL",
-    "yearly": "ANUAL"
+    "yearly": "ANUAL",
+    "labelRepeatsOnDay": "Se repite el día*",
+    "placeholderRepeatsOnDay": "Seleccionar día",
+    "frequency": {
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "yearly": "Anual"
+    },
+    "weekdays": {
+      "monday": "Lunes",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles",
+      "thursday": "Jueves",
+      "friday": "Viernes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "errors": {
+      "dateRequired": "Ingrese una fecha de inicio de reunión.",
+      "dayRequired": "Seleccione un día para la repetición semanal.",
+      "failedAttachMeeting": "No se pudo adjuntar la reunión al grupo."
+    }
   },
   "manageMembers": {
     "heading": "Gestionar Miembros",
@@ -166,5 +184,24 @@
     "placeholderDestinationGroup": "Seleccionar grupo de destino",
     "placeholderInputGroup": "Ingresar ID del grupo de destino",
     "groupFallback": "Grupo {{id}}"
+  },
+  "activate": {
+    "title": "Activar Grupo",
+    "labelActivationDate": "Fecha de activación*",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "errors": {
+      "dateRequired": "Por favor ingrese una fecha de activación.",
+      "dateInFuture": "La fecha de activación no puede ser futura.",
+      "dateBeforeSubmitted": "La fecha de activación no puede ser anterior a la fecha de envío."
+    }
+  },
+  "errors": {
+    "failedActivateGroup": "Error al activar el grupo.",
+    "failedFetchGroup": "Error al cargar los detalles del grupo."
+  },
+  "success": {
+    "groupActivated": "Grupo activado con éxito.",
+    "meetingAttached": "Reunión adjuntada al grupo correctamente."
   }
 }

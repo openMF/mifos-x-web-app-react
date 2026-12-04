@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import {
   Table,
@@ -33,7 +34,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircle } from '@fortawesome/free-solid-svg-icons'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { CalendarCheck, CalendarDays, ChevronDown } from 'lucide-react'
+import { hasActiveTemplate } from './templates/config/productCards'
 
 // API instance
 const LoanProductApi = new LoanProductsApi(getConfiguration())
@@ -47,6 +55,8 @@ const LoanProducts = () => {
   const [page, setPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(10)
   const navigate = useNavigate()
+  const { t } = useTranslation('products')
+  const { t: tc } = useTranslation('common')
 
   // Fetch loan products on mount
   useEffect(() => {
@@ -91,14 +101,32 @@ const LoanProducts = () => {
         ]}
       />
 
-      {/* Create Loan Product button */}
+      {/* Create menu, the same entries as the Angular web app */}
       <div className="mb-6">
-        <Button
-          className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
-          onClick={() => navigate('/products/loan-products/create')}
-        >
-          <Plus className="mr-2" /> Create Loan Product
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white">
+              {tc('actions.create')} <ChevronDown className="ml-2" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem
+              onSelect={() =>
+                navigate('/products/loan-products/create/classic')
+              }
+            >
+              <CalendarDays /> {t('loanProductTemplates.menu.classic')}
+            </DropdownMenuItem>
+            {/* Offered once a template can be opened, see hasActiveTemplate */}
+            {hasActiveTemplate() && (
+              <DropdownMenuItem
+                onSelect={() => navigate('/products/loan-products/create')}
+              >
+                <CalendarCheck /> {t('loanProductTemplates.menu.convenient')}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Search & pagination controls */}

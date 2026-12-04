@@ -1,18 +1,664 @@
 {
   "addCharge": "Ajouter un frais",
   "charges": "Frais",
+  "createFixedDepositProduct": {
+    "title": "Créer un produit de dépôt à terme",
+    "stepPrefix": "Produit de dépôt à terme",
+    "select": "Sélectionner",
+    "none": "Aucun",
+    "actions": "Actions",
+    "addSlab": "Ajouter une tranche",
+    "noSlabs": "Aucune tranche de taux d'intérêt n'a encore été ajoutée.",
+    "noCharges": "Aucun frais n'a été ajouté.",
+    "noChargeOptions": "Aucun frais n'est disponible pour cette devise",
+    "noTaxGroups": "Aucun groupe de taxes n'a été configuré",
+    "noAccounts": "Aucun compte de ce type n'est disponible",
+    "success": "Le produit de dépôt à terme a été créé avec succès.",
+    "steps": {
+      "details": "Détails",
+      "currency": "Devise",
+      "terms": "Conditions",
+      "settings": "Paramètres",
+      "interestRateChart": "Grille des taux d'intérêt",
+      "charges": "Frais",
+      "accounting": "Comptabilité"
+    },
+    "headings": {
+      "depositAmount": "Montant du dépôt",
+      "interest": "Intérêts",
+      "lockinPeriod": "Période de blocage",
+      "depositTerm": "Durée du dépôt",
+      "preClosure": "Clôture anticipée",
+      "slabs": "Tranches de taux d'intérêt",
+      "assets": "Actifs",
+      "liabilities": "Passifs",
+      "expenses": "Charges",
+      "income": "Produits"
+    },
+    "fields": {
+      "productName": "Nom du produit",
+      "shortName": "Nom court",
+      "description": "Description",
+      "currency": "Devise",
+      "decimalPlaces": "Décimales",
+      "inMultiplesOf": "Devise en multiples de",
+      "minDepositAmount": "Montant minimum du dépôt",
+      "depositAmount": "Montant du dépôt par défaut",
+      "maxDepositAmount": "Montant maximum du dépôt",
+      "interestCompoundingPeriod": "Période de capitalisation des intérêts",
+      "interestPostingPeriod": "Période de versement des intérêts",
+      "interestCalculatedUsing": "Intérêts calculés selon",
+      "daysInYear": "Jours dans l'année",
+      "frequency": "Fréquence",
+      "type": "Type",
+      "minDepositTerm": "Durée minimale du dépôt",
+      "minDepositTermType": "Type de durée minimale du dépôt",
+      "inMultiplesOfDepositTerm": "Puis, par multiples de",
+      "maxDepositTerm": "Durée maximale du dépôt",
+      "lockinPeriodFrequency": "Fréquence de la période de blocage",
+      "lockinPeriodType": "Type de période de blocage",
+      "inMultiplesOfDepositTermType": "Type de durée par multiples",
+      "maxDepositTermType": "Type de durée maximale du dépôt",
+      "preClosurePenalApplicable": "Appliquer des intérêts de pénalité en cas de clôture anticipée",
+      "penalInterest": "Intérêts de pénalité (%)",
+      "penalInterestOn": "Intérêts de pénalité sur",
+      "withHoldTax": "Retenue à la source applicable",
+      "taxGroup": "Groupe de taxes",
+      "chartName": "Nom de la grille",
+      "chartDescription": "Description de la grille",
+      "fromDate": "Date de début",
+      "endDate": "Date de fin",
+      "primaryGroupingByAmount": "Regrouper les tranches d'abord par montant",
+      "periodType": "Type de période",
+      "periodFrom": "Période de",
+      "periodTo": "Période à",
+      "amountRangeFrom": "Montant de",
+      "amountRangeTo": "Montant à",
+      "annualInterestRate": "Taux d'intérêt annuel (%)",
+      "slabDescription": "Description de la tranche",
+      "period": "Période",
+      "amountRange": "Plage de montants",
+      "charge": "Frais",
+      "name": "Nom",
+      "amount": "Montant",
+      "collectedOn": "Perçu le"
+    },
+    "accountingRules": {
+      "none": "Aucune",
+      "cash": "Trésorerie",
+      "accrualPeriodic": "Engagement (périodique)"
+    },
+    "accounts": {
+      "savingsReferenceAccountId": "Référence d'épargne",
+      "feesReceivableAccountId": "Frais à recevoir",
+      "penaltiesReceivableAccountId": "Pénalités à recevoir",
+      "savingsControlAccountId": "Contrôle de l'épargne",
+      "transfersInSuspenseAccountId": "Virements en attente",
+      "interestPayableAccountId": "Intérêts à payer",
+      "interestOnSavingsAccountId": "Intérêts sur l'épargne",
+      "incomeFromFeeAccountId": "Produits des frais",
+      "incomeFromPenaltyAccountId": "Produits des pénalités"
+    },
+    "validation": {
+      "required": "{{field}} est obligatoire.",
+      "atLeastOne": "{{field}} doit être au moins égal à 1.",
+      "minAboveDefault": "Le montant minimum du dépôt ne peut pas dépasser le montant par défaut.",
+      "defaultAboveMax": "Le montant du dépôt par défaut ne peut pas dépasser le montant maximum.",
+      "minTermAboveMax": "La durée minimale du dépôt ne peut pas dépasser la durée maximale.",
+      "endBeforeFrom": "La date de fin ne peut pas être antérieure à la date de début.",
+      "slabRequired": "Ajoutez au moins une tranche de taux d'intérêt.",
+      "periodRange": "Période à ne peut pas être inférieure à Période de.",
+      "amountRange": "Montant à ne peut pas être inférieur à Montant de.",
+      "invalidNumber": "{{field}} doit être un nombre valide.",
+      "stepInvalid": "Vérifiez l'étape {{step}} : {{error}}",
+      "greaterThanZero": "{{field}} doit être supérieur à 0.",
+      "wholeNumber": "{{field}} doit être un nombre entier.",
+      "decimalPlacesRange": "{{field}} doit être compris entre 0 et 6.",
+      "pairRequired": "{{field}} est obligatoire lorsque {{other}} est renseigné."
+    },
+    "errors": {
+      "createFailed": "Échec de la création du produit de dépôt à terme.",
+      "templateFailed": "Impossible de charger les options du produit de dépôt à terme. Veuillez réessayer plus tard."
+    }
+  },
+  "createRecurringDepositProduct": {
+    "heading": "Créer un produit de dépôt récurrent",
+    "breadcrumb": "Créer",
+    "prefix": "Produit de dépôt récurrent",
+    "submit": "Soumettre",
+    "select": "Sélectionner",
+    "created": "Produit de dépôt récurrent créé avec succès.",
+    "createFailed": "Impossible de créer le produit de dépôt récurrent.",
+    "templateFailed": "Impossible de charger les options du produit. Veuillez actualiser la page.",
+    "steps": {
+      "details": "Détails",
+      "currency": "Devise",
+      "terms": "Conditions",
+      "settings": "Paramètres",
+      "interestRateChart": "Grille des taux d'intérêt",
+      "charges": "Frais",
+      "accounting": "Comptabilité"
+    },
+    "details": {
+      "name": "Nom du produit*",
+      "shortName": "Nom court*",
+      "description": "Description*"
+    },
+    "currency": {
+      "currency": "Devise*",
+      "decimalPlaces": "Décimales*",
+      "inMultiplesOf": "Devise en multiples de"
+    },
+    "terms": {
+      "minDepositAmount": "Montant minimal du dépôt",
+      "depositAmount": "Montant du dépôt par défaut*",
+      "maxDepositAmount": "Montant maximal du dépôt",
+      "compounding": "Période de capitalisation des intérêts*",
+      "posting": "Période de comptabilisation des intérêts*",
+      "calculation": "Intérêts calculés selon*",
+      "daysInYear": "Jours dans l'année*"
+    },
+    "settings": {
+      "isMandatoryDeposit": "Dépôt obligatoire",
+      "adjustAdvancePayments": "Affecter les paiements anticipés aux échéances futures",
+      "allowWithdrawal": "Autoriser les retraits",
+      "lockinPeriod": "Période de blocage",
+      "lockinPeriodType": "Type de période de blocage",
+      "minDepositTerm": "Durée minimale du dépôt*",
+      "minDepositTermType": "Type de durée minimale du dépôt*",
+      "inMultiplesOfTerm": "En multiples de",
+      "inMultiplesOfTermType": "Type de multiples",
+      "maxDepositTerm": "Durée maximale du dépôt",
+      "maxDepositTermType": "Type de durée maximale du dépôt",
+      "preClosurePenal": "Appliquer des intérêts de pénalité en cas de clôture anticipée",
+      "penalInterest": "Intérêts de pénalité (%)*",
+      "penalOn": "Intérêts de pénalité appliqués sur*",
+      "minBalance": "Solde requis pour le calcul des intérêts",
+      "withHoldTax": "Retenue d'impôt applicable",
+      "taxGroup": "Groupe de taxes*"
+    },
+    "chart": {
+      "name": "Nom de la grille",
+      "description": "Description de la grille",
+      "fromDate": "Valide à partir du*",
+      "endDate": "Date de fin",
+      "groupingByAmount": "Regroupement principal par montant",
+      "slabs": "Tranches de taux d'intérêt",
+      "addSlab": "Ajouter une tranche",
+      "removeSlab": "Supprimer la tranche",
+      "slabNumber": "Tranche {{number}}",
+      "periodType": "Type de période",
+      "fromPeriod": "Période de début",
+      "toPeriod": "Période de fin",
+      "amountRangeFrom": "Montant à partir de",
+      "amountRangeTo": "Montant jusqu'à",
+      "annualInterestRate": "Taux d'intérêt annuel (%)*",
+      "slabDescription": "Description de la tranche"
+    },
+    "charges": {
+      "charge": "Frais",
+      "none": "Aucun frais n'est disponible pour les produits de dépôt.",
+      "add": "+ Ajouter",
+      "remove": "Supprimer le frais",
+      "name": "Nom",
+      "type": "Type",
+      "amount": "Montant",
+      "collectedOn": "Perçu le",
+      "actions": "Actions"
+    },
+    "accounting": {
+      "none": "Aucune",
+      "cash": "Trésorerie",
+      "accrualPeriodic": "Comptabilité d'engagement (périodique)",
+      "assets": "Actifs",
+      "liabilities": "Passifs",
+      "income": "Produits",
+      "expenses": "Charges",
+      "savingsReferenceAccountId": "Référence d'épargne*",
+      "savingsControlAccountId": "Contrôle de l'épargne*",
+      "transfersInSuspenseAccountId": "Virements d'épargne en attente*",
+      "interestOnSavingsAccountId": "Intérêts sur l'épargne*",
+      "incomeFromFeeAccountId": "Produits des frais*",
+      "incomeFromPenaltyAccountId": "Produits des pénalités*",
+      "feesReceivableAccountId": "Frais à recevoir*",
+      "penaltiesReceivableAccountId": "Pénalités à recevoir*",
+      "interestPayableAccountId": "Intérêts à payer*"
+    },
+    "validation": {
+      "nameRequired": "Saisissez un nom de produit.",
+      "shortNameRequired": "Saisissez un nom court.",
+      "descriptionRequired": "Saisissez une description.",
+      "currencyRequired": "Sélectionnez une devise.",
+      "decimalPlacesRequired": "Saisissez le nombre de décimales.",
+      "decimalPlacesRange": "Le nombre de décimales doit être compris entre 0 et 6.",
+      "inMultiplesOfRequired": "Saisissez une valeur supérieure à zéro pour la devise en multiples de.",
+      "depositAmountRequired": "Saisissez un montant de dépôt par défaut supérieur à zéro.",
+      "depositLimitsPositive": "Les montants de dépôt minimum et maximum doivent être supérieurs à zéro.",
+      "depositAmountRange": "Le montant du dépôt par défaut doit être compris entre les montants minimal et maximal.",
+      "interestRequired": "Sélectionnez les quatre paramètres d'intérêt.",
+      "minDepositTermRequired": "Saisissez une durée minimale du dépôt supérieure à zéro.",
+      "depositTermsPositive": "La durée maximale du dépôt et la valeur « en multiples de » doivent être supérieures à zéro.",
+      "depositTermRange": "La durée minimale du dépôt ne peut pas dépasser la durée maximale du dépôt.",
+      "periodIncomplete": "Sélectionnez un type pour chaque période saisie.",
+      "penalRequired": "Saisissez les intérêts de pénalité et choisissez sur quoi ils s'appliquent.",
+      "taxGroupRequired": "Sélectionnez un groupe de taxes.",
+      "fromDateRequired": "Sélectionnez la date de début de validité de la grille.",
+      "endDateBeforeFromDate": "La date de fin ne peut pas précéder la date de début.",
+      "slabRequired": "Ajoutez au moins une tranche de taux d'intérêt.",
+      "slabFieldsRequired": "Chaque tranche doit avoir un type de période, une période de début et un taux d'intérêt annuel.",
+      "slabAmountFieldsRequired": "Chaque tranche nécessite un montant de début et un taux d'intérêt annuel.",
+      "slabPeriodIncomplete": "Sélectionnez un type de période pour chaque tranche qui a une période de début.",
+      "slabToPeriodPositive": "La période de fin d'une tranche doit être supérieure à zéro.",
+      "slabPeriodRange": "La période de fin d'une tranche ne peut pas être inférieure à sa période de début.",
+      "slabAmountRange": "Le montant de fin d'une tranche ne peut pas être inférieur à son montant de début.",
+      "slabRangeGap": "Il y a un écart entre deux tranches. Chaque tranche doit commencer juste après la fin de la précédente (fin précédente + 1).",
+      "slabRangeOverlap": "Deux tranches se chevauchent. Chaque tranche doit commencer après la fin de la précédente.",
+      "slabPeriodTypeMismatch": "Toutes les tranches doivent utiliser le même type de période.",
+      "wholeNumber": "{{field}} doit être un nombre entier.",
+      "notNegative": "{{field}} ne peut pas être négatif.",
+      "slabAmountRangeToPositive": "Le montant de fin d'une tranche doit être supérieur à zéro.",
+      "slabPeriodStart": "La période de début de la première tranche doit être 0 ou 1.",
+      "slabAmountStart": "Le montant de début de la première tranche doit être 0 ou 1.",
+      "slabGroupAmountStart": "Dans chaque période, les plages de montant doivent commencer à 0 ou 1.",
+      "slabGroupPeriodStart": "Dans chaque plage de montant, les périodes doivent commencer à 0 ou 1.",
+      "glMappingsRequired": "Sélectionnez un compte comptable pour chaque affectation."
+    }
+  },
+  "createShareProduct": {
+    "heading": "Créer un produit de parts sociales",
+    "breadcrumb": "Créer",
+    "prefix": "Produit de parts sociales",
+    "submit": "Soumettre",
+    "select": "Sélectionner",
+    "created": "Produit de parts sociales créé avec succès.",
+    "createFailed": "Échec de la création du produit de parts sociales.",
+    "templateFailed": "Impossible de charger les options du produit. Veuillez actualiser la page.",
+    "steps": {
+      "details": "Détails",
+      "currency": "Devise",
+      "terms": "Conditions",
+      "settings": "Paramètres",
+      "marketPrice": "Prix du marché",
+      "charges": "Frais",
+      "accounting": "Comptabilité"
+    },
+    "details": {
+      "name": "Nom du produit*",
+      "shortName": "Nom court*",
+      "description": "Description*"
+    },
+    "currency": {
+      "currency": "Devise*",
+      "decimalPlaces": "Décimales*",
+      "inMultiplesOf": "Devise en multiples de*"
+    },
+    "terms": {
+      "totalShares": "Nombre total de parts*",
+      "sharesIssued": "Parts à émettre",
+      "unitPrice": "Prix nominal/unitaire*",
+      "shareCapital": "Valeur du capital",
+      "shareCapitalHint": "Parts à émettre multipliées par le prix nominal (calculé automatiquement)."
+    },
+    "settings": {
+      "sharesPerClient": "Parts par client",
+      "minimumShares": "Minimum",
+      "nominalShares": "Par défaut*",
+      "maximumShares": "Maximum",
+      "minimumActivePeriod": "Période active minimale pour les dividendes",
+      "lockinPeriod": "Période de blocage",
+      "frequency": "Fréquence",
+      "type": "Type",
+      "noLockinPeriod": "Aucun",
+      "allowDividendsForInactiveClients": "Autoriser les dividendes pour les clients inactifs"
+    },
+    "marketPrice": {
+      "fromDate": "Date de début",
+      "shareValue": "Prix nominal/unitaire",
+      "add": "Ajouter",
+      "remove": "Supprimer la période de prix du marché",
+      "none": "Aucune période de prix du marché n'a été ajoutée.",
+      "actions": "Actions"
+    },
+    "charges": {
+      "charge": "Frais",
+      "add": "Ajouter",
+      "none": "Aucun frais disponible pour cette devise",
+      "name": "Nom",
+      "type": "Type",
+      "amount": "Montant",
+      "collectedOn": "Prélevé le",
+      "actions": "Actions",
+      "remove": "Supprimer les frais"
+    },
+    "accounting": {
+      "none": "Aucune",
+      "cash": "Espèces",
+      "assets": "Actifs",
+      "liabilities": "Passifs",
+      "equity": "Capitaux propres",
+      "income": "Revenus",
+      "shareReferenceId": "Référence des parts*",
+      "shareSuspenseId": "Contrôle d'attente des parts*",
+      "shareEquityId": "Capitaux propres*",
+      "incomeFromFeeAccountId": "Revenus des frais*"
+    },
+    "validation": {
+      "nameRequired": "Le nom du produit est obligatoire.",
+      "shortNameRequired": "Le nom court est obligatoire.",
+      "descriptionRequired": "La description est obligatoire.",
+      "currencyRequired": "La devise est obligatoire.",
+      "decimalPlacesRequired": "Le nombre de décimales doit être supérieur ou égal à zéro.",
+      "inMultiplesOfInvalid": "La devise en multiples de doit être un nombre entier supérieur à zéro.",
+      "totalSharesRequired": "Le nombre total de parts doit être un nombre entier supérieur à zéro.",
+      "sharesIssuedInvalid": "Les parts à émettre doivent être un nombre entier supérieur à zéro.",
+      "sharesIssuedTooHigh": "Les parts à émettre ne peuvent pas dépasser le nombre total de parts.",
+      "unitPriceRequired": "Le prix nominal/unitaire doit être supérieur à zéro.",
+      "nominalSharesRequired": "Les parts par défaut par client doivent être un nombre entier supérieur à zéro.",
+      "sharesPerClientInvalid": "Les parts minimales et maximales par client doivent être des nombres entiers supérieurs à zéro.",
+      "sharesPerClientOrder": "Les parts par client doivent respecter minimum ≤ par défaut ≤ maximum.",
+      "minimumActivePeriodInvalid": "La fréquence de la période active minimale doit être un nombre entier supérieur à zéro et nécessite un type.",
+      "lockinPeriodIncomplete": "Saisissez la fréquence et le type de la période de blocage, ou laissez les deux vides.",
+      "lockinPeriodInvalid": "La fréquence de la période de blocage doit être un nombre entier supérieur à zéro.",
+      "glMappingsRequired": "Sélectionnez un compte du grand livre pour chaque affectation obligatoire."
+    }
+  },
   "delinquencyBucket": "Catégorie de retard",
   "fixedDepositProducts": "Produits de dépôt à terme",
+  "floatingRate": {
+    "created": "Taux variable créé avec succès.",
+    "createTitle": "Créer un taux variable",
+    "errors": {
+      "createFailed": "Échec de la création du taux variable."
+    },
+    "fields": {
+      "active": "Actif",
+      "isBaseLendingRate": "Est un taux de base",
+      "nameRequired": "Nom du taux variable *"
+    },
+    "periods": {
+      "add": "Ajouter une période",
+      "baseRateNote": "Les périodes d'un taux de base ne peuvent pas être différentielles par rapport au taux de base.",
+      "empty": "Aucune période ajoutée pour le moment. Ajoutez au moins une période.",
+      "fieldForRow": "{{field}} de la période {{row}}",
+      "fromDate": "Date de début",
+      "fromDateRequired": "Date de début *",
+      "interestRate": "Taux d'intérêt",
+      "interestRateRequired": "Taux d'intérêt (%) *",
+      "isDifferential": "Est différentiel",
+      "remove": "Supprimer la période {{row}}",
+      "title": "Périodes de taux"
+    },
+    "validation": {
+      "duplicateFromDate": "Deux périodes ne peuvent pas avoir la même date de début.",
+      "fillEveryField": "Saisissez la date de début et le taux d'intérêt de la période {{row}}.",
+      "fromDateInFuture": "La date de début de la période {{row}} doit être postérieure à la date d'activité.",
+      "nameRequired": "Le nom du taux variable est obligatoire.",
+      "periodRequired": "Ajoutez au moins une période de taux.",
+      "rateNegative": "Le taux d'intérêt de la période {{row}} ne peut pas être négatif.",
+      "rateNotNumber": "Le taux d'intérêt de la période {{row}} doit être un nombre."
+    }
+  },
   "floatingRates": "Taux variables",
   "loanProduct": "Produit de prêt",
   "loanProducts": "Produits de prêt",
   "loanProvisioningCriteria": "Critères de provisionnement des prêts",
   "paymentType": "Type de paiement",
   "product": "Produit",
+  "productMix": {
+    "columns": {
+      "productName": "Nom du produit",
+      "restrictedProducts": "Produits restreints"
+    },
+    "created": "Combinaison de produits créée avec succès.",
+    "createTitle": "Créer une combinaison de produits",
+    "errors": {
+      "createFailed": "Échec de la création de la combinaison de produits.",
+      "restrictionsFailed": "Échec du chargement des produits pouvant être restreints.",
+      "templateFailed": "Échec du chargement des produits de prêt."
+    },
+    "fields": {
+      "productRequired": "Produit *",
+      "restrictedProductsRequired": "Produits restreints *"
+    },
+    "placeholders": {
+      "noProducts": "Chaque produit de prêt a déjà une combinaison de produits",
+      "noRestrictedProducts": "Aucun autre produit de prêt n'est disponible",
+      "selectProduct": "Sélectionnez un produit de prêt",
+      "selectRestrictedProducts": "Sélectionnez les produits qui ne peuvent pas être combinés"
+    }
+  },
   "productsMix": "Mix produits",
   "recurringDepositProducts": "Produits de dépôt récurrent",
   "savingsProducts": "Produits d'épargne",
   "shareProduct": "Produit d'actions",
   "shareProducts": "Produits d'actions",
-  "title": "Produits"
+  "title": "Produits",
+  "loanProductAccounting": {
+    "rules": {
+      "none": "Aucune",
+      "cash": "Trésorerie",
+      "accrualPeriodic": "Engagement (périodique)",
+      "accrualUpfront": "Engagement (anticipé)"
+    },
+    "sections": {
+      "assets": "Actifs",
+      "income": "Produits",
+      "expenses": "Charges",
+      "liabilities": "Passifs"
+    },
+    "fields": {
+      "fundSource": "Source des fonds",
+      "loanPortfolio": "Portefeuille de prêts",
+      "transfersInSuspense": "Transferts en suspens",
+      "interestReceivable": "Intérêts à recevoir",
+      "feesReceivable": "Frais à recevoir",
+      "penaltiesReceivable": "Pénalités à recevoir",
+      "incomeFromInterest": "Produits d'intérêts",
+      "incomeFromFees": "Produits des frais",
+      "incomeFromPenalties": "Produits des pénalités",
+      "incomeFromRecovery": "Produits des remboursements recouvrés",
+      "incomeFromChargeOffInterest": "Produits des intérêts passés en perte",
+      "incomeFromChargeOffFees": "Produits des frais passés en perte",
+      "incomeFromChargeOffPenalty": "Produits des pénalités passées en perte",
+      "incomeFromGoodwillCreditInterest": "Produits des intérêts de geste commercial",
+      "incomeFromGoodwillCreditFees": "Produits des frais de geste commercial",
+      "incomeFromGoodwillCreditPenalty": "Produits des pénalités de geste commercial",
+      "lossesWrittenOff": "Pertes sur créances radiées",
+      "goodwillCreditExpense": "Charges de geste commercial",
+      "chargeOffExpense": "Charge de passage en perte",
+      "chargeOffFraudExpense": "Charge de passage en perte pour fraude",
+      "overpaymentLiability": "Passif de trop-perçu"
+    },
+    "enableAccrualActivityPosting": "Comptabiliser l'activité d'engagement à la date d'échéance de chaque échéance",
+    "selectAccount": "Sélectionnez un compte",
+    "noAccounts": "Aucun compte comptable de ce type. Ajoutez-en dans le plan comptable.",
+    "missingAccounts": "Sélectionnez les comptes comptables requis par cette règle comptable : {{accounts}}.",
+    "saveFailed": "Le produit de prêt n'a pas pu être créé.",
+    "type": "Type",
+    "notMapped": "Non associé",
+    "advanced": {
+      "title": "Règles comptables avancées",
+      "add": "Ajouter",
+      "remove": "Supprimer",
+      "noRows": "Aucune association pour l'instant. Les comptes par défaut ci-dessus sont utilisés.",
+      "incompleteRows": "Choisissez les deux valeurs de chaque ligne des règles comptables avancées, ou supprimez la ligne : {{tables}}.",
+      "paymentChannels": {
+        "title": "Sources des fonds par canal de paiement",
+        "value": "Type de paiement",
+        "selectValue": "Sélectionnez un type de paiement",
+        "account": "Source des fonds",
+        "noOptions": "Aucun type de paiement. Ajoutez-en dans Organisation > Types de paiement."
+      },
+      "fees": {
+        "title": "Frais vers des comptes de produits spécifiques",
+        "value": "Frais",
+        "selectValue": "Sélectionnez des frais",
+        "account": "Compte de produits",
+        "noOptions": "Aucuns frais de prêt. Ajoutez-en dans Produits > Frais."
+      },
+      "penalties": {
+        "title": "Pénalités vers des comptes de produits spécifiques",
+        "value": "Pénalité",
+        "selectValue": "Sélectionnez une pénalité",
+        "account": "Compte de produits",
+        "noOptions": "Aucune pénalité de prêt. Ajoutez-en dans Produits > Frais."
+      },
+      "chargeOffReasons": {
+        "title": "Motifs de passage en perte vers des comptes de charges",
+        "value": "Motif de passage en perte",
+        "selectValue": "Sélectionnez un motif de passage en perte",
+        "account": "Compte de charges",
+        "noOptions": "Aucun motif de passage en perte. Ajoutez des valeurs au code ChargeOffReasons dans Système > Gérer les codes."
+      },
+      "writeOffReasons": {
+        "title": "Motifs de radiation vers des comptes de charges",
+        "value": "Motif de radiation",
+        "selectValue": "Sélectionnez un motif de radiation",
+        "account": "Compte de charges",
+        "noOptions": "Aucun motif de radiation. Ajoutez des valeurs au code WriteOffReasons dans Système > Gérer les codes."
+      }
+    }
+  },
+  "viewShareProduct": {
+    "sections": {
+      "details": "Détails",
+      "currency": "Devise",
+      "terms": "Conditions",
+      "settings": "Paramètres",
+      "marketPrice": "Périodes de prix du marché",
+      "charges": "Frais",
+      "accounting": "Comptabilité"
+    },
+    "fields": {
+      "name": "Nom",
+      "shortName": "Nom court",
+      "description": "Description",
+      "currency": "Devise",
+      "decimalPlaces": "Décimales",
+      "inMultiplesOf": "Devise en multiples de",
+      "totalShares": "Nombre total de parts",
+      "sharesIssued": "Parts à émettre",
+      "unitPrice": "Prix nominal/unitaire",
+      "capitalValue": "Valeur du capital",
+      "sharesPerClient": "Parts par client",
+      "minimumActivePeriod": "Période d'activité minimale",
+      "lockinPeriod": "Période de blocage",
+      "allowDividendsForInactive": "Autoriser les dividendes pour les clients inactifs",
+      "fromDate": "Date de début",
+      "type": "Type",
+      "amount": "Montant",
+      "collectedOn": "Perçu le"
+    },
+    "accounting": {
+      "none": "Aucune",
+      "cashBased": "Comptabilité de caisse",
+      "shareReference": "Référence des parts",
+      "shareSuspense": "Contrôle d'attente des parts",
+      "equity": "Capitaux propres",
+      "incomeFromFees": "Revenus des frais"
+    },
+    "sharesPerClient": "{{value}} (Min : {{min}}, Max : {{max}})",
+    "noMarketPrice": "Aucune période de prix du marché n'est définie pour ce produit.",
+    "noCharges": "Aucun frais n'est associé à ce produit.",
+    "errors": {
+      "load": "Le produit de parts sociales n'a pas pu être chargé.",
+      "invalidId": "L'identifiant de ce produit de parts sociales n'est pas valide."
+    }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Créer un produit de prêt (classique)",
+      "convenient": "Créer un produit de prêt (simplifié)"
+    },
+    "landing": {
+      "title": "Création d'un produit de prêt",
+      "subtitle": "Sélectionnez un produit ci-dessous",
+      "searchPlaceholder": "Rechercher des modèles",
+      "categoryLabel": "Catégorie de modèle",
+      "resultCount_one": "{{count}} modèle",
+      "resultCount_other": "{{count}} modèles",
+      "empty": "Aucun modèle ne correspond à « {{query}} »",
+      "clearFilters": "Effacer les filtres"
+    },
+    "status": {
+      "upcoming": "À venir"
+    },
+    "categories": {
+      "retail": "Particuliers et consommation",
+      "vehicle": "Véhicules et biens durables",
+      "secured": "Garantis",
+      "groupAgri": "Groupes et agriculture",
+      "creditBusiness": "Crédit et entreprises"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Personnalisé / Avancé",
+        "description": "Contrôle total sur chaque aspect du comportement du produit — du moratoire et de la subvention aux structures à tranches multiples, aux règles de répartition, et bien plus encore."
+      },
+      "personal": {
+        "name": "Prêt personnel",
+        "description": "Financement non garanti pour des besoins personnels tels que les voyages, les frais médicaux ou les mariages, avec une durée flexible et un minimum de formalités."
+      },
+      "twoWheeler": {
+        "name": "Prêt deux-roues",
+        "description": "Financement de deux-roues neufs ou d'occasion, avec accord rapide et acompte modulable."
+      },
+      "jlg": {
+        "name": "Prêt JLG",
+        "description": "Microcrédits garantis par le groupe pour les membres d'un groupe à responsabilité solidaire, généralement destinés à des activités génératrices de revenus."
+      },
+      "education": {
+        "name": "Prêt étudiant",
+        "description": "Financement des frais de scolarité et des dépenses associées pour des études dans le pays ou à l'étranger, avec des options de remboursement adaptées à la durée du cursus."
+      },
+      "home": {
+        "name": "Prêt immobilier",
+        "description": "Financement à long terme pour l'achat, la construction ou la rénovation d'un bien résidentiel."
+      },
+      "mortgage": {
+        "name": "Prêt hypothécaire (LAP)",
+        "description": "Prêt garanti par un bien résidentiel ou commercial existant mis en gage."
+      },
+      "agriculture": {
+        "name": "Prêt agricole",
+        "description": "Crédit destiné aux besoins agricoles tels que la production végétale, le matériel ou l'aménagement foncier, généralement aligné sur les cycles agricoles."
+      },
+      "auto": {
+        "name": "Prêt automobile",
+        "description": "Financement pour l'achat de voitures neuves ou d'occasion avec des mensualités fixes sur une durée choisie."
+      },
+      "gold": {
+        "name": "Prêt sur or",
+        "description": "Prêt garanti rapide contre des bijoux ou des pièces en or mis en gage, avec un décaissement rapide et des formalités minimales."
+      },
+      "consumerDurable": {
+        "name": "Prêt biens de consommation durables",
+        "description": "Financement sur le lieu de vente pour l'électronique, l'électroménager et d'autres biens de consommation durables, souvent avec des mensualités sans intérêts."
+      },
+      "loanAgainstSecurities": {
+        "name": "Prêt sur titres / dépôt à terme",
+        "description": "Crédit accordé sur des actions, des fonds communs de placement ou des dépôts à terme, sans liquider le placement sous-jacent."
+      },
+      "creditCardEmi": {
+        "name": "Paiement échelonné par carte de crédit",
+        "description": "Convertit les dépenses effectuées par carte ou la limite de crédit disponible en mensualités fixes."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Financement « achetez maintenant, payez plus tard » pour des achats à court terme, souvent sans intérêt, réglés en mensualités fixes."
+      },
+      "invoiceDiscounting": {
+        "name": "Escompte de factures",
+        "description": "Financement à court terme adossé aux factures impayées pour améliorer la trésorerie de l'entreprise avant l'échéance du paiement client."
+      },
+      "merchantCashAdvance": {
+        "name": "Avance de trésorerie commerçant",
+        "description": "Fonds de roulement avancé sur les ventes futures par carte ou numériques, remboursé sous forme de pourcentage des transactions quotidiennes."
+      },
+      "lineOfCredit": {
+        "name": "Ligne de crédit",
+        "description": "Une ligne de crédit renouvelable pouvant être utilisée, remboursée et réutilisée selon les besoins, avec des intérêts calculés uniquement sur le montant utilisé."
+      }
+    }
+  }
 }
