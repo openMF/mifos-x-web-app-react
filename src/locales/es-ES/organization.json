@@ -34,7 +34,139 @@
   },
   "adhocQuery": "Consulta ad hoc",
   "auditTrails": "Rastros de auditoría",
+  "bulkImport": {
+    "description": "Descargue una plantilla, rellénela y súbala para crear registros de forma masiva.",
+    "unknownType": "Tipo de importación desconocido \"{{name}}\".",
+    "importTitle": "Importación de {{name}}",
+    "types": {
+      "offices": "Oficinas",
+      "users": "Usuarios",
+      "groups": "Grupos",
+      "centers": "Centros",
+      "clients": "Clientes",
+      "employees": "Empleados",
+      "guarantors": "Garantes",
+      "journalEntries": "Asientos contables",
+      "loanAccounts": "Cuentas de préstamo",
+      "savingsAccounts": "Cuentas de ahorro",
+      "fixedDepositAccounts": "Cuentas de depósito a plazo fijo",
+      "recurringDepositAccounts": "Cuentas de depósito recurrente",
+      "chartOfAccounts": "Plan de cuentas",
+      "shareAccounts": "Cuentas de acciones",
+      "loanRepayments": "Reembolsos de préstamos",
+      "savingsTransactions": "Transacciones de ahorro",
+      "fixedDepositTransactions": "Transacciones de depósito a plazo fijo",
+      "recurringDepositTransactions": "Transacciones de depósito recurrente"
+    },
+    "legalForms": {
+      "person": "Persona",
+      "entity": "Entidad"
+    },
+    "download": {
+      "heading": "1. Descargar la plantilla",
+      "office": "Oficina",
+      "allOffices": "Todas las oficinas",
+      "staff": "Personal",
+      "allStaff": "Todo el personal",
+      "selectOfficeFirst": "Seleccione primero una oficina",
+      "noStaff": "No hay personal en esta oficina",
+      "legalForm": "Forma jurídica*",
+      "selectLegalForm": "Seleccione una forma jurídica",
+      "button": "Descargar plantilla",
+      "downloading": "Descargando..."
+    },
+    "upload": {
+      "heading": "2. Subir el archivo completado",
+      "file": "Archivo (.xls)*",
+      "legalFormNote": "El archivo se importa con la forma jurídica seleccionada a la izquierda.",
+      "button": "Subir",
+      "uploading": "Subiendo...",
+      "uploaded": "Se subió {{fileName}}. Fineract lo importa en segundo plano; use Actualizar para ver el resultado."
+    },
+    "imports": {
+      "heading": "Importaciones",
+      "refresh": "Actualizar",
+      "count_one": "{{count}} importación",
+      "count_other": "{{count}} importaciones",
+      "empty": "Aún no hay importaciones",
+      "downloadFile": "Descargar {{name}}",
+      "columns": {
+        "name": "Nombre",
+        "importTime": "Hora de importación",
+        "endTime": "Hora de finalización",
+        "completed": "Completada",
+        "total": "Total",
+        "success": "Correctos",
+        "failed": "Fallidos",
+        "file": "Archivo"
+      }
+    },
+    "errors": {
+      "loadImports": "Error al cargar las importaciones.",
+      "loadOffices": "Error al cargar las oficinas.",
+      "loadStaff": "Error al cargar el personal.",
+      "templateLegalForm": "Seleccione una forma jurídica para la plantilla de clientes.",
+      "uploadLegalForm": "Seleccione la forma jurídica para la que se preparó el archivo de clientes.",
+      "downloadTemplate": "Error al descargar la plantilla.",
+      "upload": "Error al subir el archivo.",
+      "downloadFile": "Error al descargar el archivo de importación."
+    }
+  },
   "bulkLoanReassignment": "Reasignación masiva de préstamos",
+  "cashiers": {
+    "breadcrumbs": {
+      "tellers": "Cajas"
+    },
+    "count_one": "{{count}} cajero",
+    "count_other": "{{count}} cajeros",
+    "create": "Crear cajero",
+    "deleteAria": "Eliminar {{name}}",
+    "deleteDialog": {
+      "confirm": "¿Está seguro de que desea eliminar al cajero \"{{name}}\"?",
+      "confirmButton": "Confirmar",
+      "deleting": "Eliminando..."
+    },
+    "edit": "Editar cajero",
+    "editAria": "Editar {{name}}",
+    "empty": "Aún no hay cajeros",
+    "errors": {
+      "create": "No se pudo crear el cajero.",
+      "delete": "No se pudo eliminar el cajero.",
+      "load": "No se pudo cargar el cajero.",
+      "loadList": "No se pudieron cargar los cajeros.",
+      "loadStaff": "No se pudo cargar el personal.",
+      "update": "No se pudo actualizar el cajero."
+    },
+    "fields": {
+      "actions": "Acciones",
+      "cashier": "Cajero",
+      "description": "Descripción",
+      "endDate": "Fecha de fin",
+      "endTime": "Hora de fin",
+      "from": "Desde",
+      "shift": "Turno",
+      "staff": "Personal",
+      "startDate": "Fecha de inicio",
+      "startTime": "Hora de inicio",
+      "teller": "Caja",
+      "to": "Hasta"
+    },
+    "placeholders": {
+      "noStaff": "No hay personal en esta oficina",
+      "staff": "Seleccione un miembro del personal"
+    },
+    "shift": {
+      "fullDay": "Día completo",
+      "range": "{{start}} - {{end}}"
+    },
+    "title": "Cajeros",
+    "validation": {
+      "datesRequired": "Introduzca las fechas de inicio y de fin.",
+      "endDateBeforeStart": "La fecha de fin no puede ser anterior a la fecha de inicio.",
+      "endTimeBeforeStart": "La hora de fin debe ser posterior a la hora de inicio.",
+      "staffRequired": "Seleccione un miembro del personal."
+    }
+  },
   "collateralManagement": "Gestión de garantías",
   "configurations": "Configuraciones",
   "configureMakerCheckerTasks": "Configurar tareas de revisión",
@@ -376,6 +508,41 @@
   "searchByMaker": "Buscar por creador",
   "searchEvents": "Buscar eventos",
   "searchReports": "Buscar informes",
+  "serviceSettings": {
+    "editTitle": "Editar {{service}}",
+    "errors": {
+      "loadServices": "Error al cargar los servicios externos.",
+      "loadSettings": "Error al cargar la configuración.",
+      "saveSettings": "Error al guardar la configuración."
+    },
+    "fields": {
+      "accessKey": "Clave de acceso",
+      "bucketName": "Nombre del bucket",
+      "endPoint": "Endpoint",
+      "fcmEndPoint": "Endpoint de FCM",
+      "fromEmail": "Correo del remitente",
+      "fromName": "Nombre del remitente",
+      "gcmEndPoint": "Endpoint de GCM",
+      "host": "Host",
+      "password": "Contraseña",
+      "port": "Puerto",
+      "secretKey": "Clave secreta",
+      "serverKey": "Clave del servidor",
+      "tenantAppKey": "Clave de aplicación del inquilino",
+      "useTls": "Usar TLS",
+      "username": "Nombre de usuario"
+    },
+    "notSet": "No configurado",
+    "secretPlaceholder": "Configurado. Déjelo vacío para conservarlo",
+    "secretSet": "Configurado (oculto)",
+    "services": {
+      "amazonS3": "Amazon S3",
+      "email": "Correo electrónico (SMTP)",
+      "pushNotification": "Notificaciones push",
+      "smsGateway": "Pasarela SMS"
+    },
+    "unknownService": "Servicio externo desconocido \"{{slug}}\"."
+  },
   "smsCampaign": {
     "title": "Campañas SMS",
     "create": "Crear campaña SMS",

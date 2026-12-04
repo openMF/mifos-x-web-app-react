@@ -27,6 +27,12 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `isSelfServiceUser` [TO BE REMOVED]
 
+### `/users/{id}/edit`
+
+**Mistyped in `PutUsersUserIdRequest`:**
+
+- `staffId` is typed as a number, but Fineract also accepts `null`, which unlinks the staff
+
 ---
 
 ## Admin Products
@@ -116,9 +122,21 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostFixedDepositProductsChartSlabs`
 
+### `/fixeddepositproducts/{productId}`
+
+**Missing in `GetFixedDepositProductsProductIdResponse`:**
+
+- `depositAmount`
+
 ### `/recurringdepositproducts`
 
 - `amountRangeFrom`/`amountRangeTo` missing from `PostRecurringDepositProductsChartSlabs`
+
+### `/recurringdepositproducts/{productId}`
+
+**Missing in `GetRecurringDepositProductsProductIdResponse`:**
+
+- `depositAmount`
 
 ### `/taxes/component`
 
@@ -154,6 +172,10 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 **Serialization issue in `PostTaxesGroupRequest` and `PutTaxesGroupTaxGroupIdRequest`:**
 
 - `taxComponents` is typed as `Set` but must be sent as array for correct JSON serialization
+
+**Serialization issue in `PostSavingsProductsRequest`:**
+
+- `charges` is typed as `Set` but must be sent as array for correct JSON serialization
 
 ---
 
@@ -383,6 +405,10 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 ### `/jobs`
 
 - The generated client has no API class for `/jobs` (list, get, update, `executeJob`, `runhistory`); only `SchedulerApi` (`/scheduler`) exists, so the Manage Jobs pages call `/jobs` through `@/lib/axios`
+
+### `/tellers/{tellerId}/cashiers` (POST) / `/tellers/{tellerId}/cashiers/{cashierId}` (PUT)
+
+- `PostTellersTellerIdCashiersRequest` and `PutTellersTellerIdCashiersCashierIdRequest` missing `startDate`, `hourStartTime`, `minStartTime`, `hourEndTime`, `minEndTime` (the Cashier pages cast the payload)
 
 ## Organization: SMS Campaigns
 

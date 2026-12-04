@@ -87,9 +87,12 @@ const CenterAssignStaff = () => {
 
         // 1. Primary: GET /centers/{id}?template=true&staffInSelectedOfficeOnly=true
         try {
-          const res = await fineract.get<CenterData>(`/centers/${centerId}`, {
-            params: { template: 'true', staffInSelectedOfficeOnly: 'true' },
-          })
+          const res = await fineract.get<CenterData>(
+            `/v1/centers/${centerId}`,
+            {
+              params: { template: 'true', staffInSelectedOfficeOnly: 'true' },
+            }
+          )
           if (res?.data) {
             loadedCenter = res.data
             if (
@@ -106,13 +109,16 @@ const CenterAssignStaff = () => {
         // 2. Angular resolver pattern: GET /groups/{id}?groupOrCenter=centers&staffInSelectedOfficeOnly=true&template=true
         if (rawOptions.length === 0) {
           try {
-            const gRes = await fineract.get<CenterData>(`/groups/${centerId}`, {
-              params: {
-                groupOrCenter: 'centers',
-                template: 'true',
-                staffInSelectedOfficeOnly: 'true',
-              },
-            })
+            const gRes = await fineract.get<CenterData>(
+              `/v1/groups/${centerId}`,
+              {
+                params: {
+                  groupOrCenter: 'centers',
+                  template: 'true',
+                  staffInSelectedOfficeOnly: 'true',
+                },
+              }
+            )
             if (gRes?.data) {
               if (!loadedCenter) loadedCenter = gRes.data
               if (
@@ -131,7 +137,7 @@ const CenterAssignStaff = () => {
         if (rawOptions.length === 0) {
           try {
             const resAllOffice = await fineract.get<CenterData>(
-              `/centers/${centerId}`,
+              `/v1/centers/${centerId}`,
               {
                 params: {
                   template: 'true',
@@ -157,7 +163,7 @@ const CenterAssignStaff = () => {
         if (rawOptions.length === 0) {
           try {
             const tmplRes = await fineract.get<CenterData>(
-              '/centers/template',
+              '/v1/centers/template',
               {
                 params: loadedCenter?.officeId
                   ? { officeId: loadedCenter.officeId }
@@ -180,7 +186,7 @@ const CenterAssignStaff = () => {
           try {
             const staffRes = await fineract.get<
               Array<{ id?: number; displayName?: string }>
-            >('/staff', {
+            >('/v1/staff', {
               params: { officeId: loadedCenter.officeId },
             })
             if (Array.isArray(staffRes.data) && staffRes.data.length > 0) {
@@ -194,7 +200,9 @@ const CenterAssignStaff = () => {
         // Ensure center details (name, etc.) are loaded for breadcrumbs
         if (!loadedCenter?.name) {
           try {
-            const cRes = await fineract.get<CenterData>(`/centers/${centerId}`)
+            const cRes = await fineract.get<CenterData>(
+              `/v1/centers/${centerId}`
+            )
             loadedCenter = cRes.data
           } catch (e) {
             console.warn('GET /centers/{id} details failed', e)
@@ -253,7 +261,7 @@ const CenterAssignStaff = () => {
     try {
       const payload = { staffId: Number(staffId) }
       // Fineract handles center staff assignment through the groups resource
-      await fineract.post(`/groups/${centerId}?command=assignStaff`, payload)
+      await fineract.post(`/v1/groups/${centerId}?command=assignStaff`, payload)
 
       const state: RouteSuccessState = {
         successMessage: t('success.staffAssigned'),

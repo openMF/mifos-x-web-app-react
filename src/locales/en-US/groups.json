@@ -127,7 +127,6 @@
     "heading": "Attach Meeting",
     "breadcrumb": "Attach Meeting",
     "labelStartDate": "Meeting Start Date*",
-    "labelRepeats": "Repeats?",
     "labelFrequency": "Repetition Frequency",
     "labelInterval": "Repetition Interval",
     "placeholderFrequency": "Select frequency",
@@ -135,7 +134,29 @@
     "daily": "DAILY",
     "weekly": "WEEKLY",
     "monthly": "MONTHLY",
-    "yearly": "YEARLY"
+    "yearly": "YEARLY",
+    "labelRepeatsOnDay": "Repeats on Day*",
+    "placeholderRepeatsOnDay": "Select day",
+    "frequency": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "weekdays": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "errors": {
+      "dateRequired": "Please enter a meeting start date.",
+      "dayRequired": "Please select a day for weekly repetition.",
+      "failedAttachMeeting": "Failed to attach meeting to group."
+    }
   },
   "manageMembers": {
     "heading": "Manage Members",
@@ -180,6 +201,7 @@
     "failedFetchGroup": "Failed to load group details."
   },
   "success": {
-    "groupActivated": "Group activated successfully."
+    "groupActivated": "Group activated successfully.",
+    "meetingAttached": "Meeting attached to group successfully."
   }
 }

@@ -34,7 +34,139 @@
   },
   "adhocQuery": "Query ad hoc",
   "auditTrails": "Audit trail",
+  "bulkImport": {
+    "description": "Scarica un modello, compilalo e caricalo per creare record in blocco.",
+    "unknownType": "Tipo di importazione sconosciuto \"{{name}}\".",
+    "importTitle": "Importazione: {{name}}",
+    "types": {
+      "offices": "Uffici",
+      "users": "Utenti",
+      "groups": "Gruppi",
+      "centers": "Centri",
+      "clients": "Clienti",
+      "employees": "Dipendenti",
+      "guarantors": "Garanti",
+      "journalEntries": "Registrazioni contabili",
+      "loanAccounts": "Conti di prestito",
+      "savingsAccounts": "Conti di risparmio",
+      "fixedDepositAccounts": "Conti di deposito a termine",
+      "recurringDepositAccounts": "Conti di deposito ricorrente",
+      "chartOfAccounts": "Piano dei conti",
+      "shareAccounts": "Conti azionari",
+      "loanRepayments": "Rimborsi dei prestiti",
+      "savingsTransactions": "Transazioni di risparmio",
+      "fixedDepositTransactions": "Transazioni di deposito a termine",
+      "recurringDepositTransactions": "Transazioni di deposito ricorrente"
+    },
+    "legalForms": {
+      "person": "Persona",
+      "entity": "Ente"
+    },
+    "download": {
+      "heading": "1. Scarica il modello",
+      "office": "Ufficio",
+      "allOffices": "Tutti gli uffici",
+      "staff": "Personale",
+      "allStaff": "Tutto il personale",
+      "selectOfficeFirst": "Seleziona prima un ufficio",
+      "noStaff": "Nessun membro del personale in questo ufficio",
+      "legalForm": "Forma giuridica*",
+      "selectLegalForm": "Seleziona una forma giuridica",
+      "button": "Scarica modello",
+      "downloading": "Download in corso..."
+    },
+    "upload": {
+      "heading": "2. Carica il file compilato",
+      "file": "File (.xls)*",
+      "legalFormNote": "Il file viene importato con la forma giuridica selezionata a sinistra.",
+      "button": "Carica",
+      "uploading": "Caricamento...",
+      "uploaded": "{{fileName}} è stato caricato. Fineract lo importa in background; usa Aggiorna per vedere il risultato."
+    },
+    "imports": {
+      "heading": "Importazioni",
+      "refresh": "Aggiorna",
+      "count_one": "{{count}} importazione",
+      "count_other": "{{count}} importazioni",
+      "empty": "Ancora nessuna importazione",
+      "downloadFile": "Scarica {{name}}",
+      "columns": {
+        "name": "Nome",
+        "importTime": "Ora di importazione",
+        "endTime": "Ora di fine",
+        "completed": "Completata",
+        "total": "Totale",
+        "success": "Riusciti",
+        "failed": "Non riusciti",
+        "file": "File"
+      }
+    },
+    "errors": {
+      "loadImports": "Impossibile caricare le importazioni.",
+      "loadOffices": "Impossibile caricare gli uffici.",
+      "loadStaff": "Impossibile caricare il personale.",
+      "templateLegalForm": "Seleziona una forma giuridica per il modello dei clienti.",
+      "uploadLegalForm": "Seleziona la forma giuridica per cui è stato preparato il file dei clienti.",
+      "downloadTemplate": "Impossibile scaricare il modello.",
+      "upload": "Impossibile caricare il file.",
+      "downloadFile": "Impossibile scaricare il file di importazione."
+    }
+  },
   "bulkLoanReassignment": "Riassegnazione massiva dei prestiti",
+  "cashiers": {
+    "breadcrumbs": {
+      "tellers": "Sportelli"
+    },
+    "count_one": "{{count}} cassiere",
+    "count_other": "{{count}} cassieri",
+    "create": "Crea cassiere",
+    "deleteAria": "Elimina {{name}}",
+    "deleteDialog": {
+      "confirm": "Sei sicuro di voler eliminare il cassiere \"{{name}}\"?",
+      "confirmButton": "Conferma",
+      "deleting": "Eliminazione..."
+    },
+    "edit": "Modifica cassiere",
+    "editAria": "Modifica {{name}}",
+    "empty": "Ancora nessun cassiere",
+    "errors": {
+      "create": "Impossibile creare il cassiere.",
+      "delete": "Impossibile eliminare il cassiere.",
+      "load": "Impossibile caricare il cassiere.",
+      "loadList": "Impossibile caricare i cassieri.",
+      "loadStaff": "Impossibile caricare il personale.",
+      "update": "Impossibile aggiornare il cassiere."
+    },
+    "fields": {
+      "actions": "Azioni",
+      "cashier": "Cassiere",
+      "description": "Descrizione",
+      "endDate": "Data di fine",
+      "endTime": "Ora di fine",
+      "from": "Dal",
+      "shift": "Turno",
+      "staff": "Personale",
+      "startDate": "Data di inizio",
+      "startTime": "Ora di inizio",
+      "teller": "Sportello",
+      "to": "Al"
+    },
+    "placeholders": {
+      "noStaff": "Nessun membro del personale in questo ufficio",
+      "staff": "Seleziona un membro del personale"
+    },
+    "shift": {
+      "fullDay": "Giornata intera",
+      "range": "{{start}} - {{end}}"
+    },
+    "title": "Cassieri",
+    "validation": {
+      "datesRequired": "Inserisci le date di inizio e di fine.",
+      "endDateBeforeStart": "La data di fine non può essere precedente alla data di inizio.",
+      "endTimeBeforeStart": "L'ora di fine deve essere successiva all'ora di inizio.",
+      "staffRequired": "Seleziona un membro del personale."
+    }
+  },
   "collateralManagement": "Gestione garanzie",
   "configurations": "Configurazioni",
   "configureMakerCheckerTasks": "Configura attività di verifica",
@@ -376,6 +508,41 @@
   "searchByMaker": "Cerca per creatore",
   "searchEvents": "Cerca eventi",
   "searchReports": "Cerca report",
+  "serviceSettings": {
+    "editTitle": "Modifica {{service}}",
+    "errors": {
+      "loadServices": "Impossibile caricare i servizi esterni.",
+      "loadSettings": "Impossibile caricare le impostazioni.",
+      "saveSettings": "Impossibile salvare le impostazioni."
+    },
+    "fields": {
+      "accessKey": "Chiave di accesso",
+      "bucketName": "Nome del bucket",
+      "endPoint": "Endpoint",
+      "fcmEndPoint": "Endpoint FCM",
+      "fromEmail": "Email del mittente",
+      "fromName": "Nome del mittente",
+      "gcmEndPoint": "Endpoint GCM",
+      "host": "Host",
+      "password": "Password",
+      "port": "Porta",
+      "secretKey": "Chiave segreta",
+      "serverKey": "Chiave del server",
+      "tenantAppKey": "Chiave applicazione tenant",
+      "useTls": "Usa TLS",
+      "username": "Nome utente"
+    },
+    "notSet": "Non impostato",
+    "secretPlaceholder": "Impostato. Lascia vuoto per mantenerlo",
+    "secretSet": "Impostato (nascosto)",
+    "services": {
+      "amazonS3": "Amazon S3",
+      "email": "Email (SMTP)",
+      "pushNotification": "Notifiche push",
+      "smsGateway": "Gateway SMS"
+    },
+    "unknownService": "Servizio esterno sconosciuto \"{{slug}}\"."
+  },
   "smsCampaign": {
     "title": "Campagne SMS",
     "create": "Crea campagna SMS",
