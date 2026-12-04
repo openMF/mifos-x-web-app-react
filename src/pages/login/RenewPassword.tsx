@@ -18,7 +18,7 @@ import {
   getFineractErrorMessage,
   getPendingRenewal,
 } from '@/lib/password-renewal'
-import { loginUser, logout } from '@/pages/login/loginSlice'
+import { loginUser, logout, TWO_FACTOR } from '@/pages/login/loginSlice'
 import NewPasswordForm from '@/pages/login/NewPasswordForm'
 import { useTheme } from '@/hooks/use-theme'
 import mifosLogoLight from '@/assets/images/mifos_lg-logo.png'
@@ -76,10 +76,19 @@ const RenewPassword = () => {
     }
 
     const result = await dispatch(
-      loginUser({ username: renewal.username, password })
+      loginUser({
+        username: renewal.username,
+        password,
+        rememberMe: renewal.rememberMe ?? false,
+      })
     )
     if (loginUser.fulfilled.match(result)) {
       navigate('/home', { replace: true })
+      return null
+    }
+    // The new password is in; a one-time code is the last step.
+    if (result.payload === TWO_FACTOR) {
+      navigate('/two-factor', { replace: true })
       return null
     }
 

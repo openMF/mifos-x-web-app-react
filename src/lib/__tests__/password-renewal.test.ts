@@ -579,6 +579,7 @@ describe('loginUser', () => {
       reason: 'signIn',
       tenant: 'default',
       server: 'https://app.example.org',
+      rememberMe: false,
     })
     expect(stored.mifosToken).toBeUndefined()
     expect(stored.mifosUser).toBeUndefined()

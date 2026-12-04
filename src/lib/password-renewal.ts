@@ -47,6 +47,8 @@ export interface PendingRenewal {
   tenant: string
   /** The server it was issued by, for the same reason. */
   server: string
+  /** "Remember me" at sign-in, for the sign-in after the renewal. */
+  rememberMe?: boolean
 }
 
 export interface PasswordExpiredDetail {

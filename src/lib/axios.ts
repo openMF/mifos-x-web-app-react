@@ -12,6 +12,7 @@ import {
   getAuthHeaders,
   getDefaultHeaders,
   getServerUrl,
+  TWO_FACTOR_HEADER,
 } from '@/lib/http-client'
 import { envConfig } from '@/lib/env-config'
 import { isSecureUrl } from '@/lib/secure-url'
@@ -21,6 +22,10 @@ import {
   PASSWORD_EXPIRED_EVENT,
   type PasswordExpiredDetail,
 } from '@/lib/password-renewal'
+import {
+  announceTwoFactorRequired,
+  isTwoFactorRejection,
+} from '@/lib/two-factor'
 import {
   endOidcSession,
   isOidcSessionEstablished,
@@ -47,6 +52,9 @@ fineract.interceptors.request.use(config => {
     config.headers?.Authorization ?? config.headers?.authorization
   if (suppliedAuth) {
     delete authHeaders.Authorization
+    // The stored two-factor token belongs to the stored credential, not to
+    // the one supplied here.
+    delete authHeaders[TWO_FACTOR_HEADER]
   }
   // Likewise a caller-supplied tenant: a flow bound to one account (see
   // requestTo) must not follow another tab to a different tenant.
@@ -145,11 +153,11 @@ const announcePasswordExpired = (error: AxiosError): Promise<never> => {
 // Most pages call Fineract through the generated clients, which use the
 // global axios instance rather than this one, so the expiry check is
 // registered there as well.
-axios.interceptors.response.use(undefined, (error: AxiosError) =>
-  isPasswordOutdatedError(error)
-    ? announcePasswordExpired(error)
-    : Promise.reject(error)
-)
+axios.interceptors.response.use(undefined, (error: AxiosError) => {
+  if (isPasswordOutdatedError(error)) return announcePasswordExpired(error)
+  if (isTwoFactorRejection(error)) return announceTwoFactorRequired(error)
+  return Promise.reject(error)
+})
 
 /** Requests already retried once, so a persistent 401 cannot loop. */
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
@@ -170,6 +178,9 @@ fineract.interceptors.response.use(
     const config = error.config as RetriableConfig | undefined
 
     if (isPasswordOutdatedError(error)) return announcePasswordExpired(error)
+    // A password session whose two-factor token is missing or refused: the
+    // user enters a new code rather than being signed out.
+    if (isTwoFactorRejection(error)) return announceTwoFactorRequired(error)
 
     if (error.response?.status !== 401 || !config) {
       return Promise.reject(error)
