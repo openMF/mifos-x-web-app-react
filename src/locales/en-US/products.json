@@ -564,5 +564,101 @@
       "load": "The share product could not be loaded.",
       "invalidId": "This share product ID is not valid."
     }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Create Loan Product (Classic)",
+      "convenient": "Create Loan Product (Convenient)"
+    },
+    "landing": {
+      "title": "Loan product creation",
+      "subtitle": "Select a product below",
+      "searchPlaceholder": "Search templates",
+      "categoryLabel": "Template category",
+      "resultCount_one": "{{count}} template",
+      "resultCount_other": "{{count}} templates",
+      "empty": "No templates match \"{{query}}\"",
+      "clearFilters": "Clear filters"
+    },
+    "status": {
+      "upcoming": "Upcoming"
+    },
+    "categories": {
+      "retail": "Personal & retail",
+      "vehicle": "Vehicle & durables",
+      "secured": "Secured",
+      "groupAgri": "Group & agri",
+      "creditBusiness": "Credit & business"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Custom / Advanced",
+        "description": "Complete control over every aspect of product behavior — from moratorium and subvention to multi-tranche structures, apportionment rules, and beyond."
+      },
+      "personal": {
+        "name": "Personal Loan",
+        "description": "Unsecured funding for personal needs like travel, medical expenses, or weddings, with flexible tenure and minimal documentation."
+      },
+      "twoWheeler": {
+        "name": "Two Wheeler Loan",
+        "description": "Finance for new or used two-wheelers with quick approval and flexible down payment options."
+      },
+      "jlg": {
+        "name": "JLG Loan",
+        "description": "Group-backed microloans for individuals in a Joint Liability Group, typically for income-generating activities."
+      },
+      "education": {
+        "name": "Education Loan",
+        "description": "Funding for tuition and related expenses for domestic or international studies, with repayment options aligned to course duration."
+      },
+      "home": {
+        "name": "Home Loan",
+        "description": "Long-tenure financing to purchase, construct, or renovate a residential property."
+      },
+      "mortgage": {
+        "name": "Mortgage Loan (LAP)",
+        "description": "Loan against property where an existing residential or commercial asset is pledged as collateral."
+      },
+      "agriculture": {
+        "name": "Agriculture Loan",
+        "description": "Credit for farming-related needs such as crop production, equipment, or land development, often tied to agricultural cycles."
+      },
+      "auto": {
+        "name": "Auto Loan",
+        "description": "Financing for new or used car purchases with structured EMIs over a chosen tenure."
+      },
+      "gold": {
+        "name": "Gold Loan",
+        "description": "Quick secured loan against pledged gold ornaments or coins, with fast disbursal and minimal paperwork."
+      },
+      "consumerDurable": {
+        "name": "Consumer Durable Loan",
+        "description": "Point-of-sale financing for electronics, appliances, and other durable goods, often with zero-cost EMI options."
+      },
+      "loanAgainstSecurities": {
+        "name": "Loan vs Securities / FD",
+        "description": "Credit extended against shares, mutual funds, or fixed deposits without liquidating the underlying investment."
+      },
+      "creditCardEmi": {
+        "name": "Credit Card EMI",
+        "description": "Converts card spends or available credit limit into structured EMIs."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Buy now, pay later financing for short-term, often interest-free purchases, settled in fixed installments."
+      },
+      "invoiceDiscounting": {
+        "name": "Invoice Discounting",
+        "description": "Short-term financing against unpaid invoices to improve business cash flow before customer payment is due."
+      },
+      "merchantCashAdvance": {
+        "name": "Merchant Cash Advance",
+        "description": "Working capital advanced against future card or digital sales, repaid as a percentage of daily transactions."
+      },
+      "lineOfCredit": {
+        "name": "Line of Credit",
+        "description": "A revolving credit limit that can be drawn, repaid, and reused as needed, with interest charged only on the amount utilized."
+      }
+    }
   }
 }

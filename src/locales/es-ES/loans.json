@@ -11,6 +11,31 @@
   "calculateInterest": "Calcular interés",
   "chargeOff": "Dar de baja",
   "closeAsRescheduled": "Cerrar como reprogramado",
+  "collateral": {
+    "title": "Detalles de la garantía del préstamo",
+    "addCollateral": "Agregar garantía",
+    "collateralType": "Tipo de garantía*",
+    "selectCollateralType": "Seleccionar tipo de garantía",
+    "loadingTypes": "Cargando tipos de garantía...",
+    "noTypesAvailable": "No hay tipos de garantía disponibles",
+    "loadTypesFailed": "Error al cargar los tipos de garantía.",
+    "valueLabel": "Valor*",
+    "enterValue": "Ingrese el valor",
+    "enterDescription": "Ingrese la descripción",
+    "addFailed": "Error al agregar la garantía. Por favor, inténtelo de nuevo.",
+    "type": "Tipo",
+    "value": "Valor",
+    "description": "Descripción",
+    "actions": "Acciones",
+    "empty": "No se encontraron garantías",
+    "loading": "Cargando garantías...",
+    "error": "Error al cargar las garantías del préstamo.",
+    "delete": "Eliminar",
+    "deleteConfirmTitle": "Eliminar garantía",
+    "deleteConfirmDescription": "¿Está seguro de que desea eliminar esta garantía? Esta acción no se puede deshacer.",
+    "deleteSuccess": "Garantía eliminada con éxito.",
+    "deleteFailed": "Error al eliminar la garantía."
+  },
   "contractTermination": "Terminación del contrato",
   "createTemplate": "Crear plantilla",
   "currentMarketPrice": "Precio de mercado actual",
@@ -28,7 +53,8 @@
     "failedRefreshReschedule": "Las solicitudes de reprogramación se actualizaron, pero no se pudo actualizar la lista. Por favor, inténtelo de nuevo.",
     "failedRejectReschedule": "Error al rechazar las solicitudes de reprogramación de préstamos.",
     "noLoansSelectedApproval": "No se seleccionaron préstamos para aprobación.",
-    "noLoansSelectedDisbursal": "No se seleccionaron préstamos para desembolso."
+    "noLoansSelectedDisbursal": "No se seleccionaron préstamos para desembolso.",
+    "failedRefreshLoans": "La acción se completó, pero no se pudo actualizar la lista de préstamos. Inténtelo de nuevo."
   },
   "foreclosure": "Ejecución hipotecaria",
   "goodwillCredit": "Crédito de buena voluntad",
@@ -159,5 +185,27 @@
   "undoDisbursal": "Deshacer desembolso",
   "waiveInterest": "Exonerar interés",
   "withdrawal": "Retiro",
-  "writeOff": "Castigo contable"
+  "writeOff": "Castigo contable",
+  "approvalDialog": {
+    "title": "Aprobar préstamos",
+    "description_one": "¿Está seguro de que desea aprobar {{count}} préstamo seleccionado?",
+    "description_other": "¿Está seguro de que desea aprobar {{count}} préstamos seleccionados?"
+  },
+  "disbursalDialog": {
+    "title": "Desembolsar préstamos",
+    "description_one": "¿Está seguro de que desea desembolsar {{count}} préstamo seleccionado?",
+    "description_other": "¿Está seguro de que desea desembolsar {{count}} préstamos seleccionados?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filtrar por nombre de cliente",
+    "loanProduct": "Producto de préstamo",
+    "accountNo": "N.º de cuenta",
+    "amount": "Monto",
+    "purpose": "Propósito",
+    "noPendingApproval": "No hay préstamos pendientes de aprobación.",
+    "noPendingDisbursal": "No hay préstamos aprobados disponibles para desembolso.",
+    "noMatchingLoans": "No hay préstamos que coincidan con su filtro.",
+    "unnamedOffice": "Oficina sin nombre",
+    "unassigned": "Sin asignar"
+  }
 }

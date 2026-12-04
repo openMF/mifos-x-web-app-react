@@ -17,6 +17,7 @@ import {
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
+import { isClosedAccount } from '@/lib/account-status'
 import type { ExtendedGroupResponse } from '@/pages/groups/types'
 import { useTranslation } from 'react-i18next'
 
@@ -138,11 +139,9 @@ const GroupsGeneralTab = () => {
           : (acc.status as Record<string, unknown> | undefined)
                 ?.submittedAndPendingApproval
             ? 'bg-yellow-500'
-            : (acc.status as Record<string, unknown> | undefined)?.closed ||
-                (
-                  (acc.status as Record<string, unknown> | undefined)
-                    ?.code as string
-                )?.includes('withdrawn')
+            : isClosedAccount(
+                  acc.status as { closed?: boolean; code?: string } | undefined
+                )
               ? 'bg-zinc-400'
               : 'bg-sky-500'
       }`}
@@ -274,13 +273,8 @@ const GroupsGeneralTab = () => {
             </TableHeader>
             <TableBody>
               {loanAccounts
-                .filter(l =>
-                  showClosedLoanAccounts
-                    ? l.status?.closed || l.status?.code?.includes('withdrawn')
-                    : !(
-                        l.status?.closed ||
-                        l.status?.code?.includes('withdrawn')
-                      )
+                .filter(
+                  l => isClosedAccount(l.status) === showClosedLoanAccounts
                 )
                 .map(acc => (
                   <TableRow
@@ -443,10 +437,8 @@ const GroupsGeneralTab = () => {
             </TableHeader>
             <TableBody>
               {savingAccounts
-                .filter(s =>
-                  showClosedSavingAccounts
-                    ? s.status?.closed
-                    : !s.status?.closed
+                .filter(
+                  s => isClosedAccount(s.status) === showClosedSavingAccounts
                 )
                 .map(acc => (
                   <TableRow

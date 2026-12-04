@@ -564,5 +564,101 @@
       "load": "Impossibile caricare il prodotto azionario.",
       "invalidId": "L'ID di questo prodotto azionario non è valido."
     }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Crea prodotto di prestito (classico)",
+      "convenient": "Crea prodotto di prestito (semplificato)"
+    },
+    "landing": {
+      "title": "Creazione del prodotto di prestito",
+      "subtitle": "Seleziona un prodotto qui sotto",
+      "searchPlaceholder": "Cerca modelli",
+      "categoryLabel": "Categoria del modello",
+      "resultCount_one": "{{count}} modello",
+      "resultCount_other": "{{count}} modelli",
+      "empty": "Nessun modello corrisponde a «{{query}}»",
+      "clearFilters": "Cancella filtri"
+    },
+    "status": {
+      "upcoming": "Prossimamente"
+    },
+    "categories": {
+      "retail": "Personali e consumo",
+      "vehicle": "Veicoli e beni durevoli",
+      "secured": "Garantiti",
+      "groupAgri": "Gruppi e agricoltura",
+      "creditBusiness": "Credito e imprese"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Personalizzato / Avanzato",
+        "description": "Controllo completo su ogni aspetto del comportamento del prodotto — dalla moratoria e sovvenzione alle strutture multi-tranche, alle regole di ripartizione e molto altro."
+      },
+      "personal": {
+        "name": "Prestito personale",
+        "description": "Finanziamento non garantito per esigenze personali come viaggi, spese mediche o matrimoni, con durata flessibile e documentazione minima."
+      },
+      "twoWheeler": {
+        "name": "Prestito per veicoli a due ruote",
+        "description": "Finanziamento di veicoli a due ruote nuovi o usati, con approvazione rapida e acconto flessibile."
+      },
+      "jlg": {
+        "name": "Prestito JLG",
+        "description": "Microcrediti garantiti dal gruppo per i membri di un gruppo a responsabilità solidale, in genere per attività generatrici di reddito."
+      },
+      "education": {
+        "name": "Prestito per studi",
+        "description": "Finanziamento delle tasse scolastiche e delle spese correlate per studi in Italia o all'estero, con opzioni di rimborso allineate alla durata del corso."
+      },
+      "home": {
+        "name": "Mutuo casa",
+        "description": "Finanziamento a lungo termine per acquistare, costruire o ristrutturare un immobile residenziale."
+      },
+      "mortgage": {
+        "name": "Prestito ipotecario (LAP)",
+        "description": "Prestito garantito da un immobile residenziale o commerciale esistente dato in pegno."
+      },
+      "agriculture": {
+        "name": "Prestito agricolo",
+        "description": "Credito per esigenze agricole come la produzione di colture, i macchinari o la sistemazione dei terreni, generalmente legato ai cicli agricoli."
+      },
+      "auto": {
+        "name": "Prestito auto",
+        "description": "Finanziamento per l'acquisto di auto nuove o usate con rate mensili fisse per la durata scelta."
+      },
+      "gold": {
+        "name": "Prestito su oro",
+        "description": "Prestito garantito rapido su gioielli o monete d'oro dati in pegno, con erogazione veloce e documentazione minima."
+      },
+      "consumerDurable": {
+        "name": "Prestito per beni durevoli",
+        "description": "Finanziamento nel punto vendita per elettronica, elettrodomestici e altri beni durevoli, spesso con rate a interessi zero."
+      },
+      "loanAgainstSecurities": {
+        "name": "Prestito su titoli / deposito vincolato",
+        "description": "Credito concesso su azioni, fondi comuni o depositi vincolati senza liquidare l'investimento sottostante."
+      },
+      "creditCardEmi": {
+        "name": "Rateizzazione carta di credito",
+        "description": "Converte le spese con carta o il limite di credito disponibile in rate mensili fisse."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Finanziamento «compra ora, paga dopo» per acquisti a breve termine, spesso senza interessi, saldato in rate fisse."
+      },
+      "invoiceDiscounting": {
+        "name": "Sconto fatture",
+        "description": "Finanziamento a breve termine garantito da fatture non pagate per migliorare il flusso di cassa aziendale prima della scadenza del pagamento del cliente."
+      },
+      "merchantCashAdvance": {
+        "name": "Anticipo di cassa per esercenti",
+        "description": "Capitale circolante anticipato a fronte di vendite future con carta o digitali, rimborsato come percentuale delle transazioni giornaliere."
+      },
+      "lineOfCredit": {
+        "name": "Linea di credito",
+        "description": "Un fido rotativo che può essere utilizzato, rimborsato e riutilizzato secondo necessità, con interessi addebitati solo sull'importo utilizzato."
+      }
+    }
   }
 }

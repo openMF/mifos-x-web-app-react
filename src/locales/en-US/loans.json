@@ -11,6 +11,31 @@
   "calculateInterest": "Calculate Interest",
   "chargeOff": "Charge-Off",
   "closeAsRescheduled": "Close (as Rescheduled)",
+  "collateral": {
+    "title": "Loan Collateral Details",
+    "addCollateral": "Add Collateral",
+    "collateralType": "Collateral Type*",
+    "selectCollateralType": "Select collateral type",
+    "loadingTypes": "Loading collateral types...",
+    "noTypesAvailable": "No collateral types available",
+    "loadTypesFailed": "Failed to load collateral types.",
+    "valueLabel": "Value*",
+    "enterValue": "Enter value",
+    "enterDescription": "Enter description",
+    "addFailed": "Failed to add collateral. Please try again.",
+    "type": "Type",
+    "value": "Value",
+    "description": "Description",
+    "actions": "Actions",
+    "empty": "No collaterals found",
+    "loading": "Loading collaterals...",
+    "error": "Failed to load loan collaterals.",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete Collateral",
+    "deleteConfirmDescription": "Are you sure you want to delete this collateral? This action cannot be undone.",
+    "deleteSuccess": "Collateral deleted successfully.",
+    "deleteFailed": "Failed to delete collateral."
+  },
   "contractTermination": "Contract Termination",
   "createTemplate": "Create Template",
   "currentMarketPrice": "Current Market Price",
@@ -28,7 +53,8 @@
     "failedRefreshReschedule": "Rescheduled loan requests were updated, but the list could not be refreshed. Please try again.",
     "failedRejectReschedule": "Failed to reject rescheduled loan requests.",
     "noLoansSelectedApproval": "No loans selected for approval.",
-    "noLoansSelectedDisbursal": "No loans selected for disbursal."
+    "noLoansSelectedDisbursal": "No loans selected for disbursal.",
+    "failedRefreshLoans": "Action completed, but the loan list could not be refreshed. Please try again."
   },
   "foreclosure": "Foreclosure",
   "goodwillCredit": "Goodwill Credit",
@@ -159,5 +185,27 @@
   "undoDisbursal": "Undo Disbursal",
   "waiveInterest": "Waive Interest",
   "withdrawal": "Withdrawal",
-  "writeOff": "Write Off"
+  "writeOff": "Write Off",
+  "approvalDialog": {
+    "title": "Approve Loans",
+    "description_one": "Are you sure you want to approve {{count}} selected loan?",
+    "description_other": "Are you sure you want to approve {{count}} selected loans?"
+  },
+  "disbursalDialog": {
+    "title": "Disburse Loans",
+    "description_one": "Are you sure you want to disburse {{count}} selected loan?",
+    "description_other": "Are you sure you want to disburse {{count}} selected loans?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filter by client name",
+    "loanProduct": "Loan Product",
+    "accountNo": "Account No.",
+    "amount": "Amount",
+    "purpose": "Purpose",
+    "noPendingApproval": "No pending loans for approval.",
+    "noPendingDisbursal": "No approved loans available for disbursal.",
+    "noMatchingLoans": "No loans matching your filter.",
+    "unnamedOffice": "Unnamed Office",
+    "unassigned": "Unassigned"
+  }
 }
