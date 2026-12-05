@@ -250,7 +250,6 @@ const LoanDisbursal = () => {
               {t('loans:disburse')}
             </Button>
           </div>
-
           {filteredGroups.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
               {t('loans:checkerTable.noMatchingLoans')}
@@ -258,7 +257,7 @@ const LoanDisbursal = () => {
           ) : (
             filteredGroups.map(({ group, loans }) => (
               <div key={group} className="space-y-4">
-             <Table>
+                <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>
