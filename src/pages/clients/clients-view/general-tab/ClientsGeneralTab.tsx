@@ -704,6 +704,12 @@ const ClientsGeneralTab = () => {
                       <Button
                         size="icon"
                         className="bg-[#1074b9] hover:bg-[#0662a3]"
+                        aria-label={t('general.transferFunds')}
+                        onClick={() =>
+                          navigate(
+                            `/clients/${id}/loans-accounts/${acc.id}/actions/TransferFunds`
+                          )
+                        }
                       >
                         <ArrowLeftRight className="w-4 h-4 text-white" />
                       </Button>
