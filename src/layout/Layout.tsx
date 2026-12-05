@@ -17,6 +17,7 @@ import { useLogout } from '@/hooks/use-logout'
 import SessionTimeout from '@/components/custom/session/SessionTimeout'
 import { CopilotLauncher } from '@/components/copilot/CopilotLauncher'
 import { CopilotProvider } from '@/components/copilot/CopilotProvider'
+import { PermissionGuard } from '@/components/custom/permissions/PermissionGuard'
 
 const LayoutShortcuts = () => {
   const navigate = useNavigate()
@@ -47,7 +48,9 @@ const Layout = () => {
           <div className="flex min-w-0 flex-1 flex-col">
             <MfNavbar />
             <main className="min-w-0 flex-1 p-6 bg-gray-50 dark:bg-zinc-900">
-              <Outlet />
+              <PermissionGuard>
+                <Outlet />
+              </PermissionGuard>
             </main>
           </div>
         </div>

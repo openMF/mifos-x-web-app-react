@@ -23,8 +23,8 @@ export const COPILOT_PERMISSIONS = [
  *
  * This only decides whether the button is shown. What the assistant can do is
  * decided by Fineract, which checks the officer's own credential on every
- * call. Permissions are only known right after a password sign-in; after a
- * reload or an OIDC sign-in the app does not hold them, and hiding the
+ * call. The permissions are stored at sign-in, for both password and OIDC;
+ * only a session signed in before they were stored lacks them, and hiding the
  * button then would hide it from everyone, so it is shown.
  */
 export function canUseCopilot(enabled: boolean, permissions: unknown): boolean {
