@@ -12,14 +12,16 @@
   "errors": {
     "failedActivateClient": "No se pudo activar el cliente.",
     "failedCloseClient": "No se pudo cerrar el cliente.",
-    "failedFetchClient": "Error al cargar los detalles del cliente.",
-    "failedApproveClients": "Error al aprobar uno o más clientes.",
+    "failedRejectClient": "Error al rechazar el cliente.",
+    "failedWithdrawClient": "Error al retirar el cliente.",
     "failedFetchClient": "Error al obtener los detalles del cliente.",
+    "failedApproveClients": "Error al aprobar uno o más clientes.",
     "failedLoadCenters": "Error al cargar centros. Por favor, inténtelo de nuevo.",
     "failedLoadClients": "Error al cargar clientes. Por favor, inténtelo de nuevo.",
     "failedLoadGroups": "Error al cargar grupos. Por favor, inténtelo de nuevo.",
     "failedTransferClient": "Error al transferir el cliente.",
-    "noClientsSelected": "No se han seleccionado clientes para aprobación."
+    "noClientsSelected": "No se han seleccionado clientes para aprobación.",
+    "failedRefreshClients": "Los clientes fueron aprobados, pero no se pudo actualizar la lista. Inténtelo de nuevo."
   },
   "groups": "Grupos",
   "holder": "Titular: ",
@@ -40,6 +42,8 @@
     "clientCreated": "Cliente creado exitosamente.",
     "clientActivated": "Cliente activado exitosamente.",
     "clientClosed": "Cliente cerrado exitosamente.",
+    "clientRejected": "Cliente rechazado con éxito.",
+    "clientWithdrawn": "Cliente retirado con éxito.",
     "clientTransferProposed": "Transferencia de cliente propuesta con éxito.",
     "staffAssigned": "Personal asignado exitosamente.",
     "staffUnassigned": "Personal desasignado exitosamente.",
@@ -48,7 +52,8 @@
     "familyMemberUpdated": "Miembro de familia actualizado exitosamente.",
     "familyMemberDeleted": "Miembro de familia eliminado exitosamente.",
     "fixedDepositAccountCreated": "Cuenta de depósito a plazo fijo creada correctamente.",
-    "recurringDepositAccountCreated": "Cuenta de depósito recurrente creada correctamente."
+    "recurringDepositAccountCreated": "Cuenta de depósito recurrente creada correctamente.",
+    "chargeAdded": "Cargo del cliente agregado exitosamente."
   },
   "title": "Clientes",
   "unnamedClient": "Cliente sin nombre",
@@ -70,6 +75,24 @@
       "dateRequired": "Por favor ingrese una fecha de activación.",
       "dateInFuture": "La fecha de activación no puede ser futura.",
       "dateBeforeSubmitted": "La fecha de activación no puede ser anterior a la fecha de envío."
+    }
+  },
+  "addCharge": {
+    "title": "Agregar Cargo al Cliente",
+    "charge": "Cargo",
+    "amount": "Monto",
+    "chargeCalculation": "Cálculo de Cargo",
+    "chargeTimeType": "Tipo de tiempo de cargo",
+    "dueDate": "Vence para cobro en",
+    "cancel": "Cancelar",
+    "submit": "Enviar",
+    "errors": {
+      "chargeRequired": "Por favor seleccione un cargo.",
+      "amountPositive": "El monto debe ser mayor que cero.",
+      "dueDateRequired": "Por favor seleccione una fecha de vencimiento.",
+      "dueDateBeforeActivation": "La fecha de vencimiento no puede ser anterior a la fecha de activación.",
+      "failedAddCharge": "Error al agregar el cargo al cliente.",
+      "failedLoadTemplate": "Error al cargar las opciones de cargos."
     }
   },
   "assignStaff": {
@@ -132,6 +155,40 @@
       "failedFetchReasons": "Error al obtener los motivos de cierre."
     }
   },
+  "reject": {
+    "title": "Rechazar Cliente",
+    "labelRejectedOnDate": "Fecha de Rechazo*",
+    "labelRejectionReason": "Motivo de Rechazo*",
+    "selectRejectionReason": "Seleccionar motivo de rechazo",
+    "noReasonsFound": "No hay motivos de rechazo disponibles",
+    "noReasonsAvailable": "No hay motivos de rechazo configurados. Por favor configure los motivos de rechazo del cliente en Admin > Sistema > Administrar Códigos.",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "errors": {
+      "dateRequired": "Por favor ingrese una fecha de rechazo.",
+      "dateInFuture": "La fecha de rechazo no puede ser en el futuro.",
+      "dateBeforeSubmitted": "La fecha de rechazo no puede ser anterior a la fecha de envío.",
+      "reasonRequired": "Por favor seleccione un motivo de rechazo.",
+      "failedFetchReasons": "Error al obtener los motivos de rechazo."
+    }
+  },
+  "withdraw": {
+    "title": "Retirar Cliente",
+    "labelWithdrawnOnDate": "Fecha de Retiro*",
+    "labelWithdrawalReason": "Motivo de Retiro*",
+    "selectWithdrawalReason": "Seleccionar motivo de retiro",
+    "noReasonsFound": "No hay motivos de retiro disponibles",
+    "noReasonsAvailable": "No hay motivos de retiro configurados. Por favor configure los motivos de retiro del cliente en Admin > Sistema > Administrar Códigos.",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "errors": {
+      "dateRequired": "Por favor ingrese una fecha de retiro.",
+      "dateInFuture": "La fecha de retiro no puede ser en el futuro.",
+      "dateBeforeSubmitted": "La fecha de retiro no puede ser anterior a la fecha de envío.",
+      "reasonRequired": "Por favor seleccione un motivo de retiro.",
+      "failedFetchReasons": "Error al obtener los motivos de retiro."
+    }
+  },
   "view": {
     "status": "Estado:",
     "office": "Oficina",
@@ -154,6 +211,8 @@
     },
     "menu": {
       "activate": "Activar",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
       "edit": "Editar",
       "applications": "Solicitudes",
       "newLoanAccount": "Nueva Cuenta de Préstamo",
@@ -283,6 +342,17 @@
     "buttonPay": "Pagar",
     "buttonWaive": "Exonerar Cargo",
     "buttonDelete": "Eliminar",
+    "waiveDialogTitle": "Exonerar Cargo del Cliente",
+    "waiveDialogDesc": "¿Está seguro de que desea exonerar este cargo?",
+    "waiveSuccess": "Cargo exonerado exitosamente.",
+    "waiveError": "Error al exonerar el cargo.",
+    "deleteDialogTitle": "Eliminar Cargo del Cliente",
+    "deleteDialogDesc": "¿Está seguro de que desea eliminar este cargo? Esta acción no se puede deshacer.",
+    "deleteSuccess": "Cargo eliminado exitosamente.",
+    "deleteError": "Error al eliminar el cargo.",
+    "loadError": "No se pudieron cargar los detalles del cargo.",
+    "refreshError": "El cargo fue exonerado, pero no se pudieron actualizar los detalles.",
+    "retry": "Intentar de nuevo",
     "labelCurrency": "Moneda",
     "labelChargeTimeType": "Tipo de Tiempo de Cargo",
     "labelChargeCalculationType": "Tipo de Cálculo de Cargo",
@@ -311,24 +381,24 @@
     "labelFirstName": "Nombre*",
     "labelMiddleName": "Segundo Nombre",
     "labelLastName": "Apellido*",
-    "labelQualification": "Calificaci\u00f3n",
+    "labelQualification": "Calificación",
     "labelAge": "Edad*",
-    "labelIsDependent": "\u00bfEs Dependiente?",
-    "labelRelationship": "Relaci\u00f3n*",
-    "labelGender": "G\u00e9nero*",
-    "labelProfession": "Profesi\u00f3n",
+    "labelIsDependent": "¿Es Dependiente?",
+    "labelRelationship": "Relación*",
+    "labelGender": "Género*",
+    "labelProfession": "Profesión",
     "labelMaritalStatus": "Estado Civil",
     "labelDateOfBirth": "Fecha de Nacimiento*",
     "selectPlaceholder": "Seleccionar",
     "columnName": "Nombre",
-    "columnRelationship": "Relaci\u00f3n",
-    "columnGender": "G\u00e9nero",
+    "columnRelationship": "Relación",
+    "columnGender": "Género",
     "columnAge": "Edad",
     "columnDateOfBirth": "Fecha de Nacimiento",
     "columnIsDependent": "Dependiente",
     "loading": "Cargando miembros de familia...",
     "loadFailed": "No se pudieron cargar los miembros de familia.",
-    "empty": "A\u00fan no se han agregado miembros de familia.",
+    "empty": "Aún no se han agregado miembros de familia.",
     "templateFailed": "No se pudieron cargar las opciones de este formulario.",
     "addFailed": "No se pudo agregar el miembro de familia.",
     "columnActions": "Acciones",
@@ -709,5 +779,16 @@
       "productFailed": "No se pudo cargar el producto seleccionado.",
       "createFailed": "No se pudo crear la cuenta de depósito recurrente."
     }
+  },
+  "approvalDialog": {
+    "title": "Aprobar clientes",
+    "description_one": "¿Está seguro de que desea aprobar {{count}} cliente seleccionado?",
+    "description_other": "¿Está seguro de que desea aprobar {{count}} clientes seleccionados?"
+  },
+  "checkerTable": {
+    "filterByName": "Filtrar por nombre",
+    "staff": "Personal",
+    "unassigned": "Sin asignar",
+    "noMatchingClients": "No hay clientes que coincidan con su filtro."
   }
 }

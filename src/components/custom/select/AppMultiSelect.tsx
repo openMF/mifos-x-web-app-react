@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useId } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,8 @@ const AppMultiSelect = ({
   selectOptions,
   selectClassname = 'w-full md:w-[48%] space-y-2',
 }: MultiSelectProps) => {
+  const triggerId = useId()
+
   const toggle = (id: string, checked: boolean) => {
     selectOnChange(
       checked
@@ -48,10 +51,11 @@ const AppMultiSelect = ({
 
   return (
     <div className={selectClassname}>
-      <Label>{selectLabel}</Label>
+      <Label htmlFor={triggerId}>{selectLabel}</Label>
       <Popover>
         <PopoverTrigger asChild>
           <Button
+            id={triggerId}
             type="button"
             variant="outline"
             className="w-full justify-between font-normal"

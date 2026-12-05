@@ -7,7 +7,33 @@
  */
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { loginFineract } from '@/pages/login/loginApi'
-import { clearOidcToken, hasSession } from '@/lib/http-client'
+import {
+  captureTarget,
+  clearAuthToken,
+  clearOidcToken,
+  clearTwoFactorState,
+  encodeBasicCredential,
+  getAuthToken,
+  hasSession,
+  setBasicToken,
+  setSignedInUser,
+  setTwoFactorToken,
+  type SignedInUser,
+} from '@/lib/http-client'
+import {
+  clearPendingRenewal,
+  getSignInRenewal,
+  setPendingRenewal,
+} from '@/lib/password-renewal'
+import {
+  clearPendingVerification,
+  getPendingVerification,
+  requiresTwoFactor,
+  setPendingVerification,
+  targetChanged,
+  type PendingVerification,
+  type TwoFactorAccessToken,
+} from '@/lib/two-factor'
 
 interface AuthState {
   loading: boolean
@@ -23,26 +49,162 @@ const initialState: AuthState = {
   isAuthenticated: hasSession(),
 }
 
+/** Rejection value when Fineract wants a new password before sign-in. */
+export const RENEW_PASSWORD = 'renewPassword'
+
+/** Rejection value when Fineract wants a one-time code before sign-in. */
+export const TWO_FACTOR = 'twoFactor'
+
+/** Sign-in rejections that only send the user to the next step. */
+const NEXT_STEP = [RENEW_PASSWORD, TWO_FACTOR]
+
+/**
+ * Stores what a finished password sign-in needs. It replaces whatever the
+ * browser held before, two-factor state included, so a token of a previous
+ * user is never sent with this user's password.
+ */
+const storePasswordSession = (
+  authKey: string,
+  username: string,
+  data: Record<string, unknown>
+) => {
+  clearPendingRenewal()
+  clearPendingVerification()
+  clearTwoFactorState()
+  setBasicToken(authKey)
+  if (typeof data.userId === 'number') {
+    setSignedInUser({
+      userId: data.userId,
+      username: String(data.username ?? username),
+      officeName:
+        typeof data.officeName === 'string' ? data.officeName : undefined,
+      roles: Array.isArray(data.roles)
+        ? (data.roles as SignedInUser['roles'])
+        : undefined,
+    })
+  }
+  // Password sign-in replaces any OIDC session: getAuthHeaders prefers the
+  // OIDC token, so leaving it behind would keep calling Fineract as the
+  // previously signed-in user.
+  clearOidcToken()
+}
+
 export const loginUser = createAsyncThunk(
   'auth/login',
   async (
-    { username, password }: { username: string; password: string },
+    {
+      username,
+      password,
+      rememberMe = false,
+    }: { username: string; password: string; rememberMe?: boolean },
     thunkAPI
   ) => {
+    // Where this sign-in goes, read once: the renewal it may lead to must go
+    // to the same server and tenant even if another tab changes them.
+    const target = captureTarget()
+    let data: Record<string, unknown>
     try {
-      const data = await loginFineract(username, password)
-      const encoded = btoa(`${username}:${password}`)
-      localStorage.setItem('mifosToken', encoded)
-      // Password sign-in replaces any OIDC session: getAuthHeaders prefers the
-      // OIDC token, so leaving it behind would keep calling Fineract as the
-      // previously signed-in user.
-      clearOidcToken()
-
-      return data
-    } catch (_err: unknown) {
-      // Reserved for future use
+      data = await loginFineract(username, password, target)
+    } catch (err: unknown) {
+      const renewal = getSignInRenewal(
+        { error: err },
+        username,
+        password,
+        target
+      )
+      if (renewal) {
+        // Kept for the sign-in that follows the renewal.
+        setPendingRenewal({ ...renewal, rememberMe })
+        return thunkAPI.rejectWithValue(RENEW_PASSWORD)
+      }
       return thunkAPI.rejectWithValue('Login failed')
     }
+
+    const renewal = getSignInRenewal({ data }, username, password, target)
+    if (renewal) {
+      setPendingRenewal({ ...renewal, rememberMe })
+      return thunkAPI.rejectWithValue(RENEW_PASSWORD)
+    }
+
+    const authKey = encodeBasicCredential(username, password)
+
+    // The password is right, but nothing opens until a one-time code is
+    // entered. Nothing is stored yet: the code page finishes the sign-in.
+    if (requiresTwoFactor(data)) {
+      clearPendingRenewal()
+      setPendingVerification({
+        username,
+        authKey,
+        // Where the password was checked, not where another tab may have
+        // pointed the stored target meanwhile.
+        target,
+        rememberMe,
+        reason: 'signIn',
+        user: data,
+      })
+      return thunkAPI.rejectWithValue(TWO_FACTOR)
+    }
+
+    storePasswordSession(authKey, username, data)
+    return data
+  }
+)
+
+/** Rejection value when the browser moved to another credential meanwhile. */
+export const SESSION_CHANGED = 'sessionChanged'
+
+/** Rejection value when another tab changed the server or tenant meanwhile. */
+export const TARGET_CHANGED = 'targetChanged'
+
+/**
+ * Finishes a sign-in, or resumes a session, with the access token Fineract
+ * gave for a valid one-time code.
+ */
+export const completeTwoFactor = createAsyncThunk(
+  'auth/completeTwoFactor',
+  async (
+    {
+      verification,
+      accessToken,
+    }: {
+      verification: PendingVerification
+      accessToken: TwoFactorAccessToken
+    },
+    thunkAPI
+  ) => {
+    // Checked before anything is stored. The stored server and tenant are
+    // what every later request uses, so they must still be the ones the
+    // code was checked against.
+    if (targetChanged(verification)) {
+      clearPendingVerification()
+      return thunkAPI.rejectWithValue(TARGET_CHANGED)
+    }
+
+    if (verification.reason === 'signIn') {
+      // Signing out, here or in another tab (see two-factor-sync), cancels a
+      // sign-in that is waiting for its code.
+      if (getPendingVerification() !== verification) {
+        return thunkAPI.rejectWithValue(SESSION_CHANGED)
+      }
+      storePasswordSession(
+        verification.authKey,
+        verification.username,
+        verification.user ?? {}
+      )
+    } else if (getAuthToken() !== verification.authKey) {
+      // Signed out, or signed in as someone else in another tab, while the
+      // code was entered: the token would belong to the wrong credential.
+      clearPendingVerification()
+      return thunkAPI.rejectWithValue(SESSION_CHANGED)
+    }
+
+    clearPendingVerification()
+    setTwoFactorToken(
+      accessToken.token,
+      accessToken.validTo,
+      verification.rememberMe
+    )
+    return verification.user ?? null
   }
 )
 
@@ -53,8 +215,10 @@ const authSlice = createSlice({
     logout: state => {
       state.user = null
       state.isAuthenticated = false
-      localStorage.removeItem('mifosToken')
+      clearAuthToken()
       clearOidcToken()
+      clearPendingRenewal()
+      clearPendingVerification()
     },
   },
   extraReducers: builder => {
@@ -70,7 +234,15 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false
-        state.error = action.payload as string
+        // Not a failure: the sign-in page moves on to the renewal or code
+        // page.
+        state.error = NEXT_STEP.includes(action.payload as string)
+          ? null
+          : (action.payload as string)
+      })
+      .addCase(completeTwoFactor.fulfilled, (state, action) => {
+        state.isAuthenticated = true
+        if (action.payload) state.user = action.payload
       })
   },
 })

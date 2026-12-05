@@ -11,6 +11,31 @@
   "calculateInterest": "Calcular interés",
   "chargeOff": "Dar de baja",
   "closeAsRescheduled": "Cerrar como reprogramado",
+  "collateral": {
+    "title": "Detalles de la garantía del préstamo",
+    "addCollateral": "Agregar garantía",
+    "collateralType": "Tipo de garantía*",
+    "selectCollateralType": "Seleccionar tipo de garantía",
+    "loadingTypes": "Cargando tipos de garantía...",
+    "noTypesAvailable": "No hay tipos de garantía disponibles",
+    "loadTypesFailed": "Error al cargar los tipos de garantía.",
+    "valueLabel": "Valor*",
+    "enterValue": "Ingrese el valor",
+    "enterDescription": "Ingrese la descripción",
+    "addFailed": "Error al agregar la garantía. Por favor, inténtelo de nuevo.",
+    "type": "Tipo",
+    "value": "Valor",
+    "description": "Descripción",
+    "actions": "Acciones",
+    "empty": "No se encontraron garantías",
+    "loading": "Cargando garantías...",
+    "error": "Error al cargar las garantías del préstamo.",
+    "delete": "Eliminar",
+    "deleteConfirmTitle": "Eliminar garantía",
+    "deleteConfirmDescription": "¿Está seguro de que desea eliminar esta garantía? Esta acción no se puede deshacer.",
+    "deleteSuccess": "Garantía eliminada con éxito.",
+    "deleteFailed": "Error al eliminar la garantía."
+  },
   "contractTermination": "Terminación del contrato",
   "createTemplate": "Crear plantilla",
   "currentMarketPrice": "Precio de mercado actual",
@@ -20,11 +45,16 @@
   "dividends": "Dividendos",
   "errors": {
     "failedApproveLoans": "Error al aprobar los préstamos.",
+    "failedApproveReschedule": "Error al aprobar las solicitudes de reprogramación de préstamos.",
     "failedDisburseLoans": "Error al desembolsar los préstamos.",
     "failedLoadLoans": "Error al cargar préstamos. Por favor, inténtelo de nuevo.",
+    "failedLoadReschedule": "Error al cargar las solicitudes de reprogramación de préstamos. Por favor, inténtelo de nuevo.",
     "failedLoadSavings": "Error al cargar cuentas de ahorros. Por favor, inténtelo de nuevo.",
+    "failedRefreshReschedule": "Las solicitudes de reprogramación se actualizaron, pero no se pudo actualizar la lista. Por favor, inténtelo de nuevo.",
+    "failedRejectReschedule": "Error al rechazar las solicitudes de reprogramación de préstamos.",
     "noLoansSelectedApproval": "No se seleccionaron préstamos para aprobación.",
-    "noLoansSelectedDisbursal": "No se seleccionaron préstamos para desembolso."
+    "noLoansSelectedDisbursal": "No se seleccionaron préstamos para desembolso.",
+    "failedRefreshLoans": "La acción se completó, pero no se pudo actualizar la lista de préstamos. Inténtelo de nuevo."
   },
   "foreclosure": "Ejecución hipotecaria",
   "goodwillCredit": "Crédito de buena voluntad",
@@ -118,6 +148,24 @@
   "redeemShares": "Canjear acciones",
   "repaymentSchedule": "Calendario de reembolso",
   "reschedule": "Reprogramar",
+  "rescheduleDialog": {
+    "approveDescription_one": "¿Está seguro de que desea aprobar {{count}} solicitud de reprogramación seleccionada?",
+    "approveDescription_other": "¿Está seguro de que desea aprobar {{count}} solicitudes de reprogramación seleccionadas?",
+    "approveTitle": "Aprobar préstamos reprogramados",
+    "rejectDescription_one": "¿Está seguro de que desea rechazar {{count}} solicitud de reprogramación seleccionada?",
+    "rejectDescription_other": "¿Está seguro de que desea rechazar {{count}} solicitudes de reprogramación seleccionadas?",
+    "rejectTitle": "Rechazar préstamos reprogramados"
+  },
+  "rescheduleTable": {
+    "client": "Cliente",
+    "filterByName": "Filtrar por nombre",
+    "loanAccountNumber": "N.º de cuenta de préstamo",
+    "noMatching": "No hay solicitudes de reprogramación de préstamos que coincidan con su filtro.",
+    "noPending": "No hay solicitudes de reprogramación pendientes.",
+    "requestNumber": "N.º de solicitud de reprogramación",
+    "rescheduleFrom": "Reprogramar desde",
+    "rescheduleReason": "Motivo de reprogramación"
+  },
   "savings": "Ahorros",
   "savingsAccount": "Cuenta de ahorros",
   "sellLoan": "Vender préstamo",
@@ -127,7 +175,10 @@
     "loanApproved": "Préstamo aprobado exitosamente.",
     "loanDisbursed": "Préstamo desembolsado exitosamente.",
     "loansApproved": "Préstamos aprobados exitosamente.",
-    "loansDisbursed": "Préstamos seleccionados desembolsados exitosamente."
+    "loansDisbursed": "Préstamos seleccionados desembolsados exitosamente.",
+    "rescheduleApproved": "Solicitudes de reprogramación de préstamos aprobadas exitosamente.",
+    "rescheduleRejected": "Solicitudes de reprogramación de préstamos rechazadas exitosamente.",
+    "officerAssigned": "Oficial de crédito asignado correctamente."
   },
   "termVariations": "Variaciones de plazos",
   "title": "Préstamos",
@@ -135,5 +186,37 @@
   "undoDisbursal": "Deshacer desembolso",
   "waiveInterest": "Exonerar interés",
   "withdrawal": "Retiro",
-  "writeOff": "Castigo contable"
+  "writeOff": "Castigo contable",
+  "approvalDialog": {
+    "title": "Aprobar préstamos",
+    "description_one": "¿Está seguro de que desea aprobar {{count}} préstamo seleccionado?",
+    "description_other": "¿Está seguro de que desea aprobar {{count}} préstamos seleccionados?"
+  },
+  "disbursalDialog": {
+    "title": "Desembolsar préstamos",
+    "description_one": "¿Está seguro de que desea desembolsar {{count}} préstamo seleccionado?",
+    "description_other": "¿Está seguro de que desea desembolsar {{count}} préstamos seleccionados?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filtrar por nombre de cliente",
+    "loanProduct": "Producto de préstamo",
+    "accountNo": "N.º de cuenta",
+    "amount": "Monto",
+    "purpose": "Propósito",
+    "noPendingApproval": "No hay préstamos pendientes de aprobación.",
+    "noPendingDisbursal": "No hay préstamos aprobados disponibles para desembolso.",
+    "noMatchingLoans": "No hay préstamos que coincidan con su filtro.",
+    "unnamedOffice": "Oficina sin nombre",
+    "unassigned": "Sin asignar"
+  },
+  "assignOfficer": {
+    "toLoanOfficer": "Al oficial de crédito*",
+    "selectOfficer": "Seleccionar oficial",
+    "assignmentDate": "Fecha de asignación*",
+    "noOfficers": "No hay oficiales de crédito disponibles.",
+    "errors": {
+      "failedLoad": "No se pudieron cargar las opciones de oficial de crédito. Inténtelo de nuevo.",
+      "failedAssign": "No se pudo asignar el oficial de crédito. Inténtelo de nuevo."
+    }
+  }
 }

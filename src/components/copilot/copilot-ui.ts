@@ -42,13 +42,22 @@ export type CopilotErrorKey =
   | 'errors.permissionDenied'
   | 'errors.rateLimited'
   | 'errors.toolFailed'
+  | 'errors.decisionUnconfirmed'
 
 /**
  * The translated message for an error the gateway did not describe itself.
  * The browser's own wording ("Failed to fetch") is never shown: it tells an
  * officer nothing they can act on.
+ *
+ * A decision whose outcome is unknown gets its own message: "Please try
+ * again" would lead the officer to ask afresh and raise a second card for a
+ * payment that may already have been made.
  */
-export function errorMessageKey(code: CopilotErrorCode): CopilotErrorKey {
+export function errorMessageKey(
+  code: CopilotErrorCode,
+  outcomeUnknown = false
+): CopilotErrorKey {
+  if (outcomeUnknown) return 'errors.decisionUnconfirmed'
   switch (code) {
     case 'LLM_UNAVAILABLE':
       return 'errors.timedOut'
@@ -62,6 +71,43 @@ export function errorMessageKey(code: CopilotErrorCode): CopilotErrorKey {
       return 'errors.toolFailed'
     default:
       return 'errors.streamFailed'
+  }
+}
+
+/**
+ * How serious an error is, which sets how it looks. Waiting will fix a
+ * busy or slow service, so it is not shown as a failure; signing in fixes an
+ * expired session; anything else is a real stop.
+ */
+export type ErrorTone = 'wait' | 'signIn' | 'blocked'
+
+export type CopilotErrorTitleKey =
+  | 'errorTitle.busy'
+  | 'errorTitle.modelUnavailable'
+  | 'errorTitle.stepFailed'
+  | 'errorTitle.sessionExpired'
+  | 'errorTitle.notAllowed'
+  | 'errorTitle.failed'
+
+/** The tone and short title for an error, from its code and the gateway's verdict. */
+export function errorPresentation(
+  code: CopilotErrorCode,
+  retryable: boolean
+): { tone: ErrorTone; titleKey: CopilotErrorTitleKey } {
+  const tone: ErrorTone = retryable ? 'wait' : 'blocked'
+  switch (code) {
+    case 'AUTH_EXPIRED':
+      return { tone: 'signIn', titleKey: 'errorTitle.sessionExpired' }
+    case 'RATE_LIMITED':
+      return { tone: 'wait', titleKey: 'errorTitle.busy' }
+    case 'LLM_UNAVAILABLE':
+      return { tone, titleKey: 'errorTitle.modelUnavailable' }
+    case 'TOOL_FAILED':
+      return { tone, titleKey: 'errorTitle.stepFailed' }
+    case 'PERMISSION_DENIED':
+      return { tone: 'blocked', titleKey: 'errorTitle.notAllowed' }
+    default:
+      return { tone, titleKey: 'errorTitle.failed' }
   }
 }
 
@@ -130,6 +176,115 @@ export function isDisplayMode(value: unknown): value is DisplayMode {
  */
 export function replyArrived(previous: TurnPhase, next: TurnPhase): boolean {
   return isTurnActive(previous) && !isTurnActive(next)
+}
+
+/**
+ * What the closed launcher says. A confirmation waiting outranks everything:
+ * it expires, and nothing else here does.
+ */
+export type LauncherStatus =
+  | 'idle'
+  | 'working'
+  | 'replying'
+  | 'ready'
+  | 'approval'
+  | 'error'
+
+export function launcherStatus({
+  phase,
+  unread,
+  approvalPending,
+}: {
+  phase: TurnPhase
+  unread: boolean
+  approvalPending: boolean
+}): LauncherStatus {
+  if (phase === 'awaitingApproval' && approvalPending) return 'approval'
+  if (phase === 'thinking') return 'working'
+  if (phase === 'streaming') return 'replying'
+  if (!unread) return 'idle'
+  return phase === 'error' ? 'error' : 'ready'
+}
+
+/**
+ * Whole seconds until a confirmation expires, never below zero. Undefined
+ * when the gateway gave no expiry, or one that is not a date.
+ */
+export function secondsLeft(
+  expiresAt: string | undefined,
+  now: number
+): number | undefined {
+  if (!expiresAt) return undefined
+  const at = Date.parse(expiresAt)
+  if (Number.isNaN(at)) return undefined
+  return Math.max(0, Math.ceil((at - now) / 1000))
+}
+
+/** "4:05" for 245 seconds: minutes, then seconds in two digits. */
+export function formatCountdown(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+/** How much of an answer is read to find its first line. */
+const PREVIEW_SCAN = 4000
+
+/**
+ * A fenced code block, closed or still open. Backticks open one anywhere,
+ * tildes only at the start of a line. It closes on the same character, at
+ * least as many of them, so a shorter or different fence inside it is code.
+ */
+const FENCED_BLOCK =
+  /(`{3,})[\s\S]*?(?:\1`*|$(?![\s\S]))|^[ \t]*(~{3,})[\s\S]*?(?:^[ \t]*\2~*[ \t]*$|$(?![\s\S]))/gm
+
+/**
+ * The first line of an answer as plain text, for the launcher's preview: no
+ * markdown, no code or follow-up blocks, cut at a word with an ellipsis.
+ * Shown as text, never as HTML, so nothing in an answer can render there.
+ */
+export function replyPreview(markdown: string, max = 60): string {
+  // Only the start of an answer can be the first line, so a very long one
+  // is never scanned whole.
+  const line = markdown
+    .slice(0, PREVIEW_SCAN)
+    // Code, and the follow-up `suggest` block among it.
+    .replace(FENCED_BLOCK, '\n')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .split('\n')
+    .map(text =>
+      text
+        // A table's rule line says nothing. Each cell is split from the
+        // next by a pipe, so a run of hyphens can only be read one way and
+        // a long one cannot make the match slow.
+        .replace(
+          /^\s*(?:\|\s*)?:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*(?:\|\s*)?$/,
+          ''
+        )
+        .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, '')
+        .replace(/\|/g, ' ')
+        .replace(/(\*\*|__|[*`~])/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    )
+    .find(Boolean)
+  if (!line) return ''
+  if (line.length <= max) return line
+  const cut = line.slice(0, max - 1)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`
+}
+
+/**
+ * The first answer a turn added, given how many messages the conversation
+ * had before it: where "New" goes when the officer comes back. Undefined
+ * when the turn left no answer, such as one stopped before anything came.
+ */
+export function firstNewAnswer(
+  messages: readonly CopilotMessage[],
+  countBefore: number
+): string | undefined {
+  return messages.slice(countBefore).find(m => m.role === 'assistant')?.id
 }
 
 export type DayPart = 'morning' | 'afternoon' | 'evening'

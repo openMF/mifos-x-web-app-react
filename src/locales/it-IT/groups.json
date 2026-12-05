@@ -109,11 +109,6 @@
     "tableSavingAccount": "Conto di Risparmio",
     "tableLastActive": "Ultima Attività"
   },
-  "notes": {
-    "heading": "Note",
-    "placeholder": "Scrivi una nota ....",
-    "addButton": "+ Aggiungi"
-  },
   "committee": {
     "heading": "Membri Clienti",
     "addButton": "+ Aggiungi"
@@ -132,7 +127,6 @@
     "heading": "Allega Riunione",
     "breadcrumb": "Allega Riunione",
     "labelStartDate": "Data di inizio riunione*",
-    "labelRepeats": "Si ripete?",
     "labelFrequency": "Frequenza di ripetizione",
     "labelInterval": "Intervallo di ripetizione",
     "placeholderFrequency": "Seleziona frequenza",
@@ -140,7 +134,29 @@
     "daily": "GIORNALIERO",
     "weekly": "SETTIMANALE",
     "monthly": "MENSILE",
-    "yearly": "ANNUALE"
+    "yearly": "ANNUALE",
+    "labelRepeatsOnDay": "Si ripete il giorno*",
+    "placeholderRepeatsOnDay": "Seleziona giorno",
+    "frequency": {
+      "daily": "Giornaliero",
+      "weekly": "Settimanale",
+      "monthly": "Mensile",
+      "yearly": "Annuale"
+    },
+    "weekdays": {
+      "monday": "Lunedì",
+      "tuesday": "Martedì",
+      "wednesday": "Mercoledì",
+      "thursday": "Giovedì",
+      "friday": "Venerdì",
+      "saturday": "Sabato",
+      "sunday": "Domenica"
+    },
+    "errors": {
+      "dateRequired": "Inserisci la data di inizio della riunione.",
+      "dayRequired": "Seleziona un giorno per la ripetizione settimanale.",
+      "failedAttachMeeting": "Impossibile associare la riunione al gruppo."
+    }
   },
   "manageMembers": {
     "heading": "Gestisci Membri",
@@ -168,5 +184,24 @@
     "placeholderDestinationGroup": "Seleziona gruppo di destinazione",
     "placeholderInputGroup": "Inserisci ID del gruppo di destinazione",
     "groupFallback": "Gruppo {{id}}"
+  },
+  "activate": {
+    "title": "Attiva Gruppo",
+    "labelActivationDate": "Data di attivazione*",
+    "confirm": "Conferma",
+    "cancel": "Annulla",
+    "errors": {
+      "dateRequired": "Inserisci una data di attivazione.",
+      "dateInFuture": "La data di attivazione non può essere nel futuro.",
+      "dateBeforeSubmitted": "La data di attivazione non può essere precedente alla data di invio."
+    }
+  },
+  "errors": {
+    "failedActivateGroup": "Impossibile attivare il gruppo.",
+    "failedFetchGroup": "Impossibile caricare i dettagli del gruppo."
+  },
+  "success": {
+    "groupActivated": "Gruppo attivato con successo.",
+    "meetingAttached": "Riunione associata al gruppo con successo."
   }
 }

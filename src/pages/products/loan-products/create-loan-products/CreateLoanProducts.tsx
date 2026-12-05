@@ -18,12 +18,25 @@ import {
   type GetLoanProductsTemplateResponse,
   type PostLoanProductsRequest,
 } from '@/fineract-api'
-import { useEffect, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import MultiStepForm from '@/components/custom/multi-step-form/MultiStepForm'
+import MultiStepForm, {
+  type MultiStepFormStep,
+} from '@/components/custom/multi-step-form/MultiStepForm'
 import { useNavigate } from 'react-router-dom'
 import { datatableErrorMessage } from '@/lib/datatables-api'
 import { incompleteMappings, missingAccounts } from '../loanProductAccounting'
+import {
+  isAdvancedStrategy,
+  templateScheduleDefaults,
+} from '../loanScheduleRules'
+import PaymentAllocationStep from '../shared-steps/payment-allocation/PaymentAllocationStep'
+import {
+  allocationProblems,
+  allocationReducer,
+  withAllocations,
+} from '../shared-steps/payment-allocation/allocationModel'
+import { useAllocationLabels } from '../shared-steps/payment-allocation/allocationLabels'
 
 const loanProductApi = new LoanProductsApi(getConfiguration())
 
@@ -32,6 +45,9 @@ const CreateLoanProducts = () => {
   const { t } = useTranslation('products')
   const [loanProducts, setLoanProducts] =
     useState<GetLoanProductsTemplateResponse>()
+  // The advanced payment allocation; sent only with that strategy
+  const [allocations, dispatchAllocation] = useReducer(allocationReducer, [])
+  const allocationLabels = useAllocationLabels(loanProducts ?? {})
 
   //fetch inital data
   useEffect(() => {
@@ -39,6 +55,13 @@ const CreateLoanProducts = () => {
       try {
         const response = await loanProductApi.retrieveTemplate11()
         setLoanProducts(response.data)
+        dispatchAllocation({ type: 'reset', template: response.data })
+        // Start on the template's schedule type, so the strategies match it
+        const { scheduleType } = templateScheduleDefaults(response.data)
+        setFormData(data => ({
+          ...data,
+          loanScheduleType: data.loanScheduleType ?? scheduleType,
+        }))
       } catch (err) {
         console.log('Failed to fetch initial data: ', err)
       }
@@ -48,7 +71,9 @@ const CreateLoanProducts = () => {
 
   const handleSubmit = async () => {
     try {
-      await loanProductApi.createLoanProduct(formData)
+      await loanProductApi.createLoanProduct(
+        withAllocations(formData, allocations)
+      )
       navigate(`/products/loan-products`)
     } catch (error) {
       console.error('Error while submitting', error)
@@ -76,14 +101,16 @@ const CreateLoanProducts = () => {
     )
   }
 
-  const steps = [
+  const steps: MultiStepFormStep[] = [
     {
+      id: 'details',
       title: 'DETAILS',
       component: (
         <LoanProductDetailsStep formData={formData} onChange={setFormData} />
       ),
     },
     {
+      id: 'currency',
       title: 'CURRENCY',
       component: (
         <LoanProductCurrencyStep
@@ -94,6 +121,7 @@ const CreateLoanProducts = () => {
       ),
     },
     {
+      id: 'settings',
       title: 'SETTINGS',
       component: (
         <LoanProductSettingsStep
@@ -103,7 +131,32 @@ const CreateLoanProducts = () => {
         />
       ),
     },
+    // Only the advanced payment allocation strategy has an allocation to set
+    ...(isAdvancedStrategy(formData.transactionProcessingStrategyCode)
+      ? [
+          {
+            id: 'paymentAllocation',
+            title: t('loanProductPaymentAllocation.stepTitle'),
+            component: (
+              <PaymentAllocationStep
+                template={loanProducts}
+                allocations={allocations}
+                dispatch={dispatchAllocation}
+                processingType={formData.loanScheduleProcessingType}
+              />
+            ),
+            validate: () => {
+              const [problem] = allocationProblems(
+                allocations,
+                formData.loanScheduleProcessingType
+              )
+              return problem ? allocationLabels.problem(problem) : null
+            },
+          },
+        ]
+      : []),
     {
+      id: 'terms',
       title: 'TERMS',
       component: (
         <LoanProductTermsStep
@@ -114,6 +167,7 @@ const CreateLoanProducts = () => {
       ),
     },
     {
+      id: 'charges',
       title: 'CHARGES',
       component: (
         <LoanProductChargesStep
@@ -124,6 +178,7 @@ const CreateLoanProducts = () => {
       ),
     },
     {
+      id: 'accounting',
       title: 'ACCOUNTING',
       component: (
         <LoanProductAccountingStep

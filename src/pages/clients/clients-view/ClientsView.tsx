@@ -100,15 +100,28 @@ const ClientsView = () => {
   const isActive = client?.status?.id === 300
 
   useEffect(() => {
+    let stale = false
+    setClient(undefined)
+
     const fetchClient = async () => {
       try {
         const res = await clientsApi.retrieveOne11(Number(id))
-        setClient(res.data)
+        if (!stale) {
+          setClient(res.data)
+        }
       } catch (err) {
-        console.error('Failed to fetch client', err)
+        if (!stale) {
+          console.error('Failed to fetch client', err)
+        }
       }
     }
-    fetchClient()
+    if (id) {
+      fetchClient()
+    }
+
+    return () => {
+      stale = true
+    }
   }, [id])
 
   return (
@@ -209,6 +222,14 @@ const ClientsView = () => {
                         label: t('view.menu.activate'),
                         path: `clients/${client?.id}/actions/activate`,
                       },
+                      {
+                        label: t('view.menu.reject'),
+                        path: `clients/${client?.id}/actions/reject`,
+                      },
+                      {
+                        label: t('view.menu.withdraw'),
+                        path: `clients/${client?.id}/actions/withdraw`,
+                      },
                     ]
                   : []),
                 {
@@ -285,11 +306,14 @@ const ClientsView = () => {
                 {
                   label: t('view.menu.more'),
                   children: [
-                    {
-                      label: t('view.menu.addCharge'),
-                      path: 'signature',
-                      disabled: true,
-                    },
+                    ...(isActive
+                      ? [
+                          {
+                            label: t('view.menu.addCharge'),
+                            path: `clients/${id}/actions/add-charge`,
+                          },
+                        ]
+                      : []),
                     {
                       label: t('view.menu.createCollateral'),
                       path: 'signature',

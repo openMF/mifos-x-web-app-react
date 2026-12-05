@@ -34,7 +34,139 @@
   },
   "adhocQuery": "AdHocQuery",
   "auditTrails": "Audit Trails",
+  "bulkImport": {
+    "description": "Download a template, fill it in, and upload it to create records in bulk.",
+    "unknownType": "Unknown import type \"{{name}}\".",
+    "importTitle": "{{name}} Import",
+    "types": {
+      "offices": "Offices",
+      "users": "Users",
+      "groups": "Groups",
+      "centers": "Centers",
+      "clients": "Clients",
+      "employees": "Employees",
+      "guarantors": "Guarantors",
+      "journalEntries": "Journal Entries",
+      "loanAccounts": "Loan Accounts",
+      "savingsAccounts": "Savings Accounts",
+      "fixedDepositAccounts": "Fixed Deposit Accounts",
+      "recurringDepositAccounts": "Recurring Deposit Accounts",
+      "chartOfAccounts": "Chart of Accounts",
+      "shareAccounts": "Share Accounts",
+      "loanRepayments": "Loan Repayments",
+      "savingsTransactions": "Savings Transactions",
+      "fixedDepositTransactions": "Fixed Deposit Transactions",
+      "recurringDepositTransactions": "Recurring Deposit Transactions"
+    },
+    "legalForms": {
+      "person": "Person",
+      "entity": "Entity"
+    },
+    "download": {
+      "heading": "1. Download the template",
+      "office": "Office",
+      "allOffices": "All offices",
+      "staff": "Staff",
+      "allStaff": "All staff",
+      "selectOfficeFirst": "Select an office first",
+      "noStaff": "No staff in this office",
+      "legalForm": "Legal Form*",
+      "selectLegalForm": "Select a legal form",
+      "button": "Download Template",
+      "downloading": "Downloading..."
+    },
+    "upload": {
+      "heading": "2. Upload the filled file",
+      "file": "File (.xls)*",
+      "legalFormNote": "The file is imported with the legal form selected on the left.",
+      "button": "Upload",
+      "uploading": "Uploading...",
+      "uploaded": "{{fileName}} was uploaded. Fineract imports it in the background; use Refresh to see the result."
+    },
+    "imports": {
+      "heading": "Imports",
+      "refresh": "Refresh",
+      "count_one": "{{count}} import",
+      "count_other": "{{count}} imports",
+      "empty": "No imports yet",
+      "downloadFile": "Download {{name}}",
+      "columns": {
+        "name": "Name",
+        "importTime": "Import Time",
+        "endTime": "End Time",
+        "completed": "Completed",
+        "total": "Total",
+        "success": "Success",
+        "failed": "Failed",
+        "file": "File"
+      }
+    },
+    "errors": {
+      "loadImports": "Failed to load the imports.",
+      "loadOffices": "Failed to load the offices.",
+      "loadStaff": "Failed to load the staff.",
+      "templateLegalForm": "Select a legal form for the clients template.",
+      "uploadLegalForm": "Select the legal form the clients file was made for.",
+      "downloadTemplate": "Failed to download the template.",
+      "upload": "Failed to upload the file.",
+      "downloadFile": "Failed to download the import file."
+    }
+  },
   "bulkLoanReassignment": "Bulk Loan Reassignment",
+  "cashiers": {
+    "breadcrumbs": {
+      "tellers": "Tellers"
+    },
+    "count_one": "{{count}} cashier",
+    "count_other": "{{count}} cashiers",
+    "create": "Create Cashier",
+    "deleteAria": "Delete {{name}}",
+    "deleteDialog": {
+      "confirm": "Are you sure you want to delete the cashier \"{{name}}\"?",
+      "confirmButton": "Confirm",
+      "deleting": "Deleting..."
+    },
+    "edit": "Edit Cashier",
+    "editAria": "Edit {{name}}",
+    "empty": "No cashiers yet",
+    "errors": {
+      "create": "Failed to create the cashier.",
+      "delete": "Failed to delete the cashier.",
+      "load": "Failed to load the cashier.",
+      "loadList": "Failed to load the cashiers.",
+      "loadStaff": "Failed to load the staff.",
+      "update": "Failed to update the cashier."
+    },
+    "fields": {
+      "actions": "Actions",
+      "cashier": "Cashier",
+      "description": "Description",
+      "endDate": "End Date",
+      "endTime": "End Time",
+      "from": "From",
+      "shift": "Shift",
+      "staff": "Staff",
+      "startDate": "Start Date",
+      "startTime": "Start Time",
+      "teller": "Teller",
+      "to": "To"
+    },
+    "placeholders": {
+      "noStaff": "No staff in this office",
+      "staff": "Select a staff member"
+    },
+    "shift": {
+      "fullDay": "Full day",
+      "range": "{{start}} - {{end}}"
+    },
+    "title": "Cashiers",
+    "validation": {
+      "datesRequired": "Enter the start and end dates.",
+      "endDateBeforeStart": "The end date cannot be before the start date.",
+      "endTimeBeforeStart": "The end time must be after the start time.",
+      "staffRequired": "Select a staff member."
+    }
+  },
   "collateralManagement": "Collateral Management",
   "configurations": "Configurations",
   "configureMakerCheckerTasks": "Configure Maker Checker Tasks",
@@ -288,18 +420,27 @@
     "funds": "Funds"
   },
   "offices": {
+    "collapseAll": "Collapse All",
+    "collapseOffice": "Collapse {{name}}",
     "create": "Create Office",
+    "expandAll": "Expand All",
+    "expandOffice": "Expand {{name}}",
     "fields": {
       "externalId": "External ID",
       "name": "Office Name",
+      "nameDecorated": "Name Decorated",
       "officeName": "Office Name",
       "officeNameStar": "Office Name*",
       "openedOn": "Opened On*",
       "openingDate": "Opened On",
+      "parent": "Parent Office",
       "parentOffice": "Parent Office*",
       "pleaseSelectOffice": "Please select an Office"
     },
+    "import": "Import Offices",
+    "listView": "List View",
     "manage": "Manage Offices",
+    "manageOffice": "Manage Office",
     "messages": {
       "createError": "Failed to create office",
       "createSuccess": "Office created successfully.",
@@ -307,8 +448,11 @@
       "noOffices": "No offices found.",
       "updateSuccess": "Office updated successfully."
     },
+    "searchPlaceholder": "Search Offices...",
     "title": "Offices",
-    "unnamedOffice": "Unnamed Office"
+    "treeView": "Tree View",
+    "unnamedOffice": "Unnamed Office",
+    "viewToggle": "Offices view"
   },
   "provisioningCriteria": {
     "title": "Loan Provisioning Criteria",
@@ -364,6 +508,41 @@
   "searchByMaker": "Search by maker",
   "searchEvents": "Search events…",
   "searchReports": "Search reports...",
+  "serviceSettings": {
+    "editTitle": "Edit {{service}}",
+    "errors": {
+      "loadServices": "Failed to load the external services.",
+      "loadSettings": "Failed to load the settings.",
+      "saveSettings": "Failed to save the settings."
+    },
+    "fields": {
+      "accessKey": "Access Key",
+      "bucketName": "Bucket Name",
+      "endPoint": "End Point",
+      "fcmEndPoint": "FCM End Point",
+      "fromEmail": "From Email",
+      "fromName": "From Name",
+      "gcmEndPoint": "GCM End Point",
+      "host": "Host",
+      "password": "Password",
+      "port": "Port",
+      "secretKey": "Secret Key",
+      "serverKey": "Server Key",
+      "tenantAppKey": "Tenant App Key",
+      "useTls": "Use TLS",
+      "username": "Username"
+    },
+    "notSet": "Not set",
+    "secretPlaceholder": "Set. Leave empty to keep it",
+    "secretSet": "Set (hidden)",
+    "services": {
+      "amazonS3": "Amazon S3",
+      "email": "Email (SMTP)",
+      "pushNotification": "Push Notification",
+      "smsGateway": "SMS Gateway"
+    },
+    "unknownService": "Unknown external service \"{{slug}}\"."
+  },
   "smsCampaign": {
     "title": "SMS Campaigns",
     "create": "Create SMS Campaign",

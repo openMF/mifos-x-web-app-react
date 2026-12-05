@@ -9,6 +9,7 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import SharesAccountDetailsStep from '../shares-account-stepper/SharesAccountDetailsStep'
 import SharesAccountTermsStep from '../shares-account-stepper/SharesAccountTermsStep'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { todayInputValue } from '@/lib/date-utils'
 import {
   ShareAccountApi,
   ClientApi,
@@ -62,7 +63,7 @@ const CreateSharesAccount = () => {
     locale: 'en',
     dateFormat: 'yyyy-MM-dd',
     clientId: Number(id),
-    submittedDate: new Date().toISOString().split('T')[0],
+    submittedDate: todayInputValue(),
   })
 
   if (!template) {

@@ -11,6 +11,31 @@
   "calculateInterest": "Calculer l'intérêt",
   "chargeOff": "Passer en perte",
   "closeAsRescheduled": "Clôturer comme reprogrammé",
+  "collateral": {
+    "title": "Détails de la garantie du prêt",
+    "addCollateral": "Ajouter une garantie",
+    "collateralType": "Type de garantie*",
+    "selectCollateralType": "Sélectionner le type de garantie",
+    "loadingTypes": "Chargement des types de garantie...",
+    "noTypesAvailable": "Aucun type de garantie disponible",
+    "loadTypesFailed": "Échec du chargement des types de garantie.",
+    "valueLabel": "Valeur*",
+    "enterValue": "Entrer la valeur",
+    "enterDescription": "Entrer une description",
+    "addFailed": "Échec de l'ajout de la garantie. Veuillez réessayer.",
+    "type": "Type",
+    "value": "Valeur",
+    "description": "Description",
+    "actions": "Actions",
+    "empty": "Aucune garantie trouvée",
+    "loading": "Chargement des garanties...",
+    "error": "Échec du chargement des garanties du prêt.",
+    "delete": "Supprimer",
+    "deleteConfirmTitle": "Supprimer la garantie",
+    "deleteConfirmDescription": "Êtes-vous sûr de vouloir supprimer cette garantie ? Cette action ne peut pas être annulée.",
+    "deleteSuccess": "Garantie supprimée avec succès.",
+    "deleteFailed": "Échec de la suppression de la garantie."
+  },
   "contractTermination": "Résiliation du contrat",
   "createTemplate": "Créer un modèle",
   "currentMarketPrice": "Prix du marché actuel",
@@ -20,11 +45,16 @@
   "dividends": "Dividendes",
   "errors": {
     "failedApproveLoans": "Échec de l'approbation des prêts.",
+    "failedApproveReschedule": "Échec de l'approbation des demandes de rééchelonnement de prêt.",
     "failedDisburseLoans": "Échec du décaissement des prêts.",
     "failedLoadLoans": "Échec du chargement des prêts. Veuillez réessayer.",
+    "failedLoadReschedule": "Échec du chargement des demandes de rééchelonnement de prêt. Veuillez réessayer.",
     "failedLoadSavings": "Échec du chargement des comptes d'épargne. Veuillez réessayer.",
+    "failedRefreshReschedule": "Les demandes de rééchelonnement ont été mises à jour, mais la liste n'a pas pu être actualisée. Veuillez réessayer.",
+    "failedRejectReschedule": "Échec du rejet des demandes de rééchelonnement de prêt.",
     "noLoansSelectedApproval": "Aucun prêt sélectionné pour approbation.",
-    "noLoansSelectedDisbursal": "Aucun prêt sélectionné pour décaissement."
+    "noLoansSelectedDisbursal": "Aucun prêt sélectionné pour décaissement.",
+    "failedRefreshLoans": "L'action a été effectuée, mais la liste des prêts n'a pas pu être actualisée. Veuillez réessayer."
   },
   "foreclosure": "Forclusion",
   "goodwillCredit": "Crédit de bonne volonté",
@@ -118,6 +148,24 @@
   "redeemShares": "Racheter des actions",
   "repaymentSchedule": "Échéancier de remboursement",
   "reschedule": "Reprogrammer",
+  "rescheduleDialog": {
+    "approveDescription_one": "Êtes-vous sûr de vouloir approuver {{count}} demande de rééchelonnement sélectionnée ?",
+    "approveDescription_other": "Êtes-vous sûr de vouloir approuver {{count}} demandes de rééchelonnement sélectionnées ?",
+    "approveTitle": "Approuver les prêts rééchelonnés",
+    "rejectDescription_one": "Êtes-vous sûr de vouloir rejeter {{count}} demande de rééchelonnement sélectionnée ?",
+    "rejectDescription_other": "Êtes-vous sûr de vouloir rejeter {{count}} demandes de rééchelonnement sélectionnées ?",
+    "rejectTitle": "Rejeter les prêts rééchelonnés"
+  },
+  "rescheduleTable": {
+    "client": "Client",
+    "filterByName": "Filtrer par nom",
+    "loanAccountNumber": "N° de compte de prêt",
+    "noMatching": "Aucune demande de rééchelonnement de prêt ne correspond à votre filtre.",
+    "noPending": "Aucune demande de rééchelonnement en attente.",
+    "requestNumber": "N° de demande de rééchelonnement",
+    "rescheduleFrom": "Rééchelonner à partir de",
+    "rescheduleReason": "Motif du rééchelonnement"
+  },
   "savings": "Épargne",
   "savingsAccount": "Compte d'épargne",
   "sellLoan": "Vendre le prêt",
@@ -127,7 +175,10 @@
     "loanApproved": "Prêt approuvé avec succès.",
     "loanDisbursed": "Prêt décaissé avec succès.",
     "loansApproved": "Prêts approuvés avec succès.",
-    "loansDisbursed": "Prêts sélectionnés décaissés avec succès."
+    "loansDisbursed": "Prêts sélectionnés décaissés avec succès.",
+    "rescheduleApproved": "Demandes de rééchelonnement de prêt sélectionnées approuvées avec succès.",
+    "rescheduleRejected": "Demandes de rééchelonnement de prêt sélectionnées rejetées avec succès.",
+    "officerAssigned": "Chargé de prêt affecté avec succès."
   },
   "termVariations": "Variations des conditions",
   "title": "Prêts",
@@ -135,5 +186,37 @@
   "undoDisbursal": "Annuler le décaissement",
   "waiveInterest": "Annuler les intérêts",
   "withdrawal": "Retrait",
-  "writeOff": "Passer en perte"
+  "writeOff": "Passer en perte",
+  "approvalDialog": {
+    "title": "Approuver les prêts",
+    "description_one": "Êtes-vous sûr de vouloir approuver {{count}} prêt sélectionné ?",
+    "description_other": "Êtes-vous sûr de vouloir approuver {{count}} prêts sélectionnés ?"
+  },
+  "disbursalDialog": {
+    "title": "Décaisser les prêts",
+    "description_one": "Êtes-vous sûr de vouloir décaisser {{count}} prêt sélectionné ?",
+    "description_other": "Êtes-vous sûr de vouloir décaisser {{count}} prêts sélectionnés ?"
+  },
+  "checkerTable": {
+    "filterByClientName": "Filtrer par nom du client",
+    "loanProduct": "Produit de prêt",
+    "accountNo": "N° de compte",
+    "amount": "Montant",
+    "purpose": "Objet",
+    "noPendingApproval": "Aucun prêt en attente d'approbation.",
+    "noPendingDisbursal": "Aucun prêt approuvé disponible pour le décaissement.",
+    "noMatchingLoans": "Aucun prêt ne correspond à votre filtre.",
+    "unnamedOffice": "Agence sans nom",
+    "unassigned": "Non assigné"
+  },
+  "assignOfficer": {
+    "toLoanOfficer": "Vers le chargé de prêt*",
+    "selectOfficer": "Sélectionner un chargé de prêt",
+    "assignmentDate": "Date d'affectation*",
+    "noOfficers": "Aucun chargé de prêt disponible.",
+    "errors": {
+      "failedLoad": "Impossible de charger les chargés de prêt. Veuillez réessayer.",
+      "failedAssign": "Impossible d'affecter le chargé de prêt. Veuillez réessayer."
+    }
+  }
 }
