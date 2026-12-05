@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { Input } from '@/components/ui/input'
@@ -33,11 +33,23 @@ const toInputDate = (d: unknown): string => {
   return typeof d === 'string' ? d : ''
 }
 
+// helper: maps Fineract teller status (enum string or numeric code) -> '300' | '400'
+const mapTellerStatus = (status: unknown): string => {
+  if (status == null) return '300'
+  const normalized = String(status).trim().toUpperCase()
+  if (normalized === 'ACTIVE' || normalized === '300') return '300'
+  if (normalized === 'INACTIVE' || normalized === '400') return '400'
+  return '300'
+}
+
 const EditTellers = () => {
   const { id } = useParams()
   const navigate = useNavigate()
 
   const [offices, setOffices] = useState<GetOfficesResponse[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const submitTokenRef = useRef(0)
 
   const [formData, setFormData] = useState({
     tellerName: '',
@@ -61,28 +73,46 @@ const EditTellers = () => {
 
   // fetch offices + teller details
   useEffect(() => {
+    let cancelled = false
+    submitTokenRef.current += 1
+    setLoaded(false)
+    setSubmitting(false)
+
     const fetchData = async () => {
       try {
         const offRes = await officesApi.retrieveOffices()
+        if (cancelled) return
         setOffices(offRes.data || [])
 
         if (id) {
           const tRes = await tellersApi.findTeller(Number(id))
-          const t = (tRes.data ?? {}) as typeof tRes.data & { endDate?: string }
+          if (cancelled) return
+          const t = (tRes.data ?? {}) as typeof tRes.data & {
+            description?: string
+            endDate?: string
+          }
           setFormData({
             tellerName: t.name ?? '',
             officeId: (t.officeId ?? '').toString(),
-            description: t.name ?? '',
+            description: t.description ?? '',
             startDate: toInputDate(t.startDate),
             endDate: toInputDate(t.endDate),
-            status: t.status != null ? String(t.status) : '300',
+            status: mapTellerStatus(t.status),
           })
+          setLoaded(true)
         }
       } catch (err) {
-        console.error('Failed to load teller/offices', err)
+        if (!cancelled) {
+          console.error('Failed to load teller/offices', err)
+        }
       }
     }
     fetchData()
+
+    return () => {
+      cancelled = true
+      submitTokenRef.current += 1
+    }
   }, [id])
 
   const handleChange = (field: string, value: string) =>
@@ -91,6 +121,10 @@ const EditTellers = () => {
   // submit updated teller
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!id || !loaded || submitting) return
+
+    const submitToken = ++submitTokenRef.current
+    setSubmitting(true)
     try {
       await tellersApi.updateTeller(Number(id), {
         name: formData.tellerName,
@@ -105,11 +139,17 @@ const EditTellers = () => {
         status: number
         endDate: string | null
       })
+      if (submitToken !== submitTokenRef.current) return
       alert('Teller updated successfully!')
       navigate('/organization/tellers')
     } catch (err) {
+      if (submitToken !== submitTokenRef.current) return
       console.error('Failed to update teller', err)
       alert('Failed to update teller')
+    } finally {
+      if (submitToken === submitTokenRef.current) {
+        setSubmitting(false)
+      }
     }
   }
 
@@ -210,6 +250,7 @@ const EditTellers = () => {
             </Button>
             <Button
               type="submit"
+              disabled={!loaded || submitting}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
               Submit
