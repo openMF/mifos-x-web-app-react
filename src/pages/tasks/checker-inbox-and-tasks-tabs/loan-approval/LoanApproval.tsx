@@ -37,6 +37,8 @@ import {
 import { businessDateInputValue } from '@/lib/business-date'
 import { inputToFineractDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { useAppSelector } from '@/app/hook'
+import { formatDisplayNumber } from '@/lib/number-format'
 import {
   buildCheckerBatchRequests,
   getApiErrorMessage,
@@ -46,9 +48,10 @@ import {
 
 const loanApi = new LoansApi(getConfiguration())
 const officeApi = new OfficesApi(getConfiguration())
-const batchApi = new BatchAPIApi(getConfiguration())
 
 const LoanApproval = () => {
+  const decimalPlaces = useAppSelector(state => state.settings.decimalPlaces)
+  const batchApi = new BatchAPIApi(getConfiguration())
   const { t } = useTranslation(['loans', 'clients', 'common'])
   const [filter, setFilter] = useState('')
   const [selectedIds, setSelectedIds] = useState<number[]>([])
@@ -313,7 +316,13 @@ const LoanApproval = () => {
                           <TableCell>{loan.loanProductName}</TableCell>
                           <TableCell>{loan.accountNo}</TableCell>
                           <TableCell>
-                            {loan.principal?.toLocaleString()}
+                            {loan.principal === undefined
+                              ? ''
+                              : formatDisplayNumber(
+                                  loan.principal,
+                                  undefined,
+                                  decimalPlaces
+                                )}
                           </TableCell>
                           <TableCell>{loan.loanPurposeName ?? '-'}</TableCell>
                         </TableRow>

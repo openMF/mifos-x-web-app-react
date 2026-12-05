@@ -36,6 +36,8 @@ import {
 import { businessDateInputValue } from '@/lib/business-date'
 import { inputToFineractDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { useAppSelector } from '@/app/hook'
+import { formatDisplayNumber } from '@/lib/number-format'
 import {
   buildCheckerBatchRequests,
   getApiErrorMessage,
@@ -47,6 +49,7 @@ const loanApi = new LoansApi(getConfiguration())
 const batchApi = new BatchAPIApi(getConfiguration())
 
 const LoanDisbursal = () => {
+  const decimalPlaces = useAppSelector(state => state.settings.decimalPlaces)
   const { t } = useTranslation(['loans', 'common'])
   const [filter, setFilter] = useState('')
   const [selectedIds, setSelectedIds] = useState<number[]>([])
@@ -247,7 +250,6 @@ const LoanDisbursal = () => {
               {t('loans:disburse')}
             </Button>
           </div>
-
           {filteredGroups.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
               {t('loans:checkerTable.noMatchingLoans')}
@@ -292,8 +294,15 @@ const LoanDisbursal = () => {
                           <TableCell>{loan.clientName}</TableCell>
                           <TableCell>{loan.loanProductName}</TableCell>
                           <TableCell>{loan.accountNo}</TableCell>
+                          {/* Yahan MXWAR wala number formatting use karein */}
                           <TableCell>
-                            {loan.principal?.toLocaleString()}
+                            {loan.principal === undefined
+                              ? ''
+                              : formatDisplayNumber(
+                                  loan.principal,
+                                  undefined,
+                                  decimalPlaces
+                                )}
                           </TableCell>
                           <TableCell>{loan.loanPurposeName ?? '-'}</TableCell>
                         </TableRow>
