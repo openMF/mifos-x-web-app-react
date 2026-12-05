@@ -270,7 +270,6 @@ const LoanDisbursal = () => {
                           onCheckedChange={() => masterToggle(loans)}
                         />
                       </TableHead>
-                      {/* Yahan translations wale labels use karein */}
                       <TableHead>{t('loans:rescheduleTable.client')}</TableHead>
                       <TableHead>
                         {t('loans:checkerTable.loanProduct')}
