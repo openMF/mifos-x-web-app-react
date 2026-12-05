@@ -26,6 +26,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import centersLocale from '@/locales/en-US/centers.json'
+import { todayInputValue } from '@/lib/date-utils'
+import type { ExtendedCenterResponse } from '../center-types'
 
 const { retrieveOne14Mock, update12Mock } = vi.hoisted(() => ({
   retrieveOne14Mock: vi.fn(),
@@ -66,7 +68,9 @@ function RouteHarness({
   )
 }
 
-const mockRetrieveCenters = () => {
+const mockRetrieveCenters = (
+  overrides: Partial<ExtendedCenterResponse> = {}
+) => {
   retrieveOne14Mock.mockImplementation(async (centerId: number) => ({
     data: {
       id: centerId,
@@ -74,6 +78,7 @@ const mockRetrieveCenters = () => {
       externalId: `EXT-${centerId}`,
       staffId: 10,
       staffOptions: [{ id: 10, displayName: 'Alice' }],
+      ...overrides,
     },
   }))
 }
@@ -91,7 +96,64 @@ describe('EditCenters submission lifecycle', () => {
     cleanup()
   })
 
+  it('prefills and submits the activation date when editing a pending center', async () => {
+    mockRetrieveCenters({
+      status: { value: 'Pending' },
+      activationDate: [2025, 6, 5],
+    })
+    update12Mock.mockResolvedValueOnce(undefined)
+
+    render(
+      <MemoryRouter initialEntries={['/centers/1/edit']}>
+        <RouteHarness />
+      </MemoryRouter>
+    )
+
+    const date =
+      await screen.findByLabelText<HTMLInputElement>(/activation date/i)
+    expect(date.value).toBe('2025-06-05')
+    expect(date.required).toBe(true)
+    fireEvent.change(date, { target: { value: '2025-06-06' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    await screen.findByText('Center detail page')
+    expect(update12Mock).toHaveBeenCalledWith(1, {
+      name: 'Center 1',
+      externalId: 'EXT-1',
+      staffId: 10,
+      activationDate: '2025-06-06',
+      dateFormat: 'yyyy-MM-dd',
+      locale: 'en',
+    })
+  })
+
+  it('defaults a pending center with no activation date to today and blocks an empty date', async () => {
+    mockRetrieveCenters({ status: { id: 100 } })
+
+    render(
+      <MemoryRouter initialEntries={['/centers/1/edit']}>
+        <RouteHarness />
+      </MemoryRouter>
+    )
+
+    const date =
+      await screen.findByLabelText<HTMLInputElement>(/activation date/i)
+    expect(date.value).toBe(todayInputValue())
+    fireEvent.change(date, { target: { value: '' } })
+    const submit = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Submit',
+    })
+    expect(submit.disabled).toBe(true)
+    fireEvent.submit(date.form!)
+    expect(update12Mock).not.toHaveBeenCalled()
+  })
+
   it('navigates to center detail page after successful save when user stays on form', async () => {
+    mockRetrieveCenters({
+      active: true,
+      status: { id: 300, value: 'Active' },
+      activationDate: [2025, 6, 5],
+    })
     let resolveUpdate: () => void = () => {}
     update12Mock.mockImplementation(
       () =>
@@ -107,9 +169,18 @@ describe('EditCenters submission lifecycle', () => {
     )
 
     await screen.findByDisplayValue('Center 1')
+    expect(screen.queryByLabelText(/activation date/i)).toBeNull()
+    fireEvent.change(screen.getByLabelText(/name/i), {
+      target: { value: 'Updated Center' },
+    })
 
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(update12Mock).toHaveBeenCalledTimes(1)
+    expect(update12Mock).toHaveBeenCalledWith(1, {
+      name: 'Updated Center',
+      externalId: 'EXT-1',
+      staffId: 10,
+    })
 
     await act(async () => {
       resolveUpdate()
