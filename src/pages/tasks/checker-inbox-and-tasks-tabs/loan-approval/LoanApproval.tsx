@@ -48,7 +48,6 @@ import {
 
 const loanApi = new LoansApi(getConfiguration())
 const officeApi = new OfficesApi(getConfiguration())
-const batchApi = new BatchAPIApi(getConfiguration())
 
 const LoanApproval = () => {
   const decimalPlaces = useAppSelector(state => state.settings.decimalPlaces)
