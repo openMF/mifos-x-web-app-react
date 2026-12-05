@@ -1,8 +1,9 @@
 {
   "title": "Centers",
   "addCenter": "Add Center",
-  "searchPlaceholder": "Search by Name or External ID...",
-  "showPending": "Show Pending Centers",
+  "searchPlaceholder": "Search by Name...",
+  "searchExternalId": "Search by External ID...",
+  "showClosed": "Show Closed Centers",
   "failedToLoad": "Failed to load centers. Please try again.",
   "table": {
     "name": "Name",

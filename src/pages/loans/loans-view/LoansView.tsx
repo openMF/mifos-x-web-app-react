@@ -5,12 +5,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import { useEntityDatatables } from '@/components/datatables/useEntityDatatables'
 
@@ -30,6 +31,13 @@ const loansApi = new LoansApi(getConfiguration())
 /** Extension for properties the API may return but are not on the generated type. */
 type ExtendedLoan = GetLoansLoanIdResponse & {
   group?: { name?: string }
+  subStatus?: { code?: string }
+  isVariableInstallmentsAllowed?: boolean
+  multiDisburseLoan?: boolean
+  originalSchedule?: unknown
+  overdueCharges?: unknown[]
+  isLoanProductLinkedToFloatingRate?: boolean
+  enableBuyDownFee?: boolean
   inArrears?: boolean
   loanStatus?: GetLoansLoanIdStatus
   loanStatusType?: { value?: string }
@@ -62,11 +70,23 @@ const granted = new Set<string>([
   'MERCHANT_ISSUED_REFUND',
   'ATTACH_LOAN_ORIGINATOR',
   'DETACH_LOAN_ORIGINATOR',
+  'ADJUST_REPAYMENT_SCHEDULE',
+  'CREDITBALANCEREFUND_LOAN',
+  'RECOVERYPAYMENT_LOAN',
+  'UNDOWRITEOFF_LOAN',
+  'RECOVERGUARANTEES_LOAN',
+  'CONTRACT_TERMINATION_LOAN',
 ])
 const hasPerm = (p: string) => granted.has(p)
 
 /* loan stages helper */
-type LoanStage = 'CREATED' | 'APPROVED' | 'ACTIVE' | 'CLOSED'
+type LoanStage =
+  | 'CREATED'
+  | 'APPROVED'
+  | 'ACTIVE'
+  | 'OVERPAID'
+  | 'WRITTEN_OFF'
+  | 'CLOSED'
 const getLoanStage = (ln: ExtendedLoan): LoanStage => {
   const s = ln.status ?? ({} as GetLoansLoanIdStatus)
   if (s.pendingApproval) return 'CREATED'
@@ -77,8 +97,18 @@ const getLoanStage = (ln: ExtendedLoan): LoanStage => {
     return 'APPROVED'
   }
   if (s.active) return 'ACTIVE'
+  if (s.overpaid) return 'OVERPAID'
+  if (s.closedWrittenOff) return 'WRITTEN_OFF'
   return 'CLOSED'
 }
+
+/**
+ * Contract Termination can be posted: Fineract only accepts it on a loan with
+ * a progressive schedule, and once per loan (the sub-status records it).
+ */
+const canTerminateContract = (ln: ExtendedLoan) =>
+  ln.loanScheduleType?.code === 'PROGRESSIVE' &&
+  ln.subStatus?.code !== 'loanSubStatus.loanSubStatusType.contractTermination'
 
 /* build dropdown menu based on loan stage + perms */
 interface MenuItem {
@@ -156,6 +186,13 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
           `loans-accounts/${id}/actions/AssignLoanOfficer`,
           'ASSIGN_STAFF_LOAN'
         ),
+        loan.isVariableInstallmentsAllowed
+          ? allow(
+              'Edit Repayment Schedule',
+              `loans-accounts/${id}/actions/EditRepaymentSchedule`,
+              'ADJUST_REPAYMENT_SCHEDULE'
+            )
+          : null,
       ])
       if (more.length) items.push({ label: 'More', children: more })
       break
@@ -165,7 +202,7 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
       add('Disburse', `loans-accounts/${id}/actions/Disburse`, 'DISBURSE_LOAN')
       add(
         'Disburse to Savings',
-        `loans-accounts/${id}/actions/DisburseToSavings`,
+        `loans-accounts/${id}/actions/DisbursetoSavings`,
         'DISBURSE_LOAN'
       )
       add(
@@ -307,17 +344,54 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
           `loans-accounts/${id}/actions/CreateGuarantor`,
           'CREATE_GUARANTOR'
         ),
-        {
-          label: 'Recover From Guarantor',
-          path: `loans-accounts/${id}/actions/RecoverFromGuarantor`,
-        },
+        allow(
+          'Recover From Guarantor',
+          `loans-accounts/${id}/actions/RecoverFromGuarantor`,
+          'RECOVERGUARANTEES_LOAN'
+        ),
         { label: 'Sell Loan', path: `loans-accounts/${id}/actions/SellLoan` },
-        {
-          label: 'Contract Termination',
-          path: `loans-accounts/${id}/actions/ContractTermination`,
-        },
+        canTerminateContract(loan)
+          ? allow(
+              'Contract Termination',
+              `loans-accounts/${id}/actions/ContractTermination`,
+              'CONTRACT_TERMINATION_LOAN'
+            )
+          : null,
       ])
       if (more.length) items.push({ label: 'More', children: more })
+      break
+    }
+
+    case 'OVERPAID': {
+      add(
+        'Add Loan Charge',
+        `loans-accounts/${id}/actions/AddLoanCharge`,
+        'ADD_CHARGE'
+      )
+      add(
+        'Credit Balance Refund',
+        `loans-accounts/${id}/actions/CreditBalanceRefund`,
+        'CREDITBALANCEREFUND_LOAN'
+      )
+      add(
+        'Make Repayment',
+        `loans-accounts/${id}/actions/MakeRepayment`,
+        'REPAYMENT_LOAN'
+      )
+      break
+    }
+
+    case 'WRITTEN_OFF': {
+      add(
+        'Recovery Payment',
+        `loans-accounts/${id}/actions/RecoveryPayment`,
+        'RECOVERYPAYMENT_LOAN'
+      )
+      add(
+        'Undo Write-off',
+        `loans-accounts/${id}/actions/UndoWriteOff`,
+        'UNDOWRITEOFF_LOAN'
+      )
       break
     }
 
@@ -368,20 +442,31 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
 const LoansView = () => {
   const { groupId, loanId } = useParams()
   const [loan, setLoan] = useState<ExtendedLoan>()
+  const [reloadKey, setReloadKey] = useState(0)
+  const reload = useCallback(() => setReloadKey(k => k + 1), [])
 
-  // fetch loan data
+  // fetch loan data, with the associations the tabs read (charges, original
+  // schedule, tranches...), like the Angular web app
   useEffect(() => {
     if (!loanId) return
+    let cancelled = false
     ;(async () => {
       try {
-        const loanIdNum = Number(loanId)
-        const res = await loansApi.retrieveLoan(loanIdNum)
-        setLoan(res.data as ExtendedLoan)
+        const res = await loansApi.retrieveLoan(
+          Number(loanId),
+          undefined,
+          'all',
+          'guarantors,futureSchedule'
+        )
+        if (!cancelled) setLoan(res.data as ExtendedLoan)
       } catch (err) {
         console.error('Failed to fetch loan', err)
       }
     })()
-  }, [loanId])
+    return () => {
+      cancelled = true
+    }
+  }, [loanId, reloadKey])
 
   // status handling
   const s = loan?.status ?? loan?.loanStatus ?? ({} as GetLoansLoanIdStatus)
@@ -422,15 +507,39 @@ const LoansView = () => {
   // build actions + tabs
   const actions = loan ? buildLoanMenu(loan, groupId, loanId) : []
   const base = `groups/${groupId}/loans-accounts/${loanId}`
+  // tabs that only apply to some loans show for those loans, as in the Angular web app
+  const tab = (show: unknown, label: string, path: string) =>
+    show ? [{ label, href: `${base}/${path}` }] : []
   const tabs = [
     { label: 'General', href: `${base}/general` },
     { label: 'Account Details', href: `${base}/accountdetail` },
+    ...tab(loan?.originalSchedule, 'Original Schedule', 'original-schedule'),
     { label: 'Repayment Schedule', href: `${base}/repayment-schedule` },
     { label: 'Transactions', href: `${base}/transactions` },
+    ...tab(
+      loan?.enableIncomeCapitalization,
+      'Deferred Income',
+      'deferred-income'
+    ),
+    ...tab(loan?.enableBuyDownFee, 'Buy Down Fees', 'buy-down-fees'),
     { label: 'Loan Collateral Details', href: `${base}/loan-collateral` },
+    { label: 'Guarantors', href: `${base}/guarantors` },
+    ...tab(
+      loan?.multiDisburseLoan,
+      'Loan Tranche Details',
+      'loan-tranche-details'
+    ),
     { label: 'Term Variations', href: `${base}/term-variations` },
+    ...tab(loan?.overdueCharges?.length, 'Overdue Charges', 'overdue-charges'),
+    ...tab(
+      loan?.isLoanProductLinkedToFloatingRate,
+      'Floating Interest Rates',
+      'floating-interest-rates'
+    ),
+    ...tab(loan?.charges?.length, 'Charges', 'charges'),
     { label: 'Loan Documents', href: `${base}/loan-documents` },
     { label: 'Notes', href: `${base}/notes` },
+    ...tab(loan?.clientId, 'Standing Instructions', 'standing-instructions'),
     { label: 'Originators', href: `${base}/originators` },
     ...datatables.map(datatable => ({
       label: datatable.label,
@@ -442,6 +551,8 @@ const LoansView = () => {
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* breadcrumbs */}
       <AppBreadCrumbs items={breadcrumbs} />
+
+      <RouteSuccessMessage className="mt-6" />
 
       {/* loan header card */}
       <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex justify-between items-start relative">
@@ -488,6 +599,7 @@ const LoansView = () => {
           context={{
             loan,
             canDetachOriginator: hasPerm('DETACH_LOAN_ORIGINATOR'),
+            reload,
           }}
         />
       </div>

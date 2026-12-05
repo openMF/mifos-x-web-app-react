@@ -188,6 +188,7 @@ export type LauncherStatus =
   | 'replying'
   | 'ready'
   | 'approval'
+  | 'error'
 
 export function launcherStatus({
   phase,
@@ -201,7 +202,77 @@ export function launcherStatus({
   if (phase === 'awaitingApproval' && approvalPending) return 'approval'
   if (phase === 'thinking') return 'working'
   if (phase === 'streaming') return 'replying'
-  return unread ? 'ready' : 'idle'
+  if (!unread) return 'idle'
+  return phase === 'error' ? 'error' : 'ready'
+}
+
+/**
+ * Whole seconds until a confirmation expires, never below zero. Undefined
+ * when the gateway gave no expiry, or one that is not a date.
+ */
+export function secondsLeft(
+  expiresAt: string | undefined,
+  now: number
+): number | undefined {
+  if (!expiresAt) return undefined
+  const at = Date.parse(expiresAt)
+  if (Number.isNaN(at)) return undefined
+  return Math.max(0, Math.ceil((at - now) / 1000))
+}
+
+/** "4:05" for 245 seconds: minutes, then seconds in two digits. */
+export function formatCountdown(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+/** How much of an answer is read to find its first line. */
+const PREVIEW_SCAN = 4000
+
+/**
+ * A fenced code block, closed or still open. Backticks open one anywhere,
+ * tildes only at the start of a line. It closes on the same character, at
+ * least as many of them, so a shorter or different fence inside it is code.
+ */
+const FENCED_BLOCK =
+  /(`{3,})[\s\S]*?(?:\1`*|$(?![\s\S]))|^[ \t]*(~{3,})[\s\S]*?(?:^[ \t]*\2~*[ \t]*$|$(?![\s\S]))/gm
+
+/**
+ * The first line of an answer as plain text, for the launcher's preview: no
+ * markdown, no code or follow-up blocks, cut at a word with an ellipsis.
+ * Shown as text, never as HTML, so nothing in an answer can render there.
+ */
+export function replyPreview(markdown: string, max = 60): string {
+  // Only the start of an answer can be the first line, so a very long one
+  // is never scanned whole.
+  const line = markdown
+    .slice(0, PREVIEW_SCAN)
+    // Code, and the follow-up `suggest` block among it.
+    .replace(FENCED_BLOCK, '\n')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .split('\n')
+    .map(text =>
+      text
+        // A table's rule line says nothing. Each cell is split from the
+        // next by a pipe, so a run of hyphens can only be read one way and
+        // a long one cannot make the match slow.
+        .replace(
+          /^\s*(?:\|\s*)?:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*(?:\|\s*)?$/,
+          ''
+        )
+        .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, '')
+        .replace(/\|/g, ' ')
+        .replace(/(\*\*|__|[*`~])/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    )
+    .find(Boolean)
+  if (!line) return ''
+  if (line.length <= max) return line
+  const cut = line.slice(0, max - 1)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`
 }
 
 /**

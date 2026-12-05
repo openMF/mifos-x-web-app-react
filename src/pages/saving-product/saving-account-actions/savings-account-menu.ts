@@ -33,6 +33,7 @@ export const SAVINGS_ACTIONS = {
   PostInterest: 'postInterest',
   PostInterestAsOn: 'postInterestAsOn',
   Close: 'close',
+  TransferFunds: 'transferFunds',
 } as const
 
 export type SavingsAction = keyof typeof SAVINGS_ACTIONS
@@ -79,13 +80,16 @@ export function savingsOwnerPath(pathname: string): string | null {
 /**
  * Builds the account menu for the account's status and sub-status, with the
  * same actions as the Angular web app. Each path points to
- * `<basePath>/actions/<segment>`.
+ * `<basePath>/actions/<segment>`. Transfer Funds is offered only when
+ * `canTransferFunds` is set: like the Angular web app, only a client's account
+ * can transfer funds.
  */
 export function buildSavingsMenu(
   status: SavingsAccountStatus,
   subStatus: SavingsAccountSubStatus,
   basePath: string,
-  label: (key: SavingsActionKey | 'more') => string
+  label: (key: SavingsActionKey | 'more') => string,
+  canTransferFunds = false
 ): SavingsMenuItem[] {
   const value = String(status.value ?? '').toLowerCase()
   const isPending = Boolean(
@@ -133,7 +137,13 @@ export function buildSavingsMenu(
       item('HoldAmount'),
       item('CalculateInterest'),
       item('PostInterestAsOn'),
-      more('PostInterest', 'AddCharge', 'Close', 'AssignStaff'),
+      more(
+        'PostInterest',
+        'AddCharge',
+        'Close',
+        'AssignStaff',
+        ...(canTransferFunds ? (['TransferFunds'] as const) : [])
+      ),
     ]
   }
 

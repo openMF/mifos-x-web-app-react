@@ -177,7 +177,8 @@
     "loansApproved": "Prestiti approvati con successo.",
     "loansDisbursed": "Prestiti selezionati erogati con successo.",
     "rescheduleApproved": "Richieste di rischedulazione del prestito selezionate approvate con successo.",
-    "rescheduleRejected": "Richieste di rischedulazione del prestito selezionate rifiutate con successo."
+    "rescheduleRejected": "Richieste di rischedulazione del prestito selezionate rifiutate con successo.",
+    "officerAssigned": "Responsabile prestiti assegnato con successo."
   },
   "termVariations": "Variazioni dei termini",
   "title": "Prestiti",
@@ -207,5 +208,15 @@
     "noMatchingLoans": "Nessun prestito corrisponde al filtro.",
     "unnamedOffice": "Ufficio senza nome",
     "unassigned": "Non assegnato"
+  },
+  "assignOfficer": {
+    "toLoanOfficer": "Al responsabile prestiti*",
+    "selectOfficer": "Seleziona responsabile",
+    "assignmentDate": "Data di assegnazione*",
+    "noOfficers": "Nessun responsabile prestiti disponibile.",
+    "errors": {
+      "failedLoad": "Impossibile caricare i responsabili prestiti. Riprova.",
+      "failedAssign": "Impossibile assegnare il responsabile prestiti. Riprova."
+    }
   }
 }

@@ -126,6 +126,13 @@ describe('buildSavingsMenu', () => {
     }
   })
 
+  it('offers Transfer Funds only on a client account', () => {
+    const items = (canTransfer: boolean) =>
+      segments(buildSavingsMenu({ active: true }, {}, base, label, canTransfer))
+    expect(items(true)).toContain('TransferFunds')
+    expect(items(false)).not.toContain('TransferFunds')
+  })
+
   it('labels items with their translation key', () => {
     const menu = buildSavingsMenu({ active: true }, {}, base, label)
     expect(menu[0].label).toBe('deposit')

@@ -6,7 +6,19 @@
     "replying": "Mifos X Copilot is replying. Open Copilot.",
     "minimise": "Minimise Mifos X Copilot",
     "unread": "Mifos X Copilot has a new reply. Open Copilot.",
-    "approval": "Mifos X Copilot needs your confirmation. Open Copilot."
+    "approval": "Mifos X Copilot needs your confirmation. Open Copilot.",
+    "error": "Mifos X Copilot couldn't finish your request. Open Copilot.",
+    "pill": {
+      "working": "Working on your question…",
+      "replying": "Replying…",
+      "ready": "Reply ready",
+      "approval": "Confirmation needed",
+      "timeLeft": "{{time}} left",
+      "expired": "Confirmation expired",
+      "expiredHint": "Ask again to start over.",
+      "hide": "Hide",
+      "expiredShort": "Expired. Ask again."
+    }
   },
   "close": "Close",
   "newChat": "New chat",

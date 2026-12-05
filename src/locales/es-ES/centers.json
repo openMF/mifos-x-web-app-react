@@ -1,8 +1,9 @@
 {
   "title": "Centros",
   "addCenter": "Agregar Centro",
-  "searchPlaceholder": "Buscar por Nombre o ID Externo...",
-  "showPending": "Mostrar Centros Pendientes",
+  "searchPlaceholder": "Buscar por Nombre...",
+  "searchExternalId": "Buscar por ID Externo...",
+  "showClosed": "Mostrar Centros Cerrados",
   "failedToLoad": "Error al cargar los centros. Por favor, inténtelo de nuevo.",
   "table": {
     "name": "Nombre",

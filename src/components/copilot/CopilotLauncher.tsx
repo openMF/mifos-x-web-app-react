@@ -32,6 +32,9 @@ const loadPanel = () => import('./CopilotPanel')
 // The panel is only downloaded once someone opens it, so a deployment that
 // never uses the Copilot pays nothing for it.
 const CopilotPanel = lazy(loadPanel)
+// The status pill, and the animation library it needs, only once there is
+// something to say: which takes a question, so the panel was opened first.
+const StatusPill = lazy(() => import('./launcher/StatusPill'))
 
 /** The two icons trade places: a quick scale, fade and blur. */
 const ICON_SWAP =
@@ -71,13 +74,15 @@ const STATUS_LABEL = {
   replying: 'launcher.replying',
   ready: 'launcher.unread',
   approval: 'launcher.approval',
+  error: 'launcher.error',
 } as const satisfies Record<LauncherStatus, string>
 
 /**
  * Always in the same place, and it stays there while the panel is open:
  * one press opens the panel, the next minimises it. While the panel is
- * closed it says what the Copilot is doing: a ring while it works, a dot
- * when a reply is waiting, an amber dot when a confirmation is.
+ * closed it says what the Copilot is doing: a ring while it works, a blue
+ * dot when a reply is waiting, an amber one when a confirmation is or the
+ * request failed; and beside it, the status pill says it in words.
  */
 function Launcher() {
   const { t } = useTranslation('copilot')
@@ -101,6 +106,10 @@ function Launcher() {
   })
   const working = status === 'working' || status === 'replying'
   const label = open ? t('launcher.minimise') : t(STATUS_LABEL[status])
+  // Mounted from the first time there is a status, then kept, so the pill
+  // can fold away with its animation instead of vanishing.
+  const [pillMounted, setPillMounted] = useState(false)
+  if (status !== 'idle' && !pillMounted) setPillMounted(true)
 
   return (
     <>
@@ -150,20 +159,43 @@ function Launcher() {
                 className="pointer-events-none absolute -inset-1 rounded-full border-2 border-[#1074b9]/25 border-t-[#1074b9] motion-safe:animate-spin"
               />
             )}
-            {(status === 'ready' || status === 'approval') && !open && (
-              <span
-                aria-hidden="true"
-                data-status={status}
-                className={cn(
-                  'absolute top-0.5 right-0.5 size-3 rounded-full ring-2 ring-white dark:ring-zinc-800',
-                  status === 'approval' ? 'bg-amber-500' : 'bg-red-500'
-                )}
-              />
-            )}
+            {(status === 'ready' ||
+              status === 'approval' ||
+              status === 'error') &&
+              !open && (
+                <span
+                  aria-hidden="true"
+                  data-status={status}
+                  className={cn(
+                    'absolute top-0.5 right-0.5 size-3 rounded-full ring-2 ring-white dark:ring-zinc-800',
+                    // Blue is news; amber needs the officer.
+                    status === 'ready'
+                      ? 'bg-[#1074b9] dark:bg-sky-400'
+                      : 'bg-amber-500'
+                  )}
+                />
+              )}
           </button>
         </TooltipTrigger>
-        <TooltipContent side="left">{label}</TooltipContent>
+        {/* Above the button while the status pill is beside it, so the
+            tooltip never covers what the pill says. */}
+        <TooltipContent
+          side={status !== 'idle' && !open ? 'top' : 'left'}
+          align={status !== 'idle' && !open ? 'end' : 'center'}
+        >
+          {label}
+        </TooltipContent>
       </Tooltip>
+      {pillMounted && (
+        <Suspense fallback={null}>
+          <StatusPill
+            status={status}
+            thread={thread}
+            hidden={open}
+            onOpen={() => changeOpen(true)}
+          />
+        </Suspense>
+      )}
       {mounted && (
         <Suspense fallback={null}>
           <CopilotPanel

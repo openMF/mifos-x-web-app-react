@@ -16,9 +16,12 @@ import {
   errorPresentation,
   groupTurns,
   firstNewAnswer,
+  formatCountdown,
   isDisplayMode,
   launcherStatus,
   replyArrived,
+  replyPreview,
+  secondsLeft,
   visibleText,
 } from '../copilot-ui'
 
@@ -195,9 +198,9 @@ describe('launcherStatus', () => {
     expect(status('awaitingApproval', true, false)).toBe('ready')
   })
 
-  it('shows a reply, or an error, as ready until it is seen', () => {
+  it('shows a reply as ready, and a failure as an error, until seen', () => {
     expect(status('idle', true)).toBe('ready')
-    expect(status('error', true)).toBe('ready')
+    expect(status('error', true)).toBe('error')
     expect(status('idle')).toBe('idle')
     expect(status('error')).toBe('idle')
   })
@@ -231,6 +234,112 @@ describe('firstNewAnswer', () => {
   it('is undefined when the turn left no answer', () => {
     expect(firstNewAnswer(thread, 4)).toBeUndefined()
     expect(firstNewAnswer(thread.slice(0, 3), 2)).toBeUndefined()
+  })
+})
+
+describe('secondsLeft', () => {
+  const now = Date.parse('2026-11-29T10:00:00Z')
+
+  it('counts whole seconds up, so the last second still shows as one', () => {
+    expect(secondsLeft('2026-11-29T10:05:00Z', now)).toBe(300)
+    expect(secondsLeft('2026-11-29T10:00:00.200Z', now)).toBe(1)
+  })
+
+  it('stops at zero once the time is up', () => {
+    expect(secondsLeft('2026-11-29T09:59:00Z', now)).toBe(0)
+  })
+
+  it('is undefined without an expiry the gateway gave as a date', () => {
+    expect(secondsLeft(undefined, now)).toBeUndefined()
+    expect(secondsLeft('', now)).toBeUndefined()
+    expect(secondsLeft('soon', now)).toBeUndefined()
+  })
+})
+
+describe('formatCountdown', () => {
+  it('writes minutes and two-digit seconds', () => {
+    expect(formatCountdown(300)).toBe('5:00')
+    expect(formatCountdown(245)).toBe('4:05')
+    expect(formatCountdown(9)).toBe('0:09')
+    expect(formatCountdown(-3)).toBe('0:00')
+  })
+})
+
+describe('replyPreview', () => {
+  it('gives the first line as plain text', () => {
+    expect(
+      replyPreview(
+        '## Loan **000004521**\n\nIs [active](https://x.test) and `on time`.'
+      )
+    ).toBe('Loan 000004521')
+  })
+
+  it('skips code, follow-up blocks and table rules', () => {
+    expect(
+      replyPreview(
+        '```suggest\nShow the schedule\n```\n| Due | Amount |\n|---|---|'
+      )
+    ).toBe('Due Amount')
+  })
+
+  it.each([
+    ['tildes', '~~~js\nsecret()\n~~~\nAnswer', 'Answer'],
+    ['indented tildes', '  ~~~\nsecret()\n  ~~~~\nAnswer', 'Answer'],
+    ['tildes still open', '~~~\nsecret()', ''],
+    ['four backticks', '````\n```\nsecret()\n```\n````\nAnswer', 'Answer'],
+    ['four tildes', '~~~~\n~~~\nsecret()\n~~~~\nAnswer', 'Answer'],
+    ['backticks in tildes', '~~~\n```\nsecret()\n~~~\nAnswer', 'Answer'],
+    ['tildes in backticks', '```\n~~~\nsecret()\n```\nAnswer', 'Answer'],
+    ['a longer closing fence', '```\nsecret()\n`````\nAnswer', 'Answer'],
+  ])('skips a code block fenced with %s', (_, markdown, preview) => {
+    expect(replyPreview(markdown)).toBe(preview)
+  })
+
+  it('does not read tildes in the middle of a line as a fence', () => {
+    expect(replyPreview('Balance ~~~ unchanged')).toBe('Balance unchanged')
+  })
+
+  it('drops list and quote markers', () => {
+    expect(replyPreview('- Rajesh Kumar has 2 loans')).toBe(
+      'Rajesh Kumar has 2 loans'
+    )
+    expect(replyPreview('> Overdue: none')).toBe('Overdue: none')
+  })
+
+  it('cuts a long line at a word, with an ellipsis', () => {
+    const text =
+      'Loan account 000004521 for Rajesh Kumar is active and has no overdue instalments'
+    const preview = replyPreview(text, 40)
+    expect(preview.length).toBeLessThanOrEqual(40)
+    expect(preview.endsWith('…')).toBe(true)
+    expect(text.startsWith(preview.slice(0, -1))).toBe(true)
+    expect(preview).not.toMatch(/\s…$/)
+  })
+
+  it('skips a table rule line of any shape', () => {
+    for (const rule of ['---', '|---|---|', '| :--- | ---: |', '--- | ---']) {
+      expect(replyPreview(`${rule}\nFirst row`)).toBe('First row')
+    }
+    // A hyphen run with other text is not a rule.
+    expect(replyPreview('---x')).toBe('---x')
+  })
+
+  it('stays fast on a line built to make a pattern backtrack', () => {
+    const started = performance.now()
+    // Long runs of hyphens, ending in something that is not a rule.
+    const cut = replyPreview(`${'-'.repeat(60)}!\nText`)
+    expect(cut).toMatch(/^-+…$/)
+    expect(cut.length).toBeLessThanOrEqual(60)
+    expect(replyPreview(`Intro\n${'-'.repeat(50_000)}!`)).toBe('Intro')
+    expect(replyPreview(' '.repeat(3_900) + 'x')).toBe('x')
+    // Past the scan limit there is no first line to find.
+    expect(replyPreview(' '.repeat(50_000) + 'x')).toBe('')
+    expect(performance.now() - started).toBeLessThan(500)
+  })
+
+  it('is empty when there is nothing to show', () => {
+    expect(replyPreview('')).toBe('')
+    expect(replyPreview('```\ncode only\n```')).toBe('')
   })
 })
 

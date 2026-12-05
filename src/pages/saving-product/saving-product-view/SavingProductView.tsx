@@ -98,7 +98,13 @@ const SavingsAccountView = () => {
   // Build action menu items
   const subStatus = ((acct as { subStatus?: SavingsAccountSubStatus } | null)
     ?.subStatus ?? {}) as SavingsAccountSubStatus
-  const actions = buildSavingsMenu(s, subStatus, base, key => t(`menu.${key}`))
+  const actions = buildSavingsMenu(
+    s,
+    subStatus,
+    base,
+    key => t(`menu.${key}`),
+    Boolean(acct?.clientId)
+  )
 
   // Tab navigation for sub-sections
   const tabs = [

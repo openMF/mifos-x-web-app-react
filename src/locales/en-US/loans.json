@@ -177,7 +177,8 @@
     "loansApproved": "Loans approved successfully.",
     "loansDisbursed": "Selected loans disbursed successfully.",
     "rescheduleApproved": "Selected rescheduled loan requests approved successfully.",
-    "rescheduleRejected": "Selected rescheduled loan requests rejected successfully."
+    "rescheduleRejected": "Selected rescheduled loan requests rejected successfully.",
+    "officerAssigned": "Loan officer assigned successfully."
   },
   "termVariations": "Term Variations",
   "title": "Loans",
@@ -207,5 +208,15 @@
     "noMatchingLoans": "No loans matching your filter.",
     "unnamedOffice": "Unnamed Office",
     "unassigned": "Unassigned"
+  },
+  "assignOfficer": {
+    "toLoanOfficer": "To Loan Officer*",
+    "selectOfficer": "Select officer",
+    "assignmentDate": "Assignment Date*",
+    "noOfficers": "No loan officers available.",
+    "errors": {
+      "failedLoad": "Failed to load loan officer options. Please try again.",
+      "failedAssign": "Failed to assign loan officer. Please try again."
+    }
   }
 }

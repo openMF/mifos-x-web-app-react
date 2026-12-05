@@ -56,15 +56,23 @@ export type RepaymentCommand =
   | 'interestPaymentWaiver'
   | 'payoutRefund'
   | 'merchantIssuedRefund'
+  | 'creditBalanceRefund'
+  | 'recoverypayment'
 
 interface MakeRepaymentProps {
   command?: RepaymentCommand
   title?: string
+  /** Start the amount at the one the template suggests (the overpaid or written-off amount) */
+  prefillAmount?: boolean
+  /** Credit Balance Refund takes no payment type, as in the Angular web app */
+  showPaymentType?: boolean
 }
 
 const MakeRepayment = ({
   command = 'repayment',
   title = 'Make Repayment',
+  prefillAmount = false,
+  showPaymentType = true,
 }: MakeRepaymentProps) => {
   const breadcrumbs = useAccountBreadcrumbs()
   const navigate = useNavigate()
@@ -120,6 +128,10 @@ const MakeRepayment = ({
         setInterest(tpl.interestPortion ?? 0)
         setFees(tpl.feeChargesPortion ?? 0)
         setPenalties(tpl.penaltyChargesPortion ?? 0)
+        // keep an amount the user already typed
+        if (prefillAmount && tpl.amount != null) {
+          setAmount(prev => prev || String(tpl.amount))
+        }
       } catch (e) {
         setPaymentTypes([])
         setPrincipal(0)
@@ -129,7 +141,7 @@ const MakeRepayment = ({
         console.error('repayment template failed', e)
       }
     },
-    [loanId, command]
+    [loanId, command, prefillAmount]
   )
 
   useEffect(() => {
@@ -137,6 +149,8 @@ const MakeRepayment = ({
   }, [loadTemplate, transactionDate])
 
   const canSubmit = Boolean(loanId && Number(amount) > 0 && transactionDate)
+
+  const showPaymentFields = showPaymentType && showPaymentDetails
 
   const onSubmit = async () => {
     if (!loanId || !canSubmit) return
@@ -148,18 +162,19 @@ const MakeRepayment = ({
         locale: 'en',
         transactionDate: toFineractDate(transactionDate),
         transactionAmount: Number(amount),
-        paymentTypeId: paymentTypeId ? Number(paymentTypeId) : undefined,
+        paymentTypeId:
+          showPaymentType && paymentTypeId ? Number(paymentTypeId) : undefined,
         externalId: externalId || undefined,
         note: note || undefined,
-        accountNumber: showPaymentDetails
+        accountNumber: showPaymentFields
           ? accountNumber || undefined
           : undefined,
-        checkNumber: showPaymentDetails ? checkNumber || undefined : undefined,
-        routingCode: showPaymentDetails ? routingCode || undefined : undefined,
-        receiptNumber: showPaymentDetails
+        checkNumber: showPaymentFields ? checkNumber || undefined : undefined,
+        routingCode: showPaymentFields ? routingCode || undefined : undefined,
+        receiptNumber: showPaymentFields
           ? receiptNumber || undefined
           : undefined,
-        bankNumber: showPaymentDetails ? bankNumber || undefined : undefined,
+        bankNumber: showPaymentFields ? bankNumber || undefined : undefined,
       }
 
       await loanTransactionsApi.executeLoanTransaction(
@@ -241,76 +256,80 @@ const MakeRepayment = ({
             />
           </div>
 
-          {/* payment type */}
-          <div className="space-y-2">
-            <Label>Payment Type</Label>
-            <AppSelect
-              selectLabel=""
-              selectValue={paymentTypeId}
-              selectOnChange={setPaymentTypeId}
-              selectPlaceholder="Select payment type"
-              selectOptions={paymentTypes.map(p => ({
-                id: p.id,
-                name: p.name,
-              }))}
-              selectClassname="w-full"
-            />
-          </div>
+          {showPaymentType && (
+            <>
+              {/* payment type */}
+              <div className="space-y-2">
+                <Label>Payment Type</Label>
+                <AppSelect
+                  selectLabel=""
+                  selectValue={paymentTypeId}
+                  selectOnChange={setPaymentTypeId}
+                  selectPlaceholder="Select payment type"
+                  selectOptions={paymentTypes.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                  }))}
+                  selectClassname="w-full"
+                />
+              </div>
 
-          {/* optional payment details */}
-          <div className="flex items-center gap-3 pt-2">
-            <input
-              id="toggle-details"
-              type="checkbox"
-              checked={showPaymentDetails}
-              onChange={e => setShowPaymentDetails(e.target.checked)}
-            />
-            <Label
-              htmlFor="toggle-details"
-              className={showPaymentDetails ? 'text-rose-500' : ''}
-            >
-              Show Payment Details
-            </Label>
-          </div>
+              {/* optional payment details */}
+              <div className="flex items-center gap-3 pt-2">
+                <input
+                  id="toggle-details"
+                  type="checkbox"
+                  checked={showPaymentDetails}
+                  onChange={e => setShowPaymentDetails(e.target.checked)}
+                />
+                <Label
+                  htmlFor="toggle-details"
+                  className={showPaymentDetails ? 'text-rose-500' : ''}
+                >
+                  Show Payment Details
+                </Label>
+              </div>
 
-          {showPaymentDetails && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label>Account #</Label>
-                <Input
-                  value={accountNumber}
-                  onChange={e => setAccountNumber(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label>Cheque #</Label>
-                <Input
-                  value={checkNumber}
-                  onChange={e => setCheckNumber(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label>Routing Code</Label>
-                <Input
-                  value={routingCode}
-                  onChange={e => setRoutingCode(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label>Receipt #</Label>
-                <Input
-                  value={receiptNumber}
-                  onChange={e => setReceiptNumber(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label>Bank #</Label>
-                <Input
-                  value={bankNumber}
-                  onChange={e => setBankNumber(e.target.value)}
-                />
-              </div>
-            </div>
+              {showPaymentDetails && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Account #</Label>
+                    <Input
+                      value={accountNumber}
+                      onChange={e => setAccountNumber(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Cheque #</Label>
+                    <Input
+                      value={checkNumber}
+                      onChange={e => setCheckNumber(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Routing Code</Label>
+                    <Input
+                      value={routingCode}
+                      onChange={e => setRoutingCode(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Receipt #</Label>
+                    <Input
+                      value={receiptNumber}
+                      onChange={e => setReceiptNumber(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Bank #</Label>
+                    <Input
+                      value={bankNumber}
+                      onChange={e => setBankNumber(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* note */}

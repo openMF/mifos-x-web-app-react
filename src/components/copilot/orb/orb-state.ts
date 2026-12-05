@@ -7,13 +7,21 @@
  */
 
 import type { TurnPhase } from '@/lib/copilot'
+import type { LauncherStatus } from '../copilot-ui'
 
 /**
  * What the orb is showing. It mirrors the assistant, so the officer can tell
  * at a glance whether it is waiting, reading what they type, working, or
- * answering.
+ * answering; on the closed launcher, also whether a reply is ready
+ * (`ready`) or a confirmation is waiting for them (`attention`, in amber).
  */
-export type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking'
+export type OrbState =
+  | 'idle'
+  | 'listening'
+  | 'thinking'
+  | 'speaking'
+  | 'ready'
+  | 'attention'
 
 /** The shape and pace of the orb's surface in one state. */
 export interface OrbMotion {
@@ -32,6 +40,19 @@ export const ORB_MOTION: Record<OrbState, OrbMotion> = {
   listening: { amplitude: 0.11, frequency: 1.45, speed: 0.42, pulse: 0.012 },
   thinking: { amplitude: 0.19, frequency: 1.9, speed: 0.95, pulse: 0 },
   speaking: { amplitude: 0.14, frequency: 1.3, speed: 0.62, pulse: 0.035 },
+  ready: { amplitude: 0.08, frequency: 1.1, speed: 0.2, pulse: 0.015 },
+  attention: { amplitude: 0.1, frequency: 1.2, speed: 0.26, pulse: 0.03 },
+}
+
+/**
+ * States that only say "something is here": they move for a moment to be
+ * noticed, then hold still, like an idle orb.
+ */
+const SETTLES: ReadonlySet<OrbState> = new Set(['idle', 'ready', 'attention'])
+
+/** A state's shape, held still. */
+export function atRest(state: OrbState): OrbMotion {
+  return { ...ORB_MOTION[state], speed: 0 }
 }
 
 /** A still orb: where an idle orb settles once it has been seen. */
@@ -64,6 +85,22 @@ export function orbStateFor(phase: TurnPhase, typing: boolean): OrbState {
   if (phase === 'thinking') return 'thinking'
   if (phase === 'streaming') return 'speaking'
   return typing ? 'listening' : 'idle'
+}
+
+/** The launcher's orb for what the closed launcher is saying. */
+export function orbStateForStatus(status: LauncherStatus): OrbState {
+  switch (status) {
+    case 'working':
+      return 'thinking'
+    case 'replying':
+      return 'speaking'
+    case 'ready':
+      return 'ready'
+    case 'approval':
+      return 'attention'
+    default:
+      return 'idle'
+  }
 }
 
 /**
@@ -101,9 +138,9 @@ export interface MotionStep {
 }
 
 /**
- * One frame of the orb: eases towards the state's motion and says when an
- * idle orb is done. Whatever the frame rate, an idle orb does not move once
- * `IDLE_STOP_MS` has passed.
+ * One frame of the orb: eases towards the state's motion and says when a
+ * settling orb (idle, ready or attention) is done. Whatever the frame rate,
+ * such an orb does not move once `IDLE_STOP_MS` has passed.
  */
 export function advanceMotion(
   motion: OrbMotion,
@@ -111,14 +148,14 @@ export function advanceMotion(
   idleForMs: number,
   elapsedMs: number
 ): MotionStep {
-  if (state === 'idle' && idleForMs >= IDLE_STOP_MS) {
-    return { motion: { ...ORB_AT_REST }, delta: 0, stopped: true }
+  if (SETTLES.has(state) && idleForMs >= IDLE_STOP_MS) {
+    return { motion: atRest(state), delta: 0, stopped: true }
   }
-  const resting = state === 'idle' && idleForMs > IDLE_MOTION_MS
+  const resting = SETTLES.has(state) && idleForMs > IDLE_MOTION_MS
   const delta = Math.min(Math.max(elapsedMs, 0) / 1000, MAX_FRAME_SECONDS)
   const next = easeMotion(
     motion,
-    resting ? ORB_AT_REST : ORB_MOTION[state],
+    resting ? atRest(state) : ORB_MOTION[state],
     delta
   )
   return { motion: next, delta, stopped: resting && next.speed < REST_SPEED }
