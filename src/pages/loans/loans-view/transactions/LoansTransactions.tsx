@@ -13,6 +13,7 @@ import type {
 } from '@/fineract-api'
 import { LoansApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { formatDate } from '@/lib/date-utils'
 import {
   Table,
   TableBody,
