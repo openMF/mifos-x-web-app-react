@@ -23,6 +23,10 @@ import {
   type StaffData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import {
+  applyFieldChange,
+  buildReassignmentPayload,
+} from './reassignment-payload'
 
 const officesApi = new OfficesApi(getConfiguration())
 const staffApi = new StaffApi(getConfiguration())
@@ -36,6 +40,8 @@ const BulkLoanReassignment = () => {
   const [toLoanOfficers, setToLoanOfficers] = useState<StaffData[]>([])
   const [officerTemplate, setOfficerTemplate] =
     useState<Record<string, unknown>>()
+  // The office and officer whose loans officerTemplate holds; loans can be ticked only when they match the form
+  const [templateKey, setTemplateKey] = useState('')
 
   // form state
   const [formData, setFormData] = useState({
@@ -87,6 +93,8 @@ const BulkLoanReassignment = () => {
       setOfficerTemplate(undefined)
       return
     }
+    // officerTemplate keeps the previous list until the new one arrives; templateKey keeps its loans from being ticked
+    let active = true
     ;(async () => {
       try {
         const res = await bulkLoansApi.loanReassignmentTemplate(
@@ -95,16 +103,26 @@ const BulkLoanReassignment = () => {
         )
         const data =
           typeof res.data === 'string' ? JSON.parse(res.data) : res.data
-        setOfficerTemplate(data as Record<string, unknown>)
+        if (active) {
+          setOfficerTemplate(data as Record<string, unknown>)
+          setTemplateKey(`${formData.officeId}:${formData.fromLoanOfficerId}`)
+        }
       } catch (err) {
         console.error('Failed to fetch reassignment template', err)
       }
     })()
+    return () => {
+      active = false
+    }
   }, [formData.officeId, formData.fromLoanOfficerId])
 
   // handle form field updates
   const handleChange = (field: string, value: string) =>
-    setFormData(prev => ({ ...prev, [field]: value }))
+    setFormData(prev => applyFieldChange(prev, field, value))
+
+  const loansSelectable =
+    !!formData.fromLoanOfficerId &&
+    templateKey === `${formData.officeId}:${formData.fromLoanOfficerId}`
 
   // toggle loan selection (clients/groups)
   const handleLoanToggle = (loanId: number, checked: boolean) =>
@@ -118,18 +136,7 @@ const BulkLoanReassignment = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const payload = JSON.stringify({
-        fromLoanOfficerId: Number(formData.fromLoanOfficerId),
-        toLoanOfficerId: Number(formData.toLoanOfficerId),
-        assignmentDate: formData.assignmentDate,
-        locale: 'en',
-        dateFormat: 'yyyy-MM-dd',
-        loans: formData.selectedLoans.reduce(
-          (acc, id) => ({ ...acc, [id]: id }),
-          {} as Record<number, number>
-        ),
-      })
-      await bulkLoansApi.loanReassignment(payload)
+      await bulkLoansApi.loanReassignment(buildReassignmentPayload(formData))
       navigate('/organization')
     } catch (err) {
       console.error('Failed to reassign loans', err)
@@ -233,6 +240,7 @@ const BulkLoanReassignment = () => {
                               className="flex items-center gap-2 text-sm"
                             >
                               <Checkbox
+                                disabled={!loansSelectable}
                                 checked={formData.selectedLoans.includes(
                                   loan.id as number
                                 )}
@@ -276,7 +284,15 @@ const BulkLoanReassignment = () => {
                               key={loan.id as string | number}
                               className="flex items-center gap-2 text-sm"
                             >
-                              <Checkbox />
+                              <Checkbox
+                                disabled={!loansSelectable}
+                                checked={formData.selectedLoans.includes(
+                                  loan.id as number
+                                )}
+                                onCheckedChange={c =>
+                                  handleLoanToggle(loan.id as number, !!c)
+                                }
+                              />
                               <span>
                                 {loan.productName as string} (
                                 {loan.accountNo as string})
