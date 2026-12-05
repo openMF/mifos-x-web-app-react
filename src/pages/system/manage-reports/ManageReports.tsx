@@ -197,7 +197,7 @@ const ManageReports = () => {
                   {report.reportType || '—'}
                 </TableCell>
                 <TableCell className="px-6 py-4">
-                  {report.reportSubType || 'undefined'}
+                  {report.reportSubType || '—'}
                 </TableCell>
                 <TableCell className="px-6 py-4">
                   {report.reportCategory || '—'}

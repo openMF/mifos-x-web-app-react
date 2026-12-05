@@ -243,6 +243,21 @@ import CloseAsRescheduled from '@/pages/loans/loans-view/loan-account-actions/cl
 import LoansAccountClose from '@/pages/loans/loans-view/loan-account-actions/loans-account-close/LoansAccountClose'
 import SellLoan from '@/pages/loans/loans-view/loan-account-actions/sell-loan/SellLoan'
 import AttachLoanOriginator from '@/pages/loans/loans-view/loan-account-actions/attach-loan-originator/AttachLoanOriginator'
+import ModifyLoanApplication from '@/pages/loans/loans-view/loan-account-actions/modify-loan-application/ModifyLoanApplication'
+import RecoverFromGuarantor from '@/pages/loans/loans-view/loan-account-actions/recover-from-guarantor/RecoverFromGuarantor'
+import ContractTermination from '@/pages/loans/loans-view/loan-account-actions/contract-termination/ContractTermination'
+import EditRepaymentSchedule from '@/pages/loans/loans-view/loan-account-actions/edit-repayment-schedule/EditRepaymentSchedule'
+import UndoWriteOff from '@/pages/loans/loans-view/loan-account-actions/undo-write-off/UndoWriteOff'
+import AdjustLoanCharge from '@/pages/loans/loans-view/loan-account-actions/adjust-loan-charge/AdjustLoanCharge'
+import LoansChargesTab from '@/pages/loans/loans-view/charges-tab/LoansChargesTab'
+import LoansGuarantorsTab from '@/pages/loans/loans-view/guarantors-tab/LoansGuarantorsTab'
+import LoansOverdueChargesTab from '@/pages/loans/loans-view/overdue-charges-tab/LoansOverdueChargesTab'
+import LoansOriginalScheduleTab from '@/pages/loans/loans-view/original-schedule-tab/LoansOriginalScheduleTab'
+import LoansFloatingInterestRatesTab from '@/pages/loans/loans-view/floating-interest-rates-tab/LoansFloatingInterestRatesTab'
+import LoansTrancheDetailsTab from '@/pages/loans/loans-view/tranche-details-tab/LoansTrancheDetailsTab'
+import LoansDeferredIncomeTab from '@/pages/loans/loans-view/deferred-income-tab/LoansDeferredIncomeTab'
+import LoansBuyDownFeesTab from '@/pages/loans/loans-view/buy-down-fees-tab/LoansBuyDownFeesTab'
+import LoansStandingInstructionsTab from '@/pages/loans/loans-view/standing-instructions-tab/LoansStandingInstructionsTab'
 import SavingsAccountView from '@/pages/saving-product/saving-product-view/SavingProductView'
 import SavingProductGeneralTab from '@/pages/saving-product/saving-product-view/general-tab/SavingProductGeneralTab'
 import SavingProductTransactionTab from '@/pages/saving-product/saving-product-view/transaction-tab/SavingProductTransactionTab'
@@ -257,6 +272,7 @@ import ActivateSavingsAccount from '@/pages/saving-product/saving-account-action
 import SavingsAccountTransactions from '@/pages/saving-product/saving-account-actions/savings-account-transactions/SavingsAccountTransactions'
 import ManageSavingsAccount from '@/pages/saving-product/saving-account-actions/manage-savings-account/ManageSavingsAccount'
 import UndoApprovalSavingsAccount from '@/pages/saving-product/saving-account-actions/undo-approval-savings-account/UndoApprovalSavingsAccount'
+import TransferFunds from '@/pages/saving-product/saving-account-actions/transfer-funds/TransferFunds'
 import LoansView from '@/pages/loans/loans-view/LoansView'
 import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTab'
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
@@ -1252,6 +1268,51 @@ const AppRoutes = () => {
             path="/clients/:clientId/loans-accounts/:loanId/actions/AttachLoanOriginator"
             element={<AttachLoanOriginator />}
           />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/Modify"
+            element={<ModifyLoanApplication />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/RecoverFromGuarantor"
+            element={<RecoverFromGuarantor />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/ContractTermination"
+            element={<ContractTermination />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/EditRepaymentSchedule"
+            element={<EditRepaymentSchedule />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/CreditBalanceRefund"
+            element={
+              <MakeRepayment
+                command="creditBalanceRefund"
+                title="Credit Balance Refund"
+                prefillAmount
+                showPaymentType={false}
+              />
+            }
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/RecoveryPayment"
+            element={
+              <MakeRepayment
+                command="recoverypayment"
+                title="Recovery Payment"
+                prefillAmount
+              />
+            }
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/UndoWriteOff"
+            element={<UndoWriteOff />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/charges/:chargeId/adjustment"
+            element={<AdjustLoanCharge />}
+          />
 
           <Route
             path="/clients/:clientId/charges/:chargeId"
@@ -1307,6 +1368,10 @@ const AppRoutes = () => {
           <Route
             path="/clients/:groupId/savings-accounts/:accountId/actions/UndoApproval"
             element={<UndoApprovalSavingsAccount />}
+          />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/TransferFunds"
+            element={<TransferFunds />}
           />
 
           <Route
@@ -1547,6 +1612,51 @@ const AppRoutes = () => {
             path="/groups/:groupId/loans-accounts/:loanId/actions/AttachLoanOriginator"
             element={<AttachLoanOriginator />}
           />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/Modify"
+            element={<ModifyLoanApplication />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/RecoverFromGuarantor"
+            element={<RecoverFromGuarantor />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/ContractTermination"
+            element={<ContractTermination />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/EditRepaymentSchedule"
+            element={<EditRepaymentSchedule />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/CreditBalanceRefund"
+            element={
+              <MakeRepayment
+                command="creditBalanceRefund"
+                title="Credit Balance Refund"
+                prefillAmount
+                showPaymentType={false}
+              />
+            }
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/RecoveryPayment"
+            element={
+              <MakeRepayment
+                command="recoverypayment"
+                title="Recovery Payment"
+                prefillAmount
+              />
+            }
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/UndoWriteOff"
+            element={<UndoWriteOff />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/charges/:chargeId/adjustment"
+            element={<AdjustLoanCharge />}
+          />
 
           {/* Centers */}
           <Route path="/centers" element={<Centers />} />
@@ -1608,6 +1718,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/savings-accounts/:accountId/actions/Deposit"
             element={<SavingsAccountTransactions />}
+          />
+          <Route
+            path="/groups/:groupId/savings-accounts/:accountId/actions/TransferFunds"
+            element={<TransferFunds />}
           />
           <Route
             path="/groups/:groupId/savings-accounts/:accountId/actions/Withdrawal"
@@ -1689,6 +1803,33 @@ const AppRoutes = () => {
             <Route path="loan-documents" element={<LoansDocumentsTab />} />
             <Route path="notes" element={<LoansNotesTab />} />
             <Route path="originators" element={<LoansOriginatorsTab />} />
+            <Route path="charges" element={<LoansChargesTab />} />
+            <Route path="guarantors" element={<LoansGuarantorsTab />} />
+            <Route
+              path="overdue-charges"
+              element={<LoansOverdueChargesTab />}
+            />
+            <Route
+              path="original-schedule"
+              element={<LoansOriginalScheduleTab />}
+            />
+            <Route
+              path="floating-interest-rates"
+              element={<LoansFloatingInterestRatesTab />}
+            />
+            <Route
+              path="loan-tranche-details"
+              element={<LoansTrancheDetailsTab />}
+            />
+            <Route
+              path="deferred-income"
+              element={<LoansDeferredIncomeTab />}
+            />
+            <Route path="buy-down-fees" element={<LoansBuyDownFeesTab />} />
+            <Route
+              path="standing-instructions"
+              element={<LoansStandingInstructionsTab />}
+            />
             <Route
               path="datatables/:datatableName"
               element={<LoanDatatableTab />}

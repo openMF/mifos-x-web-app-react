@@ -21,7 +21,8 @@ const AppTabs = ({ tabs }: TabsProps) => {
   const navigate = useNavigate()
 
   return (
-    <div className="bg-gray-200 h-10 flex justify-around items-center px-4 space-x-4 text-sm font-medium text-gray-600">
+    // wraps onto a second row when there are more tabs than fit, like a loan with many tabs
+    <div className="bg-gray-200 min-h-10 flex flex-wrap justify-around items-center gap-x-4 px-4 text-sm font-medium text-gray-600">
       {tabs.map(tab => {
         return (
           <Button
