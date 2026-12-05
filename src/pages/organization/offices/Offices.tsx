@@ -216,7 +216,7 @@ const Offices = () => {
 
         <Button
           className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
-          onClick={() => navigate('/organization/offices/import')}
+          onClick={() => navigate('/organization/bulk-import/offices')}
         >
           <Upload className="mr-2" /> {t('offices.import')}
         </Button>
