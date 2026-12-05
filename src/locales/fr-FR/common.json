@@ -669,7 +669,8 @@
       "transactions": "Transactions",
       "charges": "Frais",
       "documents": "Documents",
-      "notes": "Notes"
+      "notes": "Notes",
+      "dashboard": "Tableau de bord"
     }
   }
 }

@@ -669,7 +669,8 @@
       "transactions": "Transactions",
       "charges": "Charges",
       "documents": "Documents",
-      "notes": "Notes"
+      "notes": "Notes",
+      "dashboard": "Dashboard"
     }
   }
 }

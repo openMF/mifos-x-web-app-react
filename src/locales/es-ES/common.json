@@ -669,7 +669,8 @@
       "transactions": "Transacciones",
       "charges": "Cargos",
       "documents": "Documentos",
-      "notes": "Notas"
+      "notes": "Notas",
+      "dashboard": "Panel"
     }
   }
 }
