@@ -564,5 +564,189 @@
       "load": "No se pudo cargar el producto de acciones.",
       "invalidId": "El ID de este producto de acciones no es válido."
     }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Crear producto de préstamo (clásico)",
+      "convenient": "Crear producto de préstamo (simplificado)"
+    },
+    "landing": {
+      "title": "Creación de producto de préstamo",
+      "subtitle": "Seleccione un producto a continuación",
+      "searchPlaceholder": "Buscar plantillas",
+      "categoryLabel": "Categoría de plantilla",
+      "resultCount_one": "{{count}} plantilla",
+      "resultCount_other": "{{count}} plantillas",
+      "empty": "Ninguna plantilla coincide con «{{query}}»",
+      "clearFilters": "Borrar filtros"
+    },
+    "status": {
+      "upcoming": "Próximamente"
+    },
+    "categories": {
+      "retail": "Personales y consumo",
+      "vehicle": "Vehículos y bienes duraderos",
+      "secured": "Con garantía",
+      "groupAgri": "Grupales y agrícolas",
+      "creditBusiness": "Crédito y empresas"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Personalizado / Avanzado",
+        "description": "Control total sobre cada aspecto del comportamiento del producto — desde la moratoria y la subvención hasta las estructuras de varios tramos, las reglas de prorrateo y mucho más."
+      },
+      "personal": {
+        "name": "Préstamo personal",
+        "description": "Financiación sin garantía para necesidades personales como viajes, gastos médicos o bodas, con plazos flexibles y documentación mínima."
+      },
+      "twoWheeler": {
+        "name": "Préstamo para motos",
+        "description": "Financiación de motos nuevas o usadas, con aprobación rápida y opciones flexibles de entrada."
+      },
+      "jlg": {
+        "name": "Préstamo JLG",
+        "description": "Microcréditos respaldados por el grupo para miembros de un grupo de responsabilidad solidaria, normalmente para actividades generadoras de ingresos."
+      },
+      "education": {
+        "name": "Préstamo para estudios",
+        "description": "Financiación de la matrícula y gastos asociados para estudios en el país o en el extranjero, con opciones de devolución ajustadas a la duración de los estudios."
+      },
+      "home": {
+        "name": "Préstamo para vivienda",
+        "description": "Financiación a largo plazo para comprar, construir o reformar una vivienda."
+      },
+      "mortgage": {
+        "name": "Préstamo hipotecario (LAP)",
+        "description": "Préstamo garantizado con un inmueble residencial o comercial existente que se aporta como garantía."
+      },
+      "agriculture": {
+        "name": "Préstamo agrícola",
+        "description": "Crédito para necesidades agrícolas como la producción de cultivos, la maquinaria o el acondicionamiento de terrenos, normalmente ligado a los ciclos agrícolas."
+      },
+      "auto": {
+        "name": "Préstamo para coche",
+        "description": "Financiación para la compra de coches nuevos o usados con cuotas mensuales fijas durante el plazo elegido."
+      },
+      "gold": {
+        "name": "Préstamo con garantía de oro",
+        "description": "Préstamo rápido con garantía de joyas o monedas de oro pignoradas, con desembolso ágil y trámites mínimos."
+      },
+      "consumerDurable": {
+        "name": "Préstamo para bienes duraderos",
+        "description": "Financiación en el punto de venta para electrónica, electrodomésticos y otros bienes duraderos, a menudo con cuotas sin intereses."
+      },
+      "loanAgainstSecurities": {
+        "name": "Préstamo sobre valores / depósito a plazo",
+        "description": "Crédito concedido sobre acciones, fondos de inversión o depósitos a plazo sin liquidar la inversión subyacente."
+      },
+      "creditCardEmi": {
+        "name": "Pago a plazos con tarjeta de crédito",
+        "description": "Convierte los gastos con tarjeta o el límite de crédito disponible en cuotas mensuales fijas."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Financiación de compra ahora y paga después para compras a corto plazo, a menudo sin intereses, liquidada en cuotas fijas."
+      },
+      "invoiceDiscounting": {
+        "name": "Descuento de facturas",
+        "description": "Financiación a corto plazo sobre facturas pendientes de cobro para mejorar la tesorería de la empresa antes del vencimiento del pago del cliente."
+      },
+      "merchantCashAdvance": {
+        "name": "Anticipo de efectivo para comercios",
+        "description": "Capital circulante anticipado sobre ventas futuras con tarjeta o digitales, devuelto como un porcentaje de las transacciones diarias."
+      },
+      "lineOfCredit": {
+        "name": "Línea de crédito",
+        "description": "Un límite de crédito renovable que puede disponerse, devolverse y reutilizarse según sea necesario, con intereses cobrados solo sobre el importe dispuesto."
+      }
+    }
+  },
+  "loanProductPaymentAllocation": {
+    "stepTitle": "Asignación de pagos",
+    "intro": "Para cada tipo de transacción, defina el orden en que un pago cubre las partes de una cuota.",
+    "reorderHint": "Arrastre una fila por su asa, o use las flechas, para cambiar el orden.",
+    "principalOnlyHint": "Con Solo capital, todo el importe se aplica al capital, así que no hay orden que definir.",
+    "strategyLocked": "Los calendarios progresivos usan la estrategia de asignación de pagos avanzada.",
+    "futureInstallmentRule": "Regla de asignación de cuotas futuras",
+    "creditStrategy": "Estrategia de asignación de crédito",
+    "remove": "Quitar {{type}}",
+    "moveUp": "Subir {{rule}}",
+    "moveDown": "Bajar {{rule}}",
+    "moved": "{{rule}} movido a la posición {{position}} de {{total}}",
+    "problemsTitle": "Corrija la asignación de pagos antes de continuar:",
+    "columns": {
+      "order": "Orden",
+      "paymentRule": "Regla de asignación de pagos",
+      "creditRule": "Regla de asignación de crédito",
+      "dueType": "Vencimiento",
+      "move": "Mover"
+    },
+    "dueTypes": {
+      "pastDue": "Vencido",
+      "due": "Exigible",
+      "inAdvance": "Anticipado"
+    },
+    "addType": {
+      "label": "Añadir un tipo de transacción",
+      "placeholder": "Seleccione un tipo de transacción",
+      "payment": "Pago",
+      "credit": "Crédito",
+      "add": "Añadir"
+    },
+    "problems": {
+      "missingDefault": "Añada la asignación de pagos Predeterminado.",
+      "duplicateType": "{{type}} tiene más de una asignación.",
+      "ruleCount": "{{type}} debe incluir {{expected}} reglas, pero tiene {{actual}}.",
+      "missingFutureRule": "{{type}}: elija una regla de asignación de cuotas futuras.",
+      "mixedDueTypes": "{{type}}: con el procesamiento horizontal, mantenga juntas las reglas vencidas, exigibles y anticipadas."
+    },
+    "rules": {
+      "PAST_DUE_PENALTY": "Penalización vencida",
+      "PAST_DUE_FEE": "Comisión vencida",
+      "PAST_DUE_PRINCIPAL": "Capital vencido",
+      "PAST_DUE_INTEREST": "Interés vencido",
+      "DUE_PENALTY": "Penalización exigible",
+      "DUE_FEE": "Comisión exigible",
+      "DUE_PRINCIPAL": "Capital exigible",
+      "DUE_INTEREST": "Interés exigible",
+      "IN_ADVANCE_PENALTY": "Penalización anticipada",
+      "IN_ADVANCE_FEE": "Comisión anticipada",
+      "IN_ADVANCE_PRINCIPAL": "Capital anticipado",
+      "IN_ADVANCE_INTEREST": "Interés anticipado"
+    },
+    "transactionTypes": {
+      "DEFAULT": "Predeterminado",
+      "REPAYMENT": "Pago",
+      "DOWN_PAYMENT": "Pago inicial",
+      "MERCHANT_ISSUED_REFUND": "Reembolso emitido por el comercio",
+      "PAYOUT_REFUND": "Reembolso de pago",
+      "GOODWILL_CREDIT": "Crédito de cortesía",
+      "CHARGE_REFUND": "Reembolso de cargo",
+      "CHARGE_ADJUSTMENT": "Ajuste de cargo",
+      "WAIVE_INTEREST": "Condonación de intereses",
+      "CHARGE_PAYMENT": "Pago de cargo",
+      "REFUND_FOR_ACTIVE_LOAN": "Reembolso de préstamo activo",
+      "INTEREST_PAYMENT_WAIVER": "Condonación del pago de intereses",
+      "INTEREST_REFUND": "Reembolso de intereses",
+      "CAPITALIZED_INCOME_ADJUSTMENT": "Ajuste de ingresos capitalizados",
+      "FEE_REFUND": "Reembolso de comisión",
+      "CHARGEBACK": "Contracargo"
+    },
+    "futureRules": {
+      "NEXT_INSTALLMENT": "Próxima cuota",
+      "LAST_INSTALLMENT": "Última cuota",
+      "NEXT_LAST_INSTALLMENT": "Próxima/última cuota",
+      "REAMORTIZATION": "Reamortización"
+    },
+    "creditRules": {
+      "PENALTY": "Penalización",
+      "FEE": "Comisión",
+      "PRINCIPAL": "Capital",
+      "INTEREST": "Interés"
+    },
+    "strategies": {
+      "RULE_BASED": "Basada en reglas",
+      "PRINCIPAL_ONLY": "Solo capital"
+    }
   }
 }

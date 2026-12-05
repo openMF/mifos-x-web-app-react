@@ -564,5 +564,189 @@
       "load": "Le produit de parts sociales n'a pas pu être chargé.",
       "invalidId": "L'identifiant de ce produit de parts sociales n'est pas valide."
     }
+  },
+  "loanProductTemplates": {
+    "menu": {
+      "classic": "Créer un produit de prêt (classique)",
+      "convenient": "Créer un produit de prêt (simplifié)"
+    },
+    "landing": {
+      "title": "Création d'un produit de prêt",
+      "subtitle": "Sélectionnez un produit ci-dessous",
+      "searchPlaceholder": "Rechercher des modèles",
+      "categoryLabel": "Catégorie de modèle",
+      "resultCount_one": "{{count}} modèle",
+      "resultCount_other": "{{count}} modèles",
+      "empty": "Aucun modèle ne correspond à « {{query}} »",
+      "clearFilters": "Effacer les filtres"
+    },
+    "status": {
+      "upcoming": "À venir"
+    },
+    "categories": {
+      "retail": "Particuliers et consommation",
+      "vehicle": "Véhicules et biens durables",
+      "secured": "Garantis",
+      "groupAgri": "Groupes et agriculture",
+      "creditBusiness": "Crédit et entreprises"
+    },
+    "cards": {
+      "customAdvanced": {
+        "name": "Personnalisé / Avancé",
+        "description": "Contrôle total sur chaque aspect du comportement du produit — du moratoire et de la subvention aux structures à tranches multiples, aux règles de répartition, et bien plus encore."
+      },
+      "personal": {
+        "name": "Prêt personnel",
+        "description": "Financement non garanti pour des besoins personnels tels que les voyages, les frais médicaux ou les mariages, avec une durée flexible et un minimum de formalités."
+      },
+      "twoWheeler": {
+        "name": "Prêt deux-roues",
+        "description": "Financement de deux-roues neufs ou d'occasion, avec accord rapide et acompte modulable."
+      },
+      "jlg": {
+        "name": "Prêt JLG",
+        "description": "Microcrédits garantis par le groupe pour les membres d'un groupe à responsabilité solidaire, généralement destinés à des activités génératrices de revenus."
+      },
+      "education": {
+        "name": "Prêt étudiant",
+        "description": "Financement des frais de scolarité et des dépenses associées pour des études dans le pays ou à l'étranger, avec des options de remboursement adaptées à la durée du cursus."
+      },
+      "home": {
+        "name": "Prêt immobilier",
+        "description": "Financement à long terme pour l'achat, la construction ou la rénovation d'un bien résidentiel."
+      },
+      "mortgage": {
+        "name": "Prêt hypothécaire (LAP)",
+        "description": "Prêt garanti par un bien résidentiel ou commercial existant mis en gage."
+      },
+      "agriculture": {
+        "name": "Prêt agricole",
+        "description": "Crédit destiné aux besoins agricoles tels que la production végétale, le matériel ou l'aménagement foncier, généralement aligné sur les cycles agricoles."
+      },
+      "auto": {
+        "name": "Prêt automobile",
+        "description": "Financement pour l'achat de voitures neuves ou d'occasion avec des mensualités fixes sur une durée choisie."
+      },
+      "gold": {
+        "name": "Prêt sur or",
+        "description": "Prêt garanti rapide contre des bijoux ou des pièces en or mis en gage, avec un décaissement rapide et des formalités minimales."
+      },
+      "consumerDurable": {
+        "name": "Prêt biens de consommation durables",
+        "description": "Financement sur le lieu de vente pour l'électronique, l'électroménager et d'autres biens de consommation durables, souvent avec des mensualités sans intérêts."
+      },
+      "loanAgainstSecurities": {
+        "name": "Prêt sur titres / dépôt à terme",
+        "description": "Crédit accordé sur des actions, des fonds communs de placement ou des dépôts à terme, sans liquider le placement sous-jacent."
+      },
+      "creditCardEmi": {
+        "name": "Paiement échelonné par carte de crédit",
+        "description": "Convertit les dépenses effectuées par carte ou la limite de crédit disponible en mensualités fixes."
+      },
+      "bnpl": {
+        "name": "BNPL",
+        "description": "Financement « achetez maintenant, payez plus tard » pour des achats à court terme, souvent sans intérêt, réglés en mensualités fixes."
+      },
+      "invoiceDiscounting": {
+        "name": "Escompte de factures",
+        "description": "Financement à court terme adossé aux factures impayées pour améliorer la trésorerie de l'entreprise avant l'échéance du paiement client."
+      },
+      "merchantCashAdvance": {
+        "name": "Avance de trésorerie commerçant",
+        "description": "Fonds de roulement avancé sur les ventes futures par carte ou numériques, remboursé sous forme de pourcentage des transactions quotidiennes."
+      },
+      "lineOfCredit": {
+        "name": "Ligne de crédit",
+        "description": "Une ligne de crédit renouvelable pouvant être utilisée, remboursée et réutilisée selon les besoins, avec des intérêts calculés uniquement sur le montant utilisé."
+      }
+    }
+  },
+  "loanProductPaymentAllocation": {
+    "stepTitle": "Répartition des paiements",
+    "intro": "Pour chaque type de transaction, définissez l'ordre dans lequel un paiement règle les parties d'une échéance.",
+    "reorderHint": "Faites glisser une ligne par sa poignée, ou utilisez les flèches, pour changer l'ordre.",
+    "principalOnlyHint": "Avec Principal uniquement, tout le montant va au principal : il n'y a pas d'ordre à définir.",
+    "strategyLocked": "Les échéanciers progressifs utilisent la stratégie de répartition avancée des paiements.",
+    "futureInstallmentRule": "Règle de répartition des échéances futures",
+    "creditStrategy": "Stratégie de répartition du crédit",
+    "remove": "Supprimer {{type}}",
+    "moveUp": "Monter {{rule}}",
+    "moveDown": "Descendre {{rule}}",
+    "moved": "{{rule}} déplacé en position {{position}} sur {{total}}",
+    "problemsTitle": "Corrigez la répartition des paiements avant de continuer :",
+    "columns": {
+      "order": "Ordre",
+      "paymentRule": "Règle de répartition des paiements",
+      "creditRule": "Règle de répartition du crédit",
+      "dueType": "Échéance",
+      "move": "Déplacer"
+    },
+    "dueTypes": {
+      "pastDue": "En souffrance",
+      "due": "Dû",
+      "inAdvance": "Anticipé"
+    },
+    "addType": {
+      "label": "Ajouter un type de transaction",
+      "placeholder": "Sélectionnez un type de transaction",
+      "payment": "Paiement",
+      "credit": "Crédit",
+      "add": "Ajouter"
+    },
+    "problems": {
+      "missingDefault": "Ajoutez la répartition Par défaut.",
+      "duplicateType": "{{type}} a plus d'une répartition.",
+      "ruleCount": "{{type}} doit compter {{expected}} règles, mais en a {{actual}}.",
+      "missingFutureRule": "{{type}} : choisissez une règle de répartition des échéances futures.",
+      "mixedDueTypes": "{{type}} : avec le traitement horizontal, gardez ensemble les règles en souffrance, dues et anticipées."
+    },
+    "rules": {
+      "PAST_DUE_PENALTY": "Pénalité en souffrance",
+      "PAST_DUE_FEE": "Frais en souffrance",
+      "PAST_DUE_PRINCIPAL": "Principal en souffrance",
+      "PAST_DUE_INTEREST": "Intérêts en souffrance",
+      "DUE_PENALTY": "Pénalité due",
+      "DUE_FEE": "Frais dus",
+      "DUE_PRINCIPAL": "Principal dû",
+      "DUE_INTEREST": "Intérêts dus",
+      "IN_ADVANCE_PENALTY": "Pénalité anticipée",
+      "IN_ADVANCE_FEE": "Frais anticipés",
+      "IN_ADVANCE_PRINCIPAL": "Principal anticipé",
+      "IN_ADVANCE_INTEREST": "Intérêts anticipés"
+    },
+    "transactionTypes": {
+      "DEFAULT": "Par défaut",
+      "REPAYMENT": "Remboursement",
+      "DOWN_PAYMENT": "Acompte",
+      "MERCHANT_ISSUED_REFUND": "Remboursement émis par le commerçant",
+      "PAYOUT_REFUND": "Remboursement du paiement",
+      "GOODWILL_CREDIT": "Geste commercial",
+      "CHARGE_REFUND": "Remboursement des frais",
+      "CHARGE_ADJUSTMENT": "Ajustement des frais",
+      "WAIVE_INTEREST": "Remise d'intérêts",
+      "CHARGE_PAYMENT": "Paiement des frais",
+      "REFUND_FOR_ACTIVE_LOAN": "Remboursement pour un prêt actif",
+      "INTEREST_PAYMENT_WAIVER": "Remise du paiement des intérêts",
+      "INTEREST_REFUND": "Remboursement des intérêts",
+      "CAPITALIZED_INCOME_ADJUSTMENT": "Ajustement des revenus capitalisés",
+      "FEE_REFUND": "Remboursement de commission",
+      "CHARGEBACK": "Rétrofacturation"
+    },
+    "futureRules": {
+      "NEXT_INSTALLMENT": "Prochaine échéance",
+      "LAST_INSTALLMENT": "Dernière échéance",
+      "NEXT_LAST_INSTALLMENT": "Prochaine/dernière échéance",
+      "REAMORTIZATION": "Réamortissement"
+    },
+    "creditRules": {
+      "PENALTY": "Pénalité",
+      "FEE": "Frais",
+      "PRINCIPAL": "Principal",
+      "INTEREST": "Intérêts"
+    },
+    "strategies": {
+      "RULE_BASED": "Basée sur des règles",
+      "PRINCIPAL_ONLY": "Principal uniquement"
+    }
   }
 }

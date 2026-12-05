@@ -1,0 +1,280 @@
+{
+  "advancedPaymentAllocationTransactionTypes": [
+    {
+      "id": 1,
+      "code": "DEFAULT",
+      "value": "Default"
+    },
+    {
+      "id": 2,
+      "code": "REPAYMENT",
+      "value": "Repayment"
+    },
+    {
+      "id": 3,
+      "code": "DOWN_PAYMENT",
+      "value": "Down payment"
+    },
+    {
+      "id": 4,
+      "code": "MERCHANT_ISSUED_REFUND",
+      "value": "Merchant issued refund"
+    },
+    {
+      "id": 5,
+      "code": "PAYOUT_REFUND",
+      "value": "Payout refund"
+    },
+    {
+      "id": 6,
+      "code": "GOODWILL_CREDIT",
+      "value": "Goodwill credit"
+    },
+    {
+      "id": 7,
+      "code": "CHARGE_REFUND",
+      "value": "Charge refund"
+    },
+    {
+      "id": 8,
+      "code": "CHARGE_ADJUSTMENT",
+      "value": "Charge adjustment"
+    },
+    {
+      "id": 9,
+      "code": "WAIVE_INTEREST",
+      "value": "Waive interest"
+    },
+    {
+      "id": 10,
+      "code": "CHARGE_PAYMENT",
+      "value": "Charge payment"
+    },
+    {
+      "id": 11,
+      "code": "REFUND_FOR_ACTIVE_LOAN",
+      "value": "Refund for active loan"
+    },
+    {
+      "id": 12,
+      "code": "INTEREST_PAYMENT_WAIVER",
+      "value": "Interest payment waiver"
+    },
+    {
+      "id": 13,
+      "code": "INTEREST_REFUND",
+      "value": "Interest refund"
+    },
+    {
+      "id": 14,
+      "code": "CAPITALIZED_INCOME_ADJUSTMENT",
+      "value": "Capitalized income adjustment"
+    },
+    {
+      "id": 15,
+      "code": "FEE_REFUND",
+      "value": "Fee refund"
+    }
+  ],
+  "advancedPaymentAllocationTypes": [
+    {
+      "id": 1,
+      "code": "PAST_DUE_PENALTY",
+      "value": "Past due penalty"
+    },
+    {
+      "id": 2,
+      "code": "PAST_DUE_FEE",
+      "value": "Past due fee"
+    },
+    {
+      "id": 3,
+      "code": "PAST_DUE_PRINCIPAL",
+      "value": "Past due principal"
+    },
+    {
+      "id": 4,
+      "code": "PAST_DUE_INTEREST",
+      "value": "Past due interest"
+    },
+    {
+      "id": 5,
+      "code": "DUE_PENALTY",
+      "value": "Due penalty"
+    },
+    {
+      "id": 6,
+      "code": "DUE_FEE",
+      "value": "Due fee"
+    },
+    {
+      "id": 7,
+      "code": "DUE_PRINCIPAL",
+      "value": "Due principal"
+    },
+    {
+      "id": 8,
+      "code": "DUE_INTEREST",
+      "value": "Due interest"
+    },
+    {
+      "id": 9,
+      "code": "IN_ADVANCE_PENALTY",
+      "value": "In advance penalty"
+    },
+    {
+      "id": 10,
+      "code": "IN_ADVANCE_FEE",
+      "value": "In advance fee"
+    },
+    {
+      "id": 11,
+      "code": "IN_ADVANCE_PRINCIPAL",
+      "value": "In advance principal"
+    },
+    {
+      "id": 12,
+      "code": "IN_ADVANCE_INTEREST",
+      "value": "In advanced interest"
+    }
+  ],
+  "advancedPaymentAllocationFutureInstallmentAllocationRules": [
+    {
+      "id": 1,
+      "code": "NEXT_INSTALLMENT",
+      "value": "Next installment"
+    },
+    {
+      "id": 2,
+      "code": "LAST_INSTALLMENT",
+      "value": "Last installment"
+    },
+    {
+      "id": 3,
+      "code": "NEXT_LAST_INSTALLMENT",
+      "value": "Next/Last installment"
+    },
+    {
+      "id": 4,
+      "code": "REAMORTIZATION",
+      "value": "Reamortization"
+    }
+  ],
+  "creditAllocationTransactionTypes": [
+    {
+      "id": 1,
+      "code": "CHARGEBACK",
+      "value": "Chargeback"
+    }
+  ],
+  "creditAllocationAllocationTypes": [
+    {
+      "id": 1,
+      "code": "PENALTY",
+      "value": "Penalty"
+    },
+    {
+      "id": 2,
+      "code": "FEE",
+      "value": "Fee"
+    },
+    {
+      "id": 3,
+      "code": "PRINCIPAL",
+      "value": "Principal"
+    },
+    {
+      "id": 4,
+      "code": "INTEREST",
+      "value": "Interest"
+    }
+  ],
+  "creditAllocationStrategyOptions": [
+    {
+      "id": 1,
+      "code": "RULE_BASED",
+      "value": "Rule based"
+    },
+    {
+      "id": 2,
+      "code": "PRINCIPAL_ONLY",
+      "value": "Principal only"
+    }
+  ],
+  "loanScheduleType": {
+    "id": 1,
+    "code": "CUMULATIVE",
+    "value": "Cumulative"
+  },
+  "loanScheduleProcessingType": {
+    "id": 1,
+    "code": "HORIZONTAL",
+    "value": "Horizontal"
+  },
+  "loanScheduleTypeOptions": [
+    {
+      "id": 1,
+      "code": "CUMULATIVE",
+      "value": "Cumulative"
+    },
+    {
+      "id": 2,
+      "code": "PROGRESSIVE",
+      "value": "Progressive"
+    }
+  ],
+  "loanScheduleProcessingTypeOptions": [
+    {
+      "id": 1,
+      "code": "HORIZONTAL",
+      "value": "Horizontal"
+    },
+    {
+      "id": 2,
+      "code": "VERTICAL",
+      "value": "Vertical"
+    }
+  ],
+  "transactionProcessingStrategyOptions": [
+    {
+      "code": "creocore-strategy",
+      "name": "Creocore Unique"
+    },
+    {
+      "code": "early-repayment-strategy",
+      "name": "Early Repayment Strategy"
+    },
+    {
+      "code": "mifos-standard-strategy",
+      "name": "Penalties, Fees, Interest, Principal order"
+    },
+    {
+      "code": "heavensfamily-strategy",
+      "name": "HeavensFamily Unique"
+    },
+    {
+      "code": "interest-principal-penalties-fees-order-strategy",
+      "name": "Interest, Principal, Penalties, Fees Order"
+    },
+    {
+      "code": "principal-interest-penalties-fees-order-strategy",
+      "name": "Principal, Interest, Penalties, Fees Order"
+    },
+    {
+      "code": "rbi-india-strategy",
+      "name": "Overdue/Due Fee/Int,Principal"
+    },
+    {
+      "code": "due-penalty-fee-interest-principal-in-advance-principal-penalty-fee-interest-strategy",
+      "name": "Due penalty, fee, interest, principal, In advance principal, penalty, fee, interest"
+    },
+    {
+      "code": "due-penalty-interest-principal-fee-in-advance-penalty-interest-principal-fee-strategy",
+      "name": "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee"
+    },
+    {
+      "code": "advanced-payment-allocation-strategy",
+      "name": "Advanced payment allocation strategy"
+    }
+  ]
+}

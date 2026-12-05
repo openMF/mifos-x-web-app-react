@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,6 +16,14 @@ import type {
   PostLoanProductsRequest,
 } from '@/fineract-api'
 import AppSelect from '@/components/custom/select/AppSelect'
+import {
+  isAdvancedStrategy,
+  PROGRESSIVE_SCHEDULE,
+  strategyOptionsFor,
+  templateScheduleDefaults,
+  withScheduleType,
+  withStrategy,
+} from '../../loanScheduleRules'
 
 interface LoanProductSettingsStepProps {
   formData: PostLoanProductsRequest
@@ -27,6 +36,15 @@ const LoanProductSettingsStep = ({
   onChange,
   template,
 }: LoanProductSettingsStepProps) => {
+  const { t } = useTranslation('products')
+  const progressive = formData.loanScheduleType === PROGRESSIVE_SCHEDULE
+  const strategyOptions = strategyOptionsFor(
+    formData.loanScheduleType,
+    template.transactionProcessingStrategyOptions
+  )
+  const defaultProcessingType =
+    templateScheduleDefaults(template).processingType
+
   //local UI state
   const [multiDisburseLoan, setMultiDisburseLoan] = useState(false)
   const [enableDownPayment, setEnableDownPayment] = useState(false)
@@ -176,47 +194,60 @@ const LoanProductSettingsStep = ({
       <div className="flex flex-col gap-4">
         <Label className="text-base font-semibold">Loan Schedule</Label>
         <div className="flex flex-col md:flex-row gap-6">
+          {/* Schedule type, strategy and processing type depend on each other: see loanScheduleRules */}
           <AppSelect
             selectLabel="Loan Schedule Type*"
             selectPlaceholder="Select Loan Schedule Type"
             selectValue={formData.loanScheduleType ?? ''}
             selectOnChange={value =>
-              onChange({ ...formData, loanScheduleType: value })
+              onChange(
+                withScheduleType(
+                  formData,
+                  value,
+                  template.transactionProcessingStrategyOptions,
+                  defaultProcessingType
+                )
+              )
             }
             selectOptions={(template.loanScheduleTypeOptions ?? [])
               .filter(opt => opt?.code != null && opt?.value != null)
               .map(opt => ({ id: opt.code ?? '', name: opt.value ?? '' }))}
             selectClassname="flex-1 space-y-2"
           />
-          <AppSelect
-            selectLabel="Repayment Strategy*"
-            selectPlaceholder="Select Repayment Strategy"
-            selectValue={formData.transactionProcessingStrategyCode ?? ''}
-            selectOnChange={value =>
-              onChange({
-                ...formData,
-                transactionProcessingStrategyCode: value,
-              })
-            }
-            selectOptions={Array.from(
-              template.transactionProcessingStrategyOptions ?? []
-            )
-              .filter(opt => opt?.code != null && opt?.name != null)
-              .map(opt => ({ id: opt.code ?? '', name: opt.name ?? '' }))}
-            selectClassname="flex-1 space-y-2"
-          />
-          <AppSelect
-            selectLabel="Loan Schedule Processing Type"
-            selectPlaceholder="Select Processing Type"
-            selectValue={formData.loanScheduleProcessingType ?? ''}
-            selectOnChange={value =>
-              onChange({ ...formData, loanScheduleProcessingType: value })
-            }
-            selectOptions={(template.loanScheduleProcessingTypeOptions ?? [])
-              .filter(opt => opt?.code != null && opt?.value != null)
-              .map(opt => ({ id: opt.code ?? '', name: opt.value ?? '' }))}
-            selectClassname="flex-1 space-y-2"
-          />
+          <div className="flex-1 space-y-2">
+            <AppSelect
+              selectLabel="Repayment Strategy*"
+              selectPlaceholder="Select Repayment Strategy"
+              selectValue={formData.transactionProcessingStrategyCode ?? ''}
+              selectOnChange={value =>
+                onChange(withStrategy(formData, value, defaultProcessingType))
+              }
+              selectOptions={strategyOptions
+                .filter(opt => opt?.code != null && opt?.name != null)
+                .map(opt => ({ id: opt.code ?? '', name: opt.name ?? '' }))}
+              selectClassname="space-y-2"
+              disabled={progressive}
+            />
+            {progressive && (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {t('loanProductPaymentAllocation.strategyLocked')}
+              </p>
+            )}
+          </div>
+          {isAdvancedStrategy(formData.transactionProcessingStrategyCode) && (
+            <AppSelect
+              selectLabel="Loan Schedule Processing Type"
+              selectPlaceholder="Select Processing Type"
+              selectValue={formData.loanScheduleProcessingType ?? ''}
+              selectOnChange={value =>
+                onChange({ ...formData, loanScheduleProcessingType: value })
+              }
+              selectOptions={(template.loanScheduleProcessingTypeOptions ?? [])
+                .filter(opt => opt?.code != null && opt?.value != null)
+                .map(opt => ({ id: opt.code ?? '', name: opt.value ?? '' }))}
+              selectClassname="flex-1 space-y-2"
+            />
+          )}
         </div>
       </div>
 

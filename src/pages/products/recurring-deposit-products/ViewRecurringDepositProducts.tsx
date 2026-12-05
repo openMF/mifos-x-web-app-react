@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
@@ -20,11 +21,38 @@ import { Separator } from '@radix-ui/react-separator'
 // Initialize API client
 const rdApi = new RecurringDepositProductApi(getConfiguration())
 
+/** Fineract sends depositAmount; the generated type leaves it out (ISSUES.md) */
+type RecurringDepositProduct = GetRecurringDepositProductsProductIdResponse & {
+  depositAmount?: number
+}
+
 const ViewRecurringDepositProducts = () => {
   const _navigate = useNavigate() // Reserved for future use
   const { id } = useParams() // get product id from URL
-  const [recurrProduct, setRecurrProduct] =
-    useState<GetRecurringDepositProductsProductIdResponse>()
+  const [recurrProduct, setRecurrProduct] = useState<RecurringDepositProduct>()
+
+  const { i18n } = useTranslation()
+
+  /** An amount in the product's currency, e.g. $1,250.00, or "—". */
+  const money = (value?: number) => {
+    if (typeof value !== 'number') return '—'
+    const currency = recurrProduct?.currency
+    const digits = currency?.decimalPlaces ?? 2
+    const options = {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }
+    try {
+      return new Intl.NumberFormat(i18n.language, {
+        ...options,
+        style: 'currency',
+        currency: currency?.code,
+      }).format(value)
+    } catch {
+      // no currency, or a code Intl does not know
+      return new Intl.NumberFormat(i18n.language, options).format(value)
+    }
+  }
 
   useEffect(() => {
     // Fetch Recurring Deposit Product details on mount
@@ -105,7 +133,7 @@ const ViewRecurringDepositProducts = () => {
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Deposit Amount:
           </div>
-          <div>{recurrProduct?.maxDepositTerm}</div>
+          <div>{money(recurrProduct?.depositAmount)}</div>
 
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Interest Compounding Period:

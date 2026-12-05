@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
-import { Outlet, useParams } from 'react-router-dom'
+import { Outlet, useLocation, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -44,7 +44,8 @@ function buildSavingsMenu(
     value?: string
   },
   groupId?: string,
-  accountId?: string
+  accountId?: string,
+  transferFundsPath?: string
 ): MenuItem[] {
   // Normalize booleans and status code for easier checks
   const isPending = !!(
@@ -111,6 +112,10 @@ function buildSavingsMenu(
           { label: 'Add Charge', path: link('Add Charge') },
           { label: 'Close', path: link('Close') },
           { label: 'Assign Staff', path: link('Assign Staff') },
+          // Like the Angular web app, only a client's account can transfer funds
+          ...(transferFundsPath
+            ? [{ label: 'Transfer Funds', path: transferFundsPath }]
+            : []),
         ],
       },
     ]
@@ -127,6 +132,10 @@ function buildSavingsMenu(
 
 const SavingsAccountView = () => {
   const { groupId, accountId } = useParams()
+  // the page is opened under /clients or /groups, and Transfer Funds keeps it
+  const owner = useLocation().pathname.startsWith('/clients/')
+    ? 'clients'
+    : 'groups'
   const [acct, setAcct] = useState<SavingsAccountData | null>(null)
 
   // Fetch savings account details on mount / when accountId changes
@@ -181,7 +190,14 @@ const SavingsAccountView = () => {
   })
 
   // Build action menu items
-  const actions = buildSavingsMenu(s || {}, groupId, accountId)
+  const actions = buildSavingsMenu(
+    s || {},
+    groupId,
+    accountId,
+    acct?.clientId
+      ? `${owner}/${groupId}/savings-accounts/${accountId}/actions/TransferFunds`
+      : undefined
+  )
 
   // Tab navigation for sub-sections
   const base = `groups/${groupId}/savings-accounts/${accountId}`

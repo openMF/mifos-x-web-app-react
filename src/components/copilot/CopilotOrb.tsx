@@ -81,6 +81,8 @@ export function CopilotOrb({
   }, [size])
 
   const busy = state === 'thinking' || state === 'speaking'
+  // Amber while a confirmation waits, in the halo and the still fallback.
+  const attention = state === 'attention'
 
   return (
     <span
@@ -94,13 +96,19 @@ export function CopilotOrb({
       <span
         style={{ filter: `blur(${Math.round(size * 0.16)}px)` }}
         className={cn(
-          'absolute inset-[10%] rounded-full bg-[#1074b9] transition-opacity duration-700 dark:bg-sky-400',
-          busy ? 'opacity-45' : 'opacity-20'
+          'absolute inset-[10%] rounded-full transition-[opacity,background-color] duration-700',
+          attention
+            ? 'bg-amber-500 dark:bg-amber-400'
+            : 'bg-[#1074b9] dark:bg-sky-400',
+          busy || attention || state === 'ready' ? 'opacity-45' : 'opacity-20'
         )}
       />
       <span
         className={cn(
-          'absolute inset-[14%] rounded-full bg-[radial-gradient(circle_at_35%_28%,#9bd6f7,#1074b9_55%,#0a4f85)] transition-opacity duration-500',
+          'absolute inset-[14%] rounded-full transition-opacity duration-500',
+          attention
+            ? 'bg-[radial-gradient(circle_at_35%_28%,#fcd34d,#d97706_55%,#8a4b06)]'
+            : 'bg-[radial-gradient(circle_at_35%_28%,#9bd6f7,#1074b9_55%,#0a4f85)]',
           live && 'opacity-0'
         )}
       />

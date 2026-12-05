@@ -9,8 +9,11 @@ import Home from '@/pages/home/Home'
 import Layout from '@/layout/Layout'
 import Login from '@/pages/login/Login'
 import Callback from '@/pages/login/Callback'
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoutes from './ProtectedRoutes'
+import RenewPassword from '@/pages/login/RenewPassword'
+import TwoFactorVerify from '@/pages/login/TwoFactorVerify'
 import ChartOfAccounts from '@/pages/accounting/chart-of-accounts/ChartOfAccounts'
 import ViewGlAccounts from '@/pages/accounting/chart-of-accounts/ViewGlAccounts'
 import CreateGlAccounts from '@/pages/accounting/chart-of-accounts/CreateGlAccounts'
@@ -92,6 +95,8 @@ import ViewLoanProvisioningCriteria from '@/pages/organization/loan-provisioning
 import EditLoanProvisioningCriteria from '@/pages/organization/loan-provisioning-criteria/EditLoanProvisioningCriteria'
 import EntityDataTableChecks from '@/pages/organization/entity-data-table-checks/EntityDataTableChecks'
 import CreateEntityDataTableCheck from '@/pages/organization/entity-data-table-checks/CreateEntityDataTableCheck'
+import BulkImport from '@/pages/organization/bulk-import/BulkImport'
+import ViewBulkImport from '@/pages/organization/bulk-import/ViewBulkImport'
 import Payment from '@/pages/organization/payment-types/PaymentTypes'
 import CreatePaymentTypes from '@/pages/organization/payment-types/CreatePaymentTypes'
 import AdhocQuery from '@/pages/organization/adhoc-query/AdhocQuery'
@@ -102,7 +107,10 @@ import Tellers from '@/pages/organization/tellers/Tellers'
 import CreateTellers from '@/pages/organization/tellers/CreateTellers'
 import ViewTellers from '@/pages/organization/tellers/ViewTellers'
 import EditTellers from '@/pages/organization/tellers/EditTellers'
-import ViewCashiers from '@/pages/organization/tellers/cashiers/viewCashiers'
+import Cashiers from '@/pages/organization/tellers/cashiers/Cashiers'
+import CreateCashier from '@/pages/organization/tellers/cashiers/CreateCashier'
+import ViewCashier from '@/pages/organization/tellers/cashiers/ViewCashier'
+import EditCashier from '@/pages/organization/tellers/cashiers/EditCashier'
 import Investors from '@/pages/organization/investors/Investors'
 import WorkingDays from '@/pages/organization/working-days/WorkingDays'
 import InstructionsHistory from '@/pages/organization/instructions-history/InstructionsHistory'
@@ -114,6 +122,7 @@ import EditSmsCampaign from '@/pages/organization/sms-campaigns/EditSmsCampaign'
 import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
 import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
+import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
 import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
@@ -161,6 +170,7 @@ import ViewCodes from '@/pages/system/codes/ViewCodes'
 import CreateCode from '@/pages/system/codes/CreateCode'
 import ManageReports from '@/pages/system/manage-reports/ManageReports'
 import ViewReports from '@/pages/system/manage-reports/ViewReports'
+import EditReports from '@/pages/system/manage-reports/EditReports'
 import RolesAndPermissions from '@/pages/system/roles-and-permissions/RolesAndPermissions'
 import CreateRolesAndPermissions from '@/pages/system/roles-and-permissions/CreateRolesAndPermissions'
 import EditRolesAndPermissions from '@/pages/system/roles-and-permissions/EditRolesAndPermissions'
@@ -174,16 +184,22 @@ import MakerChecker from '@/pages/system/maker-checker/MakerChecker'
 import SchedulerJobs from '@/pages/system/scheduler-jobs/SchedulerJobs'
 import EditSchedulerJob from '@/pages/system/scheduler-jobs/EditSchedulerJob'
 import SchedulerJobHistory from '@/pages/system/scheduler-jobs/SchedulerJobHistory'
+import ExternalServices from '@/pages/system/external-services/ExternalServices'
+import EditExternalService from '@/pages/system/external-services/EditExternalService'
 import Configurations from '@/pages/system/configurations/Configurations'
 import AuditTrails from '@/pages/system/audit-trails/AuditTrails'
 import ViewAuditTrail from '@/pages/system/audit-trails/ViewAuditTrail'
 import AboutUs from '@/pages/system/about-us/AboutUs'
+import TwoFactorConfiguration from '@/pages/system/two-factor-configuration/TwoFactorConfiguration'
 import ManageDashboards from '@/pages/system/manage-dashboards/ManageDashboards'
 import SystemInformation from '@/pages/system/system-information/SystemInformation'
 import Centers from '@/pages/centers/Centers'
 import CreateCenters from '@/pages/centers/CreateCenters'
 import EditCenters from '@/pages/centers/EditCenters'
 import CloseCenters from '@/pages/centers/CloseCenters'
+import ActivateCenters from '@/pages/centers/ActivateCenters'
+import CenterAssignStaff from '@/pages/centers/centers-view/center-actions/CenterAssignStaff'
+import AttachCenterMeeting from '@/pages/centers/centers-view/center-actions/AttachCenterMeeting'
 import CentersView from '@/pages/centers/centers-view/CentersView'
 import CentersGeneralTab from '@/pages/centers/centers-view/general-tab/CentersGeneralTab'
 import CentersNotesTab from '@/pages/centers/centers-view/notes-tab/CentersNotesTab'
@@ -193,6 +209,7 @@ import EditGroups from '@/pages/groups/groups-view/group-actions/EditGroups'
 import TransferClients from '@/pages/groups/groups-view/group-actions/TransferClients'
 import ManageGroupMembers from '@/pages/groups/groups-view/group-actions/ManageGroupMembers'
 import AttachMeeting from '@/pages/groups/groups-view/group-actions/AttachMeeting'
+import ActivateGroup from '@/pages/groups/groups-view/group-actions/ActivateGroup'
 import GroupsAddRoleCommitteeTab from '@/pages/groups/groups-view/commitee-tab/GroupsAddRoleCommiteeTab'
 import GroupsView from '@/pages/groups/groups-view/GroupsView'
 import GroupsGeneralTab from '@/pages/groups/groups-view/general-tab/GroupsGeneralTab'
@@ -201,6 +218,7 @@ import GroupsCommitteeTab from '@/pages/groups/groups-view/commitee-tab/GroupsCo
 import MakeRepayment from '@/pages/loans/loans-view/loan-account-actions/make-repayment/MakeRepayment'
 import AddLoanCharge from '@/pages/loans/loans-view/loan-account-actions/add-loan-charge/AddLoanCharge'
 import ApproveLoan from '@/pages/loans/loans-view/loan-account-actions/approve-loan/ApproveLoan'
+import RejectLoan from '@/pages/loans/loans-view/loan-account-actions/reject-loan/RejectLoan'
 import WithdrawByClient from '@/pages/loans/loans-view/loan-account-actions/withdraw-by-client/WithdrawByClient'
 import AddCollateral from '@/pages/loans/loans-view/loan-account-actions/add-collateral/AddCollateral'
 import ViewGuarantors from '@/pages/loans/loans-view/loan-account-actions/view-guarantors/ViewGuarantors'
@@ -210,6 +228,7 @@ import AssignLoanOfficer from '@/pages/loans/loans-view/loan-account-actions/ass
 import Disburse from '@/pages/loans/loans-view/loan-account-actions/disburse/Disburse'
 import DisburseToSavingsAccount from '@/pages/loans/loans-view/loan-account-actions/disburse-to-savings-account/DisburseToSavingsAccount'
 import UndoApproval from '@/pages/loans/loans-view/loan-account-actions/undo-approval/UndoApproval'
+import DeleteLoan from '@/pages/loans/loans-view/loan-account-actions/delete-loan/DeleteLoan'
 import Foreclosure from '@/pages/loans/loans-view/loan-account-actions/foreclosure/Foreclosure'
 import UndoDisbursal from '@/pages/loans/loans-view/loan-account-actions/undo-disbursal/UndoDisbursal'
 import AddInterestPause from '@/pages/loans/loans-view/loan-account-actions/add-interest-pause/AddInterestPause'
@@ -223,6 +242,7 @@ import WriteOffPage from '@/pages/loans/loans-view/loan-account-actions/write-of
 import CloseAsRescheduled from '@/pages/loans/loans-view/loan-account-actions/close-as-rescheduled/CloseAsRescheduled'
 import LoansAccountClose from '@/pages/loans/loans-view/loan-account-actions/loans-account-close/LoansAccountClose'
 import SellLoan from '@/pages/loans/loans-view/loan-account-actions/sell-loan/SellLoan'
+import AttachLoanOriginator from '@/pages/loans/loans-view/loan-account-actions/attach-loan-originator/AttachLoanOriginator'
 import SavingsAccountView from '@/pages/saving-product/saving-product-view/SavingProductView'
 import SavingProductGeneralTab from '@/pages/saving-product/saving-product-view/general-tab/SavingProductGeneralTab'
 import SavingProductTransactionTab from '@/pages/saving-product/saving-product-view/transaction-tab/SavingProductTransactionTab'
@@ -237,6 +257,7 @@ import ActivateSavingsAccount from '@/pages/saving-product/saving-account-action
 import SavingsAccountTransactions from '@/pages/saving-product/saving-account-actions/savings-account-transactions/SavingsAccountTransactions'
 import ManageSavingsAccount from '@/pages/saving-product/saving-account-actions/manage-savings-account/ManageSavingsAccount'
 import UndoApprovalSavingsAccount from '@/pages/saving-product/saving-account-actions/undo-approval-savings-account/UndoApprovalSavingsAccount'
+import TransferFunds from '@/pages/saving-product/saving-account-actions/transfer-funds/TransferFunds'
 import LoansView from '@/pages/loans/loans-view/LoansView'
 import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTab'
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
@@ -246,11 +267,15 @@ import LoansCollateralTab from '@/pages/loans/loans-view/loan-collateral-tab/Loa
 import LoansTermVariationsTab from '@/pages/loans/loans-view/loan-term-variations-tab/LoansTermVariationsTab'
 import LoansDocumentsTab from '@/pages/loans/loans-view/loan-documents-tab/LoansDocumentsTab'
 import LoansNotesTab from '@/pages/loans/loans-view/notes-tab/LoansNotesTab'
+import LoansOriginatorsTab from '@/pages/loans/loans-view/loan-originators-tab/LoansOriginatorsTab'
 import ViewCharge from '@/pages/clients/clients-view/charges/view-charge/ViewCharge'
 import Clients from '@/pages/clients/Clients'
 import Loans from '@/pages/loans/Loans'
 import ClientsView from '@/pages/clients/clients-view/ClientsView'
 import ActivateClient from '@/pages/clients/clients-view/client-actions/ActivateClient'
+import AddClientCharge from '@/pages/clients/clients-view/charges/AddClientCharge'
+import RejectClient from '@/pages/clients/clients-view/client-actions/RejectClient'
+import WithdrawClient from '@/pages/clients/clients-view/client-actions/WithdrawClient'
 import ClientAssignStaff from '@/pages/clients/clients-view/client-actions/ClientAssignStaff'
 import ClientUnassignStaff from '@/pages/clients/clients-view/client-actions/ClientUnassignStaff'
 import TransferClient from '@/pages/clients/clients-view/client-actions/TransferClient'
@@ -299,11 +324,19 @@ import CreateRecurringDepositAccount from '@/pages/recurring-deposits/create-rec
 import CreateAccountingRule from '@/pages/accounting/accounting-rules/CreateAccountingRules'
 import EditAccountingRules from '@/pages/accounting/accounting-rules/EditAccountingRules'
 
+// Development only: every Copilot state on one page, from recorded gateway
+// replies. Production builds drop this branch and its chunk entirely.
+const CopilotStates = import.meta.env.DEV
+  ? lazy(() => import('@/pages/dev/CopilotStates'))
+  : null
+
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/callback" element={<Callback />} />
+      <Route path="/renew-password" element={<RenewPassword />} />
+      <Route path="/two-factor" element={<TwoFactorVerify />} />
 
       <Route element={<ProtectedRoutes />}>
         {/* Login Route */}
@@ -618,6 +651,13 @@ const AppRoutes = () => {
             element={<CreateEntityDataTableCheck />}
           />
 
+          {/* Bulk Import */}
+          <Route path="/organization/bulk-import" element={<BulkImport />} />
+          <Route
+            path="/organization/bulk-import/:importName"
+            element={<ViewBulkImport />}
+          />
+
           {/* Payment Types */}
           <Route path="/organization/payment-types" element={<Payment />} />
           <Route
@@ -652,12 +692,24 @@ const AppRoutes = () => {
           />
           <Route path="/organization/tellers/:id" element={<ViewTellers />} />
           <Route
-            path="/organization/tellers/:id/cashiers"
-            element={<ViewCashiers />}
-          />
-          <Route
             path="/organization/tellers/:id/edit"
             element={<EditTellers />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers"
+            element={<Cashiers />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers/create"
+            element={<CreateCashier />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers/:cashierId"
+            element={<ViewCashier />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers/:cashierId/edit"
+            element={<EditCashier />}
           />
 
           {/* Investors */}
@@ -697,6 +749,10 @@ const AppRoutes = () => {
           <Route path="/products/loan-products" element={<LoanProducts />} />
           <Route
             path="/products/loan-products/create"
+            element={<LoanProductTemplateLanding />}
+          />
+          <Route
+            path="/products/loan-products/create/classic"
             element={<CreateLoanProducts />}
           />
           <Route
@@ -897,6 +953,7 @@ const AppRoutes = () => {
           {/* Manage Reports*/}
           <Route path="/system/reports" element={<ManageReports />} />
           <Route path="/system/reports/:id" element={<ViewReports />} />
+          <Route path="/system/reports/:id/edit" element={<EditReports />} />
 
           {/* Manage Roles and Permission */}
           <Route
@@ -952,6 +1009,16 @@ const AppRoutes = () => {
             path="/system/jobs/:id/history"
             element={<SchedulerJobHistory />}
           />
+
+          {/* External Services */}
+          <Route
+            path="/system/external-services"
+            element={<ExternalServices />}
+          />
+          <Route
+            path="/system/external-services/:service/edit"
+            element={<EditExternalService />}
+          />
           <Route path="/system/hooks" element={<ManageHooks />} />
 
           {/* Manage Hooks */}
@@ -963,6 +1030,10 @@ const AppRoutes = () => {
 
           {/* About Us */}
           <Route path="/system/about-us" element={<AboutUs />} />
+          <Route
+            path="/system/two-factor-auth"
+            element={<TwoFactorConfiguration />}
+          />
 
           {/* Manage Dashboards */}
           <Route
@@ -989,6 +1060,14 @@ const AppRoutes = () => {
             element={<ActivateClient />}
           />
           <Route
+            path="/clients/:id/actions/reject"
+            element={<RejectClient />}
+          />
+          <Route
+            path="/clients/:id/actions/withdraw"
+            element={<WithdrawClient />}
+          />
+          <Route
             path="/clients/:id/actions/assign-staff"
             element={<ClientAssignStaff />}
           />
@@ -1001,6 +1080,10 @@ const AppRoutes = () => {
             element={<TransferClient />}
           />
           <Route path="/clients/:id/actions/close" element={<CloseClient />} />
+          <Route
+            path="/clients/:id/actions/add-charge"
+            element={<AddClientCharge />}
+          />
           <Route path="/clients/:id" element={<ClientsView />}>
             <Route path="general" element={<ClientsGeneralTab />} />
             <Route path="personal-data" element={<ClientsPersonalDataTab />} />
@@ -1067,6 +1150,10 @@ const AppRoutes = () => {
             element={<ApproveLoan />}
           />
           <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/Reject"
+            element={<RejectLoan />}
+          />
+          <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/WithdrawnByClient"
             element={<WithdrawByClient />}
           />
@@ -1101,6 +1188,10 @@ const AppRoutes = () => {
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/UndoApproval"
             element={<UndoApproval />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/Delete"
+            element={<DeleteLoan />}
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/Foreclosure"
@@ -1158,6 +1249,10 @@ const AppRoutes = () => {
             path="/clients/:clientId/loans-accounts/:loanId/actions/SellLoan"
             element={<SellLoan />}
           />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/AttachLoanOriginator"
+            element={<AttachLoanOriginator />}
+          />
 
           <Route
             path="/clients/:clientId/charges/:chargeId"
@@ -1205,6 +1300,18 @@ const AppRoutes = () => {
           <Route
             path="/clients/:groupId/savings-accounts/:accountId/actions/Deposit"
             element={<SavingsAccountTransactions />}
+          />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/Withdrawal"
+            element={<SavingsAccountTransactions />}
+          />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/UndoApproval"
+            element={<UndoApprovalSavingsAccount />}
+          />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/TransferFunds"
+            element={<TransferFunds />}
           />
 
           <Route
@@ -1287,6 +1394,10 @@ const AppRoutes = () => {
           <Route path="/groups/create" element={<CreateGroups />} />
           <Route path="/groups/:id/edit" element={<EditGroups />} />
           <Route
+            path="/groups/:id/actions/activate"
+            element={<ActivateGroup />}
+          />
+          <Route
             path="/groups/:id/actions/transfer-clients"
             element={<TransferClients />}
           />
@@ -1338,6 +1449,10 @@ const AppRoutes = () => {
             element={<ApproveLoan />}
           />
           <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/Reject"
+            element={<RejectLoan />}
+          />
+          <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/WithdrawnByClient"
             element={<WithdrawByClient />}
           />
@@ -1372,6 +1487,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/UndoApproval"
             element={<UndoApproval />}
+          />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/Delete"
+            element={<DeleteLoan />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/Foreclosure"
@@ -1429,12 +1548,28 @@ const AppRoutes = () => {
             path="/groups/:groupId/loans-accounts/:loanId/actions/SellLoan"
             element={<SellLoan />}
           />
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/actions/AttachLoanOriginator"
+            element={<AttachLoanOriginator />}
+          />
 
           {/* Centers */}
           <Route path="/centers" element={<Centers />} />
           <Route path="/centers/create" element={<CreateCenters />} />
           <Route path="centers/:id/edit" element={<EditCenters />} />
+          <Route
+            path="/centers/:id/actions/activate"
+            element={<ActivateCenters />}
+          />
           <Route path="/centers/:id/actions/close" element={<CloseCenters />} />
+          <Route
+            path="/centers/:id/actions/assign-staff"
+            element={<CenterAssignStaff />}
+          />
+          <Route
+            path="/centers/:id/actions/attach-meeting"
+            element={<AttachCenterMeeting />}
+          />
           <Route path="/centers/:id" element={<CentersView />}>
             <Route path="general" element={<CentersGeneralTab />} />
             <Route path="notes" element={<CentersNotesTab />} />
@@ -1478,6 +1613,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/savings-accounts/:accountId/actions/Deposit"
             element={<SavingsAccountTransactions />}
+          />
+          <Route
+            path="/groups/:groupId/savings-accounts/:accountId/actions/TransferFunds"
+            element={<TransferFunds />}
           />
           <Route
             path="/groups/:groupId/savings-accounts/:accountId/actions/Withdrawal"
@@ -1530,6 +1669,14 @@ const AppRoutes = () => {
             path="/clients/:groupId/savings-accounts/:accountId/actions/Deposit"
             element={<SavingsAccountTransactions />}
           />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/Withdrawal"
+            element={<SavingsAccountTransactions />}
+          />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/UndoApproval"
+            element={<UndoApprovalSavingsAccount />}
+          />
 
           {/* Loans */}
           <Route
@@ -1550,6 +1697,7 @@ const AppRoutes = () => {
             />
             <Route path="loan-documents" element={<LoansDocumentsTab />} />
             <Route path="notes" element={<LoansNotesTab />} />
+            <Route path="originators" element={<LoansOriginatorsTab />} />
             <Route
               path="datatables/:datatableName"
               element={<LoanDatatableTab />}
@@ -1557,6 +1705,10 @@ const AppRoutes = () => {
           </Route>
         </Route>
       </Route>
+
+      {CopilotStates && (
+        <Route path="/dev/copilot-states" element={<CopilotStates />} />
+      )}
 
       <Route path="*" element={<NotFound />} />
     </Routes>

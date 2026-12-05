@@ -28,6 +28,7 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
 import { useAppSelector } from '@/app/hook'
 import { formatDisplayCurrency } from '@/lib/number-format'
+import { isClosedAccount } from '@/lib/account-status'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -49,6 +50,7 @@ interface AccountStatus {
   active?: boolean
   submittedAndPendingApproval?: boolean
   pendingApproval?: boolean
+  waitingForDisbursal?: boolean
   closed?: boolean
   overpaid?: boolean
   value?: string
@@ -173,7 +175,7 @@ const StatusDot = ({ acc }: { acc: AccountRecord }) => {
       ? 'bg-green-500'
       : s.submittedAndPendingApproval || s.pendingApproval
         ? 'bg-yellow-500'
-        : s.closed
+        : isClosedAccount(s)
           ? 'bg-zinc-400'
           : 'bg-sky-500'
   return (
@@ -207,7 +209,7 @@ const DepositAccounts = ({
 }) => {
   const { t } = useTranslation('clients')
   const [showClosed, setShowClosed] = useState(false)
-  const shown = accounts.filter(a => !!a.status?.closed === showClosed)
+  const shown = accounts.filter(a => isClosedAccount(a.status) === showClosed)
 
   return (
     <>
@@ -374,12 +376,12 @@ const ClientsGeneralTab = () => {
   )
 
   // open vs closed
-  const openLoans = loanAccounts.filter(a => !a?.status?.closed)
-  const closedLoans = loanAccounts.filter(a => a?.status?.closed)
-  const openSavings = plainSavings.filter(a => !a?.status?.closed)
-  const closedSavings = plainSavings.filter(a => a?.status?.closed)
-  const openShares = shareAccounts.filter(a => !a?.status?.closed)
-  const closedShares = shareAccounts.filter(a => a?.status?.closed)
+  const openLoans = loanAccounts.filter(a => !isClosedAccount(a?.status))
+  const closedLoans = loanAccounts.filter(a => isClosedAccount(a?.status))
+  const openSavings = plainSavings.filter(a => !isClosedAccount(a?.status))
+  const closedSavings = plainSavings.filter(a => isClosedAccount(a?.status))
+  const openShares = shareAccounts.filter(a => !isClosedAccount(a?.status))
+  const closedShares = shareAccounts.filter(a => isClosedAccount(a?.status))
 
   /** An amount in its account's currency, e.g. ₹34,557.20, or "—". */
   const money = (value: unknown, currency?: AccountCurrency) => {
@@ -657,7 +659,7 @@ const ClientsGeneralTab = () => {
                       className="bg-[#1074b9] hover:bg-[#0662a3]"
                       onClick={() =>
                         navigate(
-                          `/clients/${id}/loans-accounts/${acc.id}/actions/Make Repayment`
+                          `/clients/${id}/loans-accounts/${acc.id}/actions/MakeRepayment`
                         )
                       }
                     >
@@ -677,21 +679,19 @@ const ClientsGeneralTab = () => {
                       <Check className="w-4 h-4 text-white" />
                     </Button>
                   )}
-                  {!acc?.status?.pendingApproval &&
-                    !acc?.status?.active &&
-                    !acc?.status?.overpaid && (
-                      <Button
-                        size="icon"
-                        className="bg-[#1074b9] hover:bg-[#0662a3]"
-                        onClick={() =>
-                          navigate(
-                            `/clients/${id}/loans-accounts/${acc.id}/actions/Disburse`
-                          )
-                        }
-                      >
-                        <Flag className="w-4 h-4 text-white" />
-                      </Button>
-                    )}
+                  {acc?.status?.waitingForDisbursal && (
+                    <Button
+                      size="icon"
+                      className="bg-[#1074b9] hover:bg-[#0662a3]"
+                      onClick={() =>
+                        navigate(
+                          `/clients/${id}/loans-accounts/${acc.id}/actions/Disburse`
+                        )
+                      }
+                    >
+                      <Flag className="w-4 h-4 text-white" />
+                    </Button>
+                  )}
                   {!acc?.status?.pendingApproval &&
                     !acc?.status?.active &&
                     acc?.status?.overpaid && (
@@ -837,7 +837,7 @@ const ClientsGeneralTab = () => {
                           className="bg-[#1074b9] hover:bg-[#0662a3]"
                           onClick={() =>
                             navigate(
-                              `/clients/${id}/savings-accounts/${acc.id}/actions/Undo Approval`
+                              `/clients/${id}/savings-accounts/${acc.id}/actions/UndoApproval`
                             )
                           }
                         >
@@ -972,7 +972,7 @@ const ClientsGeneralTab = () => {
                           className="bg-[#1074b9] hover:bg-[#0662a3]"
                           onClick={() =>
                             navigate(
-                              `/clients/${id}/shares-accounts/${acc.id}/actions/Undo Approval`
+                              `/clients/${id}/shares-accounts/${acc.id}/actions/UndoApproval`
                             )
                           }
                         >
