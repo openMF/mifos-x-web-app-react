@@ -21,20 +21,21 @@ const AppTabs = ({ tabs }: TabsProps) => {
   const navigate = useNavigate()
 
   return (
-    // wraps onto a second row when there are more tabs than fit, like a loan with many tabs
-    <div className="bg-gray-200 min-h-10 flex flex-wrap justify-around items-center gap-x-4 px-4 text-sm font-medium text-gray-600">
-      {tabs.map(tab => {
-        return (
-          <Button
-            key={tab.href}
-            variant="ghost"
-            onClick={() => navigate(`/${tab.href}`)}
-            className=" hover:bg-transparent dark:hover:bg-transparent border-transparent hover:border-black hover:text-black cursor-pointer"
-          >
-            {tab.label}
-          </Button>
-        )
-      })}
+    <div className="bg-gray-200 overflow-x-auto">
+      <div className="h-10 flex justify-around items-center w-max min-w-full px-4 space-x-4 text-sm font-medium text-gray-600">
+        {tabs.map(tab => {
+          return (
+            <Button
+              key={tab.href}
+              variant="ghost"
+              onClick={() => navigate(`/${tab.href}`)}
+              className=" hover:bg-transparent dark:hover:bg-transparent border-transparent hover:border-black hover:text-black cursor-pointer"
+            >
+              {tab.label}
+            </Button>
+          )
+        })}
+      </div>
     </div>
   )
 }
