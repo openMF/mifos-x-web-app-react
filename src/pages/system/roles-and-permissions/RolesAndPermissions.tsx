@@ -169,6 +169,9 @@ const RolesAndPermissions = () => {
               <TableRow
                 key={role.id}
                 className="text-base hover:bg-muted cursor-pointer"
+                onClick={() =>
+                  navigate(`/system/roles-and-permissions/${role.id}`)
+                }
               >
                 <TableCell className="px-6 py-4">{role.name}</TableCell>
                 <TableCell className="px-6 py-4">
@@ -185,9 +188,10 @@ const RolesAndPermissions = () => {
                     aria-label={
                       role.name ? `Edit role ${role.name}` : 'Edit role'
                     }
-                    onClick={() =>
+                    onClick={e => {
+                      e.stopPropagation()
                       navigate(`/system/roles-and-permissions/${role.id}/edit`)
-                    }
+                    }}
                   >
                     <PenSquare className="text-blue-600 hover:text-blue-800" />
                   </Button>
