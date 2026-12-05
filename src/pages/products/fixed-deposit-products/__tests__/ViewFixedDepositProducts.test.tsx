@@ -89,3 +89,62 @@ describe('ViewFixedDepositProducts deposit amount', () => {
     expect(depositAmountCell()?.textContent).toBe('—')
   })
 })
+
+describe('ViewFixedDepositProducts interest terms', () => {
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('shows the readable value of each interest setting, not its code', async () => {
+    renderProduct({
+      interestCompoundingPeriodType: {
+        id: 1,
+        code: 'savings.interest.period.savingsCompoundingInterestPeriodType.daily',
+        value: 'Daily',
+      },
+      interestPostingPeriodType: {
+        id: 4,
+        code: 'savings.interest.posting.period.savingsPostingInterestPeriodType.monthly',
+        value: 'Monthly',
+      },
+      interestCalculationType: {
+        id: 1,
+        code: 'savingsInterestCalculationType.dailybalance',
+        value: 'Daily Balance',
+      },
+      interestCalculationDaysInYearType: {
+        id: 365,
+        code: 'savingsInterestCalculationDaysInYearType.days365',
+        value: '365 Days',
+      },
+      preClosurePenalInterestOnType: {
+        id: 1,
+        code: 'preClosurePenalInterestOnType.wholeTerm',
+        value: 'Whole term',
+      },
+    })
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Interest Compounding Period:').nextElementSibling
+          ?.textContent
+      ).toBe('Daily')
+    )
+    expect(
+      screen.getByText('Interest Posting Period:').nextElementSibling
+        ?.textContent
+    ).toBe('Monthly')
+    expect(
+      screen.getByText('Interest Calculated using:').nextElementSibling
+        ?.textContent
+    ).toBe('Daily Balance')
+    expect(
+      screen.getByText('Days in Year:').nextElementSibling?.textContent
+    ).toBe('365 Days')
+    expect(
+      screen.getByText('Apply Penal Interest (less):').nextElementSibling
+        ?.textContent
+    ).toBe('Whole term')
+    expect(screen.queryByText(/savingsInterestCalculationType/)).toBeNull()
+  })
+})
