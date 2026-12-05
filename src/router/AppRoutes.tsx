@@ -257,6 +257,7 @@ import ActivateSavingsAccount from '@/pages/saving-product/saving-account-action
 import SavingsAccountTransactions from '@/pages/saving-product/saving-account-actions/savings-account-transactions/SavingsAccountTransactions'
 import ManageSavingsAccount from '@/pages/saving-product/saving-account-actions/manage-savings-account/ManageSavingsAccount'
 import UndoApprovalSavingsAccount from '@/pages/saving-product/saving-account-actions/undo-approval-savings-account/UndoApprovalSavingsAccount'
+import TransferFunds from '@/pages/saving-product/saving-account-actions/transfer-funds/TransferFunds'
 import LoansView from '@/pages/loans/loans-view/LoansView'
 import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTab'
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
@@ -1308,6 +1309,10 @@ const AppRoutes = () => {
             path="/clients/:groupId/savings-accounts/:accountId/actions/UndoApproval"
             element={<UndoApprovalSavingsAccount />}
           />
+          <Route
+            path="/clients/:groupId/savings-accounts/:accountId/actions/TransferFunds"
+            element={<TransferFunds />}
+          />
 
           <Route
             path="/clients/:clientId/fixed-deposits-accounts/create"
@@ -1608,6 +1613,10 @@ const AppRoutes = () => {
           <Route
             path="/groups/:groupId/savings-accounts/:accountId/actions/Deposit"
             element={<SavingsAccountTransactions />}
+          />
+          <Route
+            path="/groups/:groupId/savings-accounts/:accountId/actions/TransferFunds"
+            element={<TransferFunds />}
           />
           <Route
             path="/groups/:groupId/savings-accounts/:accountId/actions/Withdrawal"
