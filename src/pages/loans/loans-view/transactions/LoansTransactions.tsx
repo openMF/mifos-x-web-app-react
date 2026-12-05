@@ -42,12 +42,6 @@ type ExtendedTxn = Omit<GetLoansLoanIdTransactions, 'transactionType'> & {
   balance?: number
 }
 
-const fmtDate = (d: string | null | undefined) => {
-  if (!d) return '—'
-  const dt = new Date(d)
-  return isNaN(+dt) ? '—' : dt.toLocaleDateString()
-}
-
 const LoansTransactions = () => {
   const { loanId } = useParams()
   const { i18n } = useTranslation()
@@ -60,7 +54,12 @@ const LoansTransactions = () => {
       try {
         if (!loanId) return
         const loanIdNum = Number(loanId)
-        const res = await loansApi.retrieveLoan(loanIdNum)
+        // Fineract only includes the transactions when they are asked for
+        const res = await loansApi.retrieveLoan(
+          loanIdNum,
+          undefined,
+          'transactions'
+        )
         setLoan(res.data as ExtendedLoan)
       } catch (err) {
         console.error('Failed to fetch loan transactions', err)
@@ -140,7 +139,7 @@ const LoansTransactions = () => {
                 <TableCell>{t.id ?? '—'}</TableCell>
                 <TableCell>{t.officeName ?? loan?.officeName ?? '—'}</TableCell>
                 <TableCell>{t.externalId ?? '—'}</TableCell>
-                <TableCell>{fmtDate(t.date ?? t.transactionDate)}</TableCell>
+                <TableCell>{formatDate(t.date ?? t.transactionDate)}</TableCell>
                 <TableCell>
                   {t.type?.value ?? t.transactionType?.value ?? '—'}
                 </TableCell>
