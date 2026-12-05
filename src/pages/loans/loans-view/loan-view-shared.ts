@@ -136,11 +136,14 @@ export const useLoanViewPath = () => {
         : '/'
 }
 
-/** 1234.5 → "1,234.50", or "—" when there is no amount */
-export const formatAmount = (value?: number | null) =>
+/**
+ * 1234.5 → "1,234.50", or "—" when there is no amount. `decimals` is the
+ * currency's number of decimal places, 2 when not given.
+ */
+export const formatAmount = (value?: number | null, decimals = 2) =>
   value == null || Number.isNaN(Number(value))
     ? '—'
     : new Intl.NumberFormat(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
       }).format(Number(value))

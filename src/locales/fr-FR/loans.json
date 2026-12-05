@@ -218,5 +218,27 @@
       "failedLoad": "Impossible de charger les chargés de prêt. Veuillez réessayer.",
       "failedAssign": "Impossible d'affecter le chargé de prêt. Veuillez réessayer."
     }
+  },
+  "dashboard": {
+    "title": "Tableau de bord du prêt",
+    "loading": "Chargement...",
+    "principalAmount": "Montant du capital",
+    "totalRepaid": "Total remboursé",
+    "outstandingBalance": "Solde restant dû",
+    "interestCharged": "Intérêts facturés",
+    "overDue": "En retard",
+    "notYetDue": "Pas encore exigible",
+    "repaid": "Remboursé",
+    "repaymentProgress": "Progression du remboursement",
+    "paymentSchedule": "Échéancier de paiement",
+    "showPercentages": "Afficher les pourcentages",
+    "showAmounts": "Afficher les montants",
+    "lineTrend": "Tendance linéaire",
+    "barChart": "Graphique à barres",
+    "noProgress": "Rien n'a encore été remboursé sur ce prêt et rien n'est encore dû.",
+    "noSchedule": "Aucun échéancier de remboursement disponible.",
+    "principal": "Capital",
+    "interest": "Intérêts",
+    "period": "Période {{number}}"
   }
 }
