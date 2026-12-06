@@ -72,6 +72,29 @@ export function formatDate(
 }
 
 /**
+ * A Fineract date array [year, month, day] as "05 December 2026": the day,
+ * the month's name in the app's language and the year, the dd MMMM yyyy
+ * format the Angular web app shows. Returns the fallback for a missing or
+ * invalid date.
+ */
+export function formatDayMonthYear(
+  date: number[] | undefined | null,
+  locale = i18next.resolvedLanguage ?? 'en',
+  fallback = ''
+): string {
+  if (!date || date.length < 3) return fallback
+  const d = new Date(2000, 0, 1)
+  d.setFullYear(date[0], date[1] - 1, date[2])
+  if (isNaN(d.getTime())) return fallback
+  try {
+    const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(d)
+    return `${String(d.getDate()).padStart(2, '0')} ${month} ${d.getFullYear()}`
+  } catch {
+    return fallback
+  }
+}
+
+/**
  * Converts a date array [year, month, day] to an HTML date input value "YYYY-MM-DD".
  */
 /** Today as yyyy-MM-dd in local time, for a date input's value, min or max. */

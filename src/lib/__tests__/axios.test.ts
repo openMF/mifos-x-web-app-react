@@ -360,6 +360,31 @@ describe('response interceptor 401 OIDC renewal', () => {
     expect(sentAuthHeaders).toEqual(['Bearer stale-jwt', 'Bearer fresh-jwt'])
   })
 
+  it.each([
+    ['server', 'mifosServer', 'https://other.example.org'],
+    ['tenant', 'mifosTenant', 'other'],
+  ])(
+    'does not retry when another tab changed the %s during the renewal',
+    async (_, key, value) => {
+      const { fineract, sent, setAdapter, renewOidcSession } = await setup({
+        stored: validOidcStorage(),
+        oidcEstablished: true,
+      })
+      renewOidcSession.mockImplementation(async () => {
+        localStorage.setItem(key, value)
+        return { status: 'renewed', token: 'fresh-jwt' }
+      })
+      setAdapter(async config => {
+        throw await make401(config)
+      })
+
+      await expect(
+        fineract.put('/v1/savingsaccounts/42', {})
+      ).rejects.toMatchObject({ response: { status: 401 } })
+      expect(sent).toHaveLength(1)
+    }
+  )
+
   it('ends OIDC session and redirects to /login when renewal returns invalid', async () => {
     const { fineract, setAdapter, renewOidcSession, endOidcSession, assign } =
       await setup({

@@ -387,6 +387,12 @@ export const getServerUrl = (): string => {
   return rawServer.trim().replace(/\/+$/, '')
 }
 
+/** Base URL of the generated clients' requests, on the server signed in to */
+export const getRequestBaseUrl = (): string =>
+  envConfig.apiUrl
+    ? `${getServerUrl()}${envConfig.apiProvider}${envConfig.apiVersion}`
+    : getApiBaseUrl()
+
 /**
  * Where a request goes. Every request reads the server and tenant from
  * storage when it is sent, and another tab can change both meanwhile, so a
