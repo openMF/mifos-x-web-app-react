@@ -10,7 +10,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -44,6 +43,7 @@ import {
   type SavingsCommandAction,
   type SavingsCommandValues,
 } from './savings-commands'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
 const savingsTransactionsApi = new SavingsAccountTransactionsApi(
@@ -96,7 +96,7 @@ const SavingsAccountCommandForm = ({
   const config = SAVINGS_COMMANDS[action]
   const key = SAVINGS_ACTIONS[action]
   const title = t(`menu.${key}`)
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: title })
+  const breadcrumbs = useSavingsActionBreadcrumbs(title)
   const confirmOnly = isConfirmOnly(config)
 
   const [values, setValues] =
