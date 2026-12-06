@@ -52,6 +52,7 @@
     "familyMemberUpdated": "Family member updated successfully.",
     "familyMemberDeleted": "Family member deleted successfully.",
     "fixedDepositAccountCreated": "Fixed deposit account created successfully.",
+    "loanAccountCreated": "Loan account created successfully.",
     "recurringDepositAccountCreated": "Recurring deposit account created successfully.",
     "chargeAdded": "Client charge added successfully."
   },
@@ -295,7 +296,8 @@
     "fixedDepositAccounts": "Fixed Deposit Accounts",
     "recurringDepositAccounts": "Recurring Deposit Accounts",
     "depositTableProduct": "Deposit Product",
-    "noDepositAccounts": "No deposit accounts."
+    "noDepositAccounts": "No deposit accounts.",
+    "transferFunds": "Transfer Funds"
   },
   "notes": {
     "heading": "Notes",
@@ -681,6 +683,69 @@
       "templateFailed": "Could not load the fixed deposit account template.",
       "productFailed": "Could not load the selected product.",
       "createFailed": "Failed to create the fixed deposit account."
+    }
+  },
+  "loanApplication": {
+    "title": "New Loan Account",
+    "stepPrefix": "Loan Account",
+    "steps": {
+      "details": "Details",
+      "terms": "Terms",
+      "charges": "Charges",
+      "preview": "Preview"
+    },
+    "fields": {
+      "product": "Product",
+      "loanOfficer": "Loan Officer",
+      "loanPurpose": "Loan Purpose",
+      "fund": "Fund",
+      "submittedOn": "Submitted On",
+      "expectedDisbursement": "Expected Disbursement On",
+      "externalId": "External ID",
+      "currency": "Currency",
+      "principal": "Principal",
+      "numberOfRepayments": "Number of Repayments",
+      "repaidEvery": "Repaid Every",
+      "frequency": "Frequency",
+      "loanTerm": "Loan Term",
+      "interestRate": "Nominal Interest Rate",
+      "amortization": "Amortization",
+      "interestType": "Interest Method",
+      "interestCalculationPeriod": "Interest Calculation Period",
+      "repaymentStrategy": "Repayment Strategy",
+      "charge": "Charge",
+      "name": "Name",
+      "type": "Type",
+      "amount": "Amount",
+      "collectedOn": "Collected On",
+      "date": "Date"
+    },
+    "select": "Select",
+    "none": "None",
+    "actions": "Actions",
+    "addCharge": "Add Charge",
+    "loadingProduct": "Loading the product details...",
+    "noProducts": "No loan products available",
+    "noChargeOptions": "No charges available for this currency",
+    "noCharges": "No charges added.",
+    "fromProductLimits": "Allowed: {{min}} to {{max}}",
+    "validation": {
+      "required": "{{field}} is required.",
+      "positive": "{{field}} must be greater than zero.",
+      "wholeNumber": "{{field}} must be a whole number.",
+      "belowMin": "{{field}} cannot be less than {{min}}.",
+      "aboveMax": "{{field}} cannot be more than {{max}}.",
+      "submittedInFuture": "The submitted on date cannot be in the future.",
+      "disbursementBeforeSubmitted": "The expected disbursement date cannot be before the submitted on date.",
+      "chargeAmount": "Enter an amount for the charge {{charge}}.",
+      "chargeNegative": "The amount for the charge {{charge}} cannot be negative.",
+      "chargeDate": "Pick a date for the charge {{charge}}.",
+      "stepInvalid": "{{step}}: {{error}}"
+    },
+    "errors": {
+      "templateFailed": "Could not load the loan account template.",
+      "productFailed": "Could not load the loan product details.",
+      "createFailed": "Could not create the loan account."
     }
   },
   "recurringDepositApplication": {

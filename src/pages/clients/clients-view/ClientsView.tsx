@@ -241,8 +241,7 @@ const ClientsView = () => {
                   children: [
                     {
                       label: t('view.menu.newLoanAccount'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/loans-accounts/create`,
                     },
                     {
                       label: t('view.menu.newSavingsAccount'),
