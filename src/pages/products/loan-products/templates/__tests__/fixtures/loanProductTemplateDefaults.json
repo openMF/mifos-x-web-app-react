@@ -1,0 +1,62 @@
+{
+  "amortizationType": {
+    "id": 1,
+    "code": "amortizationType.equal.installments",
+    "value": "Equal installments"
+  },
+  "interestType": {
+    "id": 0,
+    "code": "interestType.declining.balance",
+    "value": "Declining Balance"
+  },
+  "interestCalculationPeriodType": {
+    "id": 1,
+    "code": "interestCalculationPeriodType.same.as.repayment.period",
+    "value": "Same as repayment period"
+  },
+  "repaymentFrequencyType": {
+    "id": 2,
+    "code": "repaymentFrequency.periodFrequencyType.months",
+    "value": "Months"
+  },
+  "interestRateFrequencyType": {
+    "id": 2,
+    "code": "interestRateFrequency.periodFrequencyType.months",
+    "value": "Per month"
+  },
+  "repaymentStartDateType": {
+    "id": 1,
+    "code": "repaymentStartDateType.disbursementDate",
+    "value": "Disbursement Date"
+  },
+  "accountingRule": {
+    "id": 1,
+    "code": "accountingRuleType.none",
+    "value": "NONE"
+  },
+  "daysInMonthType": {
+    "id": 1,
+    "code": "DaysInMonthType.actual",
+    "value": "Actual"
+  },
+  "daysInYearType": {
+    "id": 1,
+    "code": "DaysInYearType.actual",
+    "value": "Actual"
+  },
+  "loanScheduleType": {
+    "id": 1,
+    "code": "CUMULATIVE",
+    "value": "Cumulative"
+  },
+  "loanScheduleProcessingType": {
+    "id": 1,
+    "code": "HORIZONTAL",
+    "value": "Horizontal"
+  },
+  "chargeOffBehaviour": {
+    "id": "REGULAR",
+    "code": "chargeOffBehaviour.regular",
+    "value": "Regular"
+  }
+}
