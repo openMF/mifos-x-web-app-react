@@ -9,7 +9,6 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -18,11 +17,12 @@ import { datatableErrorMessage } from '@/lib/datatables-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
 
 const UndoApprovalSavingsAccount = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Undo Approval' })
+  const breadcrumbs = useSavingsActionBreadcrumbs('Undo Approval')
   const { accountId } = useParams()
   const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()

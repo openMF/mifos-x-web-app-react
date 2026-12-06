@@ -264,6 +264,10 @@ import SavingProductTransactionTab from '@/pages/saving-product/saving-product-v
 import SavingProductChargesTab from '@/pages/saving-product/saving-product-view/charges-tab/SavingProductChargesTab'
 import SavingsDocumentsTab from '@/pages/saving-product/saving-product-view/savings-documents-tab/SavingsDocumentsTab'
 import SavingsNotesTab from '@/pages/saving-product/saving-product-view/notes-tab/SavingsNotesTab'
+import SavingsDashboardTab from '@/pages/saving-product/saving-product-view/dashboard-tab/SavingsDashboardTab'
+import SavingsStandingInstructionsTab from '@/pages/saving-product/saving-product-view/standing-instructions-tab/SavingsStandingInstructionsTab'
+import ModifySavingsApplication from '@/pages/saving-product/saving-account-actions/modify-savings-application/ModifySavingsApplication'
+import LinkPaymentSystem from '@/pages/saving-product/saving-account-actions/link-payment-system/LinkPaymentSystem'
 import ApproveSavingAccount from '@/pages/saving-product/saving-account-actions/approve-savings-account/ApproveSavingAccount'
 import RejectSavingsAccount from '@/pages/saving-product/saving-account-actions/reject-savings-account/RejectSavingsAccount'
 import AddChargeSavingsAccount from '@/pages/saving-product/saving-account-actions/add-charge-savings-account/AddChargeSavingsAccount'
@@ -1642,6 +1646,7 @@ const AppRoutes = () => {
               <Fragment key={`savings-${owner}`}>
                 <Route path={account} element={<SavingsAccountView />}>
                   <Route path="general" element={<SavingProductGeneralTab />} />
+                  <Route path="dashboard" element={<SavingsDashboardTab />} />
                   <Route
                     path="transactions"
                     element={<SavingProductTransactionTab />}
@@ -1649,6 +1654,10 @@ const AppRoutes = () => {
                   <Route path="charges" element={<SavingProductChargesTab />} />
                   <Route path="documents" element={<SavingsDocumentsTab />} />
                   <Route path="notes" element={<SavingsNotesTab />} />
+                  <Route
+                    path="standing-instructions"
+                    element={<SavingsStandingInstructionsTab />}
+                  />
                 </Route>
                 <Route
                   path={`${account}/actions/Approve`}
@@ -1685,6 +1694,14 @@ const AppRoutes = () => {
                 <Route
                   path={`${account}/actions/TransferFunds`}
                   element={<TransferFunds />}
+                />
+                <Route
+                  path={`${account}/actions/ModifyApplication`}
+                  element={<ModifySavingsApplication />}
+                />
+                <Route
+                  path={`${account}/actions/LinkPaymentSystem`}
+                  element={<LinkPaymentSystem />}
                 />
                 {/* Close, interest, block/unblock, hold, withdraw and delete */}
                 <Route
