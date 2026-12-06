@@ -218,5 +218,27 @@
       "failedLoad": "Impossibile caricare i responsabili prestiti. Riprova.",
       "failedAssign": "Impossibile assegnare il responsabile prestiti. Riprova."
     }
+  },
+  "dashboard": {
+    "title": "Cruscotto del prestito",
+    "loading": "Caricamento...",
+    "principalAmount": "Importo del capitale",
+    "totalRepaid": "Totale rimborsato",
+    "outstandingBalance": "Saldo residuo",
+    "interestCharged": "Interessi addebitati",
+    "overDue": "Scaduto",
+    "notYetDue": "Non ancora scaduto",
+    "repaid": "Rimborsato",
+    "repaymentProgress": "Avanzamento del rimborso",
+    "paymentSchedule": "Piano dei pagamenti",
+    "showPercentages": "Mostra percentuali",
+    "showAmounts": "Mostra importi",
+    "lineTrend": "Andamento lineare",
+    "barChart": "Grafico a barre",
+    "noProgress": "Non è stato ancora rimborsato nulla su questo prestito e non è ancora dovuto nulla.",
+    "noSchedule": "Nessun piano di rimborso disponibile.",
+    "principal": "Capitale",
+    "interest": "Interessi",
+    "period": "Periodo {{number}}"
   }
 }

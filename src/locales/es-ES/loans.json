@@ -218,5 +218,27 @@
       "failedLoad": "No se pudieron cargar las opciones de oficial de crédito. Inténtelo de nuevo.",
       "failedAssign": "No se pudo asignar el oficial de crédito. Inténtelo de nuevo."
     }
+  },
+  "dashboard": {
+    "title": "Panel del préstamo",
+    "loading": "Cargando...",
+    "principalAmount": "Monto del capital",
+    "totalRepaid": "Total reembolsado",
+    "outstandingBalance": "Saldo pendiente",
+    "interestCharged": "Interés cobrado",
+    "overDue": "Vencido",
+    "notYetDue": "Aún no vencido",
+    "repaid": "Reembolsado",
+    "repaymentProgress": "Progreso del reembolso",
+    "paymentSchedule": "Calendario de pagos",
+    "showPercentages": "Mostrar porcentajes",
+    "showAmounts": "Mostrar montos",
+    "lineTrend": "Tendencia en línea",
+    "barChart": "Gráfico de barras",
+    "noProgress": "No se ha reembolsado nada de este préstamo y todavía no se debe nada.",
+    "noSchedule": "No hay calendario de reembolso disponible.",
+    "principal": "Capital",
+    "interest": "Interés",
+    "period": "Período {{number}}"
   }
 }

@@ -81,7 +81,7 @@ interface AccountRecord {
   originalLoan?: number
   inArrears?: boolean
   depositType?: { code?: string }
-  loanType?: { code?: string }
+  loanType?: { code?: string; value?: string }
   name?: string
   dueDate?: unknown
   amount?: number
@@ -646,7 +646,7 @@ const ClientsGeneralTab = () => {
                   {money(acc.amountPaid, acc.currency)}
                 </TableCell>
                 <TableCell className="px-6 py-4">
-                  {acc?.loanType?.code ?? '—'}
+                  {acc?.loanType?.value ?? acc?.loanType?.code ?? '—'}
                 </TableCell>
                 {showClosedLoans && (
                   <TableCell className="px-6 py-4">

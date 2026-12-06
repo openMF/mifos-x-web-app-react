@@ -218,5 +218,27 @@
       "failedLoad": "Failed to load loan officer options. Please try again.",
       "failedAssign": "Failed to assign loan officer. Please try again."
     }
+  },
+  "dashboard": {
+    "title": "Loan Dashboard",
+    "loading": "Loading...",
+    "principalAmount": "Principal Amount",
+    "totalRepaid": "Total Repaid",
+    "outstandingBalance": "Outstanding Balance",
+    "interestCharged": "Interest Charged",
+    "overDue": "Over Due",
+    "notYetDue": "Not Yet Due",
+    "repaid": "Repaid",
+    "repaymentProgress": "Repayment Progress",
+    "paymentSchedule": "Payment Schedule",
+    "showPercentages": "Show percentages",
+    "showAmounts": "Show amounts",
+    "lineTrend": "Line Trend",
+    "barChart": "Bar Chart",
+    "noProgress": "Nothing has been repaid on this loan and nothing is owed yet.",
+    "noSchedule": "No repayment schedule available.",
+    "principal": "Principal",
+    "interest": "Interest",
+    "period": "Period {{number}}"
   }
 }

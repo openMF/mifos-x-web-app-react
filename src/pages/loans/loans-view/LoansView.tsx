@@ -512,6 +512,7 @@ const LoansView = () => {
     show ? [{ label, href: `${base}/${path}` }] : []
   const tabs = [
     { label: 'General', href: `${base}/general` },
+    { label: 'Dashboard', href: `${base}/dashboard` },
     { label: 'Account Details', href: `${base}/accountdetail` },
     ...tab(loan?.originalSchedule, 'Original Schedule', 'original-schedule'),
     { label: 'Repayment Schedule', href: `${base}/repayment-schedule` },
