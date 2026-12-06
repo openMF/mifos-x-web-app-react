@@ -25,6 +25,7 @@ export const activities: Activity[] = [
   { key: 'createGroup', path: '/groups/create' },
   { key: 'centers', path: '/centers' },
   { key: 'createCenter', path: '/centers/create' },
+  { key: 'loans', path: '/loans' },
   {
     key: 'checkerInbox',
     path: '/checker-inbox-and-tasks/checker-inbox',
@@ -50,7 +51,15 @@ export const activities: Activity[] = [
     path: '/accounting/journal-entries/frequent-postings',
   },
   { key: 'accountingRules', path: '/accounting/accounting-rules' },
+  {
+    key: 'createAccountingRule',
+    path: '/accounting/accounting-rules/create',
+  },
   { key: 'closingEntries', path: '/accounting/closing-entries' },
+  {
+    key: 'createClosingEntry',
+    path: '/accounting/closing-entries/create',
+  },
   {
     key: 'financialActivityMappings',
     path: '/accounting/financial-activity-mappings',
@@ -60,8 +69,11 @@ export const activities: Activity[] = [
 
   { key: 'organization', path: '/organization' },
   { key: 'offices', path: '/organization/offices' },
+  { key: 'createOffice', path: '/organization/offices/create' },
   { key: 'holidays', path: '/organization/holidays' },
+  { key: 'createHoliday', path: '/organization/holidays/create' },
   { key: 'employees', path: '/organization/employees' },
+  { key: 'createEmployee', path: '/organization/employees/create' },
   { key: 'currencies', path: '/organization/currencies' },
   { key: 'funds', path: '/organization/manage-funds' },
   { key: 'bulkLoanReassignment', path: '/organization/bulkloan' },
@@ -73,11 +85,18 @@ export const activities: Activity[] = [
 
   { key: 'products', path: '/products' },
   { key: 'loanProducts', path: '/products/loan-products' },
+  { key: 'createLoanProduct', path: '/products/loan-products/create' },
   { key: 'savingProducts', path: '/products/saving-products' },
+  {
+    key: 'createSavingProduct',
+    path: '/products/saving-products/create',
+  },
   { key: 'shareProducts', path: '/products/share-products' },
   { key: 'charges', path: '/products/charges' },
+  { key: 'createCharge', path: '/products/charges/create' },
   { key: 'collaterals', path: '/products/collaterals' },
   { key: 'productsMix', path: '/products/products-mix' },
+  { key: 'createProductMix', path: '/products/products-mix/create' },
   { key: 'fixedDepositProducts', path: '/products/fixed-deposit-products' },
   {
     key: 'recurringDepositProducts',
@@ -92,10 +111,16 @@ export const activities: Activity[] = [
 
   { key: 'system', path: '/system' },
   { key: 'dataTables', path: '/system/data-tables' },
+  { key: 'createDataTable', path: '/system/data-tables/create' },
   { key: 'codes', path: '/system/codes' },
+  { key: 'createCode', path: '/system/codes/create' },
   { key: 'manageReports', path: '/system/reports' },
   { key: 'rolesAndPermissions', path: '/system/roles-and-permissions' },
+  { key: 'addRole', path: '/system/roles-and-permissions/add' },
   { key: 'hooks', path: '/system/hooks' },
+  { key: 'makerChecker', path: '/system/maker-checker' },
+  { key: 'jobs', path: '/system/jobs' },
+  { key: 'auditTrails', path: '/system/audit-trails' },
   { key: 'configurations', path: '/system/configurations' },
   {
     key: 'accountNumberPreferences',
