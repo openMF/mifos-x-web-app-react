@@ -1,5 +1,6 @@
 {
   "menu": {
+    "modifyApplication": "Modifier la demande",
     "approve": "Approuver",
     "reject": "Rejeter",
     "withdrawnByClient": "Retirée par le client",
@@ -22,6 +23,7 @@
     "postInterestAsOn": "Comptabiliser les intérêts à date",
     "close": "Clôturer",
     "transferFunds": "Transférer des fonds",
+    "linkPaymentSystem": "Lier au système de paiement",
     "more": "Plus",
     "noActions": "Aucune action"
   },
@@ -51,10 +53,128 @@
     "cancel": "Annuler",
     "submit": "Envoyer",
     "confirm": "Confirmer",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "back": "Retour",
+    "saving": "Enregistrement...",
+    "working": "Traitement..."
   },
   "errors": {
     "failed": "L'action a échoué. Veuillez réessayer.",
     "loadPaymentTypes": "Impossible de charger les types de paiement."
+  },
+  "tabs": {
+    "general": "Général",
+    "dashboard": "Tableau de bord",
+    "transactions": "Transactions",
+    "charges": "Frais",
+    "documents": "Documents",
+    "notes": "Notes",
+    "standingInstructions": "Ordres permanents"
+  },
+  "view": {
+    "loading": "Chargement...",
+    "loadFailed": "Impossible de charger le compte d'épargne.",
+    "refreshFailed": "Impossible d'actualiser le compte d'épargne. Les montants affichés peuvent ne pas être à jour.",
+    "clientAccountsOnly": "Seul le compte d'épargne d'un client a des ordres permanents."
+  },
+  "charges": {
+    "viewActive": "Voir les frais actifs",
+    "viewInactive": "Voir les frais inactifs",
+    "columns": {
+      "name": "Nom",
+      "chargeType": "Type de frais",
+      "paymentDueAt": "Paiement dû à",
+      "dueAsOf": "Échéance",
+      "repeatsOn": "Se répète le (M/j)",
+      "calculationType": "Type de calcul",
+      "due": "Dû",
+      "paid": "Payé",
+      "waived": "Annulé",
+      "outstanding": "Restant dû",
+      "actions": "Actions"
+    },
+    "noCharges": "Aucuns frais",
+    "noInactiveCharges": "Aucuns frais inactifs",
+    "fee": "Frais",
+    "penalty": "Pénalité",
+    "titles": {
+      "pay": "Payer les frais",
+      "edit": "Modifier les frais",
+      "waive": "Annuler les frais",
+      "inactivate": "Désactiver les frais",
+      "delete": "Supprimer les frais"
+    },
+    "dialogTitle": "{{action}} : {{name}}",
+    "amount": "Montant*",
+    "percentage": "Pourcentage*",
+    "paymentDate": "Date de paiement*",
+    "confirm": {
+      "waive": "Annuler les frais {{name}} ?",
+      "inactivate": "Désactiver les frais {{name}} ? Ils ne seront plus appliqués.",
+      "delete": "Supprimer les frais {{name}} ? Cette action est irréversible."
+    }
+  },
+  "dashboard": {
+    "balance": "Solde",
+    "currentBalance": "Solde actuel",
+    "availableBalance": "Solde disponible",
+    "totalDeposits": "Total des dépôts",
+    "totalWithdrawals": "Total des retraits",
+    "interestEarned": "Intérêts gagnés",
+    "interestRate": "{{rate}} % par an",
+    "balanceTrend": "Évolution du solde",
+    "transactionSplit": "Répartition des transactions",
+    "lineChart": "Graphique en courbes",
+    "barChart": "Graphique en barres",
+    "ringChart": "Graphique en anneau",
+    "pieChart": "Graphique en secteurs",
+    "noTransactions": "Aucune donnée de transaction.",
+    "noSplit": "Aucun dépôt, retrait ou intérêt pour l'instant.",
+    "netBalance": "Solde net"
+  },
+  "modify": {
+    "details": "Détails",
+    "terms": "Conditions",
+    "notPending": "Seule une demande d'épargne soumise et en attente d'approbation peut être modifiée.",
+    "chargesNote": "Les frais de cette demande se modifient dans son onglet Frais.",
+    "loadingProduct": "Chargement du produit...",
+    "fields": {
+      "productId": "Nom du produit",
+      "submittedOnDate": "Soumise le",
+      "externalId": "Id externe",
+      "fieldOfficerId": "Agent de terrain",
+      "currency": "Devise",
+      "decimalPlaces": "Décimales",
+      "nominalAnnualInterestRate": "Intérêt nominal annuel",
+      "interestCompoundingPeriodType": "Période de capitalisation des intérêts",
+      "interestPostingPeriodType": "Période de versement des intérêts",
+      "interestCalculationType": "Intérêts calculés selon",
+      "interestCalculationDaysInYearType": "Jours dans l'année",
+      "minRequiredOpeningBalance": "Solde minimum d'ouverture",
+      "lockinPeriodFrequency": "Période de blocage",
+      "lockinPeriodFrequencyType": "Type de période de blocage",
+      "withdrawalFeeForTransfers": "Appliquer les frais de retrait aux virements",
+      "allowOverdraft": "Découvert autorisé",
+      "overdraftLimit": "Plafond du découvert",
+      "nominalAnnualInterestRateOverdraft": "Intérêt nominal annuel du découvert",
+      "minOverdraftForInterestCalculation": "Découvert minimum pour le calcul des intérêts",
+      "enforceMinRequiredBalance": "Imposer un solde minimum",
+      "minRequiredBalance": "Solde minimum"
+    },
+    "placeholders": {
+      "product": "Choisir le produit",
+      "noFieldOfficer": "Aucun agent de terrain",
+      "period": "Choisir la période",
+      "method": "Choisir la méthode",
+      "daysInYear": "Choisir les jours dans l'année",
+      "type": "Choisir le type"
+    },
+    "errors": {
+      "required": "{{field}} est obligatoire.",
+      "nonNegative": "{{field}} doit être supérieur ou égal à 0.",
+      "load": "Impossible de charger le compte d'épargne.",
+      "options": "Impossible de charger les options du produit.",
+      "save": "Impossible de modifier la demande. Veuillez réessayer."
+    }
   }
 }

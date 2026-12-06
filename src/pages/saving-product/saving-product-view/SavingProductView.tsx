@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -13,13 +13,16 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
+import { Button } from '@/components/ui/button'
 
 import {
   SavingsAccountApi,
   type SavingsAccountData,
   type SavingsAccountStatusEnumData,
 } from '@/fineract-api'
+import { envConfig } from '@/lib/env-config'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { ErrorMessage } from '@/pages/loans/loans-view/loan-view-components'
 
 import { faCircle, faMoneyBill } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -30,6 +33,7 @@ import {
   savingsAccountBasePath,
   type SavingsAccountSubStatus,
 } from '../saving-account-actions/savings-account-menu'
+import type { SavingsViewContext } from './savings-view-shared'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
 
@@ -38,24 +42,41 @@ const SavingsAccountView = () => {
   const { pathname } = useLocation()
   const { t } = useTranslation('savings')
   const [acct, setAcct] = useState<SavingsAccountData | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  // only the latest request may set the account, so a slow answer for the
+  // account shown before can't replace the current one
+  const requestId = useRef(0)
 
-  // Fetch savings account details on mount / when accountId changes
-  useEffect(() => {
-    if (!accountId) return
-    ;(async () => {
-      try {
-        const res = await savingsApi.retrieveOne25(
-          Number(accountId),
-          undefined,
-          undefined,
-          'all'
-        )
-        setAcct(res.data)
-      } catch (err) {
-        console.error('Failed to fetch savings account', err)
-      }
-    })()
+  // Fetch savings account details on mount / when accountId changes, and
+  // again when a tab changed the account (for example after paying a charge).
+  // Resolves to false when the account could not be loaded.
+  const load = useCallback(async () => {
+    if (!accountId) return false
+    const id = ++requestId.current
+    try {
+      const res = await savingsApi.retrieveOne25(
+        Number(accountId),
+        undefined,
+        undefined,
+        'all'
+      )
+      if (id !== requestId.current) return true
+      setAcct(res.data)
+      setLoadFailed(false)
+      return true
+    } catch (err) {
+      console.error('Failed to fetch savings account', err)
+      if (id === requestId.current) setLoadFailed(true)
+      return false
+    }
   }, [accountId])
+
+  useEffect(() => {
+    // another account: don't keep showing (or acting on) the previous one
+    setAcct(null)
+    setLoadFailed(false)
+    load()
+  }, [load])
 
   // Extract status info safely
   const s: SavingsAccountStatusEnumData = acct?.status || {}
@@ -103,17 +124,33 @@ const SavingsAccountView = () => {
     subStatus,
     base,
     key => t(`menu.${key}`),
-    Boolean(acct?.clientId)
+    Boolean(acct?.clientId),
+    Boolean(acct?.clientId) && envConfig.interbankTransfersEnabled
   )
 
-  // Tab navigation for sub-sections
+  // Tab navigation for sub-sections, as in the Angular web app: Standing
+  // Instructions only for a client's account
   const tabs = [
-    { label: 'General', href: `${base}/general` },
-    { label: 'Transactions', href: `${base}/transactions` },
-    { label: 'Charges', href: `${base}/charges` },
-    { label: 'Documents', href: `${base}/documents` },
-    { label: 'Notes', href: `${base}/notes` },
+    { label: t('tabs.general'), href: `${base}/general` },
+    { label: t('tabs.dashboard'), href: `${base}/dashboard` },
+    { label: t('tabs.transactions'), href: `${base}/transactions` },
+    { label: t('tabs.charges'), href: `${base}/charges` },
+    { label: t('tabs.documents'), href: `${base}/documents` },
+    { label: t('tabs.notes'), href: `${base}/notes` },
+    ...(acct?.clientId
+      ? [
+          {
+            label: t('tabs.standingInstructions'),
+            href: `${base}/standing-instructions`,
+          },
+        ]
+      : []),
   ]
+  const context: SavingsViewContext = {
+    account: acct ?? undefined,
+    reload: load,
+    loadFailed,
+  }
 
   return (
     <div className="min-h-screen px-6 py-10">
@@ -176,8 +213,23 @@ const SavingsAccountView = () => {
         <AppTabs tabs={tabs} />
 
         {/* Nested routes rendered here */}
-        <div className="p-6">
-          <Outlet />
+        <div className="space-y-4 p-6">
+          {loadFailed && (
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <ErrorMessage>
+                  {acct ? t('view.refreshFailed') : t('view.loadFailed')}
+                </ErrorMessage>
+              </div>
+              <Button variant="outline" onClick={() => load()}>
+                {t('buttons.retry')}
+              </Button>
+            </div>
+          )}
+          {/* keyed by account, so a tab's open dialog or form for one account
+              never carries over to another; a refresh of the same account
+              keeps it */}
+          <Outlet key={accountId} context={context} />
         </div>
       </div>
     </div>

@@ -9,14 +9,14 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 import { Button } from '@/components/ui/button'
 
 import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
 
 const AddChargeSavingsAccount = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Add Charge' })
+  const breadcrumbs = useSavingsActionBreadcrumbs('Add Charge')
   const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()
 

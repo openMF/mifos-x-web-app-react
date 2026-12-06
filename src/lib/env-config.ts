@@ -133,4 +133,17 @@ export const envConfig = {
         '300000'
       )
     ) || 0,
+
+  /**
+   * Whether the interbank transfers connector is deployed, which serves the
+   * /v2/sinpe endpoints behind the savings account's Link to payment system
+   * action. Same variable and default as the Angular web-app: on unless set
+   * to false.
+   */
+  interbankTransfersEnabled:
+    env(
+      'MIFOS_INTERBANK_TRANSFERS_ENABLED',
+      'VITE_MIFOS_INTERBANK_TRANSFERS_ENABLED',
+      'true'
+    ).toLowerCase() !== 'false',
 } as const

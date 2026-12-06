@@ -9,6 +9,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
   formatDate,
+  formatDayMonthYear,
   todayInputValue,
   dateArrayToInputValue,
   dateArrayToDatetimeInputValue,
@@ -414,5 +415,17 @@ describe('inputToFineractDate()', () => {
   it('always returns English month name regardless of system locale', () => {
     const result = inputToFineractDate('2024-07-04')
     expect(result).toBe('04 July 2024')
+  })
+})
+
+describe('formatDayMonthYear', () => {
+  it('writes the day, month and year as dd MMMM yyyy', () => {
+    expect(formatDayMonthYear([2026, 12, 5], 'en')).toBe('05 December 2026')
+    expect(formatDayMonthYear([2026, 3, 15], 'es')).toBe('15 marzo 2026')
+  })
+
+  it('returns the fallback for a missing date', () => {
+    expect(formatDayMonthYear(undefined)).toBe('')
+    expect(formatDayMonthYear([2026, 12], 'en', '—')).toBe('—')
   })
 })
