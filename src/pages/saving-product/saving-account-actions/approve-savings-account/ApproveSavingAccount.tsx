@@ -11,18 +11,21 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import { Label } from '@/components/ui/label'
 import { SavingsAccountApi } from '@/fineract-api'
 import { datatableErrorMessage } from '@/lib/datatables-api'
 import { useBusinessDateState } from '@/lib/business-date'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
+import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
+
 const savingsApi = new SavingsAccountApi(getConfiguration())
 
 const ApproveSavingAccount = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Approve' })
-  const { groupId, accountId } = useParams()
+  const breadcrumbs = useSavingsActionBreadcrumbs('Approve')
+  const { accountId } = useParams()
+  const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()
 
   // Defaults to the business date, like the Angular web app.
@@ -33,8 +36,8 @@ const ApproveSavingAccount = () => {
   const [error, setError] = useState<string | null>(null)
 
   const backToAccount = () => {
-    if (groupId && accountId) {
-      navigate(`/groups/${groupId}/savings-accounts/${accountId}/general`)
+    if (accountPath) {
+      navigate(`${accountPath}/general`)
     } else {
       navigate(-1)
     }

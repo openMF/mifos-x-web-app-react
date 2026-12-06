@@ -9,7 +9,6 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -17,11 +16,15 @@ import { SavingsAccountApi } from '@/fineract-api'
 import { datatableErrorMessage } from '@/lib/datatables-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
+import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
+
 const savingsApi = new SavingsAccountApi(getConfiguration())
 
 const UndoApprovalSavingsAccount = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Undo Approval' })
-  const { groupId, accountId } = useParams()
+  const breadcrumbs = useSavingsActionBreadcrumbs('Undo Approval')
+  const { accountId } = useParams()
+  const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()
 
   const [note, setNote] = useState('')
@@ -30,8 +33,8 @@ const UndoApprovalSavingsAccount = () => {
   const [error, setError] = useState<string | null>(null)
 
   const backToTransactions = () => {
-    if (groupId && accountId) {
-      navigate(`/groups/${groupId}/savings-accounts/${accountId}/transactions`)
+    if (accountPath) {
+      navigate(`${accountPath}/transactions`)
     } else {
       navigate(-1)
     }

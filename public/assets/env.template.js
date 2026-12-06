@@ -35,4 +35,9 @@
 
   // Sign out after this many ms without activity (0 = off)
   window.__env.MIFOS_SESSION_IDLE_TIMEOUT = '${MIFOS_SESSION_IDLE_TIMEOUT}'
+
+  // Interbank transfers connector, Link to payment system on savings accounts
+  // (on unless MIFOS_INTERBANK_TRANSFERS_ENABLED=false)
+  window.__env.MIFOS_INTERBANK_TRANSFERS_ENABLED =
+    '${MIFOS_INTERBANK_TRANSFERS_ENABLED}'
 })(this)

@@ -5,156 +5,78 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
+import { Button } from '@/components/ui/button'
 
 import {
   SavingsAccountApi,
   type SavingsAccountData,
   type SavingsAccountStatusEnumData,
 } from '@/fineract-api'
+import { envConfig } from '@/lib/env-config'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { ErrorMessage } from '@/pages/loans/loans-view/loan-view-components'
 
 import { faCircle, faMoneyBill } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Menu } from 'lucide-react'
 
+import {
+  buildSavingsMenu,
+  savingsAccountBasePath,
+  type SavingsAccountSubStatus,
+} from '../saving-account-actions/savings-account-menu'
+import type { SavingsViewContext } from './savings-view-shared'
+
 const savingsApi = new SavingsAccountApi(getConfiguration())
-
-// Define a reusable menu item type
-type MenuItem = {
-  label: string
-  path?: string
-  disabled?: boolean
-  children?: MenuItem[]
-}
-
-// Helper function to build action menu items based on account status
-function buildSavingsMenu(
-  status: {
-    pendingApproval?: boolean
-    submittedAndPendingApproval?: boolean
-    approved?: boolean
-    active?: boolean
-    value?: string
-  },
-  groupId?: string,
-  accountId?: string,
-  transferFundsPath?: string
-): MenuItem[] {
-  // Normalize booleans and status code for easier checks
-  const isPending = !!(
-    status.pendingApproval ||
-    status.submittedAndPendingApproval ||
-    String(status.value || '')
-      .toLowerCase()
-      .includes('pending')
-  )
-  const isApproved = !!(
-    (status.approved && !status.active) ||
-    String(status.value || '').toLowerCase() === 'approved'
-  )
-  const isActive = !!status.active
-
-  // Build base path for action links
-  const base = `groups/${groupId}/savings-accounts/${accountId}/actions`
-  const link = (name: string) => `${base}/${name.replace(/\s+/g, '')}`
-
-  // Return different menu options depending on account status
-  if (isPending) {
-    return [
-      { label: 'Modify Application', path: link('Modify Application') },
-      { label: 'Approve', path: link('Approve') },
-      {
-        label: 'More',
-        children: [
-          { label: 'Reject', path: link('Reject') },
-          { label: 'Withdrawn by Client', path: link('Withdrawn by Client') },
-          { label: 'Add Charge', path: link('Add Charge') },
-          { label: 'Delete', path: link('Delete') },
-          { label: 'Assign Staff', path: link('Assign Staff') },
-        ],
-      },
-    ]
-  }
-
-  if (isApproved) {
-    return [
-      { label: 'Undo Approval', path: link('Undo Approval') },
-      { label: 'Activate', path: link('Activate') },
-      { label: 'Add Charge', path: link('Add Charge') },
-      {
-        label: 'More',
-        children: [{ label: 'Assign Staff', path: link('Assign Staff') }],
-      },
-    ]
-  }
-
-  if (isActive) {
-    return [
-      { label: 'Deposit', path: link('Deposit') },
-      { label: 'Block Deposit', path: link('Block Deposit') },
-      { label: 'Withdrawal', path: link('Withdrawal') },
-      { label: 'Block Withdrawal', path: link('Block Withdrawal') },
-      { label: 'Block Account', path: link('Block Account') },
-      { label: 'Hold Amount', path: link('Hold Amount') },
-      { label: 'Calculate Interest', path: link('Calculate Interest') },
-      { label: 'Post Interest As On', path: link('Post Interest As On') },
-      {
-        label: 'More',
-        children: [
-          { label: 'Post Interest', path: link('Post Interest') },
-          { label: 'Add Charge', path: link('Add Charge') },
-          { label: 'Close', path: link('Close') },
-          { label: 'Assign Staff', path: link('Assign Staff') },
-          // Like the Angular web app, only a client's account can transfer funds
-          ...(transferFundsPath
-            ? [{ label: 'Transfer Funds', path: transferFundsPath }]
-            : []),
-        ],
-      },
-    ]
-  }
-
-  // Default (when no known status matches)
-  return [
-    {
-      label: 'More',
-      children: [{ label: 'Assign Staff', path: link('Assign Staff') }],
-    },
-  ]
-}
 
 const SavingsAccountView = () => {
   const { groupId, accountId } = useParams()
-  // the page is opened under /clients or /groups, and Transfer Funds keeps it
-  const owner = useLocation().pathname.startsWith('/clients/')
-    ? 'clients'
-    : 'groups'
+  const { pathname } = useLocation()
+  const { t } = useTranslation('savings')
   const [acct, setAcct] = useState<SavingsAccountData | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  // only the latest request may set the account, so a slow answer for the
+  // account shown before can't replace the current one
+  const requestId = useRef(0)
 
-  // Fetch savings account details on mount / when accountId changes
-  useEffect(() => {
-    if (!accountId) return
-    ;(async () => {
-      try {
-        const res = await savingsApi.retrieveOne25(
-          Number(accountId),
-          undefined,
-          undefined,
-          'all'
-        )
-        setAcct(res.data)
-      } catch (err) {
-        console.error('Failed to fetch savings account', err)
-      }
-    })()
+  // Fetch savings account details on mount / when accountId changes, and
+  // again when a tab changed the account (for example after paying a charge).
+  // Resolves to false when the account could not be loaded.
+  const load = useCallback(async () => {
+    if (!accountId) return false
+    const id = ++requestId.current
+    try {
+      const res = await savingsApi.retrieveOne25(
+        Number(accountId),
+        undefined,
+        undefined,
+        'all'
+      )
+      if (id !== requestId.current) return true
+      setAcct(res.data)
+      setLoadFailed(false)
+      return true
+    } catch (err) {
+      console.error('Failed to fetch savings account', err)
+      if (id === requestId.current) setLoadFailed(true)
+      return false
+    }
   }, [accountId])
+
+  useEffect(() => {
+    // another account: don't keep showing (or acting on) the previous one
+    setAcct(null)
+    setLoadFailed(false)
+    load()
+  }, [load])
 
   // Extract status info safely
   const s: SavingsAccountStatusEnumData = acct?.status || {}
@@ -189,25 +111,46 @@ const SavingsAccountView = () => {
     accountLabel: acct?.accountNo,
   })
 
+  // Links stay under the client or group that owns the account
+  const base =
+    savingsAccountBasePath(pathname) ??
+    `groups/${groupId}/savings-accounts/${accountId}`
+
   // Build action menu items
+  const subStatus = ((acct as { subStatus?: SavingsAccountSubStatus } | null)
+    ?.subStatus ?? {}) as SavingsAccountSubStatus
   const actions = buildSavingsMenu(
-    s || {},
-    groupId,
-    accountId,
-    acct?.clientId
-      ? `${owner}/${groupId}/savings-accounts/${accountId}/actions/TransferFunds`
-      : undefined
+    s,
+    subStatus,
+    base,
+    key => t(`menu.${key}`),
+    Boolean(acct?.clientId),
+    Boolean(acct?.clientId) && envConfig.interbankTransfersEnabled
   )
 
-  // Tab navigation for sub-sections
-  const base = `groups/${groupId}/savings-accounts/${accountId}`
+  // Tab navigation for sub-sections, as in the Angular web app: Standing
+  // Instructions only for a client's account
   const tabs = [
-    { label: 'General', href: `${base}/general` },
-    { label: 'Transactions', href: `${base}/transactions` },
-    { label: 'Charges', href: `${base}/charges` },
-    { label: 'Documents', href: `${base}/documents` },
-    { label: 'Notes', href: `${base}/notes` },
+    { label: t('tabs.general'), href: `${base}/general` },
+    { label: t('tabs.dashboard'), href: `${base}/dashboard` },
+    { label: t('tabs.transactions'), href: `${base}/transactions` },
+    { label: t('tabs.charges'), href: `${base}/charges` },
+    { label: t('tabs.documents'), href: `${base}/documents` },
+    { label: t('tabs.notes'), href: `${base}/notes` },
+    ...(acct?.clientId
+      ? [
+          {
+            label: t('tabs.standingInstructions'),
+            href: `${base}/standing-instructions`,
+          },
+        ]
+      : []),
   ]
+  const context: SavingsViewContext = {
+    account: acct ?? undefined,
+    reload: load,
+    loadFailed,
+  }
 
   return (
     <div className="min-h-screen px-6 py-10">
@@ -260,7 +203,7 @@ const SavingsAccountView = () => {
               options={
                 actions.length
                   ? actions
-                  : [{ label: 'No actions', disabled: true }]
+                  : [{ label: t('menu.noActions'), disabled: true }]
               }
             />
           </div>
@@ -270,8 +213,20 @@ const SavingsAccountView = () => {
         <AppTabs tabs={tabs} />
 
         {/* Nested routes rendered here */}
-        <div className="p-6">
-          <Outlet />
+        <div className="space-y-4 p-6">
+          {loadFailed && (
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <ErrorMessage>
+                  {acct ? t('view.refreshFailed') : t('view.loadFailed')}
+                </ErrorMessage>
+              </div>
+              <Button variant="outline" onClick={() => load()}>
+                {t('buttons.retry')}
+              </Button>
+            </div>
+          )}
+          <Outlet context={context} />
         </div>
       </div>
     </div>

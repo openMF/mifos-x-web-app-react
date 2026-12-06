@@ -9,7 +9,7 @@ import Home from '@/pages/home/Home'
 import Layout from '@/layout/Layout'
 import Login from '@/pages/login/Login'
 import Callback from '@/pages/login/Callback'
-import { lazy } from 'react'
+import { Fragment, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoutes from './ProtectedRoutes'
 import RenewPassword from '@/pages/login/RenewPassword'
@@ -265,13 +265,17 @@ import SavingProductTransactionTab from '@/pages/saving-product/saving-product-v
 import SavingProductChargesTab from '@/pages/saving-product/saving-product-view/charges-tab/SavingProductChargesTab'
 import SavingsDocumentsTab from '@/pages/saving-product/saving-product-view/savings-documents-tab/SavingsDocumentsTab'
 import SavingsNotesTab from '@/pages/saving-product/saving-product-view/notes-tab/SavingsNotesTab'
+import SavingsDashboardTab from '@/pages/saving-product/saving-product-view/dashboard-tab/SavingsDashboardTab'
+import SavingsStandingInstructionsTab from '@/pages/saving-product/saving-product-view/standing-instructions-tab/SavingsStandingInstructionsTab'
+import ModifySavingsApplication from '@/pages/saving-product/saving-account-actions/modify-savings-application/ModifySavingsApplication'
+import LinkPaymentSystem from '@/pages/saving-product/saving-account-actions/link-payment-system/LinkPaymentSystem'
 import ApproveSavingAccount from '@/pages/saving-product/saving-account-actions/approve-savings-account/ApproveSavingAccount'
 import RejectSavingsAccount from '@/pages/saving-product/saving-account-actions/reject-savings-account/RejectSavingsAccount'
 import AddChargeSavingsAccount from '@/pages/saving-product/saving-account-actions/add-charge-savings-account/AddChargeSavingsAccount'
 import SavingsAccountAssignStaff from '@/pages/saving-product/saving-account-actions/savings-account-assign-staff/SavingsAccountAssignStaff'
 import ActivateSavingsAccount from '@/pages/saving-product/saving-account-actions/activate-savings-account/ActivateSavingsAccount'
 import SavingsAccountTransactions from '@/pages/saving-product/saving-account-actions/savings-account-transactions/SavingsAccountTransactions'
-import ManageSavingsAccount from '@/pages/saving-product/saving-account-actions/manage-savings-account/ManageSavingsAccount'
+import SavingsAccountCommand from '@/pages/saving-product/saving-account-actions/savings-account-command/SavingsAccountCommand'
 import UndoApprovalSavingsAccount from '@/pages/saving-product/saving-account-actions/undo-approval-savings-account/UndoApprovalSavingsAccount'
 import TransferFunds from '@/pages/saving-product/saving-account-actions/transfer-funds/TransferFunds'
 import LoansView from '@/pages/loans/loans-view/LoansView'
@@ -1329,56 +1333,6 @@ const AppRoutes = () => {
             path="/clients/:id/savings-accounts/create"
             element={<CreateSavingsAccount />}
           />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId"
-            element={<SavingsAccountView />}
-          >
-            <Route path="general" element={<SavingProductGeneralTab />} />
-            <Route
-              path="transactions"
-              element={<SavingProductTransactionTab />}
-            />
-            <Route path="charges" element={<SavingProductChargesTab />} />
-            <Route path="documents" element={<SavingsDocumentsTab />} />
-            <Route path="notes" element={<SavingsNotesTab />} />
-          </Route>
-
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Approve"
-            element={<ApproveSavingAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Reject"
-            element={<RejectSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/AddCharge"
-            element={<AddChargeSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/AssignStaff"
-            element={<SavingsAccountAssignStaff />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Activate"
-            element={<ActivateSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Deposit"
-            element={<SavingsAccountTransactions />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Withdrawal"
-            element={<SavingsAccountTransactions />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/UndoApproval"
-            element={<UndoApprovalSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/TransferFunds"
-            element={<TransferFunds />}
-          />
 
           <Route
             path="/clients/:clientId/fixed-deposits-accounts/create"
@@ -1687,107 +1641,77 @@ const AppRoutes = () => {
           </Route>
 
           {/* Savings Product */}
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId"
-            element={<SavingsAccountView />}
-          >
-            <Route path="general" element={<SavingProductGeneralTab />} />
-            <Route
-              path="transactions"
-              element={<SavingProductTransactionTab />}
-            />
-            <Route path="charges" element={<SavingProductChargesTab />} />
-            <Route path="documents" element={<SavingsDocumentsTab />} />
-            <Route path="notes" element={<SavingsNotesTab />} />
-          </Route>
-
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/Approve"
-            element={<ApproveSavingAccount />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/Reject"
-            element={<RejectSavingsAccount />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/AddCharge"
-            element={<AddChargeSavingsAccount />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/AssignStaff"
-            element={<SavingsAccountAssignStaff />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/Activate"
-            element={<ActivateSavingsAccount />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/Deposit"
-            element={<SavingsAccountTransactions />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/TransferFunds"
-            element={<TransferFunds />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/Withdrawal"
-            element={<SavingsAccountTransactions />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/HoldAmount"
-            element={<ManageSavingsAccount />}
-          />
-          <Route
-            path="/groups/:groupId/savings-accounts/:accountId/actions/UndoApproval"
-            element={<UndoApprovalSavingsAccount />}
-          />
-
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId"
-            element={<SavingsAccountView />}
-          >
-            <Route path="general" element={<SavingProductGeneralTab />} />
-            <Route
-              path="transactions"
-              element={<SavingProductTransactionTab />}
-            />
-            <Route path="charges" element={<SavingProductChargesTab />} />
-            <Route path="documents" element={<SavingsDocumentsTab />} />
-            <Route path="notes" element={<SavingsNotesTab />} />
-          </Route>
-
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Approve"
-            element={<ApproveSavingAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Reject"
-            element={<RejectSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/AddCharge"
-            element={<AddChargeSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/AssignStaff"
-            element={<SavingsAccountAssignStaff />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Activate"
-            element={<ActivateSavingsAccount />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Deposit"
-            element={<SavingsAccountTransactions />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/Withdrawal"
-            element={<SavingsAccountTransactions />}
-          />
-          <Route
-            path="/clients/:groupId/savings-accounts/:accountId/actions/UndoApproval"
-            element={<UndoApprovalSavingsAccount />}
-          />
+          {(['clients', 'groups'] as const).map(owner => {
+            const account = `/${owner}/:groupId/savings-accounts/:accountId`
+            return (
+              <Fragment key={`savings-${owner}`}>
+                <Route path={account} element={<SavingsAccountView />}>
+                  <Route path="general" element={<SavingProductGeneralTab />} />
+                  <Route path="dashboard" element={<SavingsDashboardTab />} />
+                  <Route
+                    path="transactions"
+                    element={<SavingProductTransactionTab />}
+                  />
+                  <Route path="charges" element={<SavingProductChargesTab />} />
+                  <Route path="documents" element={<SavingsDocumentsTab />} />
+                  <Route path="notes" element={<SavingsNotesTab />} />
+                  <Route
+                    path="standing-instructions"
+                    element={<SavingsStandingInstructionsTab />}
+                  />
+                </Route>
+                <Route
+                  path={`${account}/actions/Approve`}
+                  element={<ApproveSavingAccount />}
+                />
+                <Route
+                  path={`${account}/actions/Reject`}
+                  element={<RejectSavingsAccount />}
+                />
+                <Route
+                  path={`${account}/actions/AddCharge`}
+                  element={<AddChargeSavingsAccount />}
+                />
+                <Route
+                  path={`${account}/actions/AssignStaff`}
+                  element={<SavingsAccountAssignStaff />}
+                />
+                <Route
+                  path={`${account}/actions/Activate`}
+                  element={<ActivateSavingsAccount />}
+                />
+                <Route
+                  path={`${account}/actions/UndoApproval`}
+                  element={<UndoApprovalSavingsAccount />}
+                />
+                <Route
+                  path={`${account}/actions/Deposit`}
+                  element={<SavingsAccountTransactions command="deposit" />}
+                />
+                <Route
+                  path={`${account}/actions/Withdrawal`}
+                  element={<SavingsAccountTransactions command="withdrawal" />}
+                />
+                <Route
+                  path={`${account}/actions/TransferFunds`}
+                  element={<TransferFunds />}
+                />
+                <Route
+                  path={`${account}/actions/ModifyApplication`}
+                  element={<ModifySavingsApplication />}
+                />
+                <Route
+                  path={`${account}/actions/LinkPaymentSystem`}
+                  element={<LinkPaymentSystem />}
+                />
+                {/* Close, interest, block/unblock, hold, withdraw and delete */}
+                <Route
+                  path={`${account}/actions/:action`}
+                  element={<SavingsAccountCommand />}
+                />
+              </Fragment>
+            )
+          })}
 
           {/* Loans */}
           <Route

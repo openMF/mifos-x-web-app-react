@@ -1,0 +1,180 @@
+{
+  "menu": {
+    "modifyApplication": "Modifica richiesta",
+    "approve": "Approva",
+    "reject": "Rifiuta",
+    "withdrawnByClient": "Ritirata dal cliente",
+    "delete": "Elimina",
+    "undoApproval": "Annulla approvazione",
+    "activate": "Attiva",
+    "addCharge": "Aggiungi addebito",
+    "assignStaff": "Assegna personale",
+    "deposit": "Deposito",
+    "withdrawal": "Prelievo",
+    "blockAccount": "Blocca conto",
+    "unblockAccount": "Sblocca conto",
+    "blockDeposit": "Blocca depositi",
+    "unblockDeposit": "Sblocca depositi",
+    "blockWithdrawal": "Blocca prelievi",
+    "unblockWithdrawal": "Sblocca prelievi",
+    "holdAmount": "Blocca importo",
+    "calculateInterest": "Calcola interessi",
+    "postInterest": "Registra interessi",
+    "postInterestAsOn": "Registra interessi alla data",
+    "close": "Chiudi",
+    "transferFunds": "Trasferisci fondi",
+    "linkPaymentSystem": "Collega al sistema di pagamento",
+    "more": "Altro",
+    "noActions": "Nessuna azione"
+  },
+  "confirm": {
+    "delete": "Eliminare questa richiesta di risparmio? L'operazione non può essere annullata.",
+    "unblockAccount": "Sbloccare questo conto di risparmio? Depositi e prelievi saranno di nuovo consentiti.",
+    "unblockDeposit": "Sbloccare i depositi su questo conto di risparmio?",
+    "unblockWithdrawal": "Sbloccare i prelievi su questo conto di risparmio?",
+    "calculateInterest": "Calcolare gli interessi maturati su questo conto fino a oggi? Non viene registrato nulla sul conto.",
+    "postInterest": "Registrare gli interessi maturati su questo conto fino a oggi?"
+  },
+  "fields": {
+    "withdrawnOnDate": "Ritirata il",
+    "closedOnDate": "Chiuso il",
+    "transactionDate": "Data della transazione",
+    "amount": "Importo",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Seleziona il motivo",
+    "reasonFreeText": "Inserisci il motivo",
+    "note": "Nota",
+    "withdrawBalance": "Preleva il saldo",
+    "postInterestValidationOnClosure": "Verifica che gli interessi siano registrati fino alla data di chiusura",
+    "paymentType": "Tipo di pagamento",
+    "paymentTypePlaceholder": "Seleziona il tipo di pagamento"
+  },
+  "buttons": {
+    "cancel": "Annulla",
+    "submit": "Invia",
+    "confirm": "Conferma",
+    "retry": "Riprova",
+    "back": "Indietro",
+    "saving": "Salvataggio...",
+    "working": "Elaborazione..."
+  },
+  "errors": {
+    "failed": "L'azione non è riuscita. Riprova.",
+    "loadPaymentTypes": "Impossibile caricare i tipi di pagamento."
+  },
+  "tabs": {
+    "general": "Generale",
+    "dashboard": "Dashboard",
+    "transactions": "Transazioni",
+    "charges": "Commissioni",
+    "documents": "Documenti",
+    "notes": "Note",
+    "standingInstructions": "Ordini permanenti"
+  },
+  "view": {
+    "loading": "Caricamento...",
+    "loadFailed": "Impossibile caricare il conto di risparmio.",
+    "refreshFailed": "Impossibile aggiornare il conto di risparmio. Gli importi mostrati potrebbero non essere aggiornati.",
+    "clientAccountsOnly": "Solo il conto di risparmio di un cliente ha ordini permanenti."
+  },
+  "charges": {
+    "viewActive": "Mostra commissioni attive",
+    "viewInactive": "Mostra commissioni inattive",
+    "columns": {
+      "name": "Nome",
+      "chargeType": "Tipo di commissione",
+      "paymentDueAt": "Pagamento dovuto a",
+      "dueAsOf": "Scadenza",
+      "repeatsOn": "Si ripete il (M/g)",
+      "calculationType": "Tipo di calcolo",
+      "due": "Dovuto",
+      "paid": "Pagato",
+      "waived": "Condonato",
+      "outstanding": "Residuo",
+      "actions": "Azioni"
+    },
+    "noCharges": "Nessuna commissione",
+    "noInactiveCharges": "Nessuna commissione inattiva",
+    "fee": "Commissione",
+    "penalty": "Penale",
+    "titles": {
+      "pay": "Paga commissione",
+      "edit": "Modifica commissione",
+      "waive": "Condona commissione",
+      "inactivate": "Disattiva commissione",
+      "delete": "Elimina commissione"
+    },
+    "dialogTitle": "{{action}}: {{name}}",
+    "amount": "Importo*",
+    "percentage": "Percentuale*",
+    "paymentDate": "Data di pagamento*",
+    "confirm": {
+      "waive": "Condonare la commissione {{name}}?",
+      "inactivate": "Disattivare la commissione {{name}}? Non verrà più applicata.",
+      "delete": "Eliminare la commissione {{name}}? L'operazione non può essere annullata."
+    }
+  },
+  "dashboard": {
+    "balance": "Saldo",
+    "currentBalance": "Saldo attuale",
+    "availableBalance": "Saldo disponibile",
+    "totalDeposits": "Totale depositi",
+    "totalWithdrawals": "Totale prelievi",
+    "interestEarned": "Interessi maturati",
+    "interestRate": "{{rate}}% annuo",
+    "balanceTrend": "Andamento del saldo",
+    "transactionSplit": "Ripartizione delle transazioni",
+    "lineChart": "Grafico a linee",
+    "barChart": "Grafico a barre",
+    "ringChart": "Grafico ad anello",
+    "pieChart": "Grafico a torta",
+    "noTransactions": "Nessun dato sulle transazioni.",
+    "noSplit": "Ancora nessun deposito, prelievo o interesse.",
+    "netBalance": "Saldo netto"
+  },
+  "modify": {
+    "details": "Dettagli",
+    "terms": "Condizioni",
+    "notPending": "Si può modificare solo una richiesta di risparmio inviata e in attesa di approvazione.",
+    "chargesNote": "Le commissioni di questa richiesta si modificano nella sua scheda Commissioni.",
+    "loadingProduct": "Caricamento del prodotto...",
+    "fields": {
+      "productId": "Nome del prodotto",
+      "submittedOnDate": "Inviata il",
+      "externalId": "Id esterno",
+      "fieldOfficerId": "Funzionario",
+      "currency": "Valuta",
+      "decimalPlaces": "Decimali",
+      "nominalAnnualInterestRate": "Interesse nominale annuo",
+      "interestCompoundingPeriodType": "Periodo di capitalizzazione degli interessi",
+      "interestPostingPeriodType": "Periodo di accredito degli interessi",
+      "interestCalculationType": "Interessi calcolati con",
+      "interestCalculationDaysInYearType": "Giorni nell'anno",
+      "minRequiredOpeningBalance": "Saldo minimo di apertura",
+      "lockinPeriodFrequency": "Periodo di blocco",
+      "lockinPeriodFrequencyType": "Tipo di periodo di blocco",
+      "withdrawalFeeForTransfers": "Applica la commissione di prelievo ai trasferimenti",
+      "allowOverdraft": "Scoperto consentito",
+      "overdraftLimit": "Limite massimo di scoperto",
+      "nominalAnnualInterestRateOverdraft": "Interesse nominale annuo sullo scoperto",
+      "minOverdraftForInterestCalculation": "Scoperto minimo per il calcolo degli interessi",
+      "enforceMinRequiredBalance": "Imponi saldo minimo",
+      "minRequiredBalance": "Saldo minimo"
+    },
+    "placeholders": {
+      "product": "Seleziona il prodotto",
+      "noFieldOfficer": "Nessun funzionario",
+      "period": "Seleziona il periodo",
+      "method": "Seleziona il metodo",
+      "daysInYear": "Seleziona i giorni nell'anno",
+      "type": "Seleziona il tipo"
+    },
+    "errors": {
+      "required": "{{field}} è obbligatorio.",
+      "nonNegative": "{{field}} deve essere 0 o più.",
+      "load": "Impossibile caricare il conto di risparmio.",
+      "options": "Impossibile caricare le opzioni del prodotto.",
+      "save": "Impossibile modificare la richiesta. Riprova."
+    }
+  }
+}
