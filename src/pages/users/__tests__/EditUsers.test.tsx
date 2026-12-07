@@ -10,13 +10,19 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { retrieveOne31Mock, template22Mock, update26Mock, retrieveAll16Mock } =
-  vi.hoisted(() => ({
-    retrieveOne31Mock: vi.fn(),
-    template22Mock: vi.fn(),
-    update26Mock: vi.fn(),
-    retrieveAll16Mock: vi.fn(),
-  }))
+const {
+  retrieveOne31Mock,
+  template22Mock,
+  update26Mock,
+  retrieveAll16Mock,
+  logoutMock,
+} = vi.hoisted(() => ({
+  retrieveOne31Mock: vi.fn(),
+  template22Mock: vi.fn(),
+  update26Mock: vi.fn(),
+  retrieveAll16Mock: vi.fn(),
+  logoutMock: vi.fn(),
+}))
 
 vi.mock('@/fineract-api', () => ({
   Configuration: class {},
@@ -28,6 +34,10 @@ vi.mock('@/fineract-api', () => ({
   StaffApi: class {
     retrieveAll16 = retrieveAll16Mock
   },
+}))
+
+vi.mock('@/hooks/use-logout', () => ({
+  useLogout: () => logoutMock,
 }))
 
 import EditUsers from '../EditUsers'
@@ -65,6 +75,19 @@ const openRoles = async () => {
 const submit = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
 
+const rename = (value: string) =>
+  fireEvent.change(screen.getByLabelText('Username *'), {
+    target: { value },
+  })
+
+/** Basic sign-in stores base64("username:password"), as the app does */
+const signInAs = (username: string) =>
+  localStorage.setItem('mifosToken', btoa(`${username}:password`))
+
+/** Password sign-in also stores who signed in (since MXWAR-281) */
+const storeSignedInUser = (userId: number, username: string) =>
+  localStorage.setItem('mifosUser', JSON.stringify({ userId, username }))
+
 describe('EditUsers', () => {
   let alertSpy: ReturnType<typeof vi.spyOn>
 
@@ -91,6 +114,9 @@ describe('EditUsers', () => {
 
   afterEach(() => {
     alertSpy.mockRestore()
+    vi.restoreAllMocks()
+    localStorage.removeItem('mifosToken')
+    localStorage.removeItem('mifosUser')
     cleanup()
   })
 
@@ -273,5 +299,207 @@ describe('EditUsers', () => {
 
     finishUpdate()
     expect(await screen.findByText('Users list')).toBeTruthy()
+  })
+  it('sends a changed username, trimmed', async () => {
+    renderPage()
+    await screen.findByDisplayValue('two.roles')
+
+    rename('  two.roles.renamed ')
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ username: 'two.roles.renamed' })
+    )
+  })
+
+  it('sends the unchanged username and keeps the signed-in user signed in', async () => {
+    signInAs('two.roles')
+    renderPage()
+    await screen.findByDisplayValue('two.roles@example.com')
+
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ username: 'two.roles' })
+    )
+    expect(logoutMock).not.toHaveBeenCalled()
+  })
+
+  it('sends "Password never expires" when it is ticked', async () => {
+    renderPage()
+    await screen.findByDisplayValue('two.roles@example.com')
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Password never expires' })
+    )
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ passwordNeverExpires: true })
+    )
+  })
+
+  it('unlinks the staff member when None is picked', async () => {
+    retrieveOne31Mock.mockResolvedValue({ data: { ...user, staff: officer } })
+    retrieveAll16Mock.mockResolvedValue({ data: [officer] })
+    renderPage()
+    await screen.findByDisplayValue('two.roles@example.com')
+
+    fireEvent.pointerDown(screen.getByRole('combobox', { name: 'Staff' }), {
+      button: 0,
+      pointerType: 'mouse',
+    })
+    fireEvent.click(await screen.findByRole('option', { name: 'None' }))
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ officeId: 1, staffId: null })
+    )
+  })
+
+  it('signs out after renaming the signed-in user', async () => {
+    signInAs('two.roles')
+    renderPage()
+    await screen.findByDisplayValue('two.roles')
+
+    rename('two.roles.renamed')
+    submit()
+
+    await vi.waitFor(() => expect(logoutMock).toHaveBeenCalledTimes(1))
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ username: 'two.roles.renamed' })
+    )
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Username changed. Sign in again with the new username.'
+    )
+    expect(screen.queryByText('Users list')).toBeNull()
+  })
+
+  it('does not sign out after renaming another user', async () => {
+    signInAs('mifos')
+    renderPage()
+    await screen.findByDisplayValue('two.roles')
+
+    rename('two.roles.renamed')
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ username: 'two.roles.renamed' })
+    )
+    expect(logoutMock).not.toHaveBeenCalled()
+  })
+  it('sends "Password never expires" when it is unticked', async () => {
+    retrieveOne31Mock.mockResolvedValue({
+      data: { ...user, passwordNeverExpires: true },
+    })
+    renderPage()
+    await screen.findByDisplayValue('two.roles@example.com')
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Password never expires' })
+    )
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ passwordNeverExpires: false })
+    )
+  })
+
+  it('stays signed in and shows the error when renaming yourself fails', async () => {
+    update26Mock.mockRejectedValue({
+      response: {
+        data: {
+          errors: [
+            {
+              defaultUserMessage:
+                'User with username two.roles.renamed already exists.',
+            },
+          ],
+        },
+      },
+    })
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    signInAs('two.roles')
+    renderPage()
+    await screen.findByDisplayValue('two.roles')
+
+    rename('two.roles.renamed')
+    submit()
+
+    await vi.waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'User with username two.roles.renamed already exists.'
+      )
+    )
+    expect(logoutMock).not.toHaveBeenCalled()
+  })
+  it('signs out after renaming yourself when you signed in with other letter case', async () => {
+    signInAs('Two.Roles')
+    storeSignedInUser(4, 'Two.Roles')
+    renderPage()
+    await screen.findByDisplayValue('two.roles')
+
+    rename('two.roles.renamed')
+    submit()
+
+    await vi.waitFor(() => expect(logoutMock).toHaveBeenCalledTimes(1))
+  })
+
+  it('does not sign out when the stored sign-in is another user', async () => {
+    signInAs('mifos')
+    storeSignedInUser(1, 'mifos')
+    renderPage()
+    await screen.findByDisplayValue('two.roles')
+
+    rename('two.roles.renamed')
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(logoutMock).not.toHaveBeenCalled()
+  })
+
+  it('offers None for a linked staff member who is not in the list', async () => {
+    retrieveOne31Mock.mockResolvedValue({ data: { ...user, staff: officer } })
+    renderPage()
+    await screen.findByDisplayValue('two.roles@example.com')
+
+    fireEvent.pointerDown(screen.getByRole('combobox', { name: 'Staff' }), {
+      button: 0,
+      pointerType: 'mouse',
+    })
+    fireEvent.click(await screen.findByRole('option', { name: 'None' }))
+    submit()
+
+    expect(await screen.findByText('Users list')).toBeTruthy()
+    expect(update26Mock).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ staffId: null })
+    )
+  })
+
+  it('shows no staff options when there is no staff to pick or remove', async () => {
+    renderPage()
+    await screen.findByDisplayValue('two.roles@example.com')
+
+    fireEvent.pointerDown(screen.getByRole('combobox', { name: 'Staff' }), {
+      button: 0,
+      pointerType: 'mouse',
+    })
+
+    expect(await screen.findByText('No options available')).toBeTruthy()
+    expect(screen.queryByRole('option', { name: 'None' })).toBeNull()
   })
 })

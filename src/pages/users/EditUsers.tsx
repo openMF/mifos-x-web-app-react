@@ -27,6 +27,12 @@ import {
   type PutUsersUserIdRequest,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import {
+  getAuthToken,
+  getSignedInUser,
+  usernameFromBasicToken,
+} from '@/lib/http-client'
+import { useLogout } from '@/hooks/use-logout'
 
 const userApi = new UsersApi(getConfiguration())
 const staffApi = new StaffApi(getConfiguration())
@@ -40,11 +46,16 @@ type UserApiErrorResponse = {
   }>
 }
 
-// A null staffId unlinks the staff; the generated type does not allow it
-// (see ISSUES.md)
+// A null staffId unlinks the staff, and Fineract also takes username and
+// passwordNeverExpires; the generated type has none of these (see ISSUES.md)
 type UserUpdate = Omit<PutUsersUserIdRequest, 'staffId'> & {
   staffId?: number | null
+  username?: string
+  passwordNeverExpires?: boolean
 }
+
+// Radix Select does not allow an empty item, so "None" has its own value
+const NO_STAFF = 'none'
 
 const parseId = (value: string) => {
   const parsed = parseInt(value, 10)
@@ -84,6 +95,7 @@ const EditUsers = () => {
 
   const { id } = useParams()
   const navigate = useNavigate()
+  const logout = useLogout()
 
   // fetch template
   useEffect(() => {
@@ -178,18 +190,34 @@ const EditUsers = () => {
       return
     }
 
+    const username = formData.username.trim()
+
     const payload: UserUpdate = {
+      username,
       email: formData.email.trim(),
       firstname: formData.firstName.trim(),
       lastname: formData.lastName.trim(),
       officeId,
       roles: roleIds,
       staffId,
+      passwordNeverExpires: formData.passwordNeverExpiers,
     }
 
     setSubmitting(true)
     try {
       await userApi.update26(Number(id), payload as PutUsersUserIdRequest)
+      // The stored credential still has the old username, so every request
+      // after renaming yourself would fail. Sign-in stores the user id;
+      // sessions from before that only have the credential.
+      const signedIn = getSignedInUser()
+      const isSelf = signedIn
+        ? signedIn.userId === Number(id)
+        : usernameFromBasicToken(getAuthToken() ?? '') === user?.username
+      if (isSelf && username !== user?.username) {
+        alert('Username changed. Sign in again with the new username.')
+        await logout()
+        return
+      }
       alert('User updated successfully!')
       navigate('/appusers')
     } catch (err) {
@@ -215,12 +243,19 @@ const EditUsers = () => {
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div className="flex flex-wrap gap-6">
             <div className="w-full md:w-[48%] space-y-2">
-              <Label>Username *</Label>
+              <Label htmlFor="edit-user-username">Username *</Label>
               <Input
+                id="edit-user-username"
                 placeholder="Enter username"
                 className="w-full"
                 value={formData.username}
-                disabled
+                maxLength={100}
+                onChange={e =>
+                  setFormData(prev => ({
+                    ...prev,
+                    username: e.target.value,
+                  }))
+                }
               />
             </div>
             <div className="w-full md:w-[48%] space-y-2">
@@ -275,7 +310,12 @@ const EditUsers = () => {
               <Checkbox
                 id="manual-entries-1"
                 checked={formData.passwordNeverExpiers}
-                disabled
+                onCheckedChange={value =>
+                  setFormData(prev => ({
+                    ...prev,
+                    passwordNeverExpiers: value === true,
+                  }))
+                }
               />
               <Label htmlFor="manual-entries-1">Password never expires</Label>
             </div>
@@ -303,16 +343,24 @@ const EditUsers = () => {
             <AppSelect
               selectLabel="Staff"
               selectValue={formData.staff}
-              // Staff is optional, but the select has no empty option, so ''
-              // can only be Radix reporting the prefilled staff
+              // "None" clears the staff (it is listed when there is staff to
+              // pick or to remove); '' can only be Radix reporting the
+              // prefilled staff, so it is ignored
               selectOnChange={value => {
-                if (value) setFormData(prev => ({ ...prev, staff: value }))
+                if (value === NO_STAFF)
+                  setFormData(prev => ({ ...prev, staff: '' }))
+                else if (value) setFormData(prev => ({ ...prev, staff: value }))
               }}
               selectPlaceholder="Select staff"
-              selectOptions={staffOptions.map(option => ({
-                id: option.id!,
-                name: option.displayName!,
-              }))}
+              selectOptions={[
+                ...(staffOptions.length > 0 || formData.staff
+                  ? [{ id: NO_STAFF, name: 'None' }]
+                  : []),
+                ...staffOptions.map(option => ({
+                  id: option.id!,
+                  name: option.displayName!,
+                })),
+              ]}
             />
           </div>
 
