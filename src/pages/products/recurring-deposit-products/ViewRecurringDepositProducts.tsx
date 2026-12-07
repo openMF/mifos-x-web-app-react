@@ -18,6 +18,10 @@ import {
 } from '@/fineract-api'
 import { Separator } from '@radix-ui/react-separator'
 
+// The generated enum types have only id and code, but Fineract also returns the display value
+const enumLabel = (e?: { code?: string }) =>
+  (e as { value?: string } | undefined)?.value ?? e?.code ?? '—'
+
 // Initialize API client
 const rdApi = new RecurringDepositProductApi(getConfiguration())
 
@@ -138,23 +142,23 @@ const ViewRecurringDepositProducts = () => {
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Interest Compounding Period:
           </div>
-          <div>{recurrProduct?.interestCompoundingPeriodType?.code ?? '—'}</div>
+          <div>{enumLabel(recurrProduct?.interestCompoundingPeriodType)}</div>
 
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Interest Posting Period:
           </div>
-          <div>{recurrProduct?.interestPostingPeriodType?.code ?? '—'}</div>
+          <div>{enumLabel(recurrProduct?.interestPostingPeriodType)}</div>
 
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Interest Calculated using:
           </div>
-          <div>{recurrProduct?.interestCalculationType?.code ?? '—'}</div>
+          <div>{enumLabel(recurrProduct?.interestCalculationType)}</div>
 
           <div className="font-medium text-zinc-500 dark:text-zinc-400">
             Days in Year:
           </div>
           <div>
-            {recurrProduct?.interestCalculationDaysInYearType?.code ?? '—'}
+            {enumLabel(recurrProduct?.interestCalculationDaysInYearType)}
           </div>
         </div>
         <Separator className="my-6 h-[1px] w-full bg-zinc-200 dark:bg-zinc-700" />

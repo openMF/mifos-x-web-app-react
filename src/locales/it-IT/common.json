@@ -669,7 +669,8 @@
       "transactions": "Transazioni",
       "charges": "Commissioni",
       "documents": "Documenti",
-      "notes": "Note"
+      "notes": "Note",
+      "dashboard": "Cruscotto"
     }
   }
 }
