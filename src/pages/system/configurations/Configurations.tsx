@@ -5,10 +5,20 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { AxiosError } from 'axios'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   Table,
   TableBody,
@@ -24,57 +34,214 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import {
   GlobalConfigurationApi,
   type GlobalConfigurationPropertyData,
+  type PutGlobalConfigurationsRequest,
 } from '@/fineract-api'
 
 const api = new GlobalConfigurationApi(getConfiguration())
 
+type ApiErrorBody = {
+  defaultUserMessage?: string
+  errors?: Array<{ defaultUserMessage?: string }>
+}
+
+const apiErrorMessage = (err: unknown, fallback: string) => {
+  const data = (err as AxiosError<ApiErrorBody>)?.response?.data
+  return (
+    data?.errors?.[0]?.defaultUserMessage ||
+    data?.defaultUserMessage ||
+    fallback
+  )
+}
+
+type EditFieldType = 'string' | 'date' | 'number'
+
+const getRowKey = (row: GlobalConfigurationPropertyData) =>
+  row.id != null ? String(row.id) : (row.name ?? '')
+
+const getEditFieldType = (
+  row: GlobalConfigurationPropertyData
+): EditFieldType => {
+  if (row.stringValue !== undefined && row.stringValue !== null) {
+    return 'string'
+  }
+  if (row.dateValue !== undefined && row.dateValue !== null) {
+    return 'date'
+  }
+  return 'number'
+}
+
+const getInitialEditValue = (row: GlobalConfigurationPropertyData) => {
+  const fieldType = getEditFieldType(row)
+  if (fieldType === 'string') return row.stringValue ?? ''
+  if (fieldType === 'date') return row.dateValue ?? ''
+  return String(row.value ?? 0)
+}
+
+const updateConfigurationItem = async (
+  row: GlobalConfigurationPropertyData,
+  payload: PutGlobalConfigurationsRequest
+) => {
+  if (row.id != null) {
+    await api.updateConfiguration1(row.id, payload)
+    return
+  }
+  if (row.name) {
+    await api.updateConfigurationByName(row.name, payload)
+    return
+  }
+  throw new Error('Configuration identifier is missing.')
+}
+
 const Configurations = () => {
   const [configs, setConfigs] = useState<GlobalConfigurationPropertyData[]>([])
   const [filter, setFilter] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [togglingKey, setTogglingKey] = useState<string | null>(null)
+
+  const [editingRow, setEditingRow] =
+    useState<GlobalConfigurationPropertyData | null>(null)
+  const [editValue, setEditValue] = useState('')
+  const [editError, setEditError] = useState<string | null>(null)
+  const [savingEdit, setSavingEdit] = useState(false)
+
+  const isMountedRef = useRef(true)
+  const fetchIdRef = useRef(0)
 
   useEffect(() => {
+    isMountedRef.current = true
+    const requestId = ++fetchIdRef.current
+
     ;(async () => {
       try {
         const res = await api.retrieveConfiguration()
+        if (!isMountedRef.current || requestId !== fetchIdRef.current) return
         setConfigs(res.data.globalConfiguration ?? [])
-      } catch (e) {
-        console.error('Failed to fetch configurations', e)
+        setError(null)
+      } catch (err) {
+        if (!isMountedRef.current || requestId !== fetchIdRef.current) return
+        console.error('Failed to fetch configurations', err)
+        setError(apiErrorMessage(err, 'Failed to load configurations.'))
+      } finally {
+        if (isMountedRef.current && requestId === fetchIdRef.current) {
+          setLoading(false)
+        }
       }
     })()
+
+    return () => {
+      isMountedRef.current = false
+    }
   }, [])
 
-  const handleToggle = async (name?: string) => {
-    if (!name) return
-    setConfigs(prev =>
-      prev.map(c => (c.name === name ? { ...c, enabled: !c.enabled } : c))
-    )
+  const handleToggle = async (row: GlobalConfigurationPropertyData) => {
+    const key = getRowKey(row)
+    if (!key || togglingKey === key) return
+
+    const nextEnabled = !row.enabled
+    setTogglingKey(key)
+    setError(null)
+
+    try {
+      await updateConfigurationItem(row, { enabled: nextEnabled })
+      if (!isMountedRef.current) return
+      setConfigs(prev =>
+        prev.map(c =>
+          getRowKey(c) === key ? { ...c, enabled: nextEnabled } : c
+        )
+      )
+    } catch (err) {
+      if (!isMountedRef.current) return
+      console.error('Failed to toggle configuration', err)
+      setError(apiErrorMessage(err, 'Failed to update configuration.'))
+    } finally {
+      if (isMountedRef.current) {
+        setTogglingKey(prev => (prev === key ? null : prev))
+      }
+    }
   }
 
-  const handleEdit = async (row: GlobalConfigurationPropertyData) => {
-    if (!row.name) return
+  const openEditDialog = (row: GlobalConfigurationPropertyData) => {
+    if (!getRowKey(row)) return
+    setEditingRow(row)
+    setEditValue(getInitialEditValue(row))
+    setEditError(null)
+  }
 
-    const hasString = row.stringValue !== undefined && row.stringValue !== null
-    const current = hasString ? (row.stringValue ?? '') : String(row.value ?? 0)
-    const next = window.prompt(
-      `Set ${row.name} ${hasString ? 'string' : 'numeric'} value:`,
-      current
-    )
-    if (next == null) return
+  const handleEditDialogOpenChange = (open: boolean) => {
+    if (!open && !savingEdit) {
+      setEditingRow(null)
+      setEditError(null)
+    }
+  }
 
-    setConfigs(prev =>
-      prev.map(c =>
-        c.name === row.name
-          ? hasString
-            ? { ...c, stringValue: next }
-            : { ...c, value: Number(next) }
-          : c
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingRow || savingEdit) return
+
+    const fieldType = getEditFieldType(editingRow)
+    let payload: PutGlobalConfigurationsRequest
+    let patch: Partial<GlobalConfigurationPropertyData>
+
+    if (fieldType === 'number') {
+      const trimmed = editValue.trim()
+      const parsed = Number(trimmed)
+      if (trimmed === '' || !Number.isFinite(parsed)) {
+        setEditError('Please enter a valid number.')
+        return
+      }
+      payload = { value: parsed }
+      patch = { value: parsed }
+    } else if (fieldType === 'date') {
+      const trimmed = editValue.trim()
+      if (!trimmed) {
+        setEditError('Please enter a valid date.')
+        return
+      }
+      payload = {
+        dateValue: trimmed,
+        dateFormat: 'yyyy-MM-dd',
+        locale: 'en',
+      }
+      patch = { dateValue: trimmed }
+    } else {
+      payload = { stringValue: editValue }
+      patch = { stringValue: editValue }
+    }
+
+    const targetKey = getRowKey(editingRow)
+    setSavingEdit(true)
+    setEditError(null)
+
+    try {
+      await updateConfigurationItem(editingRow, payload)
+      if (!isMountedRef.current) return
+      setConfigs(prev =>
+        prev.map(c => (getRowKey(c) === targetKey ? { ...c, ...patch } : c))
       )
-    )
+      setEditingRow(null)
+    } catch (err) {
+      if (!isMountedRef.current) return
+      console.error('Failed to update configuration', err)
+      setEditError(apiErrorMessage(err, 'Failed to update configuration.'))
+    } finally {
+      if (isMountedRef.current) {
+        setSavingEdit(false)
+      }
+    }
   }
 
   const rows = configs.filter(c =>
     (c.name ?? '').toLowerCase().includes(filter.toLowerCase())
   )
+
+  const editFieldType = editingRow ? getEditFieldType(editingRow) : 'number'
+  const editFieldLabel =
+    editFieldType === 'string'
+      ? 'String Value'
+      : editFieldType === 'date'
+        ? 'Date Value'
+        : 'Numeric Value'
 
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
@@ -86,10 +253,20 @@ const Configurations = () => {
         ]}
       />
 
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+        >
+          {error}
+        </div>
+      )}
+
       {/* Filter */}
       <div className="mb-4">
         <Input
           placeholder="Filter by name..."
+          aria-label="Filter configurations by name"
           value={filter}
           onChange={e => setFilter(e.target.value)}
           className="max-w-md h-10"
@@ -110,62 +287,146 @@ const Configurations = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map(row => (
-              <TableRow key={row.name}>
-                <TableCell className="px-6 py-3 font-medium">
-                  {row.name}
-                </TableCell>
-
-                <TableCell className="px-6 py-3">
-                  <div className="flex items-center gap-3">
-                    <Switch
-                      checked={!!row.enabled}
-                      onCheckedChange={() => handleToggle(row.name)}
-                    />
-                    <span
-                      className={
-                        row.enabled ? 'text-green-600' : 'text-rose-500'
-                      }
-                    >
-                      {row.enabled ? 'Enabled' : 'Disabled'}
-                    </span>
-                  </div>
-                </TableCell>
-
-                <TableCell className="px-6 py-3">{row.value ?? 0}</TableCell>
-                <TableCell className="px-6 py-3">
-                  {row.stringValue ?? ''}
-                </TableCell>
-                <TableCell className="px-6 py-3">
-                  {row.dateValue ?? ''}
-                </TableCell>
-
-                <TableCell className="px-6 py-3">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleEdit(row)}
-                    title="Edit"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-
-            {rows.length === 0 && (
+            {loading ? (
               <TableRow>
                 <TableCell
                   colSpan={6}
                   className="text-center py-8 text-zinc-500"
                 >
-                  No configurations found.
+                  Loading configurations...
                 </TableCell>
               </TableRow>
+            ) : (
+              <>
+                {rows.map(row => {
+                  const key = getRowKey(row)
+                  const isToggling = togglingKey === key
+                  return (
+                    <TableRow key={key}>
+                      <TableCell className="px-6 py-3 font-medium">
+                        {row.name}
+                      </TableCell>
+
+                      <TableCell className="px-6 py-3">
+                        <div className="flex items-center gap-3">
+                          <Switch
+                            checked={!!row.enabled}
+                            disabled={isToggling}
+                            aria-label={`Toggle ${row.name ?? 'configuration'}`}
+                            onCheckedChange={() => handleToggle(row)}
+                          />
+                          <span
+                            className={
+                              row.enabled ? 'text-green-600' : 'text-rose-500'
+                            }
+                          >
+                            {row.enabled ? 'Enabled' : 'Disabled'}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="px-6 py-3">
+                        {row.value ?? 0}
+                      </TableCell>
+                      <TableCell className="px-6 py-3">
+                        {row.stringValue ?? ''}
+                      </TableCell>
+                      <TableCell className="px-6 py-3">
+                        {row.dateValue ?? ''}
+                      </TableCell>
+
+                      <TableCell className="px-6 py-3">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openEditDialog(row)}
+                          title="Edit"
+                          aria-label={`Edit ${row.name ?? 'configuration'}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+
+                {rows.length === 0 && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className="text-center py-8 text-zinc-500"
+                    >
+                      No configurations found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </>
             )}
           </TableBody>
         </Table>
       </div>
+
+      <Dialog
+        open={editingRow !== null}
+        onOpenChange={handleEditDialogOpenChange}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Configuration</DialogTitle>
+            <DialogDescription>
+              {editingRow?.description || editingRow?.name}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleEditSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="configuration-value-input">
+                {editFieldLabel}
+              </Label>
+              <Input
+                id="configuration-value-input"
+                type={
+                  editFieldType === 'number'
+                    ? 'number'
+                    : editFieldType === 'date'
+                      ? 'date'
+                      : 'text'
+                }
+                value={editValue}
+                disabled={savingEdit}
+                onChange={e => setEditValue(e.target.value)}
+              />
+            </div>
+
+            {editError && (
+              <p
+                role="alert"
+                className="text-sm text-red-600 dark:text-red-400"
+              >
+                {editError}
+              </p>
+            )}
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={savingEdit}
+                onClick={() => handleEditDialogOpenChange(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={savingEdit}
+                className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
+              >
+                {savingEdit ? 'Saving...' : 'Save'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
