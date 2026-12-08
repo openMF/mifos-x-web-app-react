@@ -217,12 +217,7 @@ const TwoFactorVerify = () => {
         completeTwoFactor({ verification, accessToken })
       )
       if (completeTwoFactor.fulfilled.match(result)) {
-        navigate(
-          verification.reason === 'expired'
-            ? returnPath(location.state)
-            : '/home',
-          { replace: true }
-        )
+        navigate(returnPath(location.state), { replace: true })
         return
       }
       setError(
