@@ -679,7 +679,8 @@
       "notes": "Note",
       "dashboard": "Cruscotto",
       "interestRateChart": "Tabella dei tassi di interesse",
-      "standingInstructions": "Ordini permanenti"
+      "standingInstructions": "Ordini permanenti",
+      "delinquencyTags": "Etichette di morosità"
     }
   }
 }
