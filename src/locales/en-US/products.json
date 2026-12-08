@@ -570,6 +570,7 @@
       "classic": "Create Loan Product (Classic)",
       "convenient": "Create Loan Product (Convenient)"
     },
+    "classicLink": "Use the classic form",
     "landing": {
       "title": "Loan product creation",
       "subtitle": "Select a product below",
@@ -658,6 +659,102 @@
       "lineOfCredit": {
         "name": "Line of Credit",
         "description": "A revolving credit limit that can be drawn, repaid, and reused as needed, with interest charged only on the amount utilized."
+      }
+    },
+    "wizard": {
+      "title": "Create {{template}} product",
+      "loading": "Loading the loan product template…",
+      "loadFailed": "The loan product template could not be loaded.",
+      "retry": "Try again",
+      "create": "Create loan product",
+      "saveFailed": "The loan product could not be created.",
+      "steps": {
+        "details": "Details",
+        "currency": "Currency",
+        "terms": "Terms",
+        "settings": "Settings",
+        "paymentAllocation": "Payment Allocation",
+        "charges": "Charges",
+        "accounting": "Accounting",
+        "review": "Review"
+      },
+      "status": {
+        "current": "{{step}}, open",
+        "done": "{{step}}, complete",
+        "attention": "{{step}}, needs attention",
+        "todo": "{{step}}, not started"
+      },
+      "fields": {
+        "name": "Loan product name",
+        "shortName": "Short name",
+        "externalId": "External ID",
+        "currencyCode": "Currency",
+        "principal": "Principal amount",
+        "numberOfRepayments": "Number of repayments",
+        "interestRatePerPeriod": "Nominal interest rate",
+        "interestRateFrequencyType": "Interest rate frequency",
+        "repaymentEvery": "Repaid every – value",
+        "repaymentFrequencyType": "Repaid every – period",
+        "firstRepaymentDayOfMonth": "First repayment day of month",
+        "secondRepaymentDayOfMonth": "Second repayment day of month",
+        "amortizationType": "Amortization type",
+        "interestType": "Interest method",
+        "interestCalculationPeriodType": "Interest calculation period",
+        "transactionProcessingStrategyCode": "Repayment strategy",
+        "graceOnPrincipalPayment": "Grace on principal payment",
+        "graceOnInterestPayment": "Grace on interest payment",
+        "interestFreePeriod": "Interest free period"
+      },
+      "options": {
+        "interestRateFrequencyType": {
+          "2": "Per month",
+          "3": "Per year"
+        },
+        "repaymentFrequencyType": {
+          "0": "Days",
+          "1": "Weeks",
+          "6": "Semi-monthly",
+          "2": "Months"
+        },
+        "amortizationType": {
+          "0": "Equal principal payments",
+          "1": "Equal installments"
+        },
+        "interestType": {
+          "0": "Declining balance",
+          "1": "Flat"
+        },
+        "interestCalculationPeriodType": {
+          "0": "Daily",
+          "1": "Same as repayment period"
+        }
+      },
+      "hints": {
+        "shortName": "Up to 4 characters",
+        "periodUnit": "Counted in repayment periods ({{unit}})",
+        "semiMonthlyDays": "Repayments on days {{first}} and {{second}} of each month",
+        "semiMonthlyDaysLastDay": "Repayments on day {{first}} and the last day of each month",
+        "lastDayOfMonth": "Last day of the month",
+        "repaymentEveryLocked": "Semi-monthly repayments are always every 1 period"
+      },
+      "errors": {
+        "min": "Must be at least {{min}}",
+        "wholeNumber": "Must be a whole number",
+        "decimals": "Up to {{places}} decimal places",
+        "belowRepayments": "Must be less than the number of repayments ({{repayments}})",
+        "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})"
+      },
+      "review": {
+        "empty": "—",
+        "none": "None",
+        "edit": "Edit {{step}}",
+        "allocation": "Allocation rules for",
+        "charges": "Charges",
+        "accountingRule": "Accounting rule"
+      },
+      "blocked": {
+        "title": "Fix these steps before creating the product:",
+        "goTo": "Go to {{step}}"
       }
     }
   },

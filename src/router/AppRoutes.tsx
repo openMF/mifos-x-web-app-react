@@ -9,7 +9,7 @@ import Home from '@/pages/home/Home'
 import Layout from '@/layout/Layout'
 import Login from '@/pages/login/Login'
 import Callback from '@/pages/login/Callback'
-import { Fragment, lazy } from 'react'
+import { Fragment, lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoutes from './ProtectedRoutes'
 import RenewPassword from '@/pages/login/RenewPassword'
@@ -346,6 +346,12 @@ import EditAccountingRules from '@/pages/accounting/accounting-rules/EditAccount
 const CopilotStates = import.meta.env.DEV
   ? lazy(() => import('@/pages/dev/CopilotStates'))
   : null
+
+// The guided loan product wizards, loaded when one is opened
+const LoanProductTemplateWizard = lazy(
+  () =>
+    import('@/pages/products/loan-products/templates/wizard/LoanProductTemplateWizard')
+)
 
 const AppRoutes = () => {
   return (
@@ -771,6 +777,14 @@ const AppRoutes = () => {
           <Route
             path="/products/loan-products/create/classic"
             element={<CreateLoanProducts />}
+          />
+          <Route
+            path="/products/loan-products/create/:template"
+            element={
+              <Suspense fallback={null}>
+                <LoanProductTemplateWizard />
+              </Suspense>
+            }
           />
           <Route
             path="/products/loan-products/:id/general"
