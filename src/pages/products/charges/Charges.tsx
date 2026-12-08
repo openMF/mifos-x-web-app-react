@@ -27,6 +27,7 @@ import {
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { enumLabel } from '@/lib/enum-label'
 import { ChargesApi, type GetChargesResponse } from '@/fineract-api'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -188,32 +189,17 @@ const Charges = () => {
 
                 {/* Applies To */}
                 <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
-                  {charge.chargeAppliesTo?.code
-                    ? charge.chargeAppliesTo.code
-                        .split('.')
-                        .pop()
-                        ?.replace(/^\w/, c => c.toUpperCase())
-                    : '—'}
+                  {enumLabel(charge.chargeAppliesTo)}
                 </TableCell>
 
                 {/* Charge Time */}
                 <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
-                  {charge.chargeTimeType?.code
-                    ? charge.chargeTimeType.code
-                        .split('.')
-                        .pop()
-                        ?.replace(/^\w/, c => c.toUpperCase())
-                    : '—'}
+                  {enumLabel(charge.chargeTimeType)}
                 </TableCell>
 
                 {/* Calculation Type */}
                 <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
-                  {charge.chargeCalculationType?.code
-                    ? charge.chargeCalculationType.code
-                        .split('.')
-                        .pop()
-                        ?.replace(/^\w/, c => c.toUpperCase())
-                    : '—'}
+                  {enumLabel(charge.chargeCalculationType)}
                 </TableCell>
 
                 {/* Amount */}

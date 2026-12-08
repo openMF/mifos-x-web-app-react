@@ -42,6 +42,7 @@ import {
   type GetClientsChargesPageItems,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { enumLabel } from '@/lib/enum-label'
 import { formatDate } from '@/lib/date-utils'
 import { canDeleteCharge, canPayCharge, canWaiveCharge } from './charge-actions'
 
@@ -303,13 +304,15 @@ const ViewCharge = () => {
               </tr>
               <tr>
                 <td className="p-3">{t('charge.labelChargeTimeType')}</td>
-                <td className="p-3">{charge?.chargeTimeType?.code}</td>
+                <td className="p-3">{enumLabel(charge?.chargeTimeType)}</td>
               </tr>
               <tr>
                 <td className="p-3">
                   {t('charge.labelChargeCalculationType')}
                 </td>
-                <td className="p-3">{charge?.chargeCalculationType?.code}</td>
+                <td className="p-3">
+                  {enumLabel(charge?.chargeCalculationType)}
+                </td>
               </tr>
               <tr>
                 <td className="p-3">{t('charge.labelDueAsOf')}</td>

@@ -16,6 +16,7 @@ import type {
   PostLoanProductsRequest,
   GetLoanProductsChargeOptions,
 } from '@/fineract-api'
+import { enumLabel } from '@/lib/enum-label'
 
 interface LoanProductChargesStepProps {
   formData: PostLoanProductsRequest
@@ -50,12 +51,10 @@ function ChargesTable({
             <tr key={i} className="border-t">
               <td className="px-4 py-2">{charge.name ?? '—'}</td>
               <td className="px-4 py-2">
-                {charge.chargeCalculationType?.code ?? '—'}
+                {enumLabel(charge.chargeCalculationType)}
               </td>
               <td className="px-4 py-2">{charge.amount ?? '—'}</td>
-              <td className="px-4 py-2">
-                {charge.chargeTimeType?.code ?? '—'}
-              </td>
+              <td className="px-4 py-2">{enumLabel(charge.chargeTimeType)}</td>
               <td className="px-4 py-2">
                 <button
                   type="button"
