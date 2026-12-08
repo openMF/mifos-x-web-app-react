@@ -18,6 +18,13 @@ import {
 import { clearAuthToken, clearOidcToken, setOidcToken } from '@/lib/http-client'
 import { markOidcSessionEstablished } from '@/lib/oidc-session'
 import fineract from '@/lib/axios'
+import { useAppDispatch } from '@/app/hook'
+import {
+  clearStoredUserDetails,
+  setStoredUserDetails,
+  toUserDetails,
+} from '@/lib/user-details'
+import { setUser } from '@/pages/login/loginSlice'
 
 /**
  * Waits for the provider to finish exchanging the authorization code, then
@@ -27,6 +34,7 @@ import fineract from '@/lib/axios'
 const CallbackHandler = () => {
   const auth = useAuth()
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
   const { t } = useTranslation('auth')
 
   useEffect(() => {
@@ -57,11 +65,21 @@ const CallbackHandler = () => {
         // Validate with a request-scoped header rather than storing the token
         // first: if this component unmounts mid-request, nothing has been
         // persisted, so an unvalidated token can never survive into a reload.
-        await fineract.get('v1/userdetails', {
+        const response = await fineract.get('v1/userdetails', {
           headers: { Authorization: `Bearer ${accessToken}` },
         })
         if (cancelled) return
         setOidcToken(accessToken, expiresAt)
+        // The same response says what this user may do. Storing it (or
+        // clearing a previous user's) keeps the menus and route guards right
+        // for this user, also after a reload.
+        const details = toUserDetails(response.data)
+        if (details) {
+          setStoredUserDetails(details)
+        } else {
+          clearStoredUserDetails()
+        }
+        dispatch(setUser(details))
         // Only now may background renewals write to the token store.
         markOidcSessionEstablished()
         // The OIDC session replaces any password session, so the two
@@ -88,6 +106,7 @@ const CallbackHandler = () => {
     auth.user?.access_token,
     auth.user?.expires_at,
     navigate,
+    dispatch,
   ])
 
   return (
