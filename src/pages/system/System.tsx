@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 
@@ -29,71 +30,84 @@ import {
   faArrowDown,
 } from '@fortawesome/free-solid-svg-icons'
 
-// List of system options with labels, icons, and paths
-const systemItems = [
-  { icon: faTable, name: 'Manage Data tables', path: '/system/data-tables' },
-  { icon: faCreditCard, name: 'Audit Trails', path: '/system/audit-trails' },
-  { icon: faList, name: 'Manage Codes', path: '/system/codes' },
-  { icon: faFileWord, name: 'Manage Reports', path: '/system/reports' },
-  {
-    icon: faKey,
-    name: 'Manage Roles and Permissions',
-    path: '/system/roles-and-permissions',
-  },
-  { icon: faClock, name: 'Manage Jobs', path: '/system/jobs' },
-  {
-    icon: faProjectDiagram,
-    name: 'Configure Maker Checker Tasks',
-    path: '/system/maker-checker',
-  },
-  { icon: faCogs, name: 'Configurations', path: '/system/configurations' },
-  { icon: faAnchor, name: 'Manage Hooks', path: '/system/hooks' },
-  {
-    icon: faKey,
-    name: 'Account Number Preferences',
-    path: '/system/account-number-preferences',
-  },
-  {
-    icon: faRoad,
-    name: 'Entity to Entity Mapping',
-    path: '/system/entity-mapping',
-  },
-  {
-    icon: faTools,
-    name: 'External Services',
-    path: '/system/external-services',
-  },
-  {
-    icon: faFileAlt,
-    name: 'Manage Surveys',
-    path: '/system/surveys',
-    disabled: true,
-  },
-  {
-    icon: faKey,
-    name: 'Two-Factor Authentication',
-    path: '/system/two-factor-auth',
-  },
-  {
-    icon: faAnchor,
-    name: 'Manage External Events',
-    path: '/system/external-events',
-  },
-  { icon: faUsers, name: 'About Us', path: '/system/about-us' },
-  {
-    icon: faTachometerAlt,
-    name: 'Manage Dashboards',
-    path: '/system/manage-dashboards',
-  },
-  {
-    icon: faInfoCircle,
-    name: 'System Information',
-    path: '/system/system-information',
-  },
-]
-
 const System = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation(['organization', 'common', 'accounting', 'auth'])
+
+  // List of system options with labels, icons, and paths
+  const systemItems = [
+    {
+      icon: faTable,
+      name: t('manageDataTables'),
+      path: '/system/data-tables',
+    },
+    {
+      icon: faCreditCard,
+      name: t('auditTrails'),
+      path: '/system/audit-trails',
+    },
+    { icon: faList, name: t('manageCodes'), path: '/system/codes' },
+    { icon: faFileWord, name: t('manageReports'), path: '/system/reports' },
+    {
+      icon: faKey,
+      name: t('manageRolesAndPermissions'),
+      path: '/system/roles-and-permissions',
+    },
+    { icon: faClock, name: t('manageJobs'), path: '/system/jobs' },
+    {
+      icon: faProjectDiagram,
+      name: t('configureMakerCheckerTasks'),
+      path: '/system/maker-checker',
+    },
+    {
+      icon: faCogs,
+      name: t('configurations'),
+      path: '/system/configurations',
+    },
+    { icon: faAnchor, name: t('manageHooks'), path: '/system/hooks' },
+    {
+      icon: faKey,
+      name: t('accounting:accountNumberPreferences'),
+      path: '/system/account-number-preferences',
+    },
+    {
+      icon: faRoad,
+      name: t('entityToEntityMapping'),
+      path: '/system/entity-mapping',
+    },
+    {
+      icon: faTools,
+      name: t('externalServices'),
+      path: '/system/external-services',
+    },
+    {
+      icon: faFileAlt,
+      name: t('manageSurveys'),
+      path: '/system/surveys',
+      disabled: true,
+    },
+    {
+      icon: faKey,
+      name: t('auth:user.twoFactorAuthentication'),
+      path: '/system/two-factor-auth',
+    },
+    {
+      icon: faAnchor,
+      name: t('manageExternalEvents'),
+      path: '/system/external-events',
+    },
+    { icon: faUsers, name: t('aboutUs.title'), path: '/system/about-us' },
+    {
+      icon: faTachometerAlt,
+      name: t('manageDashboards.title'),
+      path: '/system/manage-dashboards',
+    },
+    {
+      icon: faInfoCircle,
+      name: t('systemInformation.title'),
+      path: '/system/system-information',
+    },
+  ]
 
   // Navigate to selected system page
   const handleClick = (path: string) => {
@@ -105,8 +119,8 @@ const System = () => {
       {/* Breadcrumb navigation */}
       <AppBreadCrumbs
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'System', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('common:nav.system'), current: true },
         ]}
       />
 
@@ -115,7 +129,7 @@ const System = () => {
         <div className="grid grid-cols-1 md:grid-cols-2">
           {systemItems.map(option => (
             <div
-              key={option.name}
+              key={option.path}
               onClick={() => handleClick(option.path)}
               className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 border-b border-zinc-200 dark:border-zinc-700 transition-all"
             >
