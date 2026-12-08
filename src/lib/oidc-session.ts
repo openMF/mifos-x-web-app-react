@@ -41,6 +41,13 @@ export const markOidcSessionEstablished = (): void => {
 export const isOidcSessionEstablished = (): boolean => sessionEstablished
 
 /**
+ * Counts the sessions that have ended. A renewal records it before asking the
+ * provider, so one that was already waiting when the user signed out (here or
+ * in another tab) can tell its result belongs to a session that is gone.
+ */
+let sessionGeneration = 0
+
+/**
  * Forgets the session locally.
  *
  * Clearing the mirrored token is not enough: oidc-client-ts keeps its own
@@ -49,6 +56,7 @@ export const isOidcSessionEstablished = (): boolean => sessionEstablished
  * belongs to the sign-out flow rather than to a failed renewal.
  */
 export const endOidcSession = async (): Promise<void> => {
+  sessionGeneration += 1
   sessionEstablished = false
   clearOidcToken()
 
@@ -236,6 +244,7 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
   // racing this one, so both are recorded for the catch below.
   let viaIframe = false
   let current: User | null = null
+  const generation = sessionGeneration
 
   try {
     // With a refresh token, signinSilent() calls the token endpoint. Without
@@ -247,10 +256,15 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
     viaIframe = !current?.refresh_token
 
     const user = await manager.signinSilent()
+    // Signed out while the provider answered: storing this token would sign
+    // the browser back in, so drop it and let the request fail.
+    if (generation !== sessionGeneration) return { status: 'unavailable' }
     if (!user?.access_token) return { status: 'unavailable' }
 
     return { status: 'renewed', token: adopt(user) }
   } catch (error) {
+    if (generation !== sessionGeneration) return { status: 'unavailable' }
+
     // A renewal racing the automaticSilentRenew timer can lose the refresh
     // token to it and fail with invalid_grant even though the session is
     // healthy. When that race is possible, wait for the other renewal to
