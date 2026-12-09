@@ -100,7 +100,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'twoWheeler',
     icon: Bike,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'two-wheeler-loan',
   },

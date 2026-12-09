@@ -5,7 +5,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useReducer, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Link,
@@ -90,6 +96,12 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
   const [template, setTemplate] = useState<WizardTemplate>()
   const [loadFailed, setLoadFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // A refusal takes focus when it appears: the form was inert while Create
+  // was pending, so focus has nowhere else to be
+  const focusWhenShown = useCallback(
+    (node: HTMLDivElement | null) => node?.focus(),
+    []
+  )
   // Fineract's refusal, with the values it refused
   const [refusal, setRefusal] = useState<{
     message: string
@@ -138,7 +150,12 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
     setSearchParams(params, { replace: true })
   }
 
-  const values: WizardValues = { form: state.form, allocations, shared }
+  const values: WizardValues = {
+    profile,
+    form: state.form,
+    allocations,
+    shared,
+  }
   // Shown until the user changes what was refused. Every edit gives the form,
   // the allocations or the shared steps' values a new object; opening another
   // step does not, so the message survives a look around.
@@ -236,6 +253,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
       case 'fields':
         return (
           <FieldsStep
+            profile={profile}
             step={step}
             form={state.form}
             dispatch={dispatch}
@@ -285,6 +303,8 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
             )}
             {submitError && (
               <div
+                ref={focusWhenShown}
+                tabIndex={-1}
                 role="alert"
                 className="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
               >
@@ -357,7 +377,13 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
   }
 
   return page(
-    <div className="bg-white dark:bg-zinc-900 border rounded-md shadow-sm p-6">
+    <div
+      className="bg-white dark:bg-zinc-900 border rounded-md shadow-sm p-6"
+      // Nothing changes under a pending Create: the request carries the
+      // values of the moment it was sent, and so does its refusal
+      inert={submitting}
+      aria-busy={submitting}
+    >
       <WizardStepper
         steps={steps}
         currentStepId={state.currentStep}

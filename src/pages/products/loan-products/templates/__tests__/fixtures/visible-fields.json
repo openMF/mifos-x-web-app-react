@@ -1,0 +1,98 @@
+{
+  "personal": {
+    "default": {
+      "details": ["name", "shortName", "externalId"],
+      "currency": ["currencyCode"],
+      "terms": [
+        "principal",
+        "numberOfRepayments",
+        "interestRatePerPeriod",
+        "interestRateFrequencyType",
+        "repaymentEvery",
+        "repaymentFrequencyType"
+      ],
+      "settings": [
+        "amortizationType",
+        "interestType",
+        "interestCalculationPeriodType",
+        "transactionProcessingStrategyCode",
+        "graceOnPrincipalPayment",
+        "graceOnInterestPayment",
+        "interestFreePeriod"
+      ]
+    },
+    "semiMonthly": {
+      "details": ["name", "shortName", "externalId"],
+      "currency": ["currencyCode"],
+      "terms": [
+        "principal",
+        "numberOfRepayments",
+        "interestRatePerPeriod",
+        "interestRateFrequencyType",
+        "repaymentEvery",
+        "repaymentFrequencyType",
+        "firstRepaymentDayOfMonth",
+        "secondRepaymentDayOfMonth"
+      ],
+      "settings": [
+        "amortizationType",
+        "interestType",
+        "interestCalculationPeriodType",
+        "transactionProcessingStrategyCode",
+        "graceOnPrincipalPayment",
+        "graceOnInterestPayment",
+        "interestFreePeriod"
+      ]
+    }
+  },
+  "twoWheeler": {
+    "default": {
+      "details": ["name", "shortName", "externalId"],
+      "currency": ["currencyCode"],
+      "terms": [
+        "principal",
+        "numberOfRepayments",
+        "interestRatePerPeriod",
+        "interestRateFrequencyType",
+        "repaymentEvery",
+        "repaymentFrequencyType"
+      ],
+      "settings": [
+        "amortizationType",
+        "interestType",
+        "interestCalculationPeriodType",
+        "transactionProcessingStrategyCode",
+        "graceOnPrincipalPayment",
+        "graceOnInterestPayment",
+        "interestFreePeriod",
+        "delinquencyBucketId",
+        "disbursedAmountPercentageForDownPayment"
+      ]
+    },
+    "semiMonthly": {
+      "details": ["name", "shortName", "externalId"],
+      "currency": ["currencyCode"],
+      "terms": [
+        "principal",
+        "numberOfRepayments",
+        "interestRatePerPeriod",
+        "interestRateFrequencyType",
+        "repaymentEvery",
+        "repaymentFrequencyType",
+        "firstRepaymentDayOfMonth",
+        "secondRepaymentDayOfMonth"
+      ],
+      "settings": [
+        "amortizationType",
+        "interestType",
+        "interestCalculationPeriodType",
+        "transactionProcessingStrategyCode",
+        "graceOnPrincipalPayment",
+        "graceOnInterestPayment",
+        "interestFreePeriod",
+        "delinquencyBucketId",
+        "disbursedAmountPercentageForDownPayment"
+      ]
+    }
+  }
+}

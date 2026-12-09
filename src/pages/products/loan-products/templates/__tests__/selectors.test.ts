@@ -13,7 +13,7 @@ import {
   type AllocationTemplate,
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
-import { initialStateFor } from '../config/profiles'
+import { initialStateFor, type TemplateProfile } from '../config/profiles'
 import { SEMI_MONTHLY_FREQUENCY_TYPE as SEMI_MONTHLY } from '../config/semiMonthly'
 import {
   TEMPLATE_STEPS,
@@ -74,6 +74,7 @@ const filled = (changes: Partial<FormState> = {}): FormState => ({
 })
 
 const values = (changes: Partial<WizardValues> = {}): WizardValues => ({
+  profile: 'personal',
   form: filled(),
   allocations: initialAllocations(allocationTemplate),
   shared: { accountingRule: 1, charges: [] },
@@ -92,7 +93,7 @@ const semiMonthly = (
 
 describe('visibleFields', () => {
   const dayKeys = (form: FormState) =>
-    visibleFields(step('terms'), form)
+    visibleFields(step('terms'), form, 'personal')
       .map(f => f.key)
       .filter(key => key.endsWith('RepaymentDayOfMonth'))
 
@@ -102,6 +103,36 @@ describe('visibleFields', () => {
       'secondRepaymentDayOfMonth',
     ])
     expect(dayKeys(filled({ repaymentFrequencyType: 2 }))).toEqual([])
+  })
+
+  it.each<[TemplateProfile, string[]]>([
+    ['personal', []],
+    [
+      'twoWheeler',
+      ['delinquencyBucketId', 'disbursedAmountPercentageForDownPayment'],
+    ],
+  ])('shows %s the settings Personal hides: %j', (profile, extra) => {
+    const keys = visibleFields(
+      step('settings'),
+      filled({ enableDownPayment: true }),
+      profile
+    ).map(f => f.key)
+
+    expect(keys.slice(7)).toEqual(extra)
+  })
+
+  it('shows the down payment % only while down payment is on', () => {
+    const shown = (enableDownPayment: boolean) =>
+      visibleFields(
+        step('settings'),
+        filled({ enableDownPayment }),
+        'twoWheeler'
+      )
+        .map(f => f.key)
+        .includes('disbursedAmountPercentageForDownPayment')
+
+    expect(shown(true)).toBe(true)
+    expect(shown(false)).toBe(false)
   })
 
   it('locks "repaid every" only on the semi-monthly frequency', () => {
@@ -128,6 +159,14 @@ describe('fieldError', () => {
     ['shortName', 'PLONE', 'maxLength'],
     ['shortName', 'PL1', null],
     ['graceOnPrincipalPayment', '', null],
+    // Fineract's down payment rule: 1 to 100, up to 6 decimals
+    ['disbursedAmountPercentageForDownPayment', '', 'required'],
+    ['disbursedAmountPercentageForDownPayment', 0, 'min'],
+    ['disbursedAmountPercentageForDownPayment', 1, null],
+    ['disbursedAmountPercentageForDownPayment', 100, null],
+    ['disbursedAmountPercentageForDownPayment', 101, 'max'],
+    ['disbursedAmountPercentageForDownPayment', 12.1234567, 'decimals'],
+    ['delinquencyBucketId', '', null],
     // Fineract reads these as whole numbers
     ['repaymentEvery', 1.5, 'decimals'],
     ['graceOnPrincipalPayment', 1.5, 'decimals'],
@@ -297,7 +336,17 @@ describe('fieldOptions', () => {
       { code: 'mifos-standard-strategy' },
       { code: ADVANCED },
     ],
+    delinquencyBucketOptions: [
+      { id: 3, name: 'Standard' },
+      { id: 7, name: 'Strict' },
+    ],
   } as unknown as GetLoanProductsTemplateResponse
+
+  it('offers None, then the template’s delinquency buckets', () => {
+    expect(
+      fieldOptions(field('delinquencyBucketId'), filled(), template)
+    ).toEqual(['', 3, 7])
+  })
 
   it('offers the template’s currencies', () => {
     expect(fieldOptions(field('currencyCode'), filled(), template)).toEqual([

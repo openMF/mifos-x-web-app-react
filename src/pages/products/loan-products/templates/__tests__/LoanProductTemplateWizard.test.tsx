@@ -57,6 +57,7 @@ const template = {
     { code: 'USD', name: 'US Dollar', displayLabel: 'US Dollar ($)' },
   ],
   chargeOptions: [],
+  delinquencyBucketOptions: [{ id: 3, name: 'Standard' }],
 }
 
 /** Shows where the router is, so a test can check the URL. */
@@ -84,8 +85,9 @@ const renderWizard = async (
       </Routes>
     </MemoryRouter>
   )
-  if (path.includes('personal-loan')) {
-    await screen.findByRole('heading', { name: 'Create Personal Loan product' })
+  // The steps appear once the template has loaded
+  if (!path.includes('no-such-loan')) {
+    await screen.findByRole('button', { name: /^Details, / })
   }
 }
 
@@ -362,6 +364,39 @@ describe(
       expect(screen.getByDisplayValue('Personal Loan – React')).toBeTruthy()
     })
 
+    it('locks the form while Create is pending, then focuses a refusal', async () => {
+      let refuse: (error: unknown) => void = () => {}
+      createLoanProductMock.mockImplementation(
+        () => new Promise((_resolve, reject) => (refuse = reject))
+      )
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+
+      create()
+
+      const form = header(/^Review, open$/).closest('[aria-busy]')!
+      await waitFor(() => expect(form.hasAttribute('inert')).toBe(true))
+
+      await act(async () => {
+        refuse({
+          response: {
+            data: {
+              errors: [{ defaultUserMessage: 'Short name already exists' }],
+            },
+          },
+        })
+      })
+
+      const alert = await screen.findByText('Short name already exists')
+      expect(form.hasAttribute('inert')).toBe(false)
+      expect(document.activeElement).toBe(alert)
+    })
+
     it('keeps Fineract’s refusal while looking around, until a value changes', async () => {
       createLoanProductMock.mockRejectedValue({
         response: {
@@ -393,6 +428,125 @@ describe(
       goTo(/^Review/)
 
       expect(screen.queryByText(refusal)).toBeNull()
+    })
+
+    it('keeps the Personal Loan Settings step free of Two Wheeler’s fields', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+
+      expect(screen.queryByText('Delinquency bucket')).toBeNull()
+      expect(
+        screen.queryByText(/^Disbursed amount percentage for down payment/)
+      ).toBeNull()
+    })
+  }
+)
+
+describe(
+  'LoanProductTemplateWizard for Two Wheeler Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const TWO_WHEELER = '/products/loan-products/create/two-wheeler-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const name = () => {
+      type('Loan product name', 'Two Wheeler – React')
+      type('Short name', 'TWR')
+    }
+
+    it('opens on Two Wheeler’s own starting values', async () => {
+      await renderWizard(`${TWO_WHEELER}?step=terms`)
+
+      expect(
+        screen.getByRole('heading', { name: 'Create Two Wheeler Loan product' })
+      ).toBeTruthy()
+      expect(input('Principal amount').value).toBe('80000')
+      expect(input('Number of repayments').value).toBe('36')
+      expect(input('Nominal interest rate').value).toBe('14')
+      expect(
+        within(openStep()).getByRole('combobox', {
+          name: 'Interest rate frequency',
+        }).textContent
+      ).toBe('Per year')
+    })
+
+    it('sends the down payment % and the bucket, with None as no bucket', async () => {
+      await renderWizard(TWO_WHEELER)
+      name()
+      goTo(/^Settings/)
+      expect(input('Disbursed amount percentage for down payment').value).toBe(
+        '20'
+      )
+      type('Disbursed amount percentage for down payment', '25')
+      await choose('Delinquency bucket', 'Standard')
+      await choose('Delinquency bucket', 'None')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0]).toMatchObject({
+        description: 'Two Wheeler Loan Product',
+        enableDownPayment: true,
+        disbursedAmountPercentageForDownPayment: 25,
+        delinquencyBucketId: null,
+        interestRateFrequencyType: 3,
+      })
+    })
+
+    it('sends the chosen bucket by its id, named on Review', async () => {
+      await renderWizard(TWO_WHEELER)
+      name()
+      goTo(/^Settings/)
+      await choose('Delinquency bucket', 'Standard')
+      goTo(/^Review/)
+
+      expect(
+        screen.getByRole('region', { name: 'Review' }).textContent
+      ).toContain('Standard')
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0].delinquencyBucketId).toBe(3)
+    })
+
+    it('refuses a down payment over 100%, on the field', async () => {
+      await renderWizard(`${TWO_WHEELER}?step=settings`)
+      const downPayment = input('Disbursed amount percentage for down payment')
+
+      fireEvent.change(downPayment, { target: { value: '101' } })
+      fireEvent.blur(downPayment)
+
+      expect(screen.getByText('Must be at most 100')).toBeTruthy()
+
+      goTo(/^Review/)
+      create()
+
+      const alert = await screen.findByRole('alert')
+      expect(createLoanProductMock).not.toHaveBeenCalled()
+      expect(alert.textContent).toContain('Go to Settings')
     })
   }
 )
