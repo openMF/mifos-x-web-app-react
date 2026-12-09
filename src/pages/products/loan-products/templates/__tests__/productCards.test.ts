@@ -86,8 +86,13 @@ describe('loan product template cards', () => {
       expect(hasActiveTemplate([card('upcoming'), card('active')])).toBe(true)
     })
 
-    it('matches the shipped cards: no template is ported yet', () => {
-      expect(hasActiveTemplate()).toBe(false)
+    it('matches the shipped cards: Personal Loan is ported', () => {
+      expect(hasActiveTemplate()).toBe(true)
+      expect(
+        PRODUCT_CARDS.filter(card => card.status === 'active').map(
+          card => card.id
+        )
+      ).toEqual(['personal'])
     })
   })
 })

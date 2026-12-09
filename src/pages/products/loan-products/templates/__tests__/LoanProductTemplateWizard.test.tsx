@@ -1,0 +1,398 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { StrictMode } from 'react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import i18next from 'i18next'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+
+import productsLocale from '@/locales/en-US/products.json'
+// The fields a Fineract sandbox sends with the loan product template
+import sandboxTemplate from '../../__tests__/fixtures/loanProductTemplate.json'
+
+const { retrieveTemplateMock, createLoanProductMock } = vi.hoisted(() => ({
+  retrieveTemplateMock: vi.fn(),
+  createLoanProductMock: vi.fn(),
+}))
+
+vi.mock('@/fineract-api', () => ({
+  Configuration: class {},
+  LoanProductsApi: class {
+    retrieveTemplate11 = retrieveTemplateMock
+    createLoanProduct = createLoanProductMock
+  },
+}))
+
+import LoanProductTemplateWizard from '../wizard/LoanProductTemplateWizard'
+
+const ADVANCED = 'advanced-payment-allocation-strategy'
+// Every step is mounted, the Classic Charges and Accounting steps included
+const PAGE_TIMEOUT = 30_000
+
+const template = {
+  ...sandboxTemplate,
+  currencyOptions: [
+    { code: 'USD', name: 'US Dollar', displayLabel: 'US Dollar ($)' },
+  ],
+  chargeOptions: [],
+}
+
+/** Shows where the router is, so a test can check the URL. */
+const Location = () => {
+  const { pathname, search } = useLocation()
+  return <p data-testid="location">{pathname + search}</p>
+}
+
+const renderWizard = async (
+  path = '/products/loan-products/create/personal-loan'
+) => {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Location />
+      <Routes>
+        <Route
+          path="/products/loan-products/create"
+          element={<p>Template cards</p>}
+        />
+        <Route
+          path="/products/loan-products/create/:template"
+          element={<LoanProductTemplateWizard />}
+        />
+        <Route path="/products/loan-products" element={<p>List</p>} />
+      </Routes>
+    </MemoryRouter>
+  )
+  if (path.includes('personal-loan')) {
+    await screen.findByRole('heading', { name: 'Create Personal Loan product' })
+  }
+}
+
+const location = () => screen.getByTestId('location').textContent
+
+const header = (name: RegExp) => screen.getByRole('button', { name })
+
+/** The open step's region: its fields and its footer. */
+const openStep = () =>
+  screen.getAllByRole('region').find(region => !region.hasAttribute('inert'))!
+
+/** A field by its label; a required one's label ends in " *". */
+const labelled = (label: string) =>
+  new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\*)?$`)
+
+const input = (label: string) =>
+  within(openStep()).getByLabelText(labelled(label)) as HTMLInputElement
+
+const type = (label: string, value: string) =>
+  fireEvent.change(input(label), { target: { value } })
+
+const choose = async (label: string, option: string) => {
+  fireEvent.pointerDown(
+    within(openStep()).getByRole('combobox', { name: label }),
+    {
+      button: 0,
+      pointerType: 'mouse',
+    }
+  )
+  fireEvent.click(await screen.findByRole('option', { name: option }))
+}
+
+const goTo = (name: RegExp) => fireEvent.click(header(name))
+
+const create = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Create loan product' }))
+
+describe(
+  'LoanProductTemplateWizard for Personal Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    it('opens on Details, with the template’s currency chosen', async () => {
+      await renderWizard()
+
+      expect(header(/^Details, open$/)).toBeTruthy()
+      expect(input('Loan product name')).toBeTruthy()
+      expect(
+        screen.getByRole('region', { name: 'Currency' }).textContent
+      ).toContain('US Dollar ($)')
+    })
+
+    it('sends a path no template has back to the template cards', async () => {
+      await renderWizard('/products/loan-products/create/no-such-loan')
+
+      expect(await screen.findByText('Template cards')).toBeTruthy()
+    })
+
+    it('opens the step the URL names, and keeps the URL on the open step', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=terms'
+      )
+
+      expect(header(/^Terms, open$/)).toBeTruthy()
+
+      goTo(/^Settings/)
+
+      expect(location()).toBe(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+      expect(document.activeElement).toBe(header(/^Settings, open$/))
+    })
+
+    it('shows a field’s error once it loses focus, tied to the input', async () => {
+      await renderWizard()
+      const name = input('Loan product name')
+
+      expect(name.getAttribute('aria-invalid')).toBeNull()
+
+      fireEvent.blur(name)
+
+      const error = screen.getByText('This field is required')
+      expect(name.getAttribute('aria-invalid')).toBe('true')
+      expect(name.getAttribute('aria-describedby')).toContain(error.id)
+    })
+
+    it('asks for the two due days only on the semi-monthly frequency', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=terms'
+      )
+      const step = openStep()
+
+      await choose('Repaid every – period', 'Semi-monthly')
+
+      expect(
+        within(step).getByRole('combobox', {
+          name: 'First repayment day of month',
+        })
+      ).toBeTruthy()
+      expect(input('Repaid every – value').disabled).toBe(true)
+
+      await choose('Repaid every – period', 'Months')
+
+      expect(
+        within(step).queryByText('First repayment day of month')
+      ).toBeNull()
+      expect(input('Repaid every – value').disabled).toBe(false)
+    })
+
+    it('counts the grace periods in the repayment period', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+
+      expect(
+        within(openStep()).getAllByText('Counted in repayment periods (Months)')
+      ).toHaveLength(3)
+    })
+
+    it('says why a grace period as long as the loan is refused', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+      const grace = input('Grace on principal payment')
+
+      fireEvent.change(grace, { target: { value: '12' } })
+      fireEvent.blur(grace)
+
+      expect(
+        screen.getByText('Must be less than the number of repayments (12)')
+      ).toBeTruthy()
+    })
+
+    it('keeps what was typed when a load it stopped waiting for ends', async () => {
+      // StrictMode mounts twice: the first mount's load is the stale one
+      let endStaleLoad: (response: unknown) => void = () => {}
+      retrieveTemplateMock
+        .mockImplementationOnce(
+          () => new Promise(resolve => (endStaleLoad = resolve))
+        )
+        .mockResolvedValueOnce({ data: template })
+      render(
+        <StrictMode>
+          <MemoryRouter
+            initialEntries={[
+              '/products/loan-products/create/personal-loan?step=terms',
+            ]}
+          >
+            <Routes>
+              <Route
+                path="/products/loan-products/create/:template"
+                element={<LoanProductTemplateWizard />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </StrictMode>
+      )
+      const principal = (await screen.findByLabelText(
+        labelled('Principal amount')
+      )) as HTMLInputElement
+
+      fireEvent.change(principal, { target: { value: '777' } })
+      await act(async () => {
+        endStaleLoad({ data: { ...template, principal: 1000 } })
+      })
+
+      expect(retrieveTemplateMock).toHaveBeenCalledTimes(2)
+      expect(principal.value).toBe('777')
+    })
+    it('marks a step left with problems as needing attention', async () => {
+      await renderWizard()
+
+      goTo(/^Terms/)
+
+      expect(header(/^Details, needs attention$/)).toBeTruthy()
+    })
+
+    it('does not send a form with problems, and says which steps to fix', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=review'
+      )
+
+      create()
+
+      const alert = await screen.findByRole('alert')
+      expect(createLoanProductMock).not.toHaveBeenCalled()
+      expect(
+        within(alert)
+          .getAllByRole('button')
+          .map(button => button.textContent)
+      ).toEqual(['Go to Details', 'Go to Terms'])
+
+      fireEvent.click(
+        within(alert).getByRole('button', { name: 'Go to Details' })
+      )
+
+      expect(document.activeElement).toBe(header(/^Details, needs attention$/))
+      expect(
+        screen.getAllByText('This field is required').length
+      ).toBeGreaterThan(0)
+    })
+
+    it('creates the product with the advanced strategy and its allocation', async () => {
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        name: 'Personal Loan – React',
+        shortName: 'PLR',
+        currencyCode: 'USD',
+        principal: 50000,
+        interestRatePerPeriod: 12,
+        transactionProcessingStrategyCode: ADVANCED,
+        loanScheduleType: 'PROGRESSIVE',
+        accountingRule: 1,
+        locale: 'en',
+      })
+      expect(request.paymentAllocation[0].transactionType).toBe('DEFAULT')
+      expect(request).not.toHaveProperty('firstRepaymentDayOfMonth')
+      expect(await screen.findByText('List')).toBeTruthy()
+    })
+
+    it('shows Fineract’s refusal and keeps the form', async () => {
+      createLoanProductMock.mockRejectedValue({
+        isAxiosError: true,
+        response: {
+          data: {
+            errors: [
+              { defaultUserMessage: 'Loan product name already exists' },
+            ],
+          },
+        },
+      })
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+
+      create()
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Loan product name already exists'
+      )
+      expect(screen.getByDisplayValue('Personal Loan – React')).toBeTruthy()
+    })
+
+    it('keeps Fineract’s refusal while looking around, until a value changes', async () => {
+      createLoanProductMock.mockRejectedValue({
+        response: {
+          data: {
+            errors: [
+              { defaultUserMessage: 'Loan product name already exists' },
+            ],
+          },
+        },
+      })
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+      create()
+      const refusal = 'Loan product name already exists'
+      await screen.findByText(refusal)
+
+      goTo(/^Details/)
+      goTo(/^Review/)
+
+      expect(screen.getByText(refusal)).toBeTruthy()
+
+      goTo(/^Details/)
+      type('Loan product name', 'Personal Loan – React 2')
+      goTo(/^Review/)
+
+      expect(screen.queryByText(refusal)).toBeNull()
+    })
+  }
+)
