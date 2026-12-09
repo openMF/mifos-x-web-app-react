@@ -15,56 +15,62 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useNavigate } from 'react-router-dom'
-
-// menu items (label + route)
-const productItems = [
-  { icon: faBriefcase, name: 'Loan Products', path: '/products/loan-products' },
-  { icon: faShuffle, name: 'Products Mix', path: '/products/products-mix' },
-  {
-    icon: faBriefcase,
-    name: 'Savings Products',
-    path: '/products/saving-products',
-  },
-  {
-    icon: faBriefcase,
-    name: 'Fixed Deposit Products',
-    path: '/products/fixed-deposit-products',
-  },
-  {
-    icon: faBriefcase,
-    name: 'Share Products',
-    path: '/products/share-products',
-  },
-  {
-    icon: faBriefcase,
-    name: 'Recurring Deposit Products',
-    path: '/products/recurring-deposit-products',
-  },
-  { icon: faMoneyBill, name: 'Charges', path: '/products/charges' },
-  {
-    icon: faCog,
-    name: 'Manage Tax Configurations',
-    path: '/products/tax-configurations',
-  },
-  {
-    icon: faMoneyBill,
-    name: 'Collateral Management',
-    path: '/products/collaterals',
-  },
-  {
-    icon: faBriefcase,
-    name: 'Floating Rates',
-    path: '/products/floating-rates',
-  },
-  {
-    icon: faBriefcase,
-    name: 'Delinquency Bucket',
-    path: '/products/delinquency-bucket-configurations',
-  },
-]
+import { useTranslation } from 'react-i18next'
 
 const Products = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation(['products', 'organization', 'common'])
+
+  // menu items (label + route)
+  const productItems = [
+    {
+      icon: faBriefcase,
+      name: t('loanProducts'),
+      path: '/products/loan-products',
+    },
+    { icon: faShuffle, name: t('productsMix'), path: '/products/products-mix' },
+    {
+      icon: faBriefcase,
+      name: t('savingsProducts'),
+      path: '/products/saving-products',
+    },
+    {
+      icon: faBriefcase,
+      name: t('fixedDepositProducts'),
+      path: '/products/fixed-deposit-products',
+    },
+    {
+      icon: faBriefcase,
+      name: t('shareProducts'),
+      path: '/products/share-products',
+    },
+    {
+      icon: faBriefcase,
+      name: t('recurringDepositProducts'),
+      path: '/products/recurring-deposit-products',
+    },
+    { icon: faMoneyBill, name: t('charges'), path: '/products/charges' },
+    {
+      icon: faCog,
+      name: t('organization:manageTaxConfigurations'),
+      path: '/products/tax-configurations',
+    },
+    {
+      icon: faMoneyBill,
+      name: t('organization:collateralManagement'),
+      path: '/products/collaterals',
+    },
+    {
+      icon: faBriefcase,
+      name: t('floatingRates'),
+      path: '/products/floating-rates',
+    },
+    {
+      icon: faBriefcase,
+      name: t('delinquencyBucket'),
+      path: '/products/delinquency-bucket-configurations',
+    },
+  ]
 
   // push to selected route
   const handleClick = (path: string) => navigate(path)
@@ -74,8 +80,8 @@ const Products = () => {
       {/* breadcrumbs */}
       <AppBreadCrumbs
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), current: true },
         ]}
       />
 
@@ -84,7 +90,7 @@ const Products = () => {
         <div className="grid grid-cols-1 md:grid-cols-2">
           {productItems.map(option => (
             <div
-              key={option.name}
+              key={option.path}
               onClick={() => handleClick(option.path)}
               className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 border-b border-zinc-200 dark:border-zinc-700 transition-all"
             >

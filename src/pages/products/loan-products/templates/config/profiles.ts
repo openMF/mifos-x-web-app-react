@@ -14,6 +14,18 @@ import { INITIAL_FORM_STATE, type FormState, type FormValue } from './formState'
  */
 export type TemplateProfile = 'personal'
 
+/** The wizard's path segment for each template, as on the landing cards. */
+const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
+  'personal-loan': 'personal',
+}
+
+/** The template a path segment opens, or `null` for one no wizard has. */
+export const profileForRoute = (route: string | undefined) =>
+  route !== undefined &&
+  Object.prototype.hasOwnProperty.call(PROFILE_ROUTES, route)
+    ? PROFILE_ROUTES[route]
+    : null
+
 export type HiddenDefaultValue = FormValue | readonly never[]
 
 /**

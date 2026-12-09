@@ -395,6 +395,7 @@
   "manageHolidays": "Manage Holidays",
   "manageHooks": "Manage Hooks",
   "manageJobs": "Manage Jobs",
+  "manageLoanOriginators": "Manage Loan Originators",
   "manageMakerChecker": {
     "clearAll": "Clear all",
     "errors": {
