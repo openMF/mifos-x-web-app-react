@@ -1,6 +1,12 @@
 {
   "addCharge": "Ajouter un frais",
   "charges": "Frais",
+  "collaterals": "Garanties",
+  "createCharge": "Créer des frais",
+  "delinquencyRanges": "Plages de retard",
+  "manageDelinquencyBucketConfigurations": "Gérer les configurations de catégories de retard",
+  "taxComponents": "Composants fiscaux",
+  "taxGroups": "Groupes fiscaux",
   "createFixedDepositProduct": {
     "title": "Créer un produit de dépôt à terme",
     "stepPrefix": "Produit de dépôt à terme",

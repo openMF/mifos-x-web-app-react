@@ -5,6 +5,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  **/
 
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
@@ -27,6 +28,7 @@ import { Plus } from 'lucide-react'
 const tellersApi = new TellerCashManagementApi(getConfiguration())
 
 const ViewCashiers = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const { id } = useParams<{ id: string }>()
 
   const [cashiers, setCashiers] = useState<CashierData[]>([])
@@ -103,15 +105,20 @@ const ViewCashiers = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Tellers', href: '/organization/tellers' },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          {
+            label: t('cashiers.breadcrumbs.tellers'),
+            href: '/organization/tellers',
+          },
           {
             label: tellerName || `Teller ${id ?? ''}`,
             href: `/organization/tellers/${id}`,
+            literal: true,
           },
-          { label: 'Cashiers', current: true },
+          { label: t('cashiers.title'), current: true },
         ]}
       />
 

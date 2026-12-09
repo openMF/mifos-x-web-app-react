@@ -1,6 +1,12 @@
 {
   "addCharge": "Aggiungi commissione",
   "charges": "Commissioni",
+  "collaterals": "Garanzie",
+  "createCharge": "Crea commissione",
+  "delinquencyRanges": "Intervalli di morosità",
+  "manageDelinquencyBucketConfigurations": "Gestisci configurazioni bucket di morosità",
+  "taxComponents": "Componenti fiscali",
+  "taxGroups": "Gruppi fiscali",
   "createFixedDepositProduct": {
     "title": "Crea prodotto di deposito vincolato",
     "stepPrefix": "Prodotto di deposito vincolato",
