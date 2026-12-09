@@ -16,6 +16,10 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table'
+import { ShareAccountApi } from '@/fineract-api'
+import { getConfiguration } from '@/lib/fineract-openapi'
+
+const shareApi = new ShareAccountApi(getConfiguration())
 
 interface ShareAccount {
   timeline?: Record<string, unknown>
@@ -62,20 +66,29 @@ const SharesAccountGeneralTab = () => {
   // fetch share account details on mount
   useEffect(() => {
     if (!sharesAccountId) return
+    let cancelled = false
     ;(async () => {
+      setLoading(true)
       try {
-        const res = await fetch(
-          `/api/v1/accounts/share/${sharesAccountId}?template=false`
+        const res = await shareApi.retrieveAccount(
+          Number(sharesAccountId),
+          'share',
+          { params: { template: false } }
         )
-        const json = await res.json()
+        if (cancelled) return
+        const json = res.data as ShareAccount
         setData(json || null)
       } catch (e) {
+        if (cancelled) return
         console.error('Failed to load shares account', e)
         setData(null)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     })()
+    return () => {
+      cancelled = true
+    }
   }, [sharesAccountId])
 
   if (loading) {
