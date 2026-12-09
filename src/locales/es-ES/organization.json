@@ -395,6 +395,7 @@
   "manageHolidays": "Gestionar festivos",
   "manageHooks": "Gestionar hooks",
   "manageJobs": "Gestionar trabajos",
+  "manageLoanOriginators": "Gestionar originadores de préstamos",
   "manageMakerChecker": {
     "clearAll": "Desmarcar todo",
     "errors": {

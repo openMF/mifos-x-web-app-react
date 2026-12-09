@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 
@@ -27,87 +28,114 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
-// list of organization modules with their icons and paths
-const organizationItems = [
-  { icon: faSitemap, name: 'Manage Offices', path: '/organization/offices' },
-  {
-    icon: faCog,
-    name: 'Currency Configuration',
-    path: '/organization/currencies',
-  },
-  {
-    icon: faCalendarAlt,
-    name: 'Manage Holidays',
-    path: '/organization/holidays',
-  },
-  {
-    icon: faMoneyBill,
-    name: 'Manage Funds',
-    path: '/organization/manage-funds',
-  },
-  {
-    icon: faHandshake,
-    name: 'Manage Loan Originators',
-    path: '/organization/loan-originators',
-  },
-  { icon: faUser, name: 'Manage Employees', path: '/organization/employees' },
-  {
-    icon: faMoneyBill,
-    name: 'Bulk Loan Reassignment',
-    path: '/organization/bulkloan',
-  },
-  {
-    icon: faPen,
-    name: 'Standing Instructions History',
-    path: '/organization/instructions-history',
-  },
-  {
-    icon: faMoneyBill,
-    name: 'Teller / Cashier Management',
-    path: '/organization/tellers',
-  },
-  { icon: faPeopleGroup, name: 'Investors', path: '/organization/investors' },
-  {
-    icon: faCalendarAlt,
-    name: 'Working Days',
-    path: '/organization/working-days',
-  },
-  {
-    icon: faMoneyBill,
-    name: 'Fund Mapping',
-    path: '/organization/fund-mapping',
-  },
-  {
-    icon: faDollarSign,
-    name: 'Payment Type',
-    path: '/organization/payment-types',
-  },
-  {
-    icon: faLock,
-    name: 'Password Preferences',
-    path: '/organization/password-preferences',
-  },
-  {
-    icon: faEnvelope,
-    name: 'SMS Campaigns',
-    path: '/organization/sms-campaigns',
-  },
-  {
-    icon: faPen,
-    name: 'Loan Provisioning Criteria',
-    path: '/organization/loan-provisioning',
-  },
-  { icon: faSlidersH, name: 'AdHocQuery', path: '/organization/adhoc-query' },
-  {
-    icon: faCheck,
-    name: 'Entity Data Table Checks',
-    path: '/organization/data-checks',
-  },
-  { icon: faArrowDown, name: 'Bulk Import', path: '/organization/bulk-import' },
-]
-
 const Organization = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation([
+    'organization',
+    'common',
+    'accounting',
+    'auth',
+    'products',
+  ])
+
+  // list of organization modules with their icons and paths
+  const organizationItems = [
+    {
+      icon: faSitemap,
+      name: t('offices.manage'),
+      path: '/organization/offices',
+    },
+    {
+      icon: faCog,
+      name: t('currencyConfiguration'),
+      path: '/organization/currencies',
+    },
+    {
+      icon: faCalendarAlt,
+      name: t('manageHolidays'),
+      path: '/organization/holidays',
+    },
+    {
+      icon: faMoneyBill,
+      name: t('funds.title'),
+      path: '/organization/manage-funds',
+    },
+    {
+      icon: faHandshake,
+      name: t('manageLoanOriginators'),
+      path: '/organization/loan-originators',
+    },
+    {
+      icon: faUser,
+      name: t('manageEmployees'),
+      path: '/organization/employees',
+    },
+    {
+      icon: faMoneyBill,
+      name: t('bulkLoanReassignment'),
+      path: '/organization/bulkloan',
+    },
+    {
+      icon: faPen,
+      name: t('standingInstructionsHistory'),
+      path: '/organization/instructions-history',
+    },
+    {
+      icon: faMoneyBill,
+      name: t('tellerCashierManagement'),
+      path: '/organization/tellers',
+    },
+    {
+      icon: faPeopleGroup,
+      name: t('investors'),
+      path: '/organization/investors',
+    },
+    {
+      icon: faCalendarAlt,
+      name: t('workingDays'),
+      path: '/organization/working-days',
+    },
+    {
+      icon: faMoneyBill,
+      name: t('accounting:fundMapping'),
+      path: '/organization/fund-mapping',
+    },
+    {
+      icon: faDollarSign,
+      name: t('products:paymentType'),
+      path: '/organization/payment-types',
+    },
+    {
+      icon: faLock,
+      name: t('auth:user.passwordPreferences'),
+      path: '/organization/password-preferences',
+    },
+    {
+      icon: faEnvelope,
+      name: t('smsCampaigns'),
+      path: '/organization/sms-campaigns',
+    },
+    {
+      icon: faPen,
+      name: t('provisioningCriteria.title'),
+      path: '/organization/loan-provisioning',
+    },
+    {
+      icon: faSlidersH,
+      name: t('adhocQuery'),
+      path: '/organization/adhoc-query',
+    },
+    {
+      icon: faCheck,
+      name: t('entityDataTableChecks'),
+      path: '/organization/data-checks',
+    },
+    {
+      icon: faArrowDown,
+      name: t('common:actions.bulkImport'),
+      path: '/organization/bulk-import',
+    },
+  ]
 
   // navigate to clicked item path
   const handleClick = (path: string) => {
@@ -119,8 +147,8 @@ const Organization = () => {
       {/* breadcrumbs */}
       <AppBreadCrumbs
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), current: true },
         ]}
       />
 
@@ -129,7 +157,7 @@ const Organization = () => {
         <div className="grid grid-cols-1 md:grid-cols-2">
           {organizationItems.map(option => (
             <div
-              key={option.name}
+              key={option.path}
               onClick={() => handleClick(option.path)}
               className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 border-b border-zinc-200 dark:border-zinc-700 transition-all"
             >
