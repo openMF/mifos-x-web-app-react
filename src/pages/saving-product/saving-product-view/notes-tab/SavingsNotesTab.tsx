@@ -8,13 +8,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
-import { SavingsAccountApi } from '@/fineract-api'
+import { NotesApi, SavingsAccountApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 const api = new SavingsAccountApi(getConfiguration())
+const notesApi = new NotesApi(getConfiguration())
 
 interface Note {
   id: number
@@ -65,12 +66,9 @@ const SavingsNotesTab = () => {
     if (!accountId || !newNote.trim()) return
     setAdding(true)
     try {
-      const resp = await fetch(`/api/v1/savingsaccounts/${accountId}/notes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: newNote.trim() }),
+      await notesApi.addNewNote('savings', Number(accountId), {
+        note: newNote.trim(),
       })
-      if (!resp.ok) throw new Error(`Add failed: ${resp.status}`)
       setNewNote('')
       await load()
     } catch (e) {
@@ -87,17 +85,11 @@ const SavingsNotesTab = () => {
   }
 
   const saveEdit = async () => {
-    if (!accountId || editingId == null) return
+    if (!accountId || editingId == null || !editText.trim()) return
     try {
-      const resp = await fetch(
-        `/api/v1/savingsaccounts/${accountId}/notes/${editingId}`,
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ note: editText }),
-        }
-      )
-      if (!resp.ok) throw new Error(`Edit failed: ${resp.status}`)
+      await notesApi.updateNote('savings', Number(accountId), editingId, {
+        note: editText.trim(),
+      })
       setEditingId(null)
       setEditText('')
       await load()
@@ -111,11 +103,7 @@ const SavingsNotesTab = () => {
     if (!accountId) return
     if (!confirm('Delete this note?')) return
     try {
-      const resp = await fetch(
-        `/api/v1/savingsaccounts/${accountId}/notes/${noteId}`,
-        { method: 'DELETE' }
-      )
-      if (!resp.ok) throw new Error(`Delete failed: ${resp.status}`)
+      await notesApi.deleteNote('savings', Number(accountId), noteId)
       await load()
     } catch (e) {
       console.error(e)
