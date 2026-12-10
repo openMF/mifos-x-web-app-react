@@ -670,6 +670,7 @@
     "savingsAccount": "Cuenta de ahorros",
     "sharesAccount": "Cuenta de acciones",
     "recurringDepositAccount": "Cuenta de depósito recurrente",
+    "fixedDepositAccount": "Cuenta de depósito a plazo fijo",
     "tabs": {
       "general": "General",
       "accountDetails": "Detalles de cuenta",

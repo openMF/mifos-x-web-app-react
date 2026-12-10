@@ -21,6 +21,7 @@ type AccountSegment =
   | 'savings-accounts'
   | 'shares-accounts'
   | 'recurring-deposits-accounts'
+  | 'fixed-deposits-accounts'
 
 /** Owner prefixes under which an account view route is registered in AppRoutes. */
 const ACCOUNT_VIEW_OWNERS: Record<AccountSegment, OwnerSegment[]> = {
@@ -28,6 +29,7 @@ const ACCOUNT_VIEW_OWNERS: Record<AccountSegment, OwnerSegment[]> = {
   'savings-accounts': ['clients', 'groups'],
   'shares-accounts': ['clients'],
   'recurring-deposits-accounts': ['clients'],
+  'fixed-deposits-accounts': ['clients'],
 }
 
 type LabelKey = ParseKeys<'common'>
@@ -43,14 +45,13 @@ const ACCOUNT_LABELS: Record<AccountSegment, LabelKey> = {
   'savings-accounts': 'breadcrumbs.savingsAccount',
   'shares-accounts': 'breadcrumbs.sharesAccount',
   'recurring-deposits-accounts': 'breadcrumbs.recurringDepositAccount',
+  'fixed-deposits-accounts': 'breadcrumbs.fixedDepositAccount',
 }
 
 type TabLabelKey = LabelKey | `loans:${ParseKeys<'loans'>}`
 
 /**
- * Tab routes of the loan, savings, shares and recurring deposit account views.
- * Tabs that already have a translation in loans.json use it, so the crumb
- * matches the tab label.
+ * Account view tab labels. Reuse existing loan translations where available.
  */
 const ACCOUNT_TAB_LABELS: Record<string, TabLabelKey> = {
   general: 'breadcrumbs.tabs.general',
@@ -75,7 +76,7 @@ const translate = (key: LabelKey) => i18next.t(key, { ns: 'common' })
 const translateTab = (key: TabLabelKey) => i18next.t(key)
 
 const ACCOUNT_PATH =
-  /^\/(clients|groups)\/([^/]+)\/(loans-accounts|savings-accounts|shares-accounts|recurring-deposits-accounts)\/([^/]+)(?:\/actions\/([^/]+)|\/([^/]+))?/
+  /^\/(clients|groups)\/([^/]+)\/(loans-accounts|savings-accounts|shares-accounts|recurring-deposits-accounts|fixed-deposits-accounts)\/([^/]+)(?:\/actions\/([^/]+)|\/([^/]+))?/
 
 /** Turns a route segment such as `GoodwillCredit` or `Charge-Off` into `Goodwill Credit` / `Charge Off`. */
 export const humanizeSegment = (segment: string) =>
