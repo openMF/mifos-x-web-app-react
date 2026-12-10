@@ -9,7 +9,7 @@ import Home from '@/pages/home/Home'
 import Layout from '@/layout/Layout'
 import Login from '@/pages/login/Login'
 import Callback from '@/pages/login/Callback'
-import { Fragment, lazy } from 'react'
+import { Fragment, lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoutes from './ProtectedRoutes'
 import RenewPassword from '@/pages/login/RenewPassword'
@@ -265,6 +265,12 @@ import SavingProductTransactionTab from '@/pages/saving-product/saving-product-v
 import SavingProductChargesTab from '@/pages/saving-product/saving-product-view/charges-tab/SavingProductChargesTab'
 import SavingsDocumentsTab from '@/pages/saving-product/saving-product-view/savings-documents-tab/SavingsDocumentsTab'
 import SavingsNotesTab from '@/pages/saving-product/saving-product-view/notes-tab/SavingsNotesTab'
+import RecurringDepositAccountView from '@/pages/recurring-deposits/recurring-deposit-account-view/RecurringDepositAccountView'
+import RecurringDepositGeneralTab from '@/pages/recurring-deposits/recurring-deposit-account-view/general-tab/RecurringDepositGeneralTab'
+import RecurringDepositInterestRateChartTab from '@/pages/recurring-deposits/recurring-deposit-account-view/interest-rate-chart-tab/RecurringDepositInterestRateChartTab'
+import RecurringDepositTransactionsTab from '@/pages/recurring-deposits/recurring-deposit-account-view/transactions-tab/RecurringDepositTransactionsTab'
+import RecurringDepositChargesTab from '@/pages/recurring-deposits/recurring-deposit-account-view/charges-tab/RecurringDepositChargesTab'
+import RecurringDepositStandingInstructionsTab from '@/pages/recurring-deposits/recurring-deposit-account-view/standing-instructions-tab/RecurringDepositStandingInstructionsTab'
 import ApproveSavingAccount from '@/pages/saving-product/saving-account-actions/approve-savings-account/ApproveSavingAccount'
 import RejectSavingsAccount from '@/pages/saving-product/saving-account-actions/reject-savings-account/RejectSavingsAccount'
 import AddChargeSavingsAccount from '@/pages/saving-product/saving-account-actions/add-charge-savings-account/AddChargeSavingsAccount'
@@ -346,6 +352,12 @@ import EditAccountingRules from '@/pages/accounting/accounting-rules/EditAccount
 const CopilotStates = import.meta.env.DEV
   ? lazy(() => import('@/pages/dev/CopilotStates'))
   : null
+
+// The guided loan product wizards, loaded when one is opened
+const LoanProductTemplateWizard = lazy(
+  () =>
+    import('@/pages/products/loan-products/templates/wizard/LoanProductTemplateWizard')
+)
 
 const AppRoutes = () => {
   return (
@@ -488,7 +500,11 @@ const AppRoutes = () => {
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
 
-          {/* Individual Collection Sheet Route */}
+          {/* Collection Sheet Routes */}
+          <Route
+            path="/collection-sheet"
+            element={<IndividualCollectionSheet />}
+          />
           <Route
             path="/individual-collection-sheet"
             element={<IndividualCollectionSheet />}
@@ -771,6 +787,14 @@ const AppRoutes = () => {
           <Route
             path="/products/loan-products/create/classic"
             element={<CreateLoanProducts />}
+          />
+          <Route
+            path="/products/loan-products/create/:template"
+            element={
+              <Suspense fallback={null}>
+                <LoanProductTemplateWizard />
+              </Suspense>
+            }
           />
           <Route
             path="/products/loan-products/:id/general"
@@ -1329,6 +1353,27 @@ const AppRoutes = () => {
             path="/clients/:id/savings-accounts/create"
             element={<CreateSavingsAccount />}
           />
+
+          <Route
+            path="/clients/:clientId/recurring-deposits-accounts/:accountId"
+            element={<RecurringDepositAccountView />}
+          >
+            <Route index element={<Navigate to="general" replace />} />
+            <Route path="general" element={<RecurringDepositGeneralTab />} />
+            <Route
+              path="interest-rate-chart"
+              element={<RecurringDepositInterestRateChartTab />}
+            />
+            <Route
+              path="transactions"
+              element={<RecurringDepositTransactionsTab />}
+            />
+            <Route path="charges" element={<RecurringDepositChargesTab />} />
+            <Route
+              path="standing-instructions"
+              element={<RecurringDepositStandingInstructionsTab />}
+            />
+          </Route>
 
           <Route
             path="/clients/:clientId/fixed-deposits-accounts/create"

@@ -15,6 +15,12 @@ import {
   PRODUCT_CARDS,
   TEMPLATE_CATEGORIES,
 } from '../config/productCards'
+import { TEMPLATE_STEPS } from '../config/steps'
+import {
+  fieldLabelKey,
+  optionLabelKey,
+  stepTitleKey,
+} from '../wizard/wizardText'
 
 /** Every key path that holds text, e.g. "landing.title". */
 function keys(value: unknown, prefix = ''): string[] {
@@ -74,6 +80,24 @@ describe('loan product template translations', () => {
   it('labels every category', () => {
     for (const category of TEMPLATE_CATEGORIES) {
       expect(english.categories[category]).toBeTruthy()
+    }
+  })
+
+  it('titles every wizard step', () => {
+    for (const step of TEMPLATE_STEPS) {
+      expect(lookup(en, stepTitleKey(step.id)), step.id).toBeTruthy()
+    }
+  })
+
+  it('labels every wizard field and every listed option', () => {
+    for (const field of TEMPLATE_STEPS.flatMap(step => step.fields)) {
+      expect(lookup(en, fieldLabelKey(field.key)), field.key).toBeTruthy()
+      // Day numbers are shown as they are
+      if (field.key.endsWith('RepaymentDayOfMonth')) continue
+      for (const value of field.options ?? []) {
+        const key = optionLabelKey(field.key, value)
+        expect(lookup(en, key), key).toBeTruthy()
+      }
     }
   })
 })

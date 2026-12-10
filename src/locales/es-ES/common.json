@@ -339,7 +339,11 @@
     "individualCollectionSheet": "Hoja de cobro individual",
     "frequentPostings": "Publicaciones frecuentes",
     "createJournalEntry": "Crear asiento contable",
-    "chartOfAccounts": "Plan de cuentas"
+    "chartOfAccounts": "Plan de cuentas",
+    "collectionSheet": "Hoja de cobro",
+    "groups": "Grupos",
+    "clients": "Clientes",
+    "centers": "Centros"
   },
   "pagination": {
     "itemsPerPage": "Elementos por página",
@@ -665,6 +669,7 @@
     "loanAccount": "Cuenta de préstamo",
     "savingsAccount": "Cuenta de ahorros",
     "sharesAccount": "Cuenta de acciones",
+    "recurringDepositAccount": "Cuenta de depósito recurrente",
     "tabs": {
       "general": "General",
       "accountDetails": "Detalles de cuenta",
@@ -672,7 +677,9 @@
       "charges": "Cargos",
       "documents": "Documentos",
       "notes": "Notas",
-      "dashboard": "Panel"
+      "dashboard": "Panel",
+      "interestRateChart": "Tabla de tasas de interés",
+      "standingInstructions": "Instrucciones permanentes"
     }
   }
 }
