@@ -49,7 +49,7 @@ interface ExtendedCentersPageItem extends GetCentersPageItems {
   status?: GetCentersStatus & { value?: string }
 }
 
-import { ArrowDown, ArrowUp, ArrowUpDown, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Upload } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircle } from '@fortawesome/free-solid-svg-icons'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -234,13 +234,21 @@ const Centers = () => {
         ]}
       />
 
-      {/* Add Center Button */}
-      <div className="mb-6">
+      {/* Add Center and Import Center buttons */}
+      <div className="flex gap-4 mb-6">
         <Button
           className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
           onClick={() => navigate('/centers/create')}
         >
           <Plus className="mr-2" /> {t('addCenter')}
+        </Button>
+
+        {/* opens the bulk import page for centers, like the Angular web app */}
+        <Button
+          className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
+          onClick={() => navigate('/organization/bulk-import/centers')}
+        >
+          <Upload className="mr-2" /> {t('importCenter')}
         </Button>
       </div>
 

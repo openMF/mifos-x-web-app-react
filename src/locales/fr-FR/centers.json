@@ -1,6 +1,7 @@
 {
   "title": "Centres",
   "addCenter": "Ajouter un Centre",
+  "importCenter": "Importer un Centre",
   "searchPlaceholder": "Rechercher par Nom...",
   "searchExternalId": "Rechercher par ID Externe...",
   "showClosed": "Afficher les Centres Fermés",
