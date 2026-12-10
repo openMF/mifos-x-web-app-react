@@ -339,7 +339,11 @@
     "individualCollectionSheet": "Fiche de collecte individuelle",
     "frequentPostings": "Publications fréquentes",
     "createJournalEntry": "Créer une écriture comptable",
-    "chartOfAccounts": "Plan comptable"
+    "chartOfAccounts": "Plan comptable",
+    "collectionSheet": "Fiche de collecte",
+    "groups": "Groupes",
+    "clients": "Clients",
+    "centers": "Centres"
   },
   "pagination": {
     "itemsPerPage": "Éléments par page",
@@ -359,6 +363,8 @@
     "noDataFound": "Aucune donnée trouvée",
     "noNotifications": "Vous n'avez aucune notification",
     "noResults": "Aucun résultat trouvé.",
+    "notAuthorized": "Votre rôle n'inclut pas l'autorisation requise par cette page. Demandez-la à un administrateur si vous en avez besoin.",
+    "notAuthorizedTitle": "Vous n'avez pas l'autorisation d'accéder à cette page",
     "overpaid": "Surpayé",
     "pageNotExist": "Oups... Il semble que cette page n'existe pas.",
     "pending": "En attente",
@@ -663,13 +669,17 @@
     "loanAccount": "Compte de prêt",
     "savingsAccount": "Compte d'épargne",
     "sharesAccount": "Compte d'actions",
+    "recurringDepositAccount": "Compte de dépôt récurrent",
     "tabs": {
       "general": "Général",
       "accountDetails": "Détails du compte",
       "transactions": "Transactions",
       "charges": "Frais",
       "documents": "Documents",
-      "notes": "Notes"
+      "notes": "Notes",
+      "dashboard": "Tableau de bord",
+      "interestRateChart": "Grille des taux d'intérêt",
+      "standingInstructions": "Ordres permanents"
     }
   }
 }

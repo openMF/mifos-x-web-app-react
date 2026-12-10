@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 import { loginFineract } from '@/pages/login/loginApi'
 import {
   captureTarget,
@@ -34,17 +35,29 @@ import {
   type PendingVerification,
   type TwoFactorAccessToken,
 } from '@/lib/two-factor'
+import {
+  clearStoredUserDetails,
+  getStoredUserDetails,
+  setStoredUserDetails,
+  toUserDetails,
+  type UserDetails,
+} from '@/lib/user-details'
 
 interface AuthState {
   loading: boolean
-  user: Record<string, unknown> | null
+  /**
+   * Who is signed in, with their permissions. Restored from storage on load,
+   * so a reload keeps them; null when signed out, or for a session signed in
+   * before the details were stored.
+   */
+  user: UserDetails | null
   error: string | null
   isAuthenticated: boolean
 }
 
 const initialState: AuthState = {
   loading: false,
-  user: null,
+  user: hasSession() ? getStoredUserDetails() : null,
   error: null,
   isAuthenticated: hasSession(),
 }
@@ -60,14 +73,15 @@ const NEXT_STEP = [RENEW_PASSWORD, TWO_FACTOR]
 
 /**
  * Stores what a finished password sign-in needs. It replaces whatever the
- * browser held before, two-factor state included, so a token of a previous
- * user is never sent with this user's password.
+ * browser held before, two-factor state and permissions included, so a token
+ * or the permissions of a previous user are never applied to this user.
+ * Returns who signed in, with their permissions.
  */
 const storePasswordSession = (
   authKey: string,
   username: string,
   data: Record<string, unknown>
-) => {
+): UserDetails | null => {
   clearPendingRenewal()
   clearPendingVerification()
   clearTwoFactorState()
@@ -87,6 +101,16 @@ const storePasswordSession = (
   // OIDC token, so leaving it behind would keep calling Fineract as the
   // previously signed-in user.
   clearOidcToken()
+
+  // Replaced even when this response lists none, so the previous user's
+  // permissions are never applied to this user.
+  const details = toUserDetails(data)
+  if (details) {
+    setStoredUserDetails(details)
+  } else {
+    clearStoredUserDetails()
+  }
+  return details
 }
 
 export const loginUser = createAsyncThunk(
@@ -145,8 +169,7 @@ export const loginUser = createAsyncThunk(
       return thunkAPI.rejectWithValue(TWO_FACTOR)
     }
 
-    storePasswordSession(authKey, username, data)
-    return data
+    return storePasswordSession(authKey, username, data)
   }
 )
 
@@ -180,13 +203,14 @@ export const completeTwoFactor = createAsyncThunk(
       return thunkAPI.rejectWithValue(TARGET_CHANGED)
     }
 
+    let details: UserDetails | null = null
     if (verification.reason === 'signIn') {
       // Signing out, here or in another tab (see two-factor-sync), cancels a
       // sign-in that is waiting for its code.
       if (getPendingVerification() !== verification) {
         return thunkAPI.rejectWithValue(SESSION_CHANGED)
       }
-      storePasswordSession(
+      details = storePasswordSession(
         verification.authKey,
         verification.username,
         verification.user ?? {}
@@ -204,7 +228,7 @@ export const completeTwoFactor = createAsyncThunk(
       accessToken.validTo,
       verification.rememberMe
     )
-    return verification.user ?? null
+    return details ?? toUserDetails(verification.user)
   }
 )
 
@@ -219,6 +243,12 @@ const authSlice = createSlice({
       clearOidcToken()
       clearPendingRenewal()
       clearPendingVerification()
+      clearStoredUserDetails()
+    },
+    /** The OIDC sign-in, which learns who signed in from /userdetails. */
+    setUser: (state, action: PayloadAction<UserDetails | null>) => {
+      state.user = action.payload
+      state.isAuthenticated = true
     },
   },
   extraReducers: builder => {
@@ -247,5 +277,5 @@ const authSlice = createSlice({
   },
 })
 
-export const { logout } = authSlice.actions
+export const { logout, setUser } = authSlice.actions
 export default authSlice.reducer

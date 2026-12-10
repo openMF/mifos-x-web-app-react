@@ -21,6 +21,8 @@ import type {
 } from '@/fineract-api'
 import { LoansApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { LOAN_ACTION_PERMISSIONS } from '@/lib/route-permissions'
+import { usePermissions } from '@/hooks/use-permissions'
 
 import { faCircle, faMoneyBill } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -42,42 +44,6 @@ type ExtendedLoan = GetLoansLoanIdResponse & {
   loanStatus?: GetLoansLoanIdStatus
   loanStatusType?: { value?: string }
 }
-
-/* permissions */
-const granted = new Set<string>([
-  'ADD_CHARGE',
-  'APPROVE_LOAN',
-  'UPDATE_LOAN',
-  'REJECT_LOAN',
-  'WITHDRAW_LOAN',
-  'DELETE_LOAN',
-  'CREATE_LOANCOLLATERAL',
-  'READ_GUARANTOR',
-  'CREATE_GUARANTOR',
-  'READ_LOAN',
-  'ASSIGN_STAFF_LOAN',
-  'DISBURSE_LOAN',
-  'REPAYMENT_LOAN',
-  'FORECLOSE_LOAN',
-  'ADD_INTEREST_PAUSE',
-  'PREPAY_LOAN',
-  'CHARGEOFF_LOAN',
-  'REAGE_LOAN',
-  'REAMORTIZE_LOAN',
-  'GOODWILL_CREDIT',
-  'INTEREST_PAYMENT_WAIVER',
-  'PAYOUT_REFUND',
-  'MERCHANT_ISSUED_REFUND',
-  'ATTACH_LOAN_ORIGINATOR',
-  'DETACH_LOAN_ORIGINATOR',
-  'ADJUST_REPAYMENT_SCHEDULE',
-  'CREDITBALANCEREFUND_LOAN',
-  'RECOVERYPAYMENT_LOAN',
-  'UNDOWRITEOFF_LOAN',
-  'RECOVERGUARANTEES_LOAN',
-  'CONTRACT_TERMINATION_LOAN',
-])
-const hasPerm = (p: string) => granted.has(p)
 
 /* loan stages helper */
 type LoanStage =
@@ -118,80 +84,48 @@ interface MenuItem {
   children?: MenuItem[]
 }
 
-function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
+type LoanAction = keyof typeof LOAN_ACTION_PERMISSIONS
+
+function buildLoanMenu(
+  loan: ExtendedLoan,
+  can: (permission?: string) => boolean,
+  groupId?: string,
+  loanId?: string
+) {
   const stage = getLoanStage(loan)
-  const id = loanId
   const items: MenuItem[] = []
 
-  const add = (label: string, path: string, perm?: string) => {
-    if (!perm || hasPerm(perm)) items.push({ label, path })
+  // Each item opens actions/<action>, which needs the permission the route
+  // guard checks for that page; the user only sees the ones they may use.
+  const allow = (label: string, action: LoanAction): MenuItem | null =>
+    can(LOAN_ACTION_PERMISSIONS[action])
+      ? { label, path: `loans-accounts/${loanId}/actions/${action}` }
+      : null
+  const add = (label: string, action: LoanAction) => {
+    const item = allow(label, action)
+    if (item) items.push(item)
   }
-  const allow = (
-    label: string,
-    path: string,
-    perm?: string
-  ): MenuItem | null => (!perm || hasPerm(perm) ? { label, path } : null)
   const compact = <T,>(a: Array<T | null | undefined>) =>
     a.filter(Boolean) as T[]
 
   switch (stage) {
     case 'CREATED': {
-      add(
-        'Add Loan Charge',
-        `loans-accounts/${id}/actions/AddLoanCharge`,
-        'ADD_CHARGE'
-      )
-      add('Approve', `loans-accounts/${id}/actions/Approve`, 'APPROVE_LOAN')
-      add(
-        'Modify Application',
-        `loans-accounts/${id}/actions/Modify`,
-        'UPDATE_LOAN'
-      )
-      add('Reject', `loans-accounts/${id}/actions/Reject`, 'REJECT_LOAN')
-      add(
-        'Attach Loan Originator',
-        `loans-accounts/${id}/actions/AttachLoanOriginator`,
-        'ATTACH_LOAN_ORIGINATOR'
-      )
+      add('Add Loan Charge', 'AddLoanCharge')
+      add('Approve', 'Approve')
+      add('Modify Application', 'Modify')
+      add('Reject', 'Reject')
+      add('Attach Loan Originator', 'AttachLoanOriginator')
 
       const more = compact([
-        allow(
-          'Withdrawn by Client',
-          `loans-accounts/${id}/actions/WithdrawnByClient`,
-          'WITHDRAW_LOAN'
-        ),
-        allow('Delete', `loans-accounts/${id}/actions/Delete`, 'DELETE_LOAN'),
-        allow(
-          'Add Collateral',
-          `loans-accounts/${id}/actions/AddCollateral`,
-          'CREATE_LOANCOLLATERAL'
-        ),
-        allow(
-          'View Guarantors',
-          `loans-accounts/${id}/actions/ViewGuarantors`,
-          'READ_GUARANTOR'
-        ),
-        allow(
-          'Create Guarantor',
-          `loans-accounts/${id}/actions/CreateGuarantor`,
-          'CREATE_GUARANTOR'
-        ),
-        allow(
-          'Loan Screen Reports',
-          `loans-accounts/${id}/actions/LoanScreenReports`,
-          'READ_LOAN'
-        ),
-        allow(
-          'Assign Loan Officer',
-          `loans-accounts/${id}/actions/AssignLoanOfficer`,
-          'ASSIGN_STAFF_LOAN'
-        ),
+        allow('Withdrawn by Client', 'WithdrawnByClient'),
+        allow('Delete', 'Delete'),
+        allow('Add Collateral', 'AddCollateral'),
+        allow('View Guarantors', 'ViewGuarantors'),
+        allow('Create Guarantor', 'CreateGuarantor'),
+        allow('Loan Screen Reports', 'LoanScreenReports'),
+        allow('Assign Loan Officer', 'AssignLoanOfficer'),
         loan.isVariableInstallmentsAllowed
-          ? allow(
-              'Edit Repayment Schedule',
-              `loans-accounts/${id}/actions/EditRepaymentSchedule`,
-              'ADJUST_REPAYMENT_SCHEDULE'
-            )
+          ? allow('Edit Repayment Schedule', 'EditRepaymentSchedule')
           : null,
       ])
       if (more.length) items.push({ label: 'More', children: more })
@@ -199,163 +133,54 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
     }
 
     case 'APPROVED': {
-      add('Disburse', `loans-accounts/${id}/actions/Disburse`, 'DISBURSE_LOAN')
-      add(
-        'Disburse to Savings',
-        `loans-accounts/${id}/actions/DisbursetoSavings`,
-        'DISBURSE_LOAN'
-      )
-      add(
-        'Undo Approval',
-        `loans-accounts/${id}/actions/UndoApproval`,
-        'APPROVE_LOAN'
-      )
-      add(
-        'Assign Loan Officer',
-        `loans-accounts/${id}/actions/AssignLoanOfficer`,
-        'ASSIGN_STAFF_LOAN'
-      )
+      add('Disburse', 'Disburse')
+      add('Disburse to Savings', 'DisbursetoSavings')
+      add('Undo Approval', 'UndoApproval')
+      add('Assign Loan Officer', 'AssignLoanOfficer')
 
       const more = compact([
-        allow(
-          'Add Loan Charge',
-          `loans-accounts/${id}/actions/AddLoanCharge`,
-          'ADD_CHARGE'
-        ),
-        allow(
-          'View Guarantors',
-          `loans-accounts/${id}/actions/ViewGuarantors`,
-          'READ_GUARANTOR'
-        ),
-        allow(
-          'Create Guarantor',
-          `loans-accounts/${id}/actions/CreateGuarantor`,
-          'CREATE_GUARANTOR'
-        ),
-        allow(
-          'Loan Screen Report',
-          `loans-accounts/${id}/actions/LoanScreenReports`,
-          'READ_LOAN'
-        ),
+        allow('Add Loan Charge', 'AddLoanCharge'),
+        allow('View Guarantors', 'ViewGuarantors'),
+        allow('Create Guarantor', 'CreateGuarantor'),
+        allow('Loan Screen Report', 'LoanScreenReports'),
       ])
       if (more.length) items.push({ label: 'More', children: more })
       break
     }
 
     case 'ACTIVE': {
-      add(
-        'Add Loan Charge',
-        `loans-accounts/${id}/actions/AddLoanCharge`,
-        'ADD_CHARGE'
-      )
-      add(
-        'Foreclosure',
-        `loans-accounts/${id}/actions/Foreclosure`,
-        'FORECLOSE_LOAN'
-      )
-      add(
-        'Make Repayment',
-        `loans-accounts/${id}/actions/MakeRepayment`,
-        'REPAYMENT_LOAN'
-      )
-      add(
-        'Undo Disbursal',
-        `loans-accounts/${id}/actions/UndoDisbursal`,
-        'DISBURSE_LOAN'
-      )
-      add(
-        'Add Interest Pause',
-        `loans-accounts/${id}/actions/AddInterestPause`,
-        'ADD_INTEREST_PAUSE'
-      )
-      add(
-        'Assign Loan Officer',
-        `loans-accounts/${id}/actions/AssignLoanOfficer`,
-        'ASSIGN_STAFF_LOAN'
-      )
-      add(
-        'Prepay Loan',
-        `loans-accounts/${id}/actions/PrepayLoan`,
-        'PREPAY_LOAN'
-      )
-      add(
-        'Charge-Off',
-        `loans-accounts/${id}/actions/Charge-Off`,
-        'CHARGEOFF_LOAN'
-      )
-      add('Re-Age', `loans-accounts/${id}/actions/Re-Age`, 'REAGE_LOAN')
-      add(
-        'Re-Amortize',
-        `loans-accounts/${id}/actions/Re-Amortize`,
-        'REAMORTIZE_LOAN'
-      )
+      add('Add Loan Charge', 'AddLoanCharge')
+      add('Foreclosure', 'Foreclosure')
+      add('Make Repayment', 'MakeRepayment')
+      add('Undo Disbursal', 'UndoDisbursal')
+      add('Add Interest Pause', 'AddInterestPause')
+      add('Assign Loan Officer', 'AssignLoanOfficer')
+      add('Prepay Loan', 'PrepayLoan')
+      add('Charge-Off', 'Charge-Off')
+      add('Re-Age', 'Re-Age')
+      add('Re-Amortize', 'Re-Amortize')
 
       const payments = compact([
-        allow(
-          'Goodwill Credit',
-          `loans-accounts/${id}/actions/GoodwillCredit`,
-          'GOODWILL_CREDIT'
-        ),
-        allow(
-          'Interest Payment Waiver',
-          `loans-accounts/${id}/actions/InterestPaymentWaiver`,
-          'INTEREST_PAYMENT_WAIVER'
-        ),
-        allow(
-          'Payout Refund',
-          `loans-accounts/${id}/actions/PayoutRefund`,
-          'PAYOUT_REFUND'
-        ),
-        allow(
-          'Merchant Issued Refund',
-          `loans-accounts/${id}/actions/MerchantIssuedRefund`,
-          'MERCHANT_ISSUED_REFUND'
-        ),
+        allow('Goodwill Credit', 'GoodwillCredit'),
+        allow('Interest Payment Waiver', 'InterestPaymentWaiver'),
+        allow('Payout Refund', 'PayoutRefund'),
+        allow('Merchant Issued Refund', 'MerchantIssuedRefund'),
       ])
       if (payments.length) items.push({ label: 'Payments', children: payments })
 
       const more = compact([
-        {
-          label: 'Waive Interest',
-          path: `loans-accounts/${id}/actions/WaiveInterest`,
-        },
-        {
-          label: 'Reschedule',
-          path: `loans-accounts/${id}/actions/Reschedule`,
-        },
-        { label: 'Write Off', path: `loans-accounts/${id}/actions/WriteOff` },
-        {
-          label: 'Close (as Rescheduled)',
-          path: `loans-accounts/${id}/actions/Close-as-Rescheduled`,
-        },
-        { label: 'Close', path: `loans-accounts/${id}/actions/Close` },
-        allow(
-          'Loan Screen Report',
-          `loans-accounts/${id}/actions/LoanScreenReports`,
-          'READ_LOAN'
-        ),
-        allow(
-          'View Guarantors',
-          `loans-accounts/${id}/actions/ViewGuarantors`,
-          'READ_GUARANTOR'
-        ),
-        allow(
-          'Create Guarantor',
-          `loans-accounts/${id}/actions/CreateGuarantor`,
-          'CREATE_GUARANTOR'
-        ),
-        allow(
-          'Recover From Guarantor',
-          `loans-accounts/${id}/actions/RecoverFromGuarantor`,
-          'RECOVERGUARANTEES_LOAN'
-        ),
-        { label: 'Sell Loan', path: `loans-accounts/${id}/actions/SellLoan` },
+        allow('Waive Interest', 'WaiveInterest'),
+        allow('Reschedule', 'Reschedule'),
+        allow('Write Off', 'WriteOff'),
+        allow('Close (as Rescheduled)', 'Close-as-Rescheduled'),
+        allow('Close', 'Close'),
+        allow('Loan Screen Report', 'LoanScreenReports'),
+        allow('View Guarantors', 'ViewGuarantors'),
+        allow('Create Guarantor', 'CreateGuarantor'),
+        allow('Recover From Guarantor', 'RecoverFromGuarantor'),
+        allow('Sell Loan', 'SellLoan'),
         canTerminateContract(loan)
-          ? allow(
-              'Contract Termination',
-              `loans-accounts/${id}/actions/ContractTermination`,
-              'CONTRACT_TERMINATION_LOAN'
-            )
+          ? allow('Contract Termination', 'ContractTermination')
           : null,
       ])
       if (more.length) items.push({ label: 'More', children: more })
@@ -363,67 +188,32 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
     }
 
     case 'OVERPAID': {
-      add(
-        'Add Loan Charge',
-        `loans-accounts/${id}/actions/AddLoanCharge`,
-        'ADD_CHARGE'
-      )
-      add(
-        'Credit Balance Refund',
-        `loans-accounts/${id}/actions/CreditBalanceRefund`,
-        'CREDITBALANCEREFUND_LOAN'
-      )
-      add(
-        'Make Repayment',
-        `loans-accounts/${id}/actions/MakeRepayment`,
-        'REPAYMENT_LOAN'
-      )
+      add('Add Loan Charge', 'AddLoanCharge')
+      add('Credit Balance Refund', 'CreditBalanceRefund')
+      add('Make Repayment', 'MakeRepayment')
       break
     }
 
     case 'WRITTEN_OFF': {
-      add(
-        'Recovery Payment',
-        `loans-accounts/${id}/actions/RecoveryPayment`,
-        'RECOVERYPAYMENT_LOAN'
-      )
-      add(
-        'Undo Write-off',
-        `loans-accounts/${id}/actions/UndoWriteOff`,
-        'UNDOWRITEOFF_LOAN'
-      )
+      add('Recovery Payment', 'RecoveryPayment')
+      add('Undo Write-off', 'UndoWriteOff')
       break
     }
 
     case 'CLOSED':
     default: {
       const payments = compact([
-        allow(
-          'Goodwill Credit',
-          `loans-accounts/${id}/actions/GoodwillCredit`,
-          'GOODWILL_CREDIT'
-        ),
-        allow(
-          'Interest Payment Waiver',
-          `loans-accounts/${id}/actions/InterestPaymentWaiver`,
-          'INTEREST_PAYMENT_WAIVER'
-        ),
-        allow(
-          'Payout Refund',
-          `loans-accounts/${id}/actions/PayoutRefund`,
-          'PAYOUT_REFUND'
-        ),
-        allow(
-          'Merchant Issued Refund',
-          `loans-accounts/${id}/actions/MerchantIssuedRefund`,
-          'MERCHANT_ISSUED_REFUND'
-        ),
+        allow('Goodwill Credit', 'GoodwillCredit'),
+        allow('Interest Payment Waiver', 'InterestPaymentWaiver'),
+        allow('Payout Refund', 'PayoutRefund'),
+        allow('Merchant Issued Refund', 'MerchantIssuedRefund'),
       ])
       if (payments.length) items.push({ label: 'Payments', children: payments })
-      if (!payments.length) items.push({ label: 'No actions', disabled: true })
       break
     }
   }
+
+  if (!items.length) items.push({ label: 'No actions', disabled: true })
 
   const prefix = groupId ? `groups/${groupId}/` : ''
   return items.map(it =>
@@ -435,12 +225,15 @@ function buildLoanMenu(loan: ExtendedLoan, groupId?: string, loanId?: string) {
             path: `${prefix}${c.path}`,
           })),
         }
-      : { ...it, path: `${prefix}${it.path}` }
+      : it.path
+        ? { ...it, path: `${prefix}${it.path}` }
+        : it
   )
 }
 
 const LoansView = () => {
   const { groupId, loanId } = useParams()
+  const { can } = usePermissions()
   const [loan, setLoan] = useState<ExtendedLoan>()
   const [reloadKey, setReloadKey] = useState(0)
   const reload = useCallback(() => setReloadKey(k => k + 1), [])
@@ -505,13 +298,14 @@ const LoansView = () => {
   const datatables = useEntityDatatables('m_loan')
 
   // build actions + tabs
-  const actions = loan ? buildLoanMenu(loan, groupId, loanId) : []
+  const actions = loan ? buildLoanMenu(loan, can, groupId, loanId) : []
   const base = `groups/${groupId}/loans-accounts/${loanId}`
   // tabs that only apply to some loans show for those loans, as in the Angular web app
   const tab = (show: unknown, label: string, path: string) =>
     show ? [{ label, href: `${base}/${path}` }] : []
   const tabs = [
     { label: 'General', href: `${base}/general` },
+    { label: 'Dashboard', href: `${base}/dashboard` },
     { label: 'Account Details', href: `${base}/accountdetail` },
     ...tab(loan?.originalSchedule, 'Original Schedule', 'original-schedule'),
     { label: 'Repayment Schedule', href: `${base}/repayment-schedule` },
@@ -598,7 +392,7 @@ const LoansView = () => {
         <Outlet
           context={{
             loan,
-            canDetachOriginator: hasPerm('DETACH_LOAN_ORIGINATOR'),
+            canDetachOriginator: can('DETACH_LOAN_ORIGINATOR'),
             reload,
           }}
         />

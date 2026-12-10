@@ -339,7 +339,11 @@
     "individualCollectionSheet": "Foglio di raccolta individuale",
     "frequentPostings": "Registrazioni frequenti",
     "createJournalEntry": "Crea voce di giornale",
-    "chartOfAccounts": "Piano dei conti"
+    "chartOfAccounts": "Piano dei conti",
+    "collectionSheet": "Foglio di raccolta",
+    "groups": "Gruppi",
+    "clients": "Clienti",
+    "centers": "Centri"
   },
   "pagination": {
     "itemsPerPage": "Elementi per pagina",
@@ -359,6 +363,8 @@
     "noDataFound": "Nessun dato trovato",
     "noNotifications": "Non hai notifiche",
     "noResults": "Nessun risultato trovato.",
+    "notAuthorized": "Il tuo ruolo non include l'autorizzazione richiesta da questa pagina. Chiedila a un amministratore se ti serve.",
+    "notAuthorizedTitle": "Non hai l'autorizzazione per questa pagina",
     "overpaid": "Pagato in eccesso",
     "pageNotExist": "Oops... Sembra che questa pagina non esista.",
     "pending": "In attesa",
@@ -663,13 +669,17 @@
     "loanAccount": "Conto prestito",
     "savingsAccount": "Conto di risparmio",
     "sharesAccount": "Conto azioni",
+    "recurringDepositAccount": "Conto di deposito ricorrente",
     "tabs": {
       "general": "Generale",
       "accountDetails": "Dettagli conto",
       "transactions": "Transazioni",
       "charges": "Commissioni",
       "documents": "Documenti",
-      "notes": "Note"
+      "notes": "Note",
+      "dashboard": "Cruscotto",
+      "interestRateChart": "Tabella dei tassi di interesse",
+      "standingInstructions": "Ordini permanenti"
     }
   }
 }

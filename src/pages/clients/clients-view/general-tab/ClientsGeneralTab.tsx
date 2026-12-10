@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import {
   Table,
@@ -81,7 +81,7 @@ interface AccountRecord {
   originalLoan?: number
   inArrears?: boolean
   depositType?: { code?: string }
-  loanType?: { code?: string }
+  loanType?: { code?: string; value?: string }
   name?: string
   dueDate?: unknown
   amount?: number
@@ -193,18 +193,21 @@ const shownDate = (value: unknown) =>
   Array.isArray(value) ? formatDate(value) : String(value ?? '—')
 
 /**
- * The client's fixed or recurring deposit accounts. The rows do not link
- * anywhere yet, as the app has no deposit account view.
+ * The client's fixed or recurring deposit accounts. Rows open the account when
+ * `accountPath` is given; fixed deposits have no account view yet.
  */
 const DepositAccounts = ({
   title,
   accounts,
   money,
+  accountPath,
 }: {
   title: string
   accounts: AccountRecord[]
   money: (value: unknown, currency?: AccountCurrency) => string
+  accountPath?: (acc: AccountRecord) => string
 }) => {
+  const navigate = useNavigate()
   const { t } = useTranslation('clients')
   const [showClosed, setShowClosed] = useState(false)
   const shown = accounts.filter(a => isClosedAccount(a.status) === showClosed)
@@ -239,10 +242,27 @@ const DepositAccounts = ({
           </TableHeader>
           <TableBody>
             {shown.map(acc => (
-              <TableRow key={String(acc.id ?? '')}>
+              <TableRow
+                key={String(acc.id ?? '')}
+                {...(accountPath && {
+                  onClick: () => navigate(accountPath(acc)),
+                  className:
+                    'cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700',
+                })}
+              >
                 <TableCell className="px-6 py-4 flex items-center gap-2">
                   <StatusDot acc={acc} />
-                  <span>{acc.accountNo ?? '—'}</span>
+                  {accountPath ? (
+                    <Link
+                      to={accountPath(acc)}
+                      onClick={e => e.stopPropagation()}
+                      className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#1074b9]"
+                    >
+                      {acc.accountNo ?? '—'}
+                    </Link>
+                  ) : (
+                    <span>{acc.accountNo ?? '—'}</span>
+                  )}
                 </TableCell>
                 <TableCell className="px-6 py-4">
                   {acc.productName ?? '—'}
@@ -288,14 +308,14 @@ const ClientsGeneralTab = () => {
   const [showClosedSavings, setShowClosedSavings] = useState(false)
   const [showClosedShares, setShowClosedShares] = useState(false)
 
-  // Performance History is worked out from the accounts, so it waits for them.
-  const [accountsLoaded, setAccountsLoaded] = useState(false)
+  const [loadedClientId, setLoadedClientId] = useState<string>()
+  const accountsLoaded = id !== undefined && loadedClientId === id
 
   useEffect(() => {
     if (!id) return
     // set when the client changes, so a slow reply for the old one is dropped
     let stale = false
-    setAccountsLoaded(false)
+    setLoadedClientId(undefined)
     ;(async () => {
       // accounts
       try {
@@ -307,7 +327,7 @@ const ClientsGeneralTab = () => {
           d.savingsAccounts ? Array.from(d.savingsAccounts) : []
         )
         setShareAccounts(d.shareAccounts ? Array.from(d.shareAccounts) : [])
-        setAccountsLoaded(true)
+        setLoadedClientId(id)
       } catch {
         if (stale) return
         setLoanAccounts([])
@@ -646,7 +666,7 @@ const ClientsGeneralTab = () => {
                   {money(acc.amountPaid, acc.currency)}
                 </TableCell>
                 <TableCell className="px-6 py-4">
-                  {acc?.loanType?.code ?? '—'}
+                  {acc?.loanType?.value ?? acc?.loanType?.code ?? '—'}
                 </TableCell>
                 {showClosedLoans && (
                   <TableCell className="px-6 py-4">
@@ -886,11 +906,14 @@ const ClientsGeneralTab = () => {
           money={money}
         />
       )}
-      {recurringDeposits.length > 0 && (
+      {accountsLoaded && recurringDeposits.length > 0 && (
         <DepositAccounts
           title={t('general.recurringDepositAccounts')}
           accounts={recurringDeposits}
           money={money}
+          accountPath={acc =>
+            `/clients/${id}/recurring-deposits-accounts/${acc.id}/general`
+          }
         />
       )}
 

@@ -336,10 +336,14 @@
     "workingWithCode": "Working with code",
     "welcomeHome": "Welcome to Mifos Home!",
     "checkerInboxAndTasks": "Checker Inbox and Tasks",
+    "collectionSheet": "Collection Sheet",
     "individualCollectionSheet": "Individual Collection Sheet",
     "frequentPostings": "Frequent Postings",
     "createJournalEntry": "Create Journal Entry",
-    "chartOfAccounts": "Chart of Accounts"
+    "chartOfAccounts": "Chart of Accounts",
+    "groups": "Groups",
+    "clients": "Clients",
+    "centers": "Centers"
   },
   "pagination": {
     "itemsPerPage": "Items per page",
@@ -359,6 +363,8 @@
     "noDataFound": "No data found",
     "noNotifications": "You don't have any notifications",
     "noResults": "No results found.",
+    "notAuthorized": "Your role does not include the permission this page needs. Ask an administrator if you need it.",
+    "notAuthorizedTitle": "You don't have permission for this page",
     "overpaid": "Overpaid",
     "pageNotExist": "Oops.. Looks like this page doesn't exist.",
     "pending": "Pending",
@@ -663,13 +669,17 @@
     "loanAccount": "Loan Account",
     "savingsAccount": "Savings Account",
     "sharesAccount": "Shares Account",
+    "recurringDepositAccount": "Recurring Deposit Account",
     "tabs": {
       "general": "General",
       "accountDetails": "Account Details",
       "transactions": "Transactions",
       "charges": "Charges",
       "documents": "Documents",
-      "notes": "Notes"
+      "notes": "Notes",
+      "dashboard": "Dashboard",
+      "interestRateChart": "Interest Rate Chart",
+      "standingInstructions": "Standing Instructions"
     }
   }
 }

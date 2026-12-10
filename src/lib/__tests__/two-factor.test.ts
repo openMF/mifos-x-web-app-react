@@ -67,6 +67,7 @@ const signInAnswer = {
   authenticated: true,
   officeName: 'Head Office',
   roles: [{ id: 1, name: 'Super user' }],
+  permissions: ['ALL_FUNCTIONS'],
   shouldRenewPassword: false,
   isTwoFactorAuthenticationRequired: true,
 }
@@ -551,7 +552,16 @@ describe('signing in', () => {
       accessToken: { token: 'new', validFrom: 1, validTo: Date.now() + DAY },
     })(vi.fn(), () => ({}), undefined)
 
-    expect(result.payload).toEqual(signInAnswer)
+    // Who signed in and their permissions, never the credential.
+    expect(result.payload).toMatchObject({
+      userId: 1,
+      username: 'mifos',
+      permissions: ['ALL_FUNCTIONS'],
+    })
+    expect(JSON.stringify(result.payload)).not.toContain(KEY)
+    expect(JSON.parse(stored.mifosUserDetails).permissions).toEqual([
+      'ALL_FUNCTIONS',
+    ])
     expect(stored.mifosToken).toBe(KEY)
     expect(JSON.parse(stored.mifosTwoFactorToken).token).toBe('new')
     expect(stored.mifosTwoFactorRequired).toBe('true')

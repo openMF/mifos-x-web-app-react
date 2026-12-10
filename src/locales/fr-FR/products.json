@@ -570,6 +570,7 @@
       "classic": "Créer un produit de prêt (classique)",
       "convenient": "Créer un produit de prêt (simplifié)"
     },
+    "classicLink": "Utiliser le formulaire classique",
     "landing": {
       "title": "Création d'un produit de prêt",
       "subtitle": "Sélectionnez un produit ci-dessous",
@@ -658,6 +659,102 @@
       "lineOfCredit": {
         "name": "Ligne de crédit",
         "description": "Une ligne de crédit renouvelable pouvant être utilisée, remboursée et réutilisée selon les besoins, avec des intérêts calculés uniquement sur le montant utilisé."
+      }
+    },
+    "wizard": {
+      "title": "Créer le produit {{template}}",
+      "loading": "Chargement du modèle de produit de prêt…",
+      "loadFailed": "Le modèle de produit de prêt n'a pas pu être chargé.",
+      "retry": "Réessayer",
+      "create": "Créer le produit de prêt",
+      "saveFailed": "Le produit de prêt n'a pas pu être créé.",
+      "steps": {
+        "details": "Détails",
+        "currency": "Devise",
+        "terms": "Conditions",
+        "settings": "Paramètres",
+        "paymentAllocation": "Allocation de paiement",
+        "charges": "Frais",
+        "accounting": "Comptabilité",
+        "review": "Vérification"
+      },
+      "status": {
+        "current": "{{step}}, ouvert",
+        "done": "{{step}}, terminé",
+        "attention": "{{step}}, à corriger",
+        "todo": "{{step}}, non commencé"
+      },
+      "fields": {
+        "name": "Nom du produit de prêt",
+        "shortName": "Nom court",
+        "externalId": "ID externe",
+        "currencyCode": "Devise",
+        "principal": "Montant du principal",
+        "numberOfRepayments": "Nombre de remboursements",
+        "interestRatePerPeriod": "Taux d'intérêt nominal",
+        "interestRateFrequencyType": "Fréquence du taux d'intérêt",
+        "repaymentEvery": "Remboursement tous les – valeur",
+        "repaymentFrequencyType": "Remboursement tous les – période",
+        "firstRepaymentDayOfMonth": "Premier jour de remboursement du mois",
+        "secondRepaymentDayOfMonth": "Deuxième jour de remboursement du mois",
+        "amortizationType": "Type d'amortissement",
+        "interestType": "Méthode d'intérêt",
+        "interestCalculationPeriodType": "Période de calcul des intérêts",
+        "transactionProcessingStrategyCode": "Stratégie de remboursement",
+        "graceOnPrincipalPayment": "Grâce sur le paiement du principal",
+        "graceOnInterestPayment": "Grâce sur le paiement des intérêts",
+        "interestFreePeriod": "Période sans intérêt"
+      },
+      "options": {
+        "interestRateFrequencyType": {
+          "2": "Par mois",
+          "3": "Par an"
+        },
+        "repaymentFrequencyType": {
+          "0": "Jours",
+          "1": "Semaines",
+          "6": "Bimensuel",
+          "2": "Mois"
+        },
+        "amortizationType": {
+          "0": "Remboursements de principal égaux",
+          "1": "Échéances égales"
+        },
+        "interestType": {
+          "0": "Solde dégressif",
+          "1": "Forfaitaire"
+        },
+        "interestCalculationPeriodType": {
+          "0": "Quotidienne",
+          "1": "Identique à la période de remboursement"
+        }
+      },
+      "hints": {
+        "shortName": "Jusqu'à 4 caractères",
+        "periodUnit": "Compté en périodes de remboursement ({{unit}})",
+        "semiMonthlyDays": "Remboursements les {{first}} et {{second}} de chaque mois",
+        "semiMonthlyDaysLastDay": "Remboursements le {{first}} et le dernier jour de chaque mois",
+        "lastDayOfMonth": "Dernier jour du mois",
+        "repaymentEveryLocked": "Les remboursements bimensuels ont toujours lieu toutes les 1 période"
+      },
+      "errors": {
+        "min": "Doit être au moins {{min}}",
+        "wholeNumber": "Doit être un nombre entier",
+        "decimals": "Jusqu'à {{places}} décimales",
+        "belowRepayments": "Doit être inférieur au nombre de remboursements ({{repayments}})",
+        "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})"
+      },
+      "review": {
+        "empty": "—",
+        "none": "Aucun",
+        "edit": "Modifier {{step}}",
+        "allocation": "Règles d'allocation pour",
+        "charges": "Frais",
+        "accountingRule": "Règle comptable"
+      },
+      "blocked": {
+        "title": "Corrigez ces étapes avant de créer le produit :",
+        "goTo": "Aller à {{step}}"
       }
     }
   },
