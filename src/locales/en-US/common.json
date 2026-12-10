@@ -665,6 +665,7 @@
     "loanAccount": "Loan Account",
     "savingsAccount": "Savings Account",
     "sharesAccount": "Shares Account",
+    "recurringDepositAccount": "Recurring Deposit Account",
     "tabs": {
       "general": "General",
       "accountDetails": "Account Details",
@@ -672,7 +673,9 @@
       "charges": "Charges",
       "documents": "Documents",
       "notes": "Notes",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "interestRateChart": "Interest Rate Chart",
+      "standingInstructions": "Standing Instructions"
     }
   }
 }

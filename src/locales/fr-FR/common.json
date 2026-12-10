@@ -665,6 +665,7 @@
     "loanAccount": "Compte de prêt",
     "savingsAccount": "Compte d'épargne",
     "sharesAccount": "Compte d'actions",
+    "recurringDepositAccount": "Compte de dépôt récurrent",
     "tabs": {
       "general": "Général",
       "accountDetails": "Détails du compte",
@@ -672,7 +673,9 @@
       "charges": "Frais",
       "documents": "Documents",
       "notes": "Notes",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Tableau de bord",
+      "interestRateChart": "Grille des taux d'intérêt",
+      "standingInstructions": "Ordres permanents"
     }
   }
 }
