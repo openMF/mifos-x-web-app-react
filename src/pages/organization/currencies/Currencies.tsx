@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -35,6 +36,7 @@ import { CurrencyApi, type CurrencyData } from '@/fineract-api'
 const currenciesApi = new CurrencyApi(getConfiguration())
 
 const Currencies = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const navigate = useNavigate()
   const [currencies, setCurrencies] = useState<CurrencyData[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -75,10 +77,11 @@ const Currencies = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Currency Configuration', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          { label: t('currencyConfiguration'), current: true },
         ]}
       />
 

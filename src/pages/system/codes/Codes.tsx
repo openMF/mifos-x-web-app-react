@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
@@ -39,6 +40,7 @@ import { faCircleCheck, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
 const codesApi = new CodesApi(getConfiguration())
 
 const Codes = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const navigate = useNavigate()
 
   const [codes, setCodes] = useState<GetCodesResponse[]>([])
@@ -78,10 +80,11 @@ const Codes = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'System', href: '/system' },
-          { label: 'Codes', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('common:nav.system'), href: '/system' },
+          { label: t('codes'), current: true },
         ]}
       />
 

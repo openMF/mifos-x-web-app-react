@@ -1,6 +1,12 @@
 {
   "addCharge": "Add Charge",
   "charges": "Charges",
+  "collaterals": "Collaterals",
+  "createCharge": "Create Charge",
+  "delinquencyRanges": "Delinquency Ranges",
+  "manageDelinquencyBucketConfigurations": "Manage Delinquency Bucket Configurations",
+  "taxComponents": "Tax Components",
+  "taxGroups": "Tax Groups",
   "createFixedDepositProduct": {
     "title": "Create Fixed Deposit Product",
     "stepPrefix": "Fixed Deposit Product",

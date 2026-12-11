@@ -46,7 +46,7 @@ type ProductMix = {
 
 const ProductsMix = () => {
   const navigate = useNavigate()
-  const { t } = useTranslation('products')
+  const { t } = useTranslation(['products', 'common'])
 
   // state for storing product mixes
   const [mixes, setMixes] = useState<ProductMix[]>([])
@@ -93,10 +93,11 @@ const ProductsMix = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumb navigation */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', href: '/products' },
-          { label: 'Products Mix', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/products' },
+          { label: t('productsMix'), current: true },
         ]}
       />
 

@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
@@ -75,6 +76,7 @@ const formatAmount = (amount: number | null, precision = 2): string =>
       })
 
 const SearchJournalEntry = () => {
+  const { t } = useTranslation(['accounting', 'common'])
   const navigate = useNavigate()
 
   const [_offices, setOffices] = useState<GetOfficesResponse[] | null>(null) // Reserved for future use
@@ -215,10 +217,11 @@ const SearchJournalEntry = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Accounting', href: '/accounting' },
-          { label: 'Search Journal Entries', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/accounting' },
+          { label: t('common:activities.journalEntries'), current: true },
         ]}
       />
 

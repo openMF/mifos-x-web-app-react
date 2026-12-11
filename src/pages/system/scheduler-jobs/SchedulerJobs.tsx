@@ -184,6 +184,7 @@ const SchedulerJobs = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
           { label: t('common:nav.home'), href: '/home' },
           { label: t('common:nav.system'), href: '/system' },

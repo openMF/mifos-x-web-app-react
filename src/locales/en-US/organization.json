@@ -32,7 +32,7 @@
     "vision": "A world where every individual and small business has access to the financial tools they need to thrive, regardless of their location or income level.",
     "visionTitle": "Our Vision"
   },
-  "adhocQuery": "AdHocQuery",
+  "adhocQuery": "Ad Hoc Query",
   "auditTrails": "Audit Trails",
   "bulkImport": {
     "description": "Download a template, fill it in, and upload it to create records in bulk.",
@@ -167,6 +167,7 @@
       "staffRequired": "Select a staff member."
     }
   },
+  "codes": "Codes",
   "collateralManagement": "Collateral Management",
   "configurations": "Configurations",
   "configureMakerCheckerTasks": "Configure Maker Checker Tasks",
@@ -506,6 +507,7 @@
       "message": "Are you sure you want to delete the provisioning criteria \"{{name}}\"?"
     }
   },
+  "rolesAndPermissions": "Roles and Permissions",
   "searchByMaker": "Search by maker",
   "searchEvents": "Search events…",
   "searchReports": "Search reports...",
