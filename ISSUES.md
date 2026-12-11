@@ -33,6 +33,11 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 
 - `staffId` is typed as a number, but Fineract also accepts `null`, which unlinks the staff
 
+**Missing in `PutUsersUserIdRequest`:**
+
+- `username`
+- `passwordNeverExpires`
+
 ---
 
 ## Admin Products
