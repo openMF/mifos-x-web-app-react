@@ -54,7 +54,8 @@
     "familyMemberDeleted": "Family member deleted successfully.",
     "fixedDepositAccountCreated": "Fixed deposit account created successfully.",
     "recurringDepositAccountCreated": "Recurring deposit account created successfully.",
-    "chargeAdded": "Client charge added successfully."
+    "chargeAdded": "Client charge added successfully.",
+    "surveySubmitted": "Survey submitted successfully."
   },
   "title": "Clients",
   "unnamedClient": "Unnamed Client",
@@ -869,6 +870,24 @@
     "columnValidity": "Validity",
     "columnStatus": "Status",
     "validityRange": "{{from}} to {{till}}"
+  },
+  "survey": {
+    "title": "Survey",
+    "takeSurvey": "Take Survey",
+    "loading": "Loading surveys...",
+    "empty": "This client has not taken any survey.",
+    "failedLoad": "Failed to load surveys. Please try again.",
+    "columnSurvey": "Survey",
+    "columnCreatedBy": "Created By",
+    "columnDateTime": "Date/Time",
+    "columnScore": "Score",
+    "surveyName": "Survey Name",
+    "selectSurvey": "Select a survey",
+    "noSurveys": "No surveys are available.",
+    "failedLoadSurveys": "Failed to load the surveys. Please try again.",
+    "yourAnswer": "Your answer is: {{answer}}",
+    "submit": "Submit",
+    "failedSubmit": "Failed to submit the survey."
   },
   "approvalDialog": {
     "title": "Approve Clients",

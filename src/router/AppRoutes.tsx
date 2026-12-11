@@ -305,6 +305,8 @@ import TransferClient from '@/pages/clients/clients-view/client-actions/Transfer
 import CloseClient from '@/pages/clients/clients-view/client-actions/CloseClient'
 import ClientStandingInstructions from '@/pages/clients/clients-view/standing-instructions/ClientStandingInstructions'
 import CreateClientCollateral from '@/pages/clients/clients-view/client-actions/create-collateral/CreateClientCollateral'
+import ClientSurveys from '@/pages/clients/clients-view/survey/ClientSurveys'
+import TakeClientSurvey from '@/pages/clients/clients-view/survey/TakeClientSurvey'
 import ClientsGeneralTab from '@/pages/clients/clients-view/general-tab/ClientsGeneralTab'
 import ClientNotesTab from '@/pages/clients/clients-view/notes-tab/ClientsNotesTab'
 import ClientsFamilyMembersAddTab from '@/pages/clients/clients-view/family-members-tab/ClientsFamilyMembersAddTab'
@@ -1138,6 +1140,14 @@ const AppRoutes = () => {
           <Route
             path="/clients/:id/actions/create-collateral"
             element={<CreateClientCollateral />}
+          />
+          <Route
+            path="/clients/:id/actions/survey"
+            element={<ClientSurveys />}
+          />
+          <Route
+            path="/clients/:id/actions/take-survey"
+            element={<TakeClientSurvey />}
           />
           <Route path="/clients/:id" element={<ClientsView />}>
             <Route path="general" element={<ClientsGeneralTab />} />
