@@ -365,7 +365,11 @@
     "columnId": "ID",
     "columnOfficeName": "Nom de l'agence",
     "columnTransactionDate": "Date de Transaction",
-    "columnAmount": "Montant"
+    "columnAmount": "Montant",
+    "transactionTypes": {
+      "payCharge": "Payer les Frais",
+      "waiveCharge": "Exonérer les Frais"
+    }
   },
   "identities": {
     "heading": "Identité du Client",

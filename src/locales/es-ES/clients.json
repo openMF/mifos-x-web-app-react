@@ -365,7 +365,11 @@
     "columnId": "ID",
     "columnOfficeName": "Nombre de la Oficina",
     "columnTransactionDate": "Fecha de Transacción",
-    "columnAmount": "Monto"
+    "columnAmount": "Monto",
+    "transactionTypes": {
+      "payCharge": "Pagar Cargo",
+      "waiveCharge": "Exonerar Cargo"
+    }
   },
   "identities": {
     "heading": "Identidad del Cliente",
