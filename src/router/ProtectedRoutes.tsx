@@ -29,7 +29,15 @@ const ProtectedRoutes = () => {
   }
 
   // Either sign-in flow (Basic password login or OIDC) counts as a session.
-  return hasSession() ? <Outlet /> : <Navigate to="/login" />
+  return hasSession() ? (
+    <Outlet />
+  ) : (
+    <Navigate
+      to="/login"
+      replace
+      state={{ from: location.pathname + location.search }}
+    />
+  )
 }
 
 export default ProtectedRoutes
