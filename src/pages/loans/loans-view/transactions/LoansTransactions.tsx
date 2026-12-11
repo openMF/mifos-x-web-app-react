@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import type {
   GetLoansLoanIdResponse,
   GetLoansLoanIdTransactions,
@@ -42,6 +42,7 @@ type ExtendedTxn = Omit<GetLoansLoanIdTransactions, 'transactionType'> & {
 
 const LoansTransactions = () => {
   const { loanId } = useParams()
+  const navigate = useNavigate()
   const [loan, setLoan] = useState<ExtendedLoan | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -164,8 +165,14 @@ const LoansTransactions = () => {
                   {money(t.outstandingLoanBalance ?? t.balance)}
                 </TableCell>
                 <TableCell>
-                  {/* TODO: Navigate to transaction detail view */}
-                  <Button size="sm" variant="secondary" disabled>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={t.id == null}
+                    onClick={() => {
+                      if (t.id != null) navigate(String(t.id))
+                    }}
+                  >
                     View
                   </Button>
                 </TableCell>
