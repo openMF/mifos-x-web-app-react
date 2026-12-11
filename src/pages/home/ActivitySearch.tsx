@@ -5,14 +5,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useId, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { activities, type Activity } from './activities'
-
-const MAX_RESULTS = 8
 
 const ActivitySearch = () => {
   const { t } = useTranslation('common')
@@ -39,11 +37,19 @@ const ActivitySearch = () => {
       })
 
     // Labels that start with the search term are listed first.
-    return [...byLabel(true), ...byLabel(false)].slice(0, MAX_RESULTS)
+    return [...byLabel(true), ...byLabel(false)]
   }, [query, t])
 
   const showResults = open && query.trim() !== ''
   const optionId = (index: number) => `${listboxId}-option-${index}`
+
+  // The list scrolls, so keep the option picked with the arrow keys in view.
+  useEffect(() => {
+    if (!showResults) return
+    document
+      .getElementById(`${listboxId}-option-${activeIndex}`)
+      ?.scrollIntoView?.({ block: 'nearest' })
+  }, [activeIndex, listboxId, showResults])
 
   const selectActivity = (activity: Activity) => {
     setQuery('')
