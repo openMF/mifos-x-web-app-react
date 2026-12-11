@@ -570,6 +570,7 @@
       "classic": "Crear producto de préstamo (clásico)",
       "convenient": "Crear producto de préstamo (simplificado)"
     },
+    "classicLink": "Usar el formulario clásico",
     "landing": {
       "title": "Creación de producto de préstamo",
       "subtitle": "Seleccione un producto a continuación",
@@ -658,6 +659,102 @@
       "lineOfCredit": {
         "name": "Línea de crédito",
         "description": "Un límite de crédito renovable que puede disponerse, devolverse y reutilizarse según sea necesario, con intereses cobrados solo sobre el importe dispuesto."
+      }
+    },
+    "wizard": {
+      "title": "Crear producto {{template}}",
+      "loading": "Cargando la plantilla del producto de préstamo…",
+      "loadFailed": "No se pudo cargar la plantilla del producto de préstamo.",
+      "retry": "Reintentar",
+      "create": "Crear producto de préstamo",
+      "saveFailed": "No se pudo crear el producto de préstamo.",
+      "steps": {
+        "details": "Detalles",
+        "currency": "Moneda",
+        "terms": "Términos",
+        "settings": "Ajustes",
+        "paymentAllocation": "Prelación de pagos",
+        "charges": "Cargos",
+        "accounting": "Contabilidad",
+        "review": "Revisión"
+      },
+      "status": {
+        "current": "{{step}}, abierto",
+        "done": "{{step}}, completo",
+        "attention": "{{step}}, requiere atención",
+        "todo": "{{step}}, sin empezar"
+      },
+      "fields": {
+        "name": "Nombre del producto de préstamo",
+        "shortName": "Nombre corto",
+        "externalId": "ID externo",
+        "currencyCode": "Moneda",
+        "principal": "Importe del principal",
+        "numberOfRepayments": "Número de reembolsos",
+        "interestRatePerPeriod": "Tasa de interés nominal",
+        "interestRateFrequencyType": "Frecuencia de la tasa de interés",
+        "repaymentEvery": "Pago cada – valor",
+        "repaymentFrequencyType": "Pago cada – período",
+        "firstRepaymentDayOfMonth": "Primer día de pago del mes",
+        "secondRepaymentDayOfMonth": "Segundo día de pago del mes",
+        "amortizationType": "Tipo de amortización",
+        "interestType": "Método de interés",
+        "interestCalculationPeriodType": "Período de cálculo de intereses",
+        "transactionProcessingStrategyCode": "Estrategia de pago",
+        "graceOnPrincipalPayment": "Gracia en el pago del principal",
+        "graceOnInterestPayment": "Gracia en el pago de intereses",
+        "interestFreePeriod": "Período sin intereses"
+      },
+      "options": {
+        "interestRateFrequencyType": {
+          "2": "Por mes",
+          "3": "Por año"
+        },
+        "repaymentFrequencyType": {
+          "0": "Días",
+          "1": "Semanas",
+          "6": "Quincenal",
+          "2": "Meses"
+        },
+        "amortizationType": {
+          "0": "Pagos de principal iguales",
+          "1": "Cuotas iguales"
+        },
+        "interestType": {
+          "0": "Saldo decreciente",
+          "1": "Plana"
+        },
+        "interestCalculationPeriodType": {
+          "0": "Diario",
+          "1": "Igual que el período de pago"
+        }
+      },
+      "hints": {
+        "shortName": "Hasta 4 caracteres",
+        "periodUnit": "Contado en períodos de pago ({{unit}})",
+        "semiMonthlyDays": "Pagos los días {{first}} y {{second}} de cada mes",
+        "semiMonthlyDaysLastDay": "Pagos el día {{first}} y el último día de cada mes",
+        "lastDayOfMonth": "Último día del mes",
+        "repaymentEveryLocked": "Los pagos quincenales son siempre cada 1 período"
+      },
+      "errors": {
+        "min": "Debe ser al menos {{min}}",
+        "wholeNumber": "Debe ser un número entero",
+        "decimals": "Hasta {{places}} decimales",
+        "belowRepayments": "Debe ser menor que el número de reembolsos ({{repayments}})",
+        "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})"
+      },
+      "review": {
+        "empty": "—",
+        "none": "Ninguno",
+        "edit": "Editar {{step}}",
+        "allocation": "Reglas de prelación para",
+        "charges": "Cargos",
+        "accountingRule": "Regla contable"
+      },
+      "blocked": {
+        "title": "Corrija estos pasos antes de crear el producto:",
+        "goTo": "Ir a {{step}}"
       }
     }
   },

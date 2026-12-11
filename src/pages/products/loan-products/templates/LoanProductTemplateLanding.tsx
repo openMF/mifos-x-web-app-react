@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Search } from 'lucide-react'
 
@@ -99,6 +99,12 @@ const LoanProductTemplateLanding = () => {
         <p className="text-zinc-600 dark:text-zinc-400">
           {t('loanProductTemplates.landing.subtitle')}
         </p>
+        <Link
+          to={`${CREATE_PATH}/classic`}
+          className="inline-block text-sm font-medium text-[#2081C3] underline-offset-4 hover:underline"
+        >
+          {t('loanProductTemplates.classicLink')}
+        </Link>
       </header>
 
       <div className="mb-6 flex flex-col gap-4">

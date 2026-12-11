@@ -1,0 +1,129 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+import { useTranslation } from 'react-i18next'
+
+import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
+import type { FormState } from '../config/formState'
+import { isSemiMonthly } from '../config/semiMonthly'
+import type { TemplateField } from '../config/steps'
+import { repaymentCount, type FieldError } from './selectors'
+import { fieldLabelKey, optionLabelKey } from './wizardText'
+
+const LAST_DAY_OF_MONTH = 31
+
+/**
+ * The words the wizard shows for its fields: labels, option names, hints and
+ * errors. The Fields and Review steps share them, so a value reads the same
+ * in both.
+ */
+export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
+  const { t } = useTranslation('products')
+  const { t: tc } = useTranslation('common')
+
+  const optionLabel = (field: TemplateField, value: string | number) => {
+    switch (field.key) {
+      case 'currencyCode': {
+        const currency = Array.from(template.currencyOptions ?? []).find(
+          option => option.code === value
+        )
+        return currency?.displayLabel ?? currency?.name ?? String(value)
+      }
+      case 'transactionProcessingStrategyCode':
+        return (
+          Array.from(template.transactionProcessingStrategyOptions ?? []).find(
+            option => option.code === value
+          )?.name ?? String(value)
+        )
+      case 'firstRepaymentDayOfMonth':
+        return String(value)
+      case 'secondRepaymentDayOfMonth':
+        return value === LAST_DAY_OF_MONTH
+          ? t('loanProductTemplates.wizard.hints.lastDayOfMonth')
+          : String(value)
+      default:
+        return t(optionLabelKey(field.key, value))
+    }
+  }
+
+  const repaymentDaysHint = (form: FormState) => {
+    const first = Number(form.firstRepaymentDayOfMonth)
+    const second = Number(form.secondRepaymentDayOfMonth)
+    if (!form.firstRepaymentDayOfMonth || !form.secondRepaymentDayOfMonth) {
+      return null
+    }
+    return second === LAST_DAY_OF_MONTH
+      ? t('loanProductTemplates.wizard.hints.semiMonthlyDaysLastDay', {
+          first,
+        })
+      : t('loanProductTemplates.wizard.hints.semiMonthlyDays', {
+          first,
+          second,
+        })
+  }
+
+  const hint = (field: TemplateField, form: FormState): string | null => {
+    if (field.countsRepaymentPeriods) {
+      const frequency = form.repaymentFrequencyType
+      return frequency === null || frequency === ''
+        ? null
+        : t('loanProductTemplates.wizard.hints.periodUnit', {
+            unit: t(
+              optionLabelKey('repaymentFrequencyType', Number(frequency))
+            ),
+          })
+    }
+    switch (field.key) {
+      case 'shortName':
+        return t('loanProductTemplates.wizard.hints.shortName')
+      case 'repaymentEvery':
+        return isSemiMonthly(form.repaymentFrequencyType)
+          ? t('loanProductTemplates.wizard.hints.repaymentEveryLocked')
+          : null
+      case 'secondRepaymentDayOfMonth':
+        return repaymentDaysHint(form)
+      default:
+        return null
+    }
+  }
+
+  const errorText = (
+    field: TemplateField,
+    error: FieldError,
+    form: FormState
+  ) => {
+    switch (error) {
+      case 'required':
+        return tc('errors.required')
+      case 'maxLength':
+        return tc('errors.maxLength', { max: field.maxLength })
+      case 'min':
+        return t('loanProductTemplates.wizard.errors.min', { min: field.min })
+      case 'repayments':
+        return field.repaymentsLimit === 'below'
+          ? t('loanProductTemplates.wizard.errors.belowRepayments', {
+              repayments: repaymentCount(form),
+            })
+          : t('loanProductTemplates.wizard.errors.atMostRepayments', {
+              repayments: repaymentCount(form),
+            })
+      case 'decimals':
+        return field.decimals
+          ? t('loanProductTemplates.wizard.errors.decimals', {
+              places: field.decimals,
+            })
+          : t('loanProductTemplates.wizard.errors.wholeNumber')
+    }
+  }
+
+  return {
+    label: (field: TemplateField) => t(fieldLabelKey(field.key)),
+    optionLabel,
+    hint,
+    errorText,
+  }
+}

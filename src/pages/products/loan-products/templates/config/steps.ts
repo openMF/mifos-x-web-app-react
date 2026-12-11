@@ -47,6 +47,11 @@ export interface TemplateField {
    * period is, so the field is shown with that unit.
    */
   countsRepaymentPeriods?: boolean
+  /**
+   * How the number of repayments limits the value, as Fineract checks it:
+   * `below` it (a grace period) or `atMost` it (the interest free period).
+   */
+  repaymentsLimit?: 'below' | 'atMost'
 }
 
 export type StepId =
@@ -131,7 +136,13 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         required: true,
         options: INTEREST_RATE_FREQUENCIES,
       },
-      { key: 'repaymentEvery', type: 'number', required: true, min: 1 },
+      {
+        key: 'repaymentEvery',
+        type: 'number',
+        required: true,
+        min: 1,
+        decimals: 0,
+      },
       {
         key: 'repaymentFrequencyType',
         type: 'select',
@@ -184,19 +195,25 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         key: 'graceOnPrincipalPayment',
         type: 'number',
         min: 0,
+        decimals: 0,
         countsRepaymentPeriods: true,
+        repaymentsLimit: 'below',
       },
       {
         key: 'graceOnInterestPayment',
         type: 'number',
         min: 0,
+        decimals: 0,
         countsRepaymentPeriods: true,
+        repaymentsLimit: 'below',
       },
       {
         key: 'interestFreePeriod',
         type: 'number',
         min: 0,
+        decimals: 0,
         countsRepaymentPeriods: true,
+        repaymentsLimit: 'atMost',
       },
     ],
   },
