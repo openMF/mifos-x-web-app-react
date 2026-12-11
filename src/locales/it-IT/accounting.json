@@ -11,5 +11,26 @@
   "fundMapping": "Mappatura fondi",
   "migrateOpeningBalances": "Migra saldi iniziali",
   "searchAccounts": "Cerca conti",
-  "title": "Contabilità"
+  "title": "Contabilità",
+  "messages": {
+    "requiredFields": "Compila tutti i campi obbligatori.",
+    "glAccountCreated": "Conto contabile creato.",
+    "glAccountCreateFailed": "Impossibile creare il conto contabile.",
+    "glAccountUpdated": "Conto contabile aggiornato.",
+    "glAccountUpdateFailed": "Impossibile aggiornare il conto contabile.",
+    "closureCreated": "Chiusura creata.",
+    "closureCreateFailed": "Impossibile creare la chiusura.",
+    "closureUpdated": "Chiusura aggiornata.",
+    "closureUpdateFailed": "Impossibile aggiornare la chiusura.",
+    "journalEntryCreated": "Registrazione contabile creata.",
+    "journalEntryCreateFailed": "Impossibile creare la registrazione contabile.",
+    "selectBothFields": "Seleziona entrambi i campi.",
+    "mappingCreated": "Associazione creata.",
+    "mappingCreateFailed": "Impossibile creare l'associazione.",
+    "frequentPostingCreated": "Registrazione frequente creata.",
+    "selectDate": "Seleziona una data.",
+    "noProvisioningCriteria": "Nessuna definizione dei criteri di accantonamento trovata.",
+    "provisioningEntryCreated": "Registrazione di accantonamento creata.",
+    "provisioningEntryCreateFailed": "Impossibile creare la registrazione di accantonamento."
+  }
 }

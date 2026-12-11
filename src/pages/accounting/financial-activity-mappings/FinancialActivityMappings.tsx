@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/select'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import {
   MappingFinancialActivitiesToAccountsApi,
@@ -94,6 +95,8 @@ const FinancialActivityMappings = () => {
           { label: 'Financial Activity Mappings', current: true },
         ]}
       />
+
+      <RouteSuccessMessage className="mt-6" />
 
       <div className="flex justify-between items-center mb-6">
         <Button

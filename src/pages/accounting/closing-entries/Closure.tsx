@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/select'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { AccountingClosureApi, type GetGlClosureResponse } from '@/fineract-api'
 
@@ -85,6 +86,8 @@ const Closure = () => {
           { label: 'Closing Entries', current: true },
         ]}
       />
+
+      <RouteSuccessMessage className="mt-6" />
 
       {/* Create Closure CTA */}
       <div className="flex justify-between items-center mb-6">

@@ -28,6 +28,8 @@ import {
   type GetPaymentTypeData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 // Api calls for the dropdowns
 const officeApi = new OfficesApi(getConfiguration())
@@ -38,6 +40,7 @@ const journalEntryApi = new JournalEntriesApi(getConfiguration())
 
 const FrequentPostings = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   // states to store the data
   const [offices, setOffices] = useState<GetOfficesResponse[] | null>(null)
@@ -117,7 +120,7 @@ const FrequentPostings = () => {
       !formData.date ||
       !selectedRule
     ) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
       return
     }
 
@@ -153,7 +156,7 @@ const FrequentPostings = () => {
 
     try {
       await journalEntryApi.createGLJournalEntry(formData.office, payload)
-      alert('Frequnet postings entry created successfully!')
+      toast.success(t('messages.frequentPostingCreated'))
     } catch (err) {
       console.error('Failed to create frequnet postings', err)
     }

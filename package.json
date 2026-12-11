@@ -81,6 +81,7 @@
     "react-router-dom": "^7.6.1",
     "recharts": "^2.15.4",
     "rehype-harden": "^1.1.8",
+    "sonner": "^2.0.8",
     "streamdown": "^2.7.1",
     "tailwind-merge": "^3.3.0",
     "tailwindcss": "^4.1.7",

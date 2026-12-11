@@ -22,12 +22,15 @@ import {
 import type { AxiosError } from 'axios'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { inputToFineractDate } from '@/lib/date-utils'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 const provisioningEntriesApi = new ProvisioningEntriesApi(getConfiguration())
 const provisioningCriteriaApi = new ProvisioningCriteriaApi(getConfiguration())
 
 const CreateProvisioningEntry = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   const [formData, setFormData] = useState({
     date: '',
@@ -69,11 +72,11 @@ const CreateProvisioningEntry = () => {
     e.preventDefault()
 
     if (!formData.date) {
-      alert('Please select a date.')
+      toast.error(t('messages.selectDate'))
       return
     }
     if (criteria.length === 0) {
-      alert('No provisioning criteria definitions are found.')
+      toast.error(t('messages.noProvisioningCriteria'))
       return
     }
 
@@ -86,8 +89,9 @@ const CreateProvisioningEntry = () => {
         locale: 'en',
         createjournalentries: formData.createJournalEntries,
       })
-      alert('Provisioning entry created successfully!')
-      navigate('/accounting/provisioning-entries')
+      navigate('/accounting/provisioning-entries', {
+        state: { successMessage: t('messages.provisioningEntryCreated') },
+      })
     } catch (err) {
       const axiosError = err as AxiosError<{
         defaultUserMessage?: string
@@ -97,7 +101,9 @@ const CreateProvisioningEntry = () => {
         axiosError.response?.data?.errors?.[0]?.defaultUserMessage ||
         axiosError.response?.data?.defaultUserMessage
       console.error('Failed to create provisioning entry', err)
-      alert(responseMessage || 'Failed to create provisioning entry')
+      toast.error(
+        responseMessage || t('messages.provisioningEntryCreateFailed')
+      )
     }
   }
 
