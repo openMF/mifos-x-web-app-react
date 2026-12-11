@@ -5,181 +5,309 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
-  SavingsAccountApi,
-  type SavingsAccountChargeData,
-} from '@/fineract-api'
-import { getConfiguration } from '@/lib/fineract-openapi'
-
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
   Table,
-  TableHeader,
-  TableRow,
-  TableHead,
   TableBody,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/components/ui/table'
+import fineract from '@/lib/axios'
+import { useBusinessDateState } from '@/lib/business-date'
+import { formatDayMonthYear, inputToFineractDate } from '@/lib/date-utils'
+import { datatableErrorMessage } from '@/lib/datatables-api'
+import {
+  ErrorMessage,
+  TabMessage,
+} from '@/pages/loans/loans-view/loan-view-components'
 
-const api = new SavingsAccountApi(getConfiguration())
+import { Ban, DollarSign, Flag, Pencil, Trash2 } from 'lucide-react'
 
+import {
+  formatMoney,
+  useSavingsView,
+  type SavingsCharge,
+} from '../savings-view-shared'
+
+type PendingAction =
+  | { kind: 'pay'; charge: SavingsCharge }
+  | { kind: 'edit'; charge: SavingsCharge }
+  | { kind: 'waive'; charge: SavingsCharge }
+  | { kind: 'inactivate'; charge: SavingsCharge }
+  | { kind: 'delete'; charge: SavingsCharge }
+
+/** The actions that only ask to confirm */
+type ConfirmKind = 'waive' | 'inactivate' | 'delete'
+
+/** Monthly, annual and weekly fees recur, and can be inactivated */
+const RECURRING = ['Monthly Fee', 'Annual Fee', 'Weekly Fee']
+const isRecurring = (c: SavingsCharge) =>
+  RECURRING.includes(c.chargeTimeType?.value ?? '')
+
+/** A percentage charge: Fineract reads its amount as the rate */
+const isPercentage = (c: SavingsCharge) =>
+  (c.chargeCalculationType?.code ?? '').includes('.percent.')
+
+const ActionButton = ({
+  label,
+  onClick,
+  destructive,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  destructive?: boolean
+  children: ReactNode
+}) => (
+  <Button
+    size="icon"
+    variant={destructive ? 'destructive' : 'default'}
+    className={
+      destructive ? 'h-8 w-8' : 'h-8 w-8 bg-[#0e77b7] hover:bg-[#0d6aa4]'
+    }
+    aria-label={label}
+    title={label}
+    onClick={onClick}
+  >
+    {children}
+  </Button>
+)
+
+/**
+ * Savings account > Charges tab, as in the Angular web app: pay, waive and
+ * inactivate a charge on an active account, edit and delete one on a pending
+ * application.
+ */
 const SavingProductChargesTab = () => {
-  const { accountId } = useParams()
-  const navigate = useNavigate()
-
-  // state
-  const [loading, setLoading] = useState(true)
-  const [charges, setCharges] = useState<SavingsAccountChargeData[]>([])
+  const { t } = useTranslation('savings')
+  const { account, reload, loadFailed } = useSavingsView()
   const [showInactive, setShowInactive] = useState(false)
-  const [accountStatus, setAccountStatus] = useState<string>('')
+  const [pending, setPending] = useState<PendingAction | null>(null)
+  const [amount, setAmount] = useState('')
+  const [payDate, setPayDate] = useBusinessDateState()
+  const [busy, setBusy] = useState(false)
+  const [dialogError, setDialogError] = useState<string | null>(null)
 
-  // fetch charges from API
-  useEffect(() => {
-    if (!accountId) return
-    ;(async () => {
-      try {
-        const res = await api.retrieveOne25(
-          Number(accountId),
-          undefined,
-          undefined,
-          'charges'
-        )
-        setCharges(res?.data?.charges || [])
-        setAccountStatus(res?.data?.status?.value || '')
-      } catch (e) {
-        console.error('Failed to load charges', e)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [accountId])
+  if (!account)
+    return loadFailed ? null : <TabMessage>{t('view.loading')}</TabMessage>
 
-  // filter charges based on toggle
-  const filtered = charges.filter(c =>
-    showInactive ? c?.isActive === false : c?.isActive !== false
+  const charges = account.charges ?? []
+  const status = account.status?.value
+  const isPendingApproval = status === 'Submitted and pending approval'
+  const isActive = status === 'Active'
+  const shown = charges.filter(c =>
+    showInactive ? c.isActive === false : c.isActive !== false
   )
 
-  // action handlers
-  const onPay = (id: number) => alert(`Pay charge ${id}`)
-  const onWaive = (id: number) => alert(`Waive charge ${id}`)
-  const onInactivate = (id: number) => alert(`Inactivate charge ${id}`)
-  const onEdit = (charge: SavingsAccountChargeData) =>
-    navigate(`edit/${charge.id}`)
-  const onDelete = (id: number) => {
-    if (confirm('Delete this charge?')) alert(`Delete charge ${id}`)
+  const money = (c: SavingsCharge, value?: number) =>
+    formatMoney(value, c.currency ?? account.currency)
+  const title = (kind: PendingAction['kind']) => t(`charges.titles.${kind}`)
+
+  const open = (action: PendingAction) => {
+    setDialogError(null)
+    if (action.kind === 'pay') {
+      setAmount(String(action.charge.amountOutstanding ?? ''))
+    }
+    if (action.kind === 'edit') {
+      // a percentage charge is edited as its rate, as in the loan Charges tab
+      const c = action.charge
+      setAmount(
+        String((isPercentage(c) ? c.amountOrPercentage : c.amount) ?? '')
+      )
+    }
+    setPending(action)
   }
 
+  const run = async () => {
+    if (!pending || !account.id) return
+    const url = `v1/savingsaccounts/${account.id}/charges/${pending.charge.id}`
+    setBusy(true)
+    setDialogError(null)
+    try {
+      switch (pending.kind) {
+        case 'pay':
+          await fineract.post(
+            url,
+            {
+              amount: Number(amount),
+              dueDate: inputToFineractDate(payDate),
+              dateFormat: 'dd MMMM yyyy',
+              locale: 'en',
+            },
+            { params: { command: 'paycharge' } }
+          )
+          break
+        case 'waive':
+        case 'inactivate':
+          await fineract.post(url, {}, { params: { command: pending.kind } })
+          break
+        case 'edit':
+          await fineract.put(url, {
+            amount: Number(amount),
+            dateFormat: 'dd MMMM yyyy',
+            locale: 'en',
+          })
+          break
+        case 'delete':
+          await fineract.delete(url)
+          break
+      }
+      setPending(null)
+      // the action is done; if the refresh fails the view says so
+      reload?.()
+    } catch (e) {
+      console.error(`savings charge ${pending.kind} failed`, e)
+      setDialogError(datatableErrorMessage(e) ?? t('errors.failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const needsValue = pending?.kind === 'pay' || pending?.kind === 'edit'
+  const close = (o: boolean) => !o && !busy && setPending(null)
+
   return (
-    <div className="tab-container">
-      {/* header row */}
-      <div className="flex items-start gap-4 mb-5">
-        <h3 className="m-0">Charges</h3>
+    <div className="space-y-4">
+      <div className="flex items-center gap-4">
+        <h3 className="text-lg font-semibold">{t('tabs.charges')}</h3>
         {charges.length > 0 && (
           <Button
             onClick={() => setShowInactive(v => !v)}
             className="bg-[#0e77b7] hover:bg-[#0d6aa4]"
           >
-            {showInactive ? 'View Active Charges' : 'View Inactive Charges'}
+            {showInactive ? t('charges.viewActive') : t('charges.viewInactive')}
           </Button>
         )}
       </div>
 
-      {/* table wrapper */}
-      <div className="border rounded overflow-x-auto bg-white dark:bg-zinc-900">
-        <Table>
+      <div className="overflow-x-auto rounded border">
+        <Table className="[&_td]:whitespace-normal [&_th]:whitespace-normal">
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Charge Type</TableHead>
-              <TableHead>Payment Due At</TableHead>
-              <TableHead>Due As Of</TableHead>
-              <TableHead>Repeats On (M/d)</TableHead>
-              <TableHead>Calculation Type</TableHead>
-              <TableHead>Due</TableHead>
-              <TableHead>Paid</TableHead>
-              <TableHead>Waived</TableHead>
-              <TableHead>Outstanding</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>{t('charges.columns.name')}</TableHead>
+              <TableHead>{t('charges.columns.chargeType')}</TableHead>
+              <TableHead>{t('charges.columns.paymentDueAt')}</TableHead>
+              <TableHead>{t('charges.columns.dueAsOf')}</TableHead>
+              <TableHead>{t('charges.columns.repeatsOn')}</TableHead>
+              <TableHead>{t('charges.columns.calculationType')}</TableHead>
+              <TableHead className="text-right">
+                {t('charges.columns.due')}
+              </TableHead>
+              <TableHead className="text-right">
+                {t('charges.columns.paid')}
+              </TableHead>
+              <TableHead className="text-right">
+                {t('charges.columns.waived')}
+              </TableHead>
+              <TableHead className="text-right">
+                {t('charges.columns.outstanding')}
+              </TableHead>
+              <TableHead className="text-center">
+                {t('charges.columns.actions')}
+              </TableHead>
             </TableRow>
           </TableHeader>
-
           <TableBody>
-            {/* loading empty states */}
-            {loading ? (
+            {shown.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={11}>Loading…</TableCell>
-              </TableRow>
-            ) : filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={11}>No charges</TableCell>
+                <TableCell colSpan={11} className="text-center">
+                  {showInactive
+                    ? t('charges.noInactiveCharges')
+                    : t('charges.noCharges')}
+                </TableCell>
               </TableRow>
             ) : (
-              // list charges
-              filtered.map(charge => (
-                <TableRow key={charge.id} className="select-row">
-                  <TableCell>{charge.name}</TableCell>
-                  <TableCell>{charge.penalty ? 'Penalty' : 'Fee'}</TableCell>
-                  <TableCell>{charge?.chargeTimeType?.value}</TableCell>
-                  <TableCell>{charge?.dueDate || ''}</TableCell>
+              shown.map(c => (
+                <TableRow key={c.id}>
+                  <TableCell>{c.name}</TableCell>
                   <TableCell>
-                    {Array.isArray(charge?.feeOnMonthDay)
-                      ? charge.feeOnMonthDay.join('/')
-                      : ''}
+                    {c.penalty ? t('charges.penalty') : t('charges.fee')}
                   </TableCell>
-                  <TableCell>{charge?.chargeCalculationType?.value}</TableCell>
-                  <TableCell>{charge?.amount}</TableCell>
-                  <TableCell>{charge?.amountPaid}</TableCell>
-                  <TableCell>{charge?.amountWaived}</TableCell>
-                  <TableCell>{charge?.amountOutstanding}</TableCell>
+                  <TableCell>{c.chargeTimeType?.value ?? '—'}</TableCell>
+                  <TableCell>{formatDayMonthYear(c.dueDate)}</TableCell>
+                  <TableCell>{c.feeOnMonthDay?.join('/') ?? ''}</TableCell>
+                  <TableCell>{c.chargeCalculationType?.value ?? '—'}</TableCell>
+                  <TableCell className="text-right">
+                    {money(c, c.amount)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {money(c, c.amountPaid)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {money(c, c.amountWaived)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {money(c, c.amountOutstanding)}
+                  </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      {accountStatus === 'Submitted and pending approval' ? (
+                    <div className="flex justify-center gap-2">
+                      {isPendingApproval && (
                         <>
-                          {/* editable in draft mode */}
-                          <Button size="sm" onClick={() => onEdit(charge)}>
-                            Edit
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => onDelete(charge.id!)}
+                          <ActionButton
+                            label={title('edit')}
+                            onClick={() => open({ kind: 'edit', charge: c })}
                           >
-                            Delete
-                          </Button>
+                            <Pencil className="h-4 w-4" />
+                          </ActionButton>
+                          <ActionButton
+                            label={title('delete')}
+                            destructive
+                            onClick={() => open({ kind: 'delete', charge: c })}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </ActionButton>
                         </>
-                      ) : (
+                      )}
+                      {isActive && c.amountOutstanding !== 0 && (
                         <>
-                          {/* active charges actions */}
-                          {charge?.amountOutstanding !== 0 && (
-                            <>
-                              <Button
-                                className="bg-[#0e77b7] hover:bg-[#0d6aa4]"
-                                size="sm"
-                                onClick={() => onPay(charge.id!)}
-                              >
-                                $
-                              </Button>
-                              <Button
-                                className="bg-[#0e77b7] hover:bg-[#0d6aa4]"
-                                size="sm"
-                                onClick={() => onWaive(charge.id!)}
-                              >
-                                Flag
-                              </Button>
-                              {'recurring' in charge && charge.recurring && (
-                                <Button
-                                  size="sm"
-                                  onClick={() => onInactivate(charge.id!)}
-                                >
-                                  Ban
-                                </Button>
-                              )}
-                            </>
-                          )}
+                          <ActionButton
+                            label={title('pay')}
+                            onClick={() => open({ kind: 'pay', charge: c })}
+                          >
+                            <DollarSign className="h-4 w-4" />
+                          </ActionButton>
+                          <ActionButton
+                            label={title('waive')}
+                            onClick={() => open({ kind: 'waive', charge: c })}
+                          >
+                            <Flag className="h-4 w-4" />
+                          </ActionButton>
                         </>
+                      )}
+                      {/* a recurring fee can be stopped even when nothing is due */}
+                      {isActive && isRecurring(c) && c.isActive !== false && (
+                        <ActionButton
+                          label={title('inactivate')}
+                          onClick={() =>
+                            open({ kind: 'inactivate', charge: c })
+                          }
+                        >
+                          <Ban className="h-4 w-4" />
+                        </ActionButton>
                       )}
                     </div>
                   </TableCell>
@@ -189,6 +317,113 @@ const SavingProductChargesTab = () => {
           </TableBody>
         </Table>
       </div>
+
+      {/* pay and edit ask for an amount */}
+      <Dialog open={needsValue} onOpenChange={close}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {pending &&
+                t('charges.dialogTitle', {
+                  action: title(pending.kind),
+                  name: pending.charge.name,
+                })}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="savings-charge-amount">
+              {pending?.kind === 'edit' && isPercentage(pending.charge)
+                ? t('charges.percentage')
+                : t('charges.amount')}
+            </Label>
+            <Input
+              id="savings-charge-amount"
+              type="number"
+              min="0"
+              step="0.01"
+              value={amount}
+              onChange={e => {
+                setAmount(e.target.value)
+                setDialogError(null)
+              }}
+            />
+          </div>
+          {pending?.kind === 'pay' && (
+            <div className="space-y-2">
+              <Label htmlFor="savings-charge-date">
+                {t('charges.paymentDate')}
+              </Label>
+              <Input
+                id="savings-charge-date"
+                type="date"
+                value={payDate}
+                onChange={e => {
+                  setPayDate(e.target.value)
+                  setDialogError(null)
+                }}
+              />
+            </div>
+          )}
+          {dialogError && <ErrorMessage>{dialogError}</ErrorMessage>}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setPending(null)}
+              disabled={busy}
+            >
+              {t('buttons.cancel')}
+            </Button>
+            <Button
+              onClick={run}
+              disabled={
+                busy ||
+                !(Number(amount) > 0) ||
+                (pending?.kind === 'pay' && !payDate)
+              }
+            >
+              {busy ? t('buttons.saving') : t('buttons.confirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* waive, inactivate and delete only ask to confirm */}
+      <AlertDialog open={Boolean(pending) && !needsValue} onOpenChange={close}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pending && title(pending.kind)}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {pending &&
+                t(`charges.confirm.${pending.kind as ConfirmKind}`, {
+                  name: pending.charge.name,
+                })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {dialogError && <ErrorMessage>{dialogError}</ErrorMessage>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>
+              {t('buttons.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busy}
+              className={
+                pending?.kind === 'delete'
+                  ? 'bg-red-600 hover:bg-red-700'
+                  : undefined
+              }
+              onClick={e => {
+                // keep the dialog open until the request is done
+                e.preventDefault()
+                run()
+              }}
+            >
+              {busy ? t('buttons.working') : t('buttons.confirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

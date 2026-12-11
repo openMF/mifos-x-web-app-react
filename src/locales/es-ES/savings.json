@@ -1,5 +1,6 @@
 {
   "menu": {
+    "modifyApplication": "Modificar solicitud",
     "approve": "Aprobar",
     "reject": "Rechazar",
     "withdrawnByClient": "Retirada por el cliente",
@@ -22,6 +23,7 @@
     "postInterestAsOn": "Contabilizar intereses a fecha",
     "close": "Cerrar",
     "transferFunds": "Transferir fondos",
+    "linkPaymentSystem": "Vincular al sistema de pagos",
     "more": "Más",
     "noActions": "Sin acciones"
   },
@@ -51,10 +53,128 @@
     "cancel": "Cancelar",
     "submit": "Enviar",
     "confirm": "Confirmar",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "back": "Volver",
+    "saving": "Guardando...",
+    "working": "Procesando..."
   },
   "errors": {
     "failed": "La acción ha fallado. Inténtelo de nuevo.",
     "loadPaymentTypes": "No se pudieron cargar los tipos de pago."
+  },
+  "tabs": {
+    "general": "General",
+    "dashboard": "Panel",
+    "transactions": "Transacciones",
+    "charges": "Cargos",
+    "documents": "Documentos",
+    "notes": "Notas",
+    "standingInstructions": "Instrucciones permanentes"
+  },
+  "view": {
+    "loading": "Cargando...",
+    "loadFailed": "No se pudo cargar la cuenta de ahorro.",
+    "refreshFailed": "No se pudo actualizar la cuenta de ahorro. Las cifras mostradas pueden estar desactualizadas.",
+    "clientAccountsOnly": "Solo la cuenta de ahorro de un cliente tiene instrucciones permanentes."
+  },
+  "charges": {
+    "viewActive": "Ver cargos activos",
+    "viewInactive": "Ver cargos inactivos",
+    "columns": {
+      "name": "Nombre",
+      "chargeType": "Tipo de cargo",
+      "paymentDueAt": "Pago vence en",
+      "dueAsOf": "Vence el",
+      "repeatsOn": "Se repite el (M/d)",
+      "calculationType": "Tipo de cálculo",
+      "due": "Adeudado",
+      "paid": "Pagado",
+      "waived": "Condonado",
+      "outstanding": "Pendiente",
+      "actions": "Acciones"
+    },
+    "noCharges": "Sin cargos",
+    "noInactiveCharges": "Sin cargos inactivos",
+    "fee": "Comisión",
+    "penalty": "Penalización",
+    "titles": {
+      "pay": "Pagar cargo",
+      "edit": "Editar cargo",
+      "waive": "Condonar cargo",
+      "inactivate": "Inactivar cargo",
+      "delete": "Eliminar cargo"
+    },
+    "dialogTitle": "{{action}}: {{name}}",
+    "amount": "Importe*",
+    "percentage": "Porcentaje*",
+    "paymentDate": "Fecha de pago*",
+    "confirm": {
+      "waive": "¿Condonar el cargo {{name}}?",
+      "inactivate": "¿Inactivar el cargo {{name}}? No se volverá a aplicar.",
+      "delete": "¿Eliminar el cargo {{name}}? No se puede deshacer."
+    }
+  },
+  "dashboard": {
+    "balance": "Saldo",
+    "currentBalance": "Saldo actual",
+    "availableBalance": "Saldo disponible",
+    "totalDeposits": "Total de depósitos",
+    "totalWithdrawals": "Total de retiros",
+    "interestEarned": "Intereses ganados",
+    "interestRate": "{{rate}} % anual",
+    "balanceTrend": "Evolución del saldo",
+    "transactionSplit": "Reparto de transacciones",
+    "lineChart": "Gráfico de líneas",
+    "barChart": "Gráfico de barras",
+    "ringChart": "Gráfico de anillo",
+    "pieChart": "Gráfico circular",
+    "noTransactions": "No hay datos de transacciones.",
+    "noSplit": "Todavía no hay depósitos, retiros ni intereses.",
+    "netBalance": "Saldo neto"
+  },
+  "modify": {
+    "details": "Detalles",
+    "terms": "Condiciones",
+    "notPending": "Solo se puede modificar una solicitud de ahorro enviada y pendiente de aprobación.",
+    "chargesNote": "Los cargos de esta solicitud se cambian en su pestaña Cargos.",
+    "loadingProduct": "Cargando producto...",
+    "fields": {
+      "productId": "Nombre del producto",
+      "submittedOnDate": "Enviada el",
+      "externalId": "Id externo",
+      "fieldOfficerId": "Oficial de campo",
+      "currency": "Moneda",
+      "decimalPlaces": "Decimales",
+      "nominalAnnualInterestRate": "Interés nominal anual",
+      "interestCompoundingPeriodType": "Periodo de capitalización de intereses",
+      "interestPostingPeriodType": "Periodo de abono de intereses",
+      "interestCalculationType": "Interés calculado usando",
+      "interestCalculationDaysInYearType": "Días del año",
+      "minRequiredOpeningBalance": "Saldo mínimo de apertura",
+      "lockinPeriodFrequency": "Periodo de bloqueo",
+      "lockinPeriodFrequencyType": "Tipo de periodo de bloqueo",
+      "withdrawalFeeForTransfers": "Aplicar comisión de retiro a transferencias",
+      "allowOverdraft": "Se permite sobregiro",
+      "overdraftLimit": "Límite máximo de sobregiro",
+      "nominalAnnualInterestRateOverdraft": "Interés nominal anual de sobregiro",
+      "minOverdraftForInterestCalculation": "Sobregiro mínimo para calcular intereses",
+      "enforceMinRequiredBalance": "Exigir saldo mínimo",
+      "minRequiredBalance": "Saldo mínimo"
+    },
+    "placeholders": {
+      "product": "Seleccione el producto",
+      "noFieldOfficer": "Sin oficial de campo",
+      "period": "Seleccione el periodo",
+      "method": "Seleccione el método",
+      "daysInYear": "Seleccione los días del año",
+      "type": "Seleccione el tipo"
+    },
+    "errors": {
+      "required": "{{field}} es obligatorio.",
+      "nonNegative": "{{field}} debe ser 0 o más.",
+      "load": "No se pudo cargar la cuenta de ahorro.",
+      "options": "No se pudieron cargar las opciones del producto.",
+      "save": "No se pudo modificar la solicitud. Inténtelo de nuevo."
+    }
   }
 }

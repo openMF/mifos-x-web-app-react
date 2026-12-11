@@ -11,7 +11,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import { Label } from '@/components/ui/label'
 import { SavingsAccountApi } from '@/fineract-api'
 import { datatableErrorMessage } from '@/lib/datatables-api'
@@ -19,11 +18,12 @@ import { useBusinessDateState } from '@/lib/business-date'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
 
 const RejectSavingsAccount = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Reject' })
+  const breadcrumbs = useSavingsActionBreadcrumbs('Reject')
   const { accountId } = useParams()
   const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()

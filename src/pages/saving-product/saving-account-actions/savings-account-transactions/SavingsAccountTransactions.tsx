@@ -9,7 +9,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +19,7 @@ import { dateArrayToInputValue, todayInputValue } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
 
 const savingsTransactionsApi = new SavingsAccountTransactionsApi(
   getConfiguration()
@@ -41,7 +41,7 @@ interface SavingsAccountTransactionsProps {
 const SavingsAccountTransactions = ({
   command,
 }: SavingsAccountTransactionsProps) => {
-  const breadcrumbs = useAccountBreadcrumbs()
+  const breadcrumbs = useSavingsActionBreadcrumbs()
   const { accountId } = useParams()
   const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()

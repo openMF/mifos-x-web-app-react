@@ -9,7 +9,6 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,11 +18,12 @@ import { useBusinessDateState } from '@/lib/business-date'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { useSavingsAccountPath } from '../useSavingsAccountPath'
+import { useSavingsActionBreadcrumbs } from '../useSavingsActionBreadcrumbs'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
 
 const ActivateSavingsAccount = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Activate' })
+  const breadcrumbs = useSavingsActionBreadcrumbs('Activate')
   const { accountId } = useParams()
   const accountPath = useSavingsAccountPath()
   const navigate = useNavigate()
