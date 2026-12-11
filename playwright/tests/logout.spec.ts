@@ -15,6 +15,9 @@ const env =
     .process?.env ?? {}
 const skipBackendTests = !!env.SKIP_BACKEND_TESTS
 
+// The `chromium` project starts logged in. These tests need the login page.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test.describe('Logout confirmation', () => {
   let loginPage: LoginPage
   let logoutPage: LogoutPage
@@ -52,7 +55,7 @@ test.describe('Logout confirmation', () => {
     await logoutPage.assertStillSignedIn()
   })
 
-  test('signs out only after the confirmation is accepted', async () => {
+  test('signs out only after the confirmation is accepted @smoke', async () => {
     await logoutPage.requestLogout()
     await logoutPage.assertDialogVisible()
 

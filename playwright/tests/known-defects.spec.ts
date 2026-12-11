@@ -1,0 +1,100 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { test, expect } from '../fixtures/test-fixtures'
+import { createActiveTestClient } from '../factories/client.factory'
+import { createActiveLoan } from '../factories/loan.factory'
+import { createActiveSavingsAccount } from '../factories/savings.factory'
+import { ClientViewPage } from '../pages/client-view.page'
+import { LoanAccountViewPage } from '../pages/loans/loan-account-view.page'
+import { SavingsAccountViewPage } from '../pages/savings/savings-account-view.page'
+
+/**
+ * Defects of the app that the shared specs had to step around.
+ *
+ * Each test states what the app should do and is marked `test.fail()`,
+ * so it is green while the defect is there. When the defect is fixed the
+ * test passes, Playwright reports that as a failure, and that is the
+ * signal to remove the test and the workaround it names.
+ */
+test.describe('Known defects', () => {
+  // Workaround: `LoanAccountViewPage` is the loan's row on the client
+  // page, and `ROUTES.loanAccountView` points at the client page.
+  test('a loan in the client page opens the loan account', async ({
+    page,
+    apiSetup,
+    cleanupGuard,
+  }) => {
+    test.fail(
+      true,
+      'The loan account view is routed only under /groups. The row links to /clients/:id/loans-accounts/:loanId/general, which is the 404 page.'
+    )
+    const client = await createActiveTestClient(apiSetup, cleanupGuard)
+    const loan = await createActiveLoan(
+      apiSetup,
+      cleanupGuard,
+      client.resourceId
+    )
+    const loanView = new LoanAccountViewPage(
+      page,
+      client.resourceId,
+      loan.resourceId
+    )
+
+    await loanView.navigate()
+    await loanView.waitForLoad()
+    await loanView.loanRow.getByRole('cell').nth(1).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/clients/${client.resourceId}/loans-accounts/${loan.resourceId}/general$`
+      )
+    )
+    await expect(page.getByRole('heading', { name: '404' })).toBeHidden()
+    await expect(page.getByRole('main')).toBeVisible()
+  })
+
+  // Workaround: the savings page objects accept `/groups/` as well as
+  // `/clients/` in the address.
+  test("a client's savings action stays under the client", async ({
+    page,
+    apiSetup,
+    cleanupGuard,
+  }) => {
+    test.fail(
+      true,
+      "The actions menu of a client's savings account links to /groups/<client id>/savings-accounts/..., and the user comes back to that address with a Groups breadcrumb."
+    )
+    const client = await createActiveTestClient(apiSetup, cleanupGuard)
+    const account = await createActiveSavingsAccount(
+      apiSetup,
+      cleanupGuard,
+      client.resourceId
+    )
+    const clientView = new ClientViewPage(page, client.resourceId)
+    const savingsView = new SavingsAccountViewPage(
+      page,
+      client.resourceId,
+      account.resourceId
+    )
+
+    // Through the client page first, as a user would get there.
+    await clientView.navigate()
+    await clientView.waitForLoad()
+    await savingsView.navigate()
+    await savingsView.waitForLoad()
+    await savingsView.chooseAction('Deposit')
+
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/clients/${client.resourceId}/savings-accounts/${account.resourceId}/actions/Deposit$`
+      ),
+      { timeout: 10000 }
+    )
+  })
+})
