@@ -40,6 +40,7 @@
   "searchByNameOrExternalId": "Rechercher par nom ou identifiant externe...",
   "success": {
     "clientCreated": "Client créé avec succès.",
+    "clientUpdated": "Client mis à jour avec succès.",
     "clientActivated": "Client activé avec succès.",
     "clientClosed": "Client fermé avec succès.",
     "clientRejected": "Client rejeté avec succès.",
@@ -556,6 +557,7 @@
     "stepGeneral": "Général",
     "loadingTemplate": "Chargement du modèle client...",
     "loadingClient": "Chargement du client...",
+    "retry": "Réessayer",
     "none": "Aucun",
     "labelOffice": "Bureau",
     "selectOffice": "Sélectionner un bureau",
@@ -568,13 +570,16 @@
     "labelFirstName": "Prénom",
     "labelMiddleName": "Deuxième prénom",
     "labelLastName": "Nom",
+    "labelFullName": "Nom complet",
     "labelDateOfBirth": "Date de naissance",
+    "labelIncorporationDate": "Date de constitution",
     "labelGender": "Genre",
     "selectGender": "Sélectionner un genre",
     "labelStaff": "Personnel",
     "selectStaff": "Sélectionner un membre du personnel",
     "labelIsStaff": "Membre du personnel ?",
     "labelMobileNo": "N° de mobile",
+    "labelCountryCode": "Indicatif du pays",
     "labelEmailAddress": "Adresse e-mail",
     "labelClientType": "Type de client",
     "selectClientType": "Sélectionner un type de client",
@@ -593,7 +598,12 @@
       "activationDateRequired": "Veuillez saisir une date d'activation ou décocher Actif.",
       "activationDateInFuture": "La date d'activation ne peut pas être dans le futur.",
       "activationDateBeforeSubmitted": "La date d'activation ne peut pas être antérieure à la date de soumission.",
-      "createFailed": "Impossible de créer le client."
+      "createFailed": "Impossible de créer le client.",
+      "loadFailed": "Impossible de charger le client.",
+      "updateFailed": "Impossible de mettre à jour le client.",
+      "emailInvalid": "Veuillez saisir une adresse e-mail valide.",
+      "dateOfBirthInFuture": "La date de naissance ne peut pas être dans le futur.",
+      "activatedOnRequired": "Veuillez saisir la date d'activation."
     }
   },
   "fixedDepositApplication": {
