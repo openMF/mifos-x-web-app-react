@@ -5,19 +5,27 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import type { GetCentersCenterIdResponse } from '@/fineract-api'
+import type {
+  GetCentersCenterIdResponse,
+  GetCentersStatus,
+  PutCentersCenterIdRequest,
+} from '@/fineract-api'
 import { dateArrayToInputValue } from '@/lib/date-utils'
 
-// Module augmentation: add activationDate to generated PostCentersCenterIdRequest
-// and externalId/staffId to PutCentersCenterIdRequest to ensure type safety
-// without unsafe casts when calling centersApi.activate2 and centersApi.update12
+// Fineract accepts and returns these fields, but the OpenAPI spec omits them.
 declare module '@/fineract-api' {
+  interface GetCentersStatus {
+    value?: string
+  }
   interface PostCentersCenterIdRequest {
     activationDate?: string
   }
   interface PutCentersCenterIdRequest {
     externalId?: string
     staffId?: number
+    activationDate?: string
+    dateFormat?: string
+    locale?: string
   }
 }
 
@@ -55,12 +63,24 @@ export const toDateInput = (val?: unknown): string => {
   return ''
 }
 
+export const isPendingCenter = (status?: GetCentersStatus): boolean =>
+  status?.code === 'groupingStatusType.pending' ||
+  status?.id === 100 ||
+  status?.value === 'Pending' ||
+  status?.description === 'Pending'
+
 export const buildCenterUpdatePayload = (
   name: string,
   externalId?: string,
-  staffId?: string
-) => ({
+  staffId?: string,
+  activationDate?: string
+): PutCentersCenterIdRequest => ({
   name: name.trim(),
   externalId: externalId?.trim(),
   staffId: staffId ? Number(staffId) : undefined,
+  ...(activationDate && {
+    activationDate,
+    dateFormat: 'yyyy-MM-dd',
+    locale: 'en',
+  }),
 })
