@@ -365,7 +365,11 @@
     "columnId": "ID",
     "columnOfficeName": "Nome dell'Ufficio",
     "columnTransactionDate": "Data della Transazione",
-    "columnAmount": "Importo"
+    "columnAmount": "Importo",
+    "transactionTypes": {
+      "payCharge": "Paga Addebito",
+      "waiveCharge": "Esonera Addebito"
+    }
   },
   "identities": {
     "heading": "Identità del Cliente",

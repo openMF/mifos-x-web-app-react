@@ -236,6 +236,7 @@ const Clients = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
           { label: tc('nav.home'), href: '/home' },
           { label: t('title'), current: true },

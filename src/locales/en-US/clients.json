@@ -385,7 +385,11 @@
     "columnId": "ID",
     "columnOfficeName": "Office Name",
     "columnTransactionDate": "Transaction Date",
-    "columnAmount": "Amount"
+    "columnAmount": "Amount",
+    "transactionTypes": {
+      "payCharge": "Pay Charge",
+      "waiveCharge": "Waive Charge"
+    }
   },
   "identities": {
     "heading": "Client Identity",

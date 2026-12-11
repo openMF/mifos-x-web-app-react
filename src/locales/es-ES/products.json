@@ -1,6 +1,12 @@
 {
   "addCharge": "Agregar cargo",
   "charges": "Cargos",
+  "collaterals": "Garantías",
+  "createCharge": "Crear cargo",
+  "delinquencyRanges": "Rangos de morosidad",
+  "manageDelinquencyBucketConfigurations": "Gestionar configuraciones de cubos de morosidad",
+  "taxComponents": "Componentes fiscales",
+  "taxGroups": "Grupos fiscales",
   "createFixedDepositProduct": {
     "title": "Crear producto de depósito a plazo fijo",
     "stepPrefix": "Producto de depósito a plazo fijo",

@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -30,6 +31,7 @@ import { apiErrorMessage, codeLabel, type LoanOriginator } from './types'
 
 /** View Loan Originator, with Edit and Delete, as in the Angular web app */
 const ViewLoanOriginator = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [originator, setOriginator] = useState<LoanOriginator | null>(null)
@@ -74,14 +76,19 @@ const ViewLoanOriginator = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
           {
-            label: 'Manage Loan Originators',
+            label: t('manageLoanOriginators'),
             href: '/organization/loan-originators',
           },
-          { label: originator?.name ?? id ?? '', current: true },
+          {
+            label: originator?.name ?? id ?? '',
+            current: true,
+            literal: true,
+          },
         ]}
       />
 

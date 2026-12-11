@@ -167,6 +167,7 @@
       "staffRequired": "Sélectionnez un membre du personnel."
     }
   },
+  "codes": "Codes",
   "collateralManagement": "Gestion des garanties",
   "configurations": "Configurations",
   "configureMakerCheckerTasks": "Configurer les tâches de vérification",
@@ -506,6 +507,7 @@
       "message": "Êtes-vous sûr de vouloir supprimer les critères de provisionnement « {{name}} » ?"
     }
   },
+  "rolesAndPermissions": "Rôles et permissions",
   "searchByMaker": "Rechercher par créateur",
   "searchEvents": "Rechercher des événements",
   "searchReports": "Rechercher des rapports",
