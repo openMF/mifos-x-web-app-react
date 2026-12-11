@@ -161,3 +161,24 @@ describe('MultiStepForm submit', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('collapsed steps', () => {
+  it('keeps their controls out of reach until they open', () => {
+    render(<Form insert={false} ids />)
+
+    // Every step stays mounted, so each has its own Previous button; only
+    // the open step's controls may take focus or clicks
+    const collapsed = screen
+      .getAllByRole('button', { name: /previous/i, hidden: true })
+      .map(button => button.closest('[inert]'))
+    expect(collapsed.every(Boolean)).toBe(true)
+
+    // Next on the open first step, the only one that is not inert
+    const next = screen
+      .getAllByRole('button', { name: /next/i, hidden: true })
+      .find(button => !button.closest('[inert]'))
+    fireEvent.click(next as HTMLElement)
+    const open = screen.getByText('Clicked 0').closest('[inert]')
+    expect(open).toBeNull()
+  })
+})
