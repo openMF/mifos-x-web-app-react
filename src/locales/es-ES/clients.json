@@ -52,6 +52,7 @@
     "familyMemberUpdated": "Miembro de familia actualizado exitosamente.",
     "familyMemberDeleted": "Miembro de familia eliminado exitosamente.",
     "fixedDepositAccountCreated": "Cuenta de depósito a plazo fijo creada correctamente.",
+    "loanAccountCreated": "Cuenta de préstamo creada exitosamente.",
     "recurringDepositAccountCreated": "Cuenta de depósito recurrente creada correctamente.",
     "chargeAdded": "Cargo del cliente agregado exitosamente."
   },
@@ -295,7 +296,8 @@
     "fixedDepositAccounts": "Cuentas de depósito a plazo fijo",
     "recurringDepositAccounts": "Cuentas de depósito recurrente",
     "depositTableProduct": "Producto de depósito",
-    "noDepositAccounts": "No hay cuentas de depósito."
+    "noDepositAccounts": "No hay cuentas de depósito.",
+    "transferFunds": "Transferir Fondos"
   },
   "notes": {
     "heading": "Notas",
@@ -685,6 +687,69 @@
       "templateFailed": "No se pudo cargar la plantilla de la cuenta de depósito a plazo fijo.",
       "productFailed": "No se pudo cargar el producto seleccionado.",
       "createFailed": "No se pudo crear la cuenta de depósito a plazo fijo."
+    }
+  },
+  "loanApplication": {
+    "title": "Nueva Cuenta de Préstamo",
+    "stepPrefix": "Cuenta de Préstamo",
+    "steps": {
+      "details": "Detalles",
+      "terms": "Condiciones",
+      "charges": "Cargos",
+      "preview": "Vista previa"
+    },
+    "fields": {
+      "product": "Producto",
+      "loanOfficer": "Oficial de Préstamo",
+      "loanPurpose": "Propósito del Préstamo",
+      "fund": "Fondo",
+      "submittedOn": "Enviado el",
+      "expectedDisbursement": "Desembolso Previsto el",
+      "externalId": "ID externo",
+      "currency": "Moneda",
+      "principal": "Capital",
+      "numberOfRepayments": "Número de Cuotas",
+      "repaidEvery": "Pagado Cada",
+      "frequency": "Frecuencia",
+      "loanTerm": "Plazo del Préstamo",
+      "interestRate": "Tasa de Interés Nominal",
+      "amortization": "Amortización",
+      "interestType": "Método de Interés",
+      "interestCalculationPeriod": "Período de Cálculo de Interés",
+      "repaymentStrategy": "Estrategia de Pago",
+      "charge": "Cargo",
+      "name": "Nombre",
+      "type": "Tipo",
+      "amount": "Monto",
+      "collectedOn": "Cobrado en",
+      "date": "Fecha"
+    },
+    "select": "Seleccionar",
+    "none": "Ninguno",
+    "actions": "Acciones",
+    "addCharge": "Añadir cargo",
+    "loadingProduct": "Cargando los datos del producto...",
+    "noProducts": "No hay productos de préstamo disponibles",
+    "noChargeOptions": "No hay cargos disponibles para esta moneda",
+    "noCharges": "No se han añadido cargos.",
+    "fromProductLimits": "Permitido: {{min}} a {{max}}",
+    "validation": {
+      "required": "{{field}} es obligatorio.",
+      "positive": "{{field}} debe ser mayor que cero.",
+      "wholeNumber": "{{field}} debe ser un número entero.",
+      "belowMin": "{{field}} no puede ser menor que {{min}}.",
+      "aboveMax": "{{field}} no puede ser mayor que {{max}}.",
+      "submittedInFuture": "La fecha de envío no puede estar en el futuro.",
+      "disbursementBeforeSubmitted": "La fecha de desembolso prevista no puede ser anterior a la fecha de registro.",
+      "chargeAmount": "Introduzca un monto para el cargo {{charge}}.",
+      "chargeNegative": "El monto del cargo {{charge}} no puede ser negativo.",
+      "chargeDate": "Elija una fecha para el cargo {{charge}}.",
+      "stepInvalid": "{{step}}: {{error}}"
+    },
+    "errors": {
+      "templateFailed": "No se pudo cargar la plantilla de la cuenta de préstamo.",
+      "productFailed": "No se pudieron cargar los datos del producto de préstamo.",
+      "createFailed": "No se pudo crear la cuenta de préstamo."
     }
   },
   "recurringDepositApplication": {
