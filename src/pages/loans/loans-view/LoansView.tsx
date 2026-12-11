@@ -316,6 +316,7 @@ const LoansView = () => {
       'deferred-income'
     ),
     ...tab(loan?.enableBuyDownFee, 'Buy Down Fees', 'buy-down-fees'),
+    ...tab(loan?.status?.active, 'Delinquency Tags', 'delinquency-tags'),
     { label: 'Loan Collateral Details', href: `${base}/loan-collateral` },
     { label: 'Guarantors', href: `${base}/guarantors` },
     ...tab(
@@ -393,6 +394,7 @@ const LoansView = () => {
           context={{
             loan,
             canDetachOriginator: can('DETACH_LOAN_ORIGINATOR'),
+            canCreateDelinquencyAction: can('CREATE_DELINQUENCY_ACTION'),
             reload,
           }}
         />

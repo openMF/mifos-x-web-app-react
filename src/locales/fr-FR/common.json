@@ -679,7 +679,8 @@
       "notes": "Notes",
       "dashboard": "Tableau de bord",
       "interestRateChart": "Grille des taux d'intérêt",
-      "standingInstructions": "Ordres permanents"
+      "standingInstructions": "Ordres permanents",
+      "delinquencyTags": "Étiquettes de délinquance"
     }
   }
 }

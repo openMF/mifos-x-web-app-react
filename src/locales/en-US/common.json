@@ -679,7 +679,8 @@
       "notes": "Notes",
       "dashboard": "Dashboard",
       "interestRateChart": "Interest Rate Chart",
-      "standingInstructions": "Standing Instructions"
+      "standingInstructions": "Standing Instructions",
+      "delinquencyTags": "Delinquency Tags"
     }
   }
 }

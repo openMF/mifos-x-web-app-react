@@ -679,7 +679,8 @@
       "notes": "Notas",
       "dashboard": "Panel",
       "interestRateChart": "Tabla de tasas de interés",
-      "standingInstructions": "Instrucciones permanentes"
+      "standingInstructions": "Instrucciones permanentes",
+      "delinquencyTags": "Etiquetas de morosidad"
     }
   }
 }
