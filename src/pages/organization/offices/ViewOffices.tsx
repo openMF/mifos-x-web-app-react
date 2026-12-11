@@ -16,6 +16,7 @@ import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 import { OfficesApi, type GetOfficesResponse } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
+import { datatableErrorMessage } from '@/lib/datatables-api'
 
 import EntityDatatableTab from '@/components/datatables/EntityDatatableTab'
 import { useEntityDatatables } from '@/components/datatables/useEntityDatatables'
@@ -33,20 +34,36 @@ const ViewOffices = () => {
   const { id } = useParams()
   const { t } = useTranslation(['organization', 'common'])
   const [office, setOffice] = useState<OfficeWithParent>()
+  const [error, setError] = useState<string | null>(null)
   const datatables = useEntityDatatables('m_office')
 
   // fetch office details
   useEffect(() => {
+    const officeId = Number(id)
+    // a path like /organization/offices/import would otherwise request /offices/NaN
+    if (!Number.isInteger(officeId) || officeId <= 0) {
+      setError(t('common:errors.notFound'))
+      return
+    }
+    setError(null)
     const fetchOffice = async () => {
       try {
-        const res = await officesApi.retrieveOffice(Number(id))
+        const res = await officesApi.retrieveOffice(officeId)
         setOffice(res.data)
       } catch (err) {
         console.error('Failed to fetch office', err)
+        setError(datatableErrorMessage(err) ?? t('common:errors.generic'))
       }
     }
     fetchOffice()
-  }, [id])
+  }, [id, t])
+
+  if (error)
+    return (
+      <div role="alert" className="p-10 text-center text-red-700">
+        {error}
+      </div>
+    )
 
   if (!office)
     return <div className="p-10 text-center">{t('common:actions.loading')}</div>
