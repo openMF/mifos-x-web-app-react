@@ -127,6 +127,15 @@
       "templateFailed": "Impossible de charger les options du produit de dépôt à terme. Veuillez réessayer plus tard."
     }
   },
+  "editFixedDepositProduct": {
+    "title": "Modifier le produit de dépôt à terme",
+    "success": "Produit de dépôt à terme mis à jour avec succès.",
+    "errors": {
+      "loadFailed": "Impossible de charger le produit de dépôt à terme. Veuillez réessayer plus tard.",
+      "updateFailed": "Échec de la mise à jour du produit de dépôt à terme."
+    },
+    "depositLimitsCannotBeCleared": "Les montants de dépôt minimum et maximum peuvent être modifiés, mais pas effacés une fois définis."
+  },
   "createRecurringDepositProduct": {
     "heading": "Créer un produit de dépôt récurrent",
     "breadcrumb": "Créer",
