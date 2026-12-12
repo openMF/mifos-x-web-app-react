@@ -151,6 +151,7 @@ import CreateProductMix from '@/pages/products/products-mix/CreateProductMix'
 import FixedDepositProducts from '@/pages/products/fixed-deposit-products/FixedDepositProducts'
 import ViewFixedDepositProducts from '@/pages/products/fixed-deposit-products/ViewFixedDepositProducts'
 import CreateFixedDepositProduct from '@/pages/products/fixed-deposit-products/create-fixed-deposit-product/CreateFixedDepositProduct'
+import EditFixedDepositProduct from '@/pages/products/fixed-deposit-products/edit-fixed-deposit-product/EditFixedDepositProduct'
 import RecurringDepositProducts from '@/pages/products/recurring-deposit-products/RecurringDepositProducts'
 import ViewRecurringDepositProducts from '@/pages/products/recurring-deposit-products/ViewRecurringDepositProducts'
 import CreateRecurringDepositProducts from '@/pages/products/recurring-deposit-products/create-recurring-deposit-products/CreateRecurringDepositProducts'
@@ -907,6 +908,10 @@ const AppRoutes = () => {
           <Route
             path="/products/fixed-deposit-products/:id/general"
             element={<ViewFixedDepositProducts />}
+          />
+          <Route
+            path="/products/fixed-deposit-products/:id/edit"
+            element={<EditFixedDepositProduct />}
           />
 
           {/* Recurring Deposit Products */}
