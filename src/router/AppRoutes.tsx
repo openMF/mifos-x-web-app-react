@@ -161,6 +161,7 @@ import ManageTaxGroups from '@/pages/products/manage-tax-configurations/manage-t
 import FloatingRates from '@/pages/products/floating-rates/FloatingRates'
 import ViewFloatingRates from '@/pages/products/floating-rates/ViewFloatingRates'
 import CreateFloatingRate from '@/pages/products/floating-rates/CreateFloatingRate'
+import EditFloatingRate from '@/pages/products/floating-rates/EditFloatingRate'
 import System from '@/pages/system/System'
 import ManageDataTables from '@/pages/system/manage-data-tables/ManageDataTables'
 import CreateDataTable from '@/pages/system/manage-data-tables/CreateDataTable'
@@ -975,6 +976,10 @@ const AppRoutes = () => {
           <Route
             path="/products/floating-rates/:id"
             element={<ViewFloatingRates />}
+          />
+          <Route
+            path="/products/floating-rates/:id/edit"
+            element={<EditFloatingRate />}
           />
 
           {/* Products */}
