@@ -373,8 +373,11 @@
   "floatingRate": {
     "created": "Taux variable créé avec succès.",
     "createTitle": "Créer un taux variable",
+    "editTitle": "Modifier le taux flottant",
     "errors": {
-      "createFailed": "Échec de la création du taux variable."
+      "createFailed": "Échec de la création du taux variable.",
+      "loadFailed": "Impossible de charger le taux flottant.",
+      "updateFailed": "Échec de la mise à jour du taux flottant."
     },
     "fields": {
       "active": "Actif",
@@ -391,17 +394,22 @@
       "interestRate": "Taux d'intérêt",
       "interestRateRequired": "Taux d'intérêt (%) *",
       "isDifferential": "Est différentiel",
+      "noBaseRateNote": "Les périodes ne peuvent être différentielles que si un autre taux flottant est un taux de base actif.",
       "remove": "Supprimer la période {{row}}",
+      "startedNote": "Les périodes déjà commencées ne peuvent être ni modifiées ni supprimées.",
       "title": "Périodes de taux"
     },
+    "updated": "Taux flottant mis à jour avec succès.",
     "validation": {
+      "differentialNotAllowed": "La période {{row}} ne peut pas être différentielle : il doit exister un autre taux de base actif, et ce taux ne peut pas être le taux de base.",
       "duplicateFromDate": "Deux périodes ne peuvent pas avoir la même date de début.",
       "fillEveryField": "Saisissez la date de début et le taux d'intérêt de la période {{row}}.",
       "fromDateInFuture": "La date de début de la période {{row}} doit être postérieure à la date d'activité.",
       "nameRequired": "Le nom du taux variable est obligatoire.",
       "periodRequired": "Ajoutez au moins une période de taux.",
       "rateNegative": "Le taux d'intérêt de la période {{row}} ne peut pas être négatif.",
-      "rateNotNumber": "Le taux d'intérêt de la période {{row}} doit être un nombre."
+      "rateNotNumber": "Le taux d'intérêt de la période {{row}} doit être un nombre.",
+      "upcomingPeriodRequired": "Conservez ou ajoutez au moins une période postérieure à la date d'activité : Fineract conserve les périodes à venir quand aucune n'est envoyée."
     }
   },
   "floatingRates": "Taux variables",

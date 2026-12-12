@@ -373,8 +373,11 @@
   "floatingRate": {
     "created": "Floating rate created successfully.",
     "createTitle": "Create Floating Rate",
+    "editTitle": "Edit Floating Rate",
     "errors": {
-      "createFailed": "Failed to create the floating rate."
+      "createFailed": "Failed to create the floating rate.",
+      "loadFailed": "Could not load the floating rate.",
+      "updateFailed": "Failed to update the floating rate."
     },
     "fields": {
       "active": "Active",
@@ -391,17 +394,22 @@
       "interestRate": "Interest Rate",
       "interestRateRequired": "Interest Rate (%) *",
       "isDifferential": "Is Differential",
+      "noBaseRateNote": "Periods can only be differential while another floating rate is an active base lending rate.",
       "remove": "Remove period {{row}}",
+      "startedNote": "Periods that have already started cannot be changed or removed.",
       "title": "Rate Periods"
     },
+    "updated": "Floating rate updated successfully.",
     "validation": {
+      "differentialNotAllowed": "Period {{row}} cannot be differential: there must be another active base lending rate, and this rate cannot be the base lending rate.",
       "duplicateFromDate": "Two rate periods cannot have the same From Date.",
       "fillEveryField": "Enter the From Date and Interest Rate for period {{row}}.",
       "fromDateInFuture": "The From Date for period {{row}} must be after the business date.",
       "nameRequired": "Floating Rate Name is required.",
       "periodRequired": "Add at least one rate period.",
       "rateNegative": "The Interest Rate for period {{row}} cannot be negative.",
-      "rateNotNumber": "The Interest Rate for period {{row}} must be a number."
+      "rateNotNumber": "The Interest Rate for period {{row}} must be a number.",
+      "upcomingPeriodRequired": "Keep or add at least one period after the business date: Fineract keeps the upcoming periods when none are sent."
     }
   },
   "floatingRates": "Floating Rates",
