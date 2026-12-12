@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { resetHomeWarning } from '@/lib/home-warning'
 import { useEffect } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from 'react-oidc-context'
@@ -79,6 +80,7 @@ const CallbackHandler = () => {
         } else {
           clearStoredUserDetails()
         }
+        resetHomeWarning()
         dispatch(setUser(details))
         // Only now may background renewals write to the token store.
         markOidcSessionEstablished()
