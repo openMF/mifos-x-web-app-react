@@ -373,8 +373,11 @@
   "floatingRate": {
     "created": "Tasso variabile creato correttamente.",
     "createTitle": "Crea tasso variabile",
+    "editTitle": "Modifica tasso variabile",
     "errors": {
-      "createFailed": "Impossibile creare il tasso variabile."
+      "createFailed": "Impossibile creare il tasso variabile.",
+      "loadFailed": "Impossibile caricare il tasso variabile.",
+      "updateFailed": "Impossibile aggiornare il tasso variabile."
     },
     "fields": {
       "active": "Attivo",
@@ -391,17 +394,22 @@
       "interestRate": "Tasso di interesse",
       "interestRateRequired": "Tasso di interesse (%) *",
       "isDifferential": "È differenziale",
+      "noBaseRateNote": "I periodi possono essere differenziali solo se un altro tasso variabile è un tasso base di prestito attivo.",
       "remove": "Rimuovi periodo {{row}}",
+      "startedNote": "I periodi già iniziati non possono essere modificati né rimossi.",
       "title": "Periodi di tasso"
     },
+    "updated": "Tasso variabile aggiornato con successo.",
     "validation": {
+      "differentialNotAllowed": "Il periodo {{row}} non può essere differenziale: deve esistere un altro tasso base di prestito attivo e questo tasso non può essere il tasso base di prestito.",
       "duplicateFromDate": "Due periodi non possono avere la stessa data di inizio.",
       "fillEveryField": "Inserisci la data di inizio e il tasso di interesse del periodo {{row}}.",
       "fromDateInFuture": "La data di inizio del periodo {{row}} deve essere successiva alla data operativa.",
       "nameRequired": "Il nome del tasso variabile è obbligatorio.",
       "periodRequired": "Aggiungi almeno un periodo di tasso.",
       "rateNegative": "Il tasso di interesse del periodo {{row}} non può essere negativo.",
-      "rateNotNumber": "Il tasso di interesse del periodo {{row}} deve essere un numero."
+      "rateNotNumber": "Il tasso di interesse del periodo {{row}} deve essere un numero.",
+      "upcomingPeriodRequired": "Mantieni o aggiungi almeno un periodo successivo alla data operativa: Fineract mantiene i periodi futuri quando non ne viene inviato nessuno."
     }
   },
   "floatingRates": "Tassi variabili",
