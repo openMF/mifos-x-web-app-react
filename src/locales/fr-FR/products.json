@@ -709,7 +709,9 @@
         "transactionProcessingStrategyCode": "Stratégie de remboursement",
         "graceOnPrincipalPayment": "Grâce sur le paiement du principal",
         "graceOnInterestPayment": "Grâce sur le paiement des intérêts",
-        "interestFreePeriod": "Période sans intérêt"
+        "interestFreePeriod": "Période sans intérêt",
+        "delinquencyBucketId": "Catégorie de retard",
+        "disbursedAmountPercentageForDownPayment": "Pourcentage du montant décaissé pour l'apport initial"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -741,14 +743,16 @@
         "semiMonthlyDays": "Remboursements les {{first}} et {{second}} de chaque mois",
         "semiMonthlyDaysLastDay": "Remboursements le {{first}} et le dernier jour de chaque mois",
         "lastDayOfMonth": "Dernier jour du mois",
-        "repaymentEveryLocked": "Les remboursements bimensuels ont toujours lieu toutes les 1 période"
+        "repaymentEveryLocked": "Les remboursements bimensuels ont toujours lieu toutes les 1 période",
+        "downPayment": "Part du montant décaissé que l'emprunteur paie d'avance"
       },
       "errors": {
         "min": "Doit être au moins {{min}}",
         "wholeNumber": "Doit être un nombre entier",
         "decimals": "Jusqu'à {{places}} décimales",
         "belowRepayments": "Doit être inférieur au nombre de remboursements ({{repayments}})",
-        "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})"
+        "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})",
+        "max": "Doit être au plus {{max}}"
       },
       "review": {
         "empty": "—",
@@ -761,7 +765,8 @@
       "blocked": {
         "title": "Corrigez ces étapes avant de créer le produit :",
         "goTo": "Aller à {{step}}"
-      }
+      },
+      "noneOption": "Aucune"
     }
   },
   "loanProductPaymentAllocation": {

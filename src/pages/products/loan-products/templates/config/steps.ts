@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import type { FormKey } from './formState'
+import { GUARANTEE_FUNDS_FIELDS, type FormKey } from './formState'
 import {
   SEMI_MONTHLY_FREQUENCY_TYPE,
   firstRepaymentDayOptions,
@@ -13,10 +13,12 @@ import {
 } from './semiMonthly'
 
 /**
- * The steps of the loan product template wizard and the fields each one shows,
- * ported from the Angular web app's `FORM_STEPS` (loan-product.config.ts).
- * Only the fields a template shows are listed: the rest of the form state is
- * filled in by its hidden defaults.
+ * The steps of the loan product template wizard and their fields, ported from
+ * the Angular web app's `FORM_STEPS` (loan-product.config.ts), in its order.
+ * Angular's list holds every field of the Classic form; this one holds the
+ * fields a ported template can show, and grows with each template. Which of
+ * them a template shows is decided per profile (`visibleFields`): the rest of
+ * the form state is filled in by its hidden defaults.
  *
  * Fields carry no text. Their label is the translation key
  * `loanProductTemplates.fields.<key>`, and a static option's label is
@@ -29,6 +31,7 @@ export type FieldType = 'text' | 'number' | 'select'
 export type TemplateOptionSource =
   | 'currencyOptions'
   | 'transactionProcessingStrategyOptions'
+  | 'delinquencyBucketOptions'
 
 export interface TemplateField {
   key: FormKey
@@ -38,6 +41,8 @@ export interface TemplateField {
   maxLength?: number
   /** Lowest number accepted. */
   min?: number
+  /** Highest number accepted. */
+  max?: number
   /** Decimal places accepted; 0 for whole numbers only. */
   decimals?: number
   options?: readonly (string | number)[]
@@ -215,6 +220,22 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         countsRepaymentPeriods: true,
         repaymentsLimit: 'atMost',
       },
+      // Offers "None" (''), sent as null
+      {
+        key: 'delinquencyBucketId',
+        type: 'select',
+        optionsFrom: 'delinquencyBucketOptions',
+      },
+      // Fineract takes 1 to 100 with up to 6 decimals while down payment is on
+      // (LoanProductDataValidator.validateDownPaymentPercentage)
+      {
+        key: 'disbursedAmountPercentageForDownPayment',
+        type: 'number',
+        required: true,
+        min: 1,
+        max: 100,
+        decimals: 6,
+      },
     ],
   },
   { id: 'paymentAllocation', kind: 'paymentAllocation', fields: [] },
@@ -222,3 +243,46 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
   { id: 'accounting', kind: 'accounting', fields: [] },
   { id: 'review', kind: 'review', fields: [] },
 ]
+
+/**
+ * Fields only Custom/Advanced shows, ported from the Angular wizard's
+ * `isCustomOnlyField`. A guided template shows one only by listing it among
+ * its extra visible fields.
+ */
+export const CUSTOM_ONLY_FIELDS: ReadonlySet<FormKey> = new Set<FormKey>([
+  'description',
+  'startDate',
+  'closeDate',
+  'includeInBorrowerCycle',
+  'digitsAfterDecimal',
+  'inMultiplesOf',
+  'installmentAmountInMultiplesOf',
+  'useBorrowerCycle',
+  'isLinkedToFloatingInterestRates',
+  'allowApprovedDisbursedAmountsOverApplied',
+  'overAppliedCalculationType',
+  'overAppliedNumber',
+  'minimumDaysBetweenDisbursalAndFirstRepayment',
+  'interestRecognitionOnDisbursementDate',
+  'repaymentStartDateType',
+  'accountMovesOutOfNPAOnlyOnArrearsCompletion',
+  'holdGuaranteeFunds',
+  ...GUARANTEE_FUNDS_FIELDS,
+  'outstandingLoanBalance',
+  'disallowExpectedDisbursements',
+  'allowAttributeOverrides.amortizationType',
+  'allowAttributeOverrides.interestType',
+  'allowAttributeOverrides.transactionProcessingStrategyCode',
+  'allowAttributeOverrides.interestCalculationPeriodType',
+  'allowAttributeOverrides.inArrearsTolerance',
+  'allowAttributeOverrides.repaymentEvery',
+  'allowAttributeOverrides.graceOnPrincipalAndInterestPayment',
+  'allowAttributeOverrides.graceOnArrearsAgeing',
+  'enableDownPayment',
+  'disbursedAmountPercentageForDownPayment',
+  'enableAutoRepaymentForDownPayment',
+  'loanChargeOffBehaviour',
+  'enableInstallmentLevelDelinquency',
+  'enableIncomeCapitalization',
+  'enableBuydownFees',
+])

@@ -38,6 +38,15 @@ interface TemplateFieldProps {
 const isEmpty = (value: FormValue) => value === null || value === ''
 
 /**
+ * Radix Select can't take '' as an item's value, so an empty option, such as
+ * the delinquency bucket's "None", goes by this one.
+ */
+const EMPTY_OPTION = '__empty__'
+
+const itemValue = (option: string | number) =>
+  option === '' ? EMPTY_OPTION : String(option)
+
+/**
  * One field of a template step. A number is kept as a number (or '' while
  * empty) and a select keeps the option's own value, as the Angular form does,
  * so the request matches Angular's.
@@ -77,10 +86,17 @@ const TemplateField = ({
 
       {field.type === 'select' ? (
         <Select
-          value={isEmpty(value) ? '' : String(value)}
+          // Unset shows the empty option where there is one, as Angular does
+          value={
+            isEmpty(value)
+              ? options.includes('')
+                ? EMPTY_OPTION
+                : ''
+              : String(value)
+          }
           onValueChange={selected =>
             onChange(
-              options.find(option => String(option) === selected) ?? selected
+              options.find(option => itemValue(option) === selected) ?? selected
             )
           }
           disabled={locked}
@@ -90,7 +106,7 @@ const TemplateField = ({
           </SelectTrigger>
           <SelectContent>
             {options.map(option => (
-              <SelectItem key={option} value={String(option)}>
+              <SelectItem key={option} value={itemValue(option)}>
                 {optionLabel(option)}
               </SelectItem>
             ))}
@@ -102,6 +118,15 @@ const TemplateField = ({
           type={field.type}
           inputMode={field.type === 'number' ? 'decimal' : undefined}
           min={field.min}
+          max={field.max}
+          // Fractions are the field's to limit (decimals), not the browser's
+          step={
+            field.type === 'number'
+              ? field.decimals === 0
+                ? 1
+                : 'any'
+              : undefined
+          }
           maxLength={field.maxLength}
           value={isEmpty(value) ? '' : String(value)}
           onChange={event => {

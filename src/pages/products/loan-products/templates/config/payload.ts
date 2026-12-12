@@ -90,6 +90,12 @@ const ENUM_CODES: Record<string, Record<string, string>> = {
 
 const ATTRIBUTE_OVERRIDE_PREFIX = 'allowAttributeOverrides.'
 
+/** The refund types a template takes from the Fineract template. */
+const REFUND_TYPE_FIELDS = [
+  'supportedInterestRefundTypes',
+  'supportedFeeRefundTypes',
+] as const
+
 const isBlank = (value: unknown) =>
   value === undefined || value === null || value === ''
 
@@ -153,6 +159,9 @@ export const buildPayload = (
     ...hiddenDefaultsFor(profile),
   }
 
+  // The delinquency bucket's "None" option, sent as no bucket
+  if (payload.delinquencyBucketId === '') payload.delinquencyBucketId = null
+
   // Fineract refuses a Progressive schedule with any strategy but the advanced
   // payment allocation one (LoanProductDataValidator.validateLoanScheduleType).
   // Angular keeps a non-empty form strategy here; this port does not, so a
@@ -169,15 +178,15 @@ export const buildPayload = (
 
   payload.charges = chargeReferences(chargeIds)
 
-  // The template's interest refund types, as the codes Fineract reads
+  // The template's interest and fee refund types, as the codes Fineract reads
   // (LoanProductAssembler takes each entry as a string)
-  const refundTypes = refundTypeCodes(
-    templateValue(template, 'supportedInterestRefundTypes')
-  )
-  if (refundTypes.length > 0) {
-    payload.supportedInterestRefundTypes = refundTypes
-  } else {
-    delete payload.supportedInterestRefundTypes
+  for (const field of REFUND_TYPE_FIELDS) {
+    const refundTypes = refundTypeCodes(templateValue(template, field))
+    if (refundTypes.length > 0) {
+      payload[field] = refundTypes
+    } else {
+      delete payload[field]
+    }
   }
   payload.chargeOffBehaviour = payload.loanChargeOffBehaviour
   delete payload.loanChargeOffBehaviour
