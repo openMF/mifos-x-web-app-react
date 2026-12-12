@@ -692,5 +692,12 @@
       "interestRateChart": "Interest Rate Chart",
       "standingInstructions": "Standing Instructions"
     }
+  },
+  "home": {
+    "welcome": "Welcome {{username}} to {{tenant}}!",
+    "imageAlt": "{{tenant}} home",
+    "warningTitle": "Warning",
+    "warningMessage": "This system is for authorized use only. All activities are monitored and recorded. Unauthorized use is prohibited.",
+    "warningAction": "OK"
   }
 }
