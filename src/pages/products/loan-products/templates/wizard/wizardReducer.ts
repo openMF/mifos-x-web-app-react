@@ -12,7 +12,11 @@ import {
   type FormState,
   type FormValue,
 } from '../config/formState'
-import { initialStateFor, type TemplateProfile } from '../config/profiles'
+import {
+  initialOverridesFor,
+  initialStateFor,
+  type TemplateProfile,
+} from '../config/profiles'
 import { isSemiMonthly } from '../config/semiMonthly'
 import type { StepId } from '../config/steps'
 
@@ -23,6 +27,7 @@ import type { StepId } from '../config/steps'
  */
 
 export interface WizardState {
+  profile: TemplateProfile
   form: FormState
   currentStep: StepId
   /** The steps the user has left, in the order they left them. */
@@ -43,6 +48,10 @@ export type WizardTemplate = GetLoanProductsTemplateResponse & {
   graceOnPrincipalPayment?: number | null
   graceOnInterestPayment?: number | null
   interestFreePeriod?: number | null
+  /** The bucket the template assigns; an id of 0 or less means none. */
+  delinquencyBucket?: { id?: number } | null
+  delinquencyBucketId?: number | null
+  delinquencyBucketOptions?: Array<{ id?: number; name?: string }>
 }
 
 export type WizardAction =
@@ -58,6 +67,7 @@ export const initialWizardState = ({
   profile: TemplateProfile
   step: StepId
 }): WizardState => ({
+  profile,
   form: initialStateFor(profile),
   currentStep: step,
   visited: [],
@@ -65,10 +75,24 @@ export const initialWizardState = ({
 })
 
 /**
- * The fields a template shows, filled from the Fineract template as the
+ * The bucket the Fineract template assigns, as Angular's
+ * `getDefaultDelinquencyBucketId` reads it; "None" ('') without one.
+ */
+const templateBucket = (template: WizardTemplate) => {
+  const { delinquencyBucket } = template
+  if (delinquencyBucket) {
+    return delinquencyBucket.id !== undefined && delinquencyBucket.id > 0
+      ? delinquencyBucket.id
+      : null
+  }
+  return template.delinquencyBucketId ?? INITIAL_FORM_STATE.delinquencyBucketId
+}
+
+/**
+ * The fields a template can show, filled from the Fineract template as the
  * Angular wizard's `syncTemplateDefaults` fills them. Hidden fields are left
  * alone: the template's hidden defaults replace them in the request anyway.
- * The strategy is not seeded either; Personal stays on the advanced one.
+ * The strategy is not seeded either; it stays on the advanced one.
  */
 const seededFields = (template: WizardTemplate): Partial<FormState> => ({
   currencyCode:
@@ -95,6 +119,7 @@ const seededFields = (template: WizardTemplate): Partial<FormState> => ({
     INITIAL_FORM_STATE.graceOnInterestPayment,
   interestFreePeriod:
     template.interestFreePeriod ?? INITIAL_FORM_STATE.interestFreePeriod,
+  delinquencyBucketId: templateBucket(template),
 })
 
 /**
@@ -133,6 +158,8 @@ export const wizardReducer = (
         form: withSemiMonthlyRules(state.form, {
           ...state.form,
           ...seededFields(action.template),
+          // A template's own starting values win, as Angular spreads them last
+          ...initialOverridesFor(state.profile),
         }),
       }
     case 'setField':

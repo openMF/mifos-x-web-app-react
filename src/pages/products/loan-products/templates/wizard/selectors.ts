@@ -23,9 +23,19 @@ import {
   type AllocationState,
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
+import {
+  extraVisibleFieldsFor,
+  hiddenFieldKeys,
+  type TemplateProfile,
+} from '../config/profiles'
 import { isSemiMonthly, secondRepaymentDayOptions } from '../config/semiMonthly'
-import type { StepId, TemplateField, TemplateStep } from '../config/steps'
-import type { WizardState } from './wizardReducer'
+import {
+  CUSTOM_ONLY_FIELDS,
+  type StepId,
+  type TemplateField,
+  type TemplateStep,
+} from '../config/steps'
+import type { WizardState, WizardTemplate } from './wizardReducer'
 
 /**
  * What the wizard shows, derived from its state: which fields are visible,
@@ -35,6 +45,7 @@ import type { WizardState } from './wizardReducer'
 
 /** Everything a step can be checked against. */
 export interface WizardValues {
+  profile: TemplateProfile
   form: FormState
   allocations: AllocationState
   /** The Charges and Accounting steps' values. */
@@ -46,13 +57,41 @@ const SEMI_MONTHLY_DAYS: readonly FormKey[] = [
   'secondRepaymentDayOfMonth',
 ]
 
-/** The step's fields to show: the due days only on the semi-monthly frequency. */
-export const visibleFields = (step: TemplateStep, form: FormState) =>
-  step.fields.filter(
-    field =>
-      !SEMI_MONTHLY_DAYS.includes(field.key) ||
-      isSemiMonthly(form.repaymentFrequencyType)
-  )
+/** Shown only while down payment is on, as in Classic's Settings step. */
+const DOWN_PAYMENT_DEPENDENTS: readonly FormKey[] = [
+  'disbursedAmountPercentageForDownPayment',
+  'enableAutoRepaymentForDownPayment',
+]
+
+/**
+ * The step's fields a template shows, decided as the Angular wizard's
+ * `visibleFields` decides: not a hidden default and not a Custom/Advanced
+ * field, unless the template lists it among its extra visible fields; then
+ * only while the values it depends on allow it.
+ */
+export const visibleFields = (
+  step: TemplateStep,
+  form: FormState,
+  profile: TemplateProfile
+) => {
+  const hidden = hiddenFieldKeys(profile)
+  const extra = extraVisibleFieldsFor(profile)
+  return step.fields.filter(({ key }) => {
+    if (
+      !extra.includes(key) &&
+      (hidden.has(key) || CUSTOM_ONLY_FIELDS.has(key))
+    ) {
+      return false
+    }
+    if (DOWN_PAYMENT_DEPENDENTS.includes(key) && !form.enableDownPayment) {
+      return false
+    }
+    if (SEMI_MONTHLY_DAYS.includes(key)) {
+      return isSemiMonthly(form.repaymentFrequencyType)
+    }
+    return true
+  })
+}
 
 /** Shown but not editable: semi-monthly always repays every 1. */
 export const isLocked = (field: TemplateField, form: FormState) =>
@@ -61,6 +100,7 @@ export const isLocked = (field: TemplateField, form: FormState) =>
 export type FieldError =
   | 'required'
   | 'min'
+  | 'max'
   | 'decimals'
   | 'maxLength'
   | 'repayments'
@@ -95,8 +135,8 @@ const exceedsRepayments = (
 }
 
 /**
- * The first rule a value breaks, in Angular's order (required, min, pattern,
- * maxlength), then the repayments limit, or `null`. Visibility is the
+ * The first rule a value breaks, in Angular's order (required, min, max,
+ * pattern, maxlength), then the repayments limit, or `null`. Visibility is the
  * caller's: a hidden field is never checked.
  */
 export const fieldError = (
@@ -108,6 +148,7 @@ export const fieldError = (
     return field.required ? 'required' : null
   }
   if (field.min !== undefined && Number(value) < field.min) return 'min'
+  if (field.max !== undefined && Number(value) > field.max) return 'max'
   if (
     field.decimals !== undefined &&
     !decimalPattern(field.decimals).test(String(value))
@@ -124,11 +165,11 @@ export const fieldError = (
 /** Whether nothing on the step would stop Create. */
 export const stepIsValid = (
   step: TemplateStep,
-  { form, allocations, shared }: WizardValues
+  { profile, form, allocations, shared }: WizardValues
 ): boolean => {
   switch (step.kind) {
     case 'fields':
-      return visibleFields(step, form).every(
+      return visibleFields(step, form, profile).every(
         field => fieldError(field, form) === null
       )
     case 'paymentAllocation':
@@ -199,6 +240,14 @@ export const fieldOptions = (
       return Array.from(template.currencyOptions ?? []).flatMap(option =>
         option.code ? [option.code] : []
       )
+    case 'delinquencyBucketOptions':
+      // "None" first, as in Classic
+      return [
+        '',
+        ...Array.from(
+          (template as WizardTemplate).delinquencyBucketOptions ?? []
+        ).flatMap(option => (option.id === undefined ? [] : [option.id])),
+      ]
     case 'transactionProcessingStrategyOptions':
       return strategyOptionsFor(
         PROGRESSIVE_SCHEDULE,

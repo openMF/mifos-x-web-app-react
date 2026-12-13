@@ -709,7 +709,9 @@
         "transactionProcessingStrategyCode": "Estrategia de pago",
         "graceOnPrincipalPayment": "Gracia en el pago del principal",
         "graceOnInterestPayment": "Gracia en el pago de intereses",
-        "interestFreePeriod": "Período sin intereses"
+        "interestFreePeriod": "Período sin intereses",
+        "delinquencyBucketId": "Cubo de morosidad",
+        "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -741,14 +743,16 @@
         "semiMonthlyDays": "Pagos los días {{first}} y {{second}} de cada mes",
         "semiMonthlyDaysLastDay": "Pagos el día {{first}} y el último día de cada mes",
         "lastDayOfMonth": "Último día del mes",
-        "repaymentEveryLocked": "Los pagos quincenales son siempre cada 1 período"
+        "repaymentEveryLocked": "Los pagos quincenales son siempre cada 1 período",
+        "downPayment": "Parte del importe desembolsado que el prestatario paga por adelantado"
       },
       "errors": {
         "min": "Debe ser al menos {{min}}",
         "wholeNumber": "Debe ser un número entero",
         "decimals": "Hasta {{places}} decimales",
         "belowRepayments": "Debe ser menor que el número de reembolsos ({{repayments}})",
-        "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})"
+        "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})",
+        "max": "Debe ser como máximo {{max}}"
       },
       "review": {
         "empty": "—",
@@ -761,7 +765,8 @@
       "blocked": {
         "title": "Corrija estos pasos antes de crear el producto:",
         "goTo": "Ir a {{step}}"
-      }
+      },
+      "noneOption": "Ninguno"
     }
   },
   "loanProductPaymentAllocation": {

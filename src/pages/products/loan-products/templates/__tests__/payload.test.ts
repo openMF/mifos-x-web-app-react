@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import { INITIAL_FORM_STATE, type FormState } from '../config/formState'
 import { buildPayload } from '../config/payload'
-import { initialStateFor } from '../config/profiles'
+import { initialStateFor, initialOverridesFor } from '../config/profiles'
 // The default fields of a real Fineract loan product template
 import template from './fixtures/loanProductTemplateDefaults.json'
 // What the Angular web app's buildPayload returns for each `state`. The states
@@ -18,6 +18,9 @@ import template from './fixtures/loanProductTemplateDefaults.json'
 import wizardDefaults from './fixtures/personal-wizard-defaults.json'
 import semiMonthly from './fixtures/personal-semi-monthly.json'
 import edgeValues from './fixtures/personal-edge-values.json'
+import twoWheelerDefaults from './fixtures/two-wheeler-wizard-defaults.json'
+import twoWheelerEdited from './fixtures/two-wheeler-edited.json'
+import twoWheelerSemiMonthly from './fixtures/two-wheeler-semi-monthly.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -193,30 +196,37 @@ describe('buildPayload for Personal Loan', () => {
     expect(payload.currencyCode).toBe('INR')
   })
 
-  it('sends the template’s interest refund types as codes', () => {
-    const payload = buildPayload(personal(), 'personal', {
-      ...ANGULAR_SPEC_TEMPLATE,
-      supportedInterestRefundTypes: [
-        { id: 'MERCHANT_ISSUED_REFUND', value: 'Merchant issued refund' },
+  // Fineract takes both lists as codes (LoanProductAssembler reads strings)
+  it.each(['supportedInterestRefundTypes', 'supportedFeeRefundTypes'])(
+    'sends the template’s %s as codes',
+    field => {
+      const payload = buildPayload(personal(), 'personal', {
+        ...ANGULAR_SPEC_TEMPLATE,
+        [field]: [
+          { id: 'MERCHANT_ISSUED_REFUND', value: 'Merchant issued refund' },
+          'PAYOUT_REFUND',
+        ],
+      })
+
+      expect(payload[field]).toEqual([
+        'MERCHANT_ISSUED_REFUND',
         'PAYOUT_REFUND',
-      ],
-    })
+      ])
+      expect(payload.chargeOffBehaviour).toBe('REGULAR')
+    }
+  )
 
-    expect(payload.supportedInterestRefundTypes).toEqual([
-      'MERCHANT_ISSUED_REFUND',
-      'PAYOUT_REFUND',
-    ])
-    expect(payload.chargeOffBehaviour).toBe('REGULAR')
-  })
+  it.each(['supportedInterestRefundTypes', 'supportedFeeRefundTypes'])(
+    'sends no %s when the template has none',
+    field => {
+      const payload = buildPayload(personal(), 'personal', {
+        ...ANGULAR_SPEC_TEMPLATE,
+        [field]: [],
+      })
 
-  it('sends no interest refund types when the template has none', () => {
-    const payload = buildPayload(personal(), 'personal', {
-      ...ANGULAR_SPEC_TEMPLATE,
-      supportedInterestRefundTypes: [],
-    })
-
-    expect(payload).not.toHaveProperty('supportedInterestRefundTypes')
-  })
+      expect(payload).not.toHaveProperty(field)
+    }
+  )
 
   it.each(['', 'mifos-standard-strategy'])(
     'sends the advanced strategy, which Progressive needs, for a form strategy of %j',
@@ -362,5 +372,160 @@ describe('buildPayload with a semi-monthly frequency', () => {
 
     expect(payload).not.toHaveProperty('firstRepaymentDayOfMonth')
     expect(payload).not.toHaveProperty('secondRepaymentDayOfMonth')
+  })
+})
+
+describe('buildPayload for Two Wheeler Loan, against the Angular web app', () => {
+  it.each([
+    ['the wizard defaults', twoWheelerDefaults],
+    ['an edited down payment and bucket', twoWheelerEdited],
+    ['a semi-monthly frequency', twoWheelerSemiMonthly],
+  ])('matches Angular for %s', (_case, golden) => {
+    expect(
+      buildPayload(golden.state as FormState, 'twoWheeler', template)
+    ).toEqual(golden.payload)
+  })
+
+  // Angular's own golden test for Two Wheeler, input and expected object
+  // unchanged: its form already holds the advanced strategy
+  it('matches Angular’s golden payload for an untouched form', () => {
+    const state: FormState = {
+      ...INITIAL_FORM_STATE,
+      ...initialOverridesFor('twoWheeler'),
+      name: 'Two Wheeler Loan – Standard',
+      shortName: 'TWL',
+      currencyCode: 'INR',
+      transactionProcessingStrategyCode: ADVANCED,
+    }
+
+    expect(buildPayload(state, 'twoWheeler')).toEqual({
+      name: 'Two Wheeler Loan – Standard',
+      shortName: 'TWL',
+      externalId: '',
+      description: 'Two Wheeler Loan Product',
+      startDate: '',
+      closeDate: '',
+      includeInBorrowerCycle: true,
+      currencyCode: 'INR',
+      digitsAfterDecimal: 2,
+      inMultiplesOf: 1,
+      installmentAmountInMultiplesOf: 1,
+      useBorrowerCycle: false,
+      principal: 80000,
+      numberOfRepayments: 36,
+      interestRatePerPeriod: 14,
+      interestRateFrequencyType: 3,
+      repaymentEvery: 1,
+      repaymentFrequencyType: 2,
+      isLinkedToFloatingInterestRates: false,
+      allowApprovedDisbursedAmountsOverApplied: false,
+      overAppliedCalculationType: null,
+      overAppliedNumber: null,
+      minimumDaysBetweenDisbursalAndFirstRepayment: 5,
+      interestRecognitionOnDisbursementDate: false,
+      repaymentStartDateType: 1,
+      amortizationType: 1,
+      interestType: 0,
+      isEqualAmortization: false,
+      interestCalculationPeriodType: 1,
+      loanScheduleType: 'PROGRESSIVE',
+      transactionProcessingStrategyCode: ADVANCED,
+      loanScheduleProcessingType: 'HORIZONTAL',
+      graceOnPrincipalPayment: 0,
+      graceOnInterestPayment: 0,
+      graceOnInterestCharged: 0,
+      daysInYearType: 360,
+      daysInMonthType: 30,
+      principalThresholdForLastInstallment: 5,
+      canUseForTopup: false,
+      isInterestRecalculationEnabled: false,
+      delinquencyBucketId: null,
+      canDefineInstallmentAmount: true,
+      inArrearsTolerance: 50,
+      graceOnArrearsAgeing: 5,
+      overdueDaysForNPA: 90,
+      accountMovesOutOfNPAOnlyOnArrearsCompletion: true,
+      holdGuaranteeFunds: false,
+      enableDownPayment: true,
+      disbursedAmountPercentageForDownPayment: 20,
+      enableAutoRepaymentForDownPayment: true,
+      chargeOffBehaviour: 'REGULAR',
+      enableInstallmentLevelDelinquency: false,
+      dueDaysForRepaymentEvent: 1,
+      overDueDaysForRepaymentEvent: 1,
+      enableIncomeCapitalization: false,
+      enableBuyDownFee: false,
+      accountingRule: 2,
+      principalVariationsForBorrowerCycle: [],
+      numberOfRepaymentVariationsForBorrowerCycle: [],
+      interestRateVariationsForBorrowerCycle: [],
+      charges: [],
+      allowAttributeOverrides: {
+        amortizationType: true,
+        interestType: true,
+        transactionProcessingStrategyCode: true,
+        interestCalculationPeriodType: true,
+        inArrearsTolerance: true,
+        repaymentEvery: true,
+        graceOnPrincipalAndInterestPayment: true,
+        graceOnArrearsAgeing: true,
+      },
+    })
+  })
+})
+
+describe('buildPayload for Two Wheeler Loan', () => {
+  const twoWheeler = (changes: Partial<FormState> = {}): FormState => ({
+    ...initialStateFor('twoWheeler'),
+    name: 'Two Wheeler Loan',
+    shortName: 'TWL',
+    currencyCode: 'INR',
+    ...changes,
+  })
+
+  it('sends the user’s down payment percentage', () => {
+    const payload = buildPayload(
+      twoWheeler({ disbursedAmountPercentageForDownPayment: 25 }),
+      'twoWheeler'
+    )
+
+    expect(payload.disbursedAmountPercentageForDownPayment).toBe(25)
+    expect(payload.enableAutoRepaymentForDownPayment).toBe(true)
+  })
+
+  it('keeps down payment on even if the form says off', () => {
+    const payload = buildPayload(
+      twoWheeler({ enableDownPayment: false }),
+      'twoWheeler'
+    )
+
+    expect(payload.enableDownPayment).toBe(true)
+    expect(payload.disbursedAmountPercentageForDownPayment).toBe(20)
+  })
+
+  it.each<[FormState['delinquencyBucketId'], number | null]>([
+    [3, 3],
+    ['', null],
+    [null, null],
+  ])('sends the bucket %j as %j', (bucket, sent) => {
+    expect(
+      buildPayload(twoWheeler({ delinquencyBucketId: bucket }), 'twoWheeler')
+        .delinquencyBucketId
+    ).toBe(sent)
+  })
+
+  it('sends none of the multi-disbursement fields, as for Personal', () => {
+    const payload = buildPayload(twoWheeler(), 'twoWheeler')
+
+    for (const field of [
+      'multiDisburseLoan',
+      'maxTrancheCount',
+      'allowFullTermForTranche',
+      'outstandingLoanBalance',
+      'disallowExpectedDisbursements',
+      'allowVariableInstallments',
+    ]) {
+      expect(payload, field).not.toHaveProperty(field)
+    }
   })
 })

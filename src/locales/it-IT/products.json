@@ -709,7 +709,9 @@
         "transactionProcessingStrategyCode": "Strategia di rimborso",
         "graceOnPrincipalPayment": "Periodo di grazia sul capitale",
         "graceOnInterestPayment": "Periodo di grazia sugli interessi",
-        "interestFreePeriod": "Periodo senza interessi"
+        "interestFreePeriod": "Periodo senza interessi",
+        "delinquencyBucketId": "Bucket di morosità",
+        "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -741,14 +743,16 @@
         "semiMonthlyDays": "Rimborsi nei giorni {{first}} e {{second}} di ogni mese",
         "semiMonthlyDaysLastDay": "Rimborsi il giorno {{first}} e l'ultimo giorno di ogni mese",
         "lastDayOfMonth": "Ultimo giorno del mese",
-        "repaymentEveryLocked": "I rimborsi quindicinali avvengono sempre ogni 1 periodo"
+        "repaymentEveryLocked": "I rimborsi quindicinali avvengono sempre ogni 1 periodo",
+        "downPayment": "Quota dell'importo erogato che il mutuatario paga in anticipo"
       },
       "errors": {
         "min": "Deve essere almeno {{min}}",
         "wholeNumber": "Deve essere un numero intero",
         "decimals": "Fino a {{places}} decimali",
         "belowRepayments": "Deve essere inferiore al numero di rimborsi ({{repayments}})",
-        "atMostRepayments": "Non può superare il numero di rimborsi ({{repayments}})"
+        "atMostRepayments": "Non può superare il numero di rimborsi ({{repayments}})",
+        "max": "Deve essere al massimo {{max}}"
       },
       "review": {
         "empty": "—",
@@ -761,7 +765,8 @@
       "blocked": {
         "title": "Correggi questi passaggi prima di creare il prodotto:",
         "goTo": "Vai a {{step}}"
-      }
+      },
+      "noneOption": "Nessuno"
     }
   },
   "loanProductPaymentAllocation": {

@@ -21,6 +21,10 @@ import {
 // The default fields of a real Fineract loan product template
 import templateDefaults from './fixtures/loanProductTemplateDefaults.json'
 import wizardDefaults from './fixtures/personal-wizard-defaults.json'
+import twoWheelerDefaults from './fixtures/two-wheeler-wizard-defaults.json'
+import twoWheelerEdited from './fixtures/two-wheeler-edited.json'
+import twoWheelerSemiMonthly from './fixtures/two-wheeler-semi-monthly.json'
+import { visibleFields } from '../wizard/selectors'
 
 const template = {
   ...templateDefaults,
@@ -158,17 +162,60 @@ describe('wizardReducer', () => {
 
   // The whole path the page takes, from the template to the request fields,
   // held to what the Angular wizard sends for the same values
-  it('builds Angular’s payload when its values are typed into the wizard', () => {
-    const golden = wizardDefaults.state as FormState
-    const shown = TEMPLATE_STEPS.flatMap(step => step.fields).map(f => f.key)
+  it.each([
+    ['personal', 'the wizard defaults', wizardDefaults],
+    ['twoWheeler', 'the wizard defaults', twoWheelerDefaults],
+    ['twoWheeler', 'an edited down payment and bucket', twoWheelerEdited],
+    ['twoWheeler', 'a semi-monthly frequency', twoWheelerSemiMonthly],
+  ] as const)(
+    'builds Angular’s %s payload for %s typed into the wizard',
+    (profile, _case, golden) => {
+      const values = golden.state as FormState
+      const typed = TEMPLATE_STEPS.flatMap(step =>
+        visibleFields(step, values, profile)
+      ).map(field => set(field.key, values[field.key]))
 
-    const state: WizardState = run(
-      { type: 'templateLoaded', template },
-      ...shown.map(key => set(key, golden[key]))
-    )
+      const state: WizardState = [
+        { type: 'templateLoaded', template } as WizardAction,
+        ...typed,
+      ].reduce(wizardReducer, initialWizardState({ profile, step: 'details' }))
 
-    expect(buildPayload(state.form, 'personal', template)).toEqual(
-      wizardDefaults.payload
-    )
+      expect(buildPayload(state.form, profile, template)).toEqual(
+        golden.payload
+      )
+    }
+  )
+})
+
+describe('wizardReducer for Two Wheeler', () => {
+  const loaded = (extra: Partial<WizardTemplate> = {}) =>
+    wizardReducer(
+      initialWizardState({ profile: 'twoWheeler', step: 'details' }),
+      { type: 'templateLoaded', template: { ...template, ...extra } }
+    ).form
+
+  it('keeps its own starting values over the template’s', () => {
+    expect(
+      loaded({
+        principal: 5000,
+        numberOfRepayments: 12,
+        interestRatePerPeriod: 1,
+        interestRateFrequencyType: { id: 2 },
+      })
+    ).toMatchObject({
+      principal: 80000,
+      numberOfRepayments: 36,
+      interestRatePerPeriod: 14,
+      interestRateFrequencyType: 3,
+      disbursedAmountPercentageForDownPayment: 20,
+    })
+  })
+
+  it.each<[string, Partial<WizardTemplate>, FormState['delinquencyBucketId']]>([
+    ['the bucket the template assigns', { delinquencyBucket: { id: 4 } }, 4],
+    ['no bucket for an id of 0', { delinquencyBucket: { id: 0 } }, null],
+    ['None without one', {}, ''],
+  ])('starts the bucket on %s', (_case, extra, bucket) => {
+    expect(loaded(extra).delinquencyBucketId).toBe(bucket)
   })
 })
