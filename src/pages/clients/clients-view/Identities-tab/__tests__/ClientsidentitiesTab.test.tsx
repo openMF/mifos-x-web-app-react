@@ -45,8 +45,11 @@ vi.mock('@/fineract-api', () => ({
 }))
 
 // The scanned documents of each identifier are covered by their own tests.
+// This stand-in keeps a draft only while it stays mounted, like the real form.
 vi.mock('@/components/documents/EntityDocumentsTab', () => ({
-  default: () => <div data-testid="identifier-documents" />,
+  default: ({ entityId }: { entityId?: number }) => (
+    <input aria-label={`Document name for identifier ${entityId}`} />
+  ),
 }))
 
 import ClientsIdentitiesTab from '../ClientsidentitiesTab'
@@ -479,6 +482,139 @@ describe('ClientsIdentitiesTab', () => {
     const confirm = await screen.findByRole('alertdialog')
     fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(document.activeElement).toBe(remove))
+  })
+
+  it('keeps a document draft under another identifier while the list reloads', async () => {
+    const OTHER = { ...NATIONAL_ID, clientId: 66 }
+    listMock.mockResolvedValue({ data: [PASSPORT, OTHER] })
+    deleteMock.mockResolvedValue({ data: { resourceId: 9 } })
+    renderTab()
+    await screen.findByText('ID-555')
+    const draft = screen.getByLabelText(
+      'Document name for identifier 7'
+    ) as HTMLInputElement
+    fireEvent.change(draft, { target: { value: 'Passport scan' } })
+    const reload = deferred<{ data: object[] }>()
+    listMock.mockReturnValue(reload.promise)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Delete Id identifier' })
+    )
+    const confirm = await screen.findByRole('alertdialog')
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(listMock).toHaveBeenCalledTimes(2))
+
+    // While the list reloads, the deleted identifier and its documents are
+    // already gone; the other row stays, with its draft, but its actions wait.
+    expect(screen.queryByText('ID-555')).toBeNull()
+    expect(screen.queryByLabelText('Document name for identifier 9')).toBeNull()
+    expect(screen.getByLabelText('Document name for identifier 7')).toBe(draft)
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Delete Passport identifier',
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true)
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Edit Passport identifier',
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true)
+
+    await act(async () => reload.resolve({ data: [PASSPORT] }))
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole('button', {
+            name: 'Edit Passport identifier',
+          }) as HTMLButtonElement
+        ).disabled
+      ).toBe(false)
+    )
+    expect(screen.queryByText('ID-555')).toBeNull()
+    expect(screen.getByLabelText('Document name for identifier 7')).toBe(draft)
+    expect(draft.value).toBe('Passport scan')
+  })
+
+  it('offers Retry when the identifiers fail to load', async () => {
+    listMock.mockRejectedValueOnce(new Error('Network Error'))
+    renderTab()
+
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(
+      'Could not load identifiers. Please try again.'
+    )
+    expect(screen.queryByText('No identifiers')).toBeNull()
+
+    fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }))
+    await screen.findByText('P1234567')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(listMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the sections and their drafts when a reload fails', async () => {
+    const OTHER = { ...NATIONAL_ID, clientId: 66 }
+    listMock.mockResolvedValue({ data: [PASSPORT, OTHER] })
+    deleteMock.mockResolvedValue({ data: { resourceId: 9 } })
+    renderTab()
+    await screen.findByText('ID-555')
+    const draft = screen.getByLabelText(
+      'Document name for identifier 7'
+    ) as HTMLInputElement
+    fireEvent.change(draft, { target: { value: 'Passport scan' } })
+    listMock.mockRejectedValueOnce(new Error('Network Error'))
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Delete Id identifier' })
+    )
+    const confirm = await screen.findByRole('alertdialog')
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(
+      'Could not load identifiers. Please try again.'
+    )
+    // The draft stays, and the row's actions wait for a successful Retry.
+    expect(screen.getByLabelText('Document name for identifier 7')).toBe(draft)
+    expect(draft.value).toBe('Passport scan')
+    const edit = screen.getByRole('button', {
+      name: 'Edit Passport identifier',
+    }) as HTMLButtonElement
+    const remove = screen.getByRole('button', {
+      name: 'Delete Passport identifier',
+    }) as HTMLButtonElement
+    expect(edit.disabled).toBe(true)
+    expect(remove.disabled).toBe(true)
+
+    listMock.mockResolvedValue({ data: [PASSPORT] })
+    fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(edit.disabled).toBe(false))
+    expect(remove.disabled).toBe(false)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByLabelText('Document name for identifier 7')).toBe(draft)
+    expect(draft.value).toBe('Passport scan')
+  })
+
+  it('keeps the identifier and its documents when the delete fails', async () => {
+    deleteMock.mockRejectedValue(new Error('Network Error'))
+    renderTab()
+    await screen.findByText('P1234567')
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Delete Passport identifier' })
+    )
+    const confirm = await screen.findByRole('alertdialog')
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Failed to delete the identifier.'
+    )
+    expect(screen.getByText('P1234567')).toBeTruthy()
+    expect(screen.getByLabelText('Document name for identifier 7')).toBeTruthy()
+    expect(listMock).toHaveBeenCalledTimes(1)
   })
 
   it('focuses Add after a delete removes the Delete button', async () => {
