@@ -10,28 +10,18 @@ import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircle } from '@fortawesome/free-solid-svg-icons'
 
-import { CentersApi, type GetCentersCenterIdResponse } from '@/fineract-api'
+import { CentersApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
-
-/**
- * Extended interface to include fields returned by the Fineract API
- * but missing from the OpenAPI-generated GetCentersCenterIdResponse type.
- * See: ISSUES.md → Institution Centers → /centers/{id}/general
- */
-interface ExtendedCenterResponse extends GetCentersCenterIdResponse {
-  accountNo?: string
-  externalId?: string
-  activationDate?: number[]
-  collectionMeetingCalendar?: unknown
-  staffId?: number
-}
+import type { ExtendedCenterResponse } from '@/pages/centers/center-types'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
-import { Building2, Menu } from 'lucide-react'
+import { Building2, Menu, Pencil } from 'lucide-react'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import type { DropdownOption } from '@/components/custom/navbar/dropdown-options'
 import { CENTER_ACTION_PERMISSIONS } from '@/lib/route-permissions'
+import { getCalendarFrequencyLabel } from '@/pages/centers/centers-view/center-actions/center-meeting-utils'
+import { usePermissions } from '@/hooks/use-permissions'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
 
@@ -44,6 +34,7 @@ const CentersView = () => {
   const { t, i18n } = useTranslation('centers')
   const { t: tc } = useTranslation('common')
   const { pathname } = useLocation()
+  const { can } = usePermissions()
 
   // State to hold center details
   const [center, setCenter] = useState<ExtendedCenterResponse>()
@@ -51,16 +42,26 @@ const CentersView = () => {
 
   // Fetch center details on mount
   useEffect(() => {
+    let ignore = false
+    setCenter(undefined)
+    setFetchError(false)
     const fetchCenter = async () => {
       try {
-        const res = await centersApi.retrieveOne14(Number(id))
+        const res = await centersApi.retrieveOne14(Number(id), undefined, {
+          params: { associations: 'groupMembers,collectionMeetingCalendar' },
+        })
+        if (ignore) return
         setCenter(res.data as ExtendedCenterResponse)
       } catch (err) {
+        if (ignore) return
         console.error('Failed to fetch center', err)
         setFetchError(true)
       }
     }
     fetchCenter()
+    return () => {
+      ignore = true
+    }
   }, [id])
 
   // Handle delete action
@@ -104,8 +105,28 @@ const CentersView = () => {
     statusVal === 'groupingStatusType.pending' ||
     center.status?.description === 'Pending' ||
     center.status?.id === 100
-  const hasCal = !!center?.collectionMeetingCalendar // calendar check
+  const statusValue = (center.status as { value?: string } | undefined)?.value
+  const isStatusActive =
+    statusValue !== undefined ? statusValue === 'Active' : isActive
+  const calendar = center.collectionMeetingCalendar
+  const hasCal = Boolean(calendar) // calendar check
   const hasStaff = !!center?.staffId // staff check
+  const nextMeetingRaw = calendar?.nextTenRecurringDates?.[0]
+  const nextMeetingLabel = nextMeetingRaw
+    ? formatDate(nextMeetingRaw, i18n.language, t('view.unassigned'))
+    : t('view.unassigned')
+  const meetingFrequencyLabel = calendar?.frequency
+    ? getCalendarFrequencyLabel(calendar.frequency, t).toLowerCase() ||
+      tc('actions.na')
+    : tc('actions.na')
+  const isCurrentCenter = center.id === Number(id)
+  const canEditMeeting =
+    isCurrentCenter &&
+    (calendar?.nextTenRecurringDates?.length ?? 0) > 0 &&
+    calendar?.entityType?.value === 'CENTERS' &&
+    center.hierarchy === `.${center.id}.` &&
+    calendar?.id != null &&
+    can('UPDATE_MEETING')
 
   // Derive the active tab from the URL segment after /centers/:id
   const tabSegment = pathname.split(`/centers/${id}/`)[1]?.split('/')[0] ?? ''
@@ -208,7 +229,7 @@ const CentersView = () => {
           : []),
 
         // Attach meeting only if active and no calendar yet
-        ...(isActive && !hasCal
+        ...(isStatusActive && !hasCal
           ? [
               {
                 label: t('view.menu.attachMeeting'),
@@ -299,11 +320,28 @@ const CentersView = () => {
 
           {/* Meeting info */}
           <div className="mt-30 bg-[#0662a3] px-4 py-2 rounded-md text-sm font-medium text-white">
-            <div>
-              {t('view.nextMeetingOn')} {t('view.missingInOpenAPI')}
+            <div className="flex items-center justify-between gap-2">
+              <span>
+                {t('view.nextMeetingOn')} {nextMeetingLabel}
+              </span>
+              {canEditMeeting && (
+                <button
+                  type="button"
+                  aria-label={t('view.editMeeting')}
+                  title={t('view.editMeeting')}
+                  onClick={() =>
+                    navigate(
+                      `/centers/${center.id}/actions/edit-meeting?calendarId=${calendar?.id}`
+                    )
+                  }
+                  className="p-1 rounded hover:bg-[#0e77b7] text-white transition cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+              )}
             </div>
             <div>
-              {t('view.meetingFrequency')} {t('view.missingInOpenAPI')}
+              {t('view.meetingFrequency')} {meetingFrequencyLabel}
             </div>
           </div>
         </div>

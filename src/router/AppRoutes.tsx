@@ -200,6 +200,8 @@ import CloseCenters from '@/pages/centers/CloseCenters'
 import ActivateCenters from '@/pages/centers/ActivateCenters'
 import CenterAssignStaff from '@/pages/centers/centers-view/center-actions/CenterAssignStaff'
 import AttachCenterMeeting from '@/pages/centers/centers-view/center-actions/AttachCenterMeeting'
+import EditCenterMeeting from '@/pages/centers/centers-view/center-actions/EditCenterMeeting'
+import EditCenterMeetingSchedule from '@/pages/centers/centers-view/center-actions/EditCenterMeetingSchedule'
 import CentersView from '@/pages/centers/centers-view/CentersView'
 import CentersGeneralTab from '@/pages/centers/centers-view/general-tab/CentersGeneralTab'
 import CentersNotesTab from '@/pages/centers/centers-view/notes-tab/CentersNotesTab'
@@ -1680,6 +1682,14 @@ const AppRoutes = () => {
           <Route
             path="/centers/:id/actions/attach-meeting"
             element={<AttachCenterMeeting />}
+          />
+          <Route
+            path="/centers/:id/actions/edit-meeting"
+            element={<EditCenterMeeting />}
+          />
+          <Route
+            path="/centers/:id/actions/edit-meeting-schedule"
+            element={<EditCenterMeetingSchedule />}
           />
           <Route path="/centers/:id" element={<CentersView />}>
             <Route path="general" element={<CentersGeneralTab />} />
