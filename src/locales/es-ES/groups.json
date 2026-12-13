@@ -1,8 +1,10 @@
 {
   "title": "Grupos",
   "addGroup": "Agregar Grupo",
-  "searchPlaceholder": "Buscar por Nombre o ID Externo...",
-  "showPending": "Mostrar Grupos Pendientes",
+  "importGroup": "Importar Grupo",
+  "searchPlaceholder": "Buscar por Nombre...",
+  "searchExternalId": "Buscar por ID Externo...",
+  "showClosed": "Mostrar Grupos Cerrados",
   "failedToLoad": "Error al cargar los grupos. Por favor, inténtelo de nuevo.",
   "table": {
     "name": "Nombre",
