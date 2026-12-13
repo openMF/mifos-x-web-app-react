@@ -34,15 +34,11 @@ import RouteSuccessMessage from '@/components/custom/route-success-message/Route
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { LoanProductsApi } from '@/fineract-api'
 
+import type { ProductMix } from './types'
+import { apiErrorMessage } from './types'
+
 // API client instance for Loan Products
 const productMixApi = new LoanProductsApi(getConfiguration())
-
-/** The real shape of GET /loanproducts?associations=productMixes */
-type ProductMix = {
-  productId?: number
-  productName?: string
-  restrictedProducts?: Array<{ id?: number; name?: string }>
-}
 
 const ProductsMix = () => {
   const navigate = useNavigate()
@@ -53,23 +49,34 @@ const ProductsMix = () => {
   const [searchTerm, setSearchTerm] = useState('') // filter input
   const [page, setPage] = useState(1) // pagination current page
   const [itemsPerPage, setItemsPerPage] = useState(10) // rows per page
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
+    let cancelled = false
     // fetch loan products with productMixes association
     const fetchProductMixes = async () => {
       try {
+        setLoadError(null)
         const res = await productMixApi.retrieveAllLoanProducts({
           params: { associations: 'productMixes' },
         })
         // Without any mixes, Fineract returns a single entry with no productId
         const data = (res.data ?? []) as unknown as ProductMix[]
-        setMixes(data.filter(mix => mix.productId != null))
+        if (!cancelled) setMixes(data.filter(mix => mix.productId != null))
       } catch (err) {
         console.error('Failed to fetch product mixes', err)
+        if (!cancelled) {
+          setLoadError(
+            apiErrorMessage(err) ?? t('productMix.errors.loadFailed')
+          )
+        }
       }
     }
     fetchProductMixes()
-  }, [])
+    return () => {
+      cancelled = true
+    }
+  }, [t])
 
   // search filtering
   const filtered = mixes.filter(mix =>
@@ -102,6 +109,15 @@ const ProductsMix = () => {
       />
 
       <RouteSuccessMessage className="mb-6" />
+
+      {loadError && (
+        <div
+          role="alert"
+          className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300"
+        >
+          {loadError}
+        </div>
+      )}
 
       {/* Add new product mix button */}
       <div className="mb-6">
@@ -185,6 +201,9 @@ const ProductsMix = () => {
               <TableRow
                 key={mix.productId}
                 className="cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors text-base"
+                onClick={() =>
+                  navigate(`/products/products-mix/${mix.productId}`)
+                }
               >
                 <TableCell className="px-6 py-4 font-medium text-zinc-800 dark:text-zinc-100">
                   {mix.productName}

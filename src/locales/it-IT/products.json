@@ -412,26 +412,39 @@
   "product": "Prodotto",
   "productMix": {
     "columns": {
+      "allowedProducts": "Prodotti consentiti",
       "productName": "Nome prodotto",
       "restrictedProducts": "Prodotti con restrizione"
     },
-    "created": "Combinazione di prodotti creata correttamente.",
     "createTitle": "Crea combinazione di prodotti",
+    "created": "Combinazione di prodotti creata correttamente.",
+    "deleteConfirm": "Eliminare la combinazione di prodotti di {{name}}?",
+    "deleteTitle": "Elimina combinazione di prodotti",
+    "deleted": "Combinazione di prodotti eliminata correttamente.",
+    "editTitle": "Modifica combinazione di prodotti",
     "errors": {
       "createFailed": "Impossibile creare la combinazione di prodotti.",
+      "deleteFailed": "Impossibile eliminare la combinazione di prodotti.",
+      "loadFailed": "Impossibile caricare la combinazione di prodotti.",
+      "notFound": "Questo prodotto di prestito non ha una combinazione di prodotti.",
+      "restrictedByOtherMix": "La combinazione di prodotti è stata salvata, ma {{names}} ha ancora la restrizione perché la sua combinazione di prodotti limita {{product}}. Rimuovere la restrizione anche lì.",
       "restrictionsFailed": "Impossibile caricare i prodotti che possono essere limitati.",
-      "templateFailed": "Impossibile caricare i prodotti di prestito."
+      "templateFailed": "Impossibile caricare i prodotti di prestito.",
+      "updateFailed": "Impossibile aggiornare la combinazione di prodotti.",
+      "updateNotSupported": "Questa versione di Fineract non può aggiornare una combinazione di prodotti che mantiene un prodotto con restrizione. Aggiornare Fineract, oppure eliminare questa combinazione di prodotti e crearla di nuovo."
     },
     "fields": {
       "productRequired": "Prodotto *",
       "restrictedProductsRequired": "Prodotti con restrizione *"
     },
+    "noProducts": "Nessun prodotto",
     "placeholders": {
       "noProducts": "Ogni prodotto di prestito ha già una combinazione di prodotti",
       "noRestrictedProducts": "Nessun altro prodotto di prestito disponibile",
       "selectProduct": "Seleziona un prodotto di prestito",
       "selectRestrictedProducts": "Seleziona i prodotti che non possono essere combinati"
-    }
+    },
+    "updated": "Combinazione di prodotti aggiornata correttamente."
   },
   "productsMix": "Mix prodotti",
   "recurringDepositProducts": "Prodotti deposito ricorrente",
