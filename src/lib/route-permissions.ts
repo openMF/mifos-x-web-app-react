@@ -176,6 +176,10 @@ const ROUTE_RULES: RouteRule[] = [
     pattern: '/products/breach-configurations/:id/edit',
     permission: 'UPDATE_WORKINGCAPITALBREACH',
   },
+  {
+    pattern: '/products/products-mix/:id/edit',
+    permission: 'UPDATE_PRODUCTMIX',
+  },
 ]
 
 /**
