@@ -6,7 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import type { AxiosError } from 'axios'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -17,20 +19,14 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import {
   SearchAPIApi,
   type AdHocSearchQueryData,
   type PostAdhocQuerySearchRequest,
 } from '@/fineract-api'
 import { todayInputValue } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
+
+import FundMappingSummary from './FundMappingSummary'
 
 const searchApi = new SearchAPIApi(getConfiguration())
 
@@ -55,27 +51,16 @@ type FundMappingRequest = PostAdhocQuerySearchRequest & {
 
 /** Status codes Fineract maps in AdHocQuerySearchConditions */
 const LOAN_STATUSES = [
-  { id: 'all', name: 'All' },
-  { id: 'active', name: 'Active' },
-  { id: 'overpaid', name: 'Overpaid' },
-  { id: 'closed', name: 'Closed (obligations met)' },
-  { id: 'writeoff', name: 'Closed (written-off)' },
-]
+  'all',
+  'active',
+  'overpaid',
+  'closed',
+  'writeoff',
+] as const
 
-const DATE_OPTIONS = [
-  { id: 'approvalDate', name: 'Approval Date' },
-  { id: 'createdDate', name: 'Creation Date' },
-  { id: 'disbursalDate', name: 'Disbursement Date' },
-]
+const DATE_OPTIONS = ['approvalDate', 'createdDate', 'disbursalDate'] as const
 
-const CONDITIONS = [
-  { id: 'between', name: 'between' },
-  { id: '<=', name: '<=' },
-  { id: '>=', name: '>=' },
-  { id: '<', name: '<' },
-  { id: '>', name: '>' },
-  { id: '=', name: '=' },
-]
+const CONDITIONS = ['between', '<=', '>=', '<', '>', '=']
 
 type Range = { condition: string; min: string; max: string; value: string }
 
@@ -89,9 +74,11 @@ const isRangeComplete = (range: Range) =>
 /**
  * Organization > Fund Mapping: loans grouped by office and product, filtered
  * by status, date and outstanding amount (GET /search/template,
- * POST /search/advance), as in the Angular web app.
+ * POST /search/advance), as in the Angular web app: the summary takes the
+ * place of the form, and Parameters brings the form back as it was filled in.
  */
 const FundMapping = () => {
+  const { t } = useTranslation(['organization', 'accounting', 'common'])
   const navigate = useNavigate()
   const [products, setProducts] = useState<{ id: string; name: string }[]>([])
   const [offices, setOffices] = useState<{ id: string; name: string }[]>([])
@@ -106,6 +93,7 @@ const FundMapping = () => {
   const [includeAmount, setIncludeAmount] = useState(false)
   const [amount, setAmount] = useState<Range>(emptyRange)
   const [results, setResults] = useState<AdHocSearchQueryData[] | null>(null)
+  const [templateFailed, setTemplateFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -127,7 +115,7 @@ const FundMapping = () => {
         )
       } catch (err) {
         console.error('Failed to fetch search template', err)
-        setError('Failed to load products and offices.')
+        setTemplateFailed(true)
       }
     }
     fetchTemplate()
@@ -142,9 +130,9 @@ const FundMapping = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!canSubmit) return
+    if (!canSubmit || submitting) return
     if (loanFromDate > loanToDate) {
-      setError('From Date must be on or before To Date.')
+      setError(t('fundMapping.errors.dateOrder'))
       return
     }
     const invertedRange = (range: Range) =>
@@ -153,7 +141,7 @@ const FundMapping = () => {
       (includePercentage && invertedRange(percentage)) ||
       (includeAmount && invertedRange(amount))
     ) {
-      setError('Minimum Value must not be more than Maximum Value.')
+      setError(t('fundMapping.errors.rangeOrder'))
       return
     }
     const request: FundMappingRequest = {
@@ -187,7 +175,6 @@ const FundMapping = () => {
         request.outstandingAmount = Number(amount.value)
       }
     }
-    setResults(null)
     setSubmitting(true)
     setError(null)
     try {
@@ -198,7 +185,7 @@ const FundMapping = () => {
       setError(
         data?.errors?.[0]?.defaultUserMessage ||
           data?.defaultUserMessage ||
-          'Failed to run the fund mapping search.'
+          t('fundMapping.errors.search')
       )
     } finally {
       setSubmitting(false)
@@ -212,17 +199,22 @@ const FundMapping = () => {
   ) => (
     <div className="flex flex-col md:flex-row gap-4 pl-6">
       <AppSelect
-        selectLabel="Comparison Condition*"
-        selectPlaceholder="Select condition"
+        selectLabel={`${t('fundMapping.fields.condition')}*`}
+        selectPlaceholder={t('fundMapping.placeholders.condition')}
         selectValue={range.condition}
         selectOnChange={condition => setRange({ ...range, condition })}
         selectClassname="w-full md:w-1/3 space-y-2"
-        selectOptions={CONDITIONS}
+        selectOptions={CONDITIONS.map(id => ({
+          id,
+          name: id === 'between' ? t('fundMapping.between') : id,
+        }))}
       />
       {range.condition === 'between' ? (
         <>
           <div className="w-full md:w-1/3 space-y-2">
-            <Label htmlFor={`${idPrefix}-min`}>Minimum Value*</Label>
+            <Label htmlFor={`${idPrefix}-min`}>
+              {t('fundMapping.fields.minimum')}*
+            </Label>
             <Input
               id={`${idPrefix}-min`}
               type="number"
@@ -232,7 +224,9 @@ const FundMapping = () => {
             />
           </div>
           <div className="w-full md:w-1/3 space-y-2">
-            <Label htmlFor={`${idPrefix}-max`}>Maximum Value*</Label>
+            <Label htmlFor={`${idPrefix}-max`}>
+              {t('fundMapping.fields.maximum')}*
+            </Label>
             <Input
               id={`${idPrefix}-max`}
               type="number"
@@ -244,7 +238,9 @@ const FundMapping = () => {
         </>
       ) : (
         <div className="w-full md:w-1/3 space-y-2">
-          <Label htmlFor={`${idPrefix}-value`}>Comparison Value*</Label>
+          <Label htmlFor={`${idPrefix}-value`}>
+            {t('fundMapping.fields.value')}*
+          </Label>
           <Input
             id={`${idPrefix}-value`}
             type="number"
@@ -261,155 +257,141 @@ const FundMapping = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Fund Mapping', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          { label: t('accounting:fundMapping'), current: true },
         ]}
       />
 
-      <h1 className="text-2xl font-semibold mb-4">Fund Mapping</h1>
+      <h1 className="text-2xl font-semibold mb-4">
+        {t('accounting:fundMapping')}
+      </h1>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-md border p-8 shadow">
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <div className="flex flex-col md:flex-row md:flex-wrap gap-4">
-            <AppMultiSelect
-              selectLabel="Loan Status"
-              selectPlaceholder="Select loan status"
-              selectValues={loanStatus}
-              selectOnChange={setLoanStatus}
-              selectOptions={LOAN_STATUSES}
-            />
-            <AppMultiSelect
-              selectLabel="Product"
-              selectPlaceholder="Select products"
-              selectValues={loanProducts}
-              selectOnChange={setLoanProducts}
-              selectOptions={products}
-            />
-            <AppMultiSelect
-              selectLabel="Office"
-              selectPlaceholder="Select offices"
-              selectValues={officeIds}
-              selectOnChange={setOfficeIds}
-              selectOptions={offices}
-            />
-          </div>
+      {results ? (
+        <FundMappingSummary
+          rows={results}
+          onParameters={() => setResults(null)}
+        />
+      ) : (
+        <div className="bg-white dark:bg-zinc-900 rounded-md border p-8 shadow">
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            {/* locked while searching, so Parameters shows what was searched */}
+            <fieldset className="space-y-6" disabled={submitting}>
+              <div className="flex flex-col md:flex-row md:flex-wrap gap-4">
+                <AppMultiSelect
+                  selectLabel={t('fundMapping.fields.status')}
+                  selectPlaceholder={t('fundMapping.placeholders.status')}
+                  selectValues={loanStatus}
+                  selectOnChange={setLoanStatus}
+                  selectOptions={LOAN_STATUSES.map(id => ({
+                    id,
+                    name: t(`fundMapping.statuses.${id}`),
+                  }))}
+                />
+                <AppMultiSelect
+                  selectLabel={t('fundMapping.fields.product')}
+                  selectPlaceholder={t('fundMapping.placeholders.product')}
+                  selectValues={loanProducts}
+                  selectOnChange={setLoanProducts}
+                  selectOptions={products}
+                />
+                <AppMultiSelect
+                  selectLabel={t('fundMapping.fields.office')}
+                  selectPlaceholder={t('fundMapping.placeholders.office')}
+                  selectValues={officeIds}
+                  selectOnChange={setOfficeIds}
+                  selectOptions={offices}
+                />
+              </div>
 
-          <div className="flex flex-col md:flex-row gap-4">
-            <AppSelect
-              selectLabel="Date Type*"
-              selectPlaceholder="Select date type"
-              selectValue={loanDateOption}
-              selectOnChange={setLoanDateOption}
-              selectClassname="w-full md:w-1/3 space-y-2"
-              selectOptions={DATE_OPTIONS}
-            />
-            <div className="w-full md:w-1/3 space-y-2">
-              <Label htmlFor="loanFromDate">From Date*</Label>
-              <Input
-                id="loanFromDate"
-                type="date"
-                max={todayInputValue()}
-                value={loanFromDate}
-                onChange={e => setLoanFromDate(e.target.value)}
-              />
+              <div className="flex flex-col md:flex-row gap-4">
+                <AppSelect
+                  selectLabel={`${t('fundMapping.fields.dateType')}*`}
+                  selectPlaceholder={t('fundMapping.placeholders.dateType')}
+                  selectValue={loanDateOption}
+                  selectOnChange={setLoanDateOption}
+                  selectClassname="w-full md:w-1/3 space-y-2"
+                  selectOptions={DATE_OPTIONS.map(id => ({
+                    id,
+                    name: t(`fundMapping.dateTypes.${id}`),
+                  }))}
+                />
+                <div className="w-full md:w-1/3 space-y-2">
+                  <Label htmlFor="loanFromDate">
+                    {t('fundMapping.fields.fromDate')}*
+                  </Label>
+                  <Input
+                    id="loanFromDate"
+                    type="date"
+                    max={todayInputValue()}
+                    value={loanFromDate}
+                    onChange={e => setLoanFromDate(e.target.value)}
+                  />
+                </div>
+                <div className="w-full md:w-1/3 space-y-2">
+                  <Label htmlFor="loanToDate">
+                    {t('fundMapping.fields.toDate')}*
+                  </Label>
+                  <Input
+                    id="loanToDate"
+                    type="date"
+                    max={todayInputValue()}
+                    value={loanToDate}
+                    onChange={e => setLoanToDate(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={includePercentage}
+                    onCheckedChange={c => setIncludePercentage(!!c)}
+                  />
+                  <span>{t('fundMapping.fields.outstandingPercentage')}</span>
+                </label>
+                {includePercentage &&
+                  renderRange('percentage', percentage, setPercentage)}
+              </div>
+
+              <div className="space-y-4">
+                <label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={includeAmount}
+                    onCheckedChange={c => setIncludeAmount(!!c)}
+                  />
+                  <span>{t('fundMapping.fields.outstandingAmount')}</span>
+                </label>
+                {includeAmount && renderRange('amount', amount, setAmount)}
+              </div>
+            </fieldset>
+
+            {(error || templateFailed) && (
+              <div className="rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300">
+                {error || t('fundMapping.errors.template')}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate('/organization')}
+              >
+                {t('common:actions.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
+                disabled={!canSubmit || submitting}
+              >
+                <Search className="mr-2 h-4 w-4" />
+                {submitting
+                  ? t('common:actions.loading')
+                  : t('fundMapping.summary')}
+              </Button>
             </div>
-            <div className="w-full md:w-1/3 space-y-2">
-              <Label htmlFor="loanToDate">To Date*</Label>
-              <Input
-                id="loanToDate"
-                type="date"
-                max={todayInputValue()}
-                value={loanToDate}
-                onChange={e => setLoanToDate(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <label className="flex items-center gap-2">
-              <Checkbox
-                checked={includePercentage}
-                onCheckedChange={c => setIncludePercentage(!!c)}
-              />
-              <span>Loan Outstanding Percentage</span>
-            </label>
-            {includePercentage &&
-              renderRange('percentage', percentage, setPercentage)}
-          </div>
-
-          <div className="space-y-4">
-            <label className="flex items-center gap-2">
-              <Checkbox
-                checked={includeAmount}
-                onCheckedChange={c => setIncludeAmount(!!c)}
-              />
-              <span>Loan Outstanding Amount</span>
-            </label>
-            {includeAmount && renderRange('amount', amount, setAmount)}
-          </div>
-
-          {error && (
-            <div className="rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300">
-              {error}
-            </div>
-          )}
-
-          <div className="flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate('/organization')}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
-              disabled={!canSubmit || submitting}
-            >
-              Submit
-            </Button>
-          </div>
-        </form>
-      </div>
-
-      {results && (
-        <div className="bg-white dark:bg-zinc-900 rounded-md border shadow mt-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Office</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead className="text-right">Count</TableHead>
-                <TableHead className="text-right">Outstanding</TableHead>
-                <TableHead className="text-right">Percentage</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {results.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center py-6">
-                    No loans match these filters.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                results.map(row => (
-                  <TableRow key={`${row.officeName}-${row.loanProductName}`}>
-                    <TableCell>{row.officeName}</TableCell>
-                    <TableCell>{row.loanProductName}</TableCell>
-                    <TableCell className="text-right">{row.count}</TableCell>
-                    <TableCell className="text-right">
-                      {row.loanOutStanding}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {row.percentage}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+          </form>
         </div>
       )}
     </div>

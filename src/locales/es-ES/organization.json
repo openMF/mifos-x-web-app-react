@@ -235,6 +235,58 @@
     "failedLoadOffices": "Error al cargar oficinas."
   },
   "externalServices": "Servicios externos",
+  "fundMapping": {
+    "between": "entre",
+    "columns": {
+      "officeName": "Oficina",
+      "loanProductName": "Producto",
+      "count": "Cantidad",
+      "loanOutStanding": "Pendiente",
+      "percentage": "Porcentaje"
+    },
+    "dateTypes": {
+      "approvalDate": "Fecha de aprobación",
+      "createdDate": "Fecha de creación",
+      "disbursalDate": "Fecha de desembolso"
+    },
+    "empty": "Ningún préstamo coincide con estos filtros.",
+    "errors": {
+      "dateOrder": "La fecha desde no puede ser posterior a la fecha hasta.",
+      "rangeOrder": "El valor mínimo no puede ser mayor que el valor máximo.",
+      "search": "Error al ejecutar la búsqueda del mapeo de fondos.",
+      "template": "Error al cargar los productos y las oficinas."
+    },
+    "fields": {
+      "condition": "Condición de comparación",
+      "dateType": "Tipo de fecha",
+      "fromDate": "Fecha desde",
+      "maximum": "Valor máximo",
+      "minimum": "Valor mínimo",
+      "office": "Oficina",
+      "outstandingAmount": "Monto pendiente del préstamo",
+      "outstandingPercentage": "Porcentaje pendiente del préstamo",
+      "product": "Producto",
+      "status": "Estado del préstamo",
+      "toDate": "Fecha hasta",
+      "value": "Valor de comparación"
+    },
+    "parameters": "Parámetros",
+    "placeholders": {
+      "condition": "Seleccione una condición",
+      "dateType": "Seleccione el tipo de fecha",
+      "office": "Seleccione oficinas",
+      "product": "Seleccione productos",
+      "status": "Seleccione el estado del préstamo"
+    },
+    "statuses": {
+      "active": "Activo",
+      "all": "Todos",
+      "closed": "Cerrado (obligaciones cumplidas)",
+      "overpaid": "Sobrepagado",
+      "writeoff": "Cerrado (castigado)"
+    },
+    "summary": "Resumen"
+  },
   "funds": {
     "create": "Crear fondo",
     "edit": "Editar fondo",
