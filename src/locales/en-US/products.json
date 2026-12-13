@@ -441,26 +441,41 @@
   "product": "Product",
   "productMix": {
     "columns": {
+      "allowedProducts": "Allowed Products",
       "productName": "Product Name",
       "restrictedProducts": "Restricted Products"
     },
-    "created": "Product mix created successfully.",
     "createTitle": "Create Product Mix",
+    "created": "Product mix created successfully.",
+    "deleteConfirm": "Are you sure you want to delete the product mix of {{name}}?",
+    "deleteTitle": "Delete Product Mix",
+    "deleted": "Product mix deleted successfully.",
+    "editTitle": "Edit Product Mix",
     "errors": {
       "createFailed": "Failed to create the product mix.",
+      "deleteFailed": "Failed to delete the product mix.",
+      "loadFailed": "Failed to load the product mix.",
+      "notFound": "This loan product has no product mix.",
+      "notVerified": "The product mix was saved, but the resulting restrictions could not be checked. Reload to see them.",
+      "restrictedByOtherMix": "The product mix was saved, but {{names}} is still restricted because its own product mix restricts {{product}}. Remove the restriction there too.",
       "restrictionsFailed": "Failed to load the products that can be restricted.",
-      "templateFailed": "Failed to load the loan products."
+      "templateFailed": "Failed to load the loan products.",
+      "updateFailed": "Failed to update the product mix.",
+      "updateNotSupported": "This version of Fineract cannot update a product mix that keeps a restricted product. Update Fineract. You can also delete this product mix and create it again, but nothing is restricted until it is created."
     },
     "fields": {
       "productRequired": "Product *",
       "restrictedProductsRequired": "Restricted Products *"
     },
+    "noProducts": "No products",
     "placeholders": {
       "noProducts": "Every loan product already has a product mix",
       "noRestrictedProducts": "No other loan products available",
       "selectProduct": "Select a loan product",
       "selectRestrictedProducts": "Select products that cannot be combined"
-    }
+    },
+    "reload": "Reload",
+    "updated": "Product mix updated successfully."
   },
   "productsMix": "Products Mix",
   "recurringDepositProducts": "Recurring Deposit Products",

@@ -441,26 +441,41 @@
   "product": "Producto",
   "productMix": {
     "columns": {
+      "allowedProducts": "Productos permitidos",
       "productName": "Nombre del producto",
       "restrictedProducts": "Productos restringidos"
     },
-    "created": "Combinación de productos creada correctamente.",
     "createTitle": "Crear combinación de productos",
+    "created": "Combinación de productos creada correctamente.",
+    "deleteConfirm": "¿Está seguro de que desea eliminar la combinación de productos de {{name}}?",
+    "deleteTitle": "Eliminar combinación de productos",
+    "deleted": "Combinación de productos eliminada correctamente.",
+    "editTitle": "Editar combinación de productos",
     "errors": {
       "createFailed": "No se pudo crear la combinación de productos.",
+      "deleteFailed": "No se pudo eliminar la combinación de productos.",
+      "loadFailed": "No se pudo cargar la combinación de productos.",
+      "notFound": "Este producto de préstamo no tiene una combinación de productos.",
+      "notVerified": "La combinación de productos se guardó, pero no se pudieron comprobar las restricciones resultantes. Recargue para verlas.",
+      "restrictedByOtherMix": "La combinación de productos se guardó, pero {{names}} sigue restringido porque su propia combinación de productos restringe {{product}}. Elimine también allí la restricción.",
       "restrictionsFailed": "No se pudieron cargar los productos que se pueden restringir.",
-      "templateFailed": "No se pudieron cargar los productos de préstamo."
+      "templateFailed": "No se pudieron cargar los productos de préstamo.",
+      "updateFailed": "No se pudo actualizar la combinación de productos.",
+      "updateNotSupported": "Esta versión de Fineract no puede actualizar una combinación de productos que conserva un producto restringido. Actualice Fineract. También puede eliminar esta combinación de productos y crearla de nuevo, pero nada estará restringido hasta que se cree."
     },
     "fields": {
       "productRequired": "Producto *",
       "restrictedProductsRequired": "Productos restringidos *"
     },
+    "noProducts": "No hay productos",
     "placeholders": {
       "noProducts": "Todos los productos de préstamo ya tienen una combinación de productos",
       "noRestrictedProducts": "No hay otros productos de préstamo disponibles",
       "selectProduct": "Seleccione un producto de préstamo",
       "selectRestrictedProducts": "Seleccione los productos que no se pueden combinar"
-    }
+    },
+    "reload": "Recargar",
+    "updated": "Combinación de productos actualizada correctamente."
   },
   "productsMix": "Combinación de productos",
   "recurringDepositProducts": "Productos de depósito recurrente",
