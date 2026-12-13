@@ -270,6 +270,14 @@
       "glMappingsRequired": "Sélectionnez un compte comptable pour chaque affectation."
     }
   },
+  "editRecurringDepositProduct": {
+    "heading": "Modifier le produit de dépôt récurrent",
+    "breadcrumb": "Modifier",
+    "updated": "Produit de dépôt récurrent mis à jour avec succès.",
+    "updateFailed": "Impossible de mettre à jour le produit de dépôt récurrent.",
+    "loadFailed": "Impossible de charger le produit de dépôt récurrent. Veuillez actualiser la page.",
+    "depositLimitsCannotBeCleared": "Les montants de dépôt minimum et maximum peuvent être modifiés, mais pas effacés une fois définis."
+  },
   "createShareProduct": {
     "heading": "Créer un produit de parts sociales",
     "breadcrumb": "Créer",

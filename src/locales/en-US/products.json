@@ -270,6 +270,14 @@
       "glMappingsRequired": "Select a GL account for every mapping."
     }
   },
+  "editRecurringDepositProduct": {
+    "heading": "Edit Recurring Deposit Product",
+    "breadcrumb": "Edit",
+    "updated": "Recurring deposit product updated successfully.",
+    "updateFailed": "Failed to update the recurring deposit product.",
+    "loadFailed": "Failed to load the recurring deposit product. Please refresh the page.",
+    "depositLimitsCannotBeCleared": "The minimum and maximum deposit amounts can be changed but not cleared once they are set."
+  },
   "createShareProduct": {
     "heading": "Create Share Product",
     "breadcrumb": "Create",
