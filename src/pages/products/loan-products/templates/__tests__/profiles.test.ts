@@ -9,7 +9,9 @@ import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import { INITIAL_FORM_STATE } from '../config/formState'
 import {
+  extraVisibleFieldsFor,
   hiddenDefaultsFor,
+  initialOverridesFor,
   initialStateFor,
   profileForRoute,
   type TemplateProfile,
@@ -17,8 +19,16 @@ import {
 import { SEMI_MONTHLY_FREQUENCY_TYPE } from '../config/semiMonthly'
 import { TEMPLATE_STEPS } from '../config/steps'
 import { visibleFields } from '../wizard/selectors'
+// Each Angular template's hiddenDefaultsFor, PROFILE_EXTRA_VISIBLE_FIELDS and
+// PROFILE_INITIAL_OVERRIDES
+import angularProfiles from './fixtures/profile-config.json'
 
-const PROFILES: TemplateProfile[] = ['personal', 'twoWheeler']
+const PROFILES: TemplateProfile[] = [
+  'personal',
+  'twoWheeler',
+  'auto',
+  'consumerDurable',
+]
 
 /** Every field a template can show, with every dependent field showing. */
 const shownFields = (profile: TemplateProfile) => {
@@ -102,11 +112,32 @@ describe('Two Wheeler profile', () => {
   })
 })
 
+describe.each(PROFILES)(
+  'the %s profile, against the Angular web app',
+  profile => {
+    const angular = angularProfiles[profile]
+
+    it('hides the same fields, with the same values', () => {
+      expect(hiddenDefaultsFor(profile)).toEqual(angular.hiddenDefaults)
+    })
+
+    it('shows the same extra fields', () => {
+      expect(extraVisibleFieldsFor(profile)).toEqual(angular.extraVisible)
+    })
+
+    it('starts from the same values', () => {
+      expect(initialOverridesFor(profile)).toEqual(angular.initialOverrides)
+    })
+  }
+)
+
 describe('profileForRoute', () => {
   it.each([
     ['personal-loan', 'personal'],
     ['two-wheeler-loan', 'twoWheeler'],
-    ['auto-loan', null],
+    ['auto-loan', 'auto'],
+    ['consumer-durable-loan', 'consumerDurable'],
+    ['education-loan', null],
     ['toString', null],
     [undefined, null],
   ])('opens %s as %s', (route, profile) => {

@@ -68,6 +68,7 @@ const Entry = ({ label, value }: { label: string; value: string }) => (
 /** Everything the product will be created with, step by step. */
 const ReviewStep = ({ steps, values, template, onEdit }: ReviewStepProps) => {
   const { t } = useTranslation('products')
+  const { t: tc } = useTranslation('common')
   const text = useWizardText(template)
   const allocationLabels = useAllocationLabels(template)
   const { profile, form, allocations, shared } = values
@@ -75,6 +76,9 @@ const ReviewStep = ({ steps, values, template, onEdit }: ReviewStepProps) => {
   const none = t('loanProductTemplates.wizard.review.none')
 
   const display = (field: TemplateField, value: FormValue) => {
+    if (field.type === 'checkbox') {
+      return value === true ? tc('actions.yes') : tc('actions.no')
+    }
     if (value === null || value === '') {
       // A select whose empty option has a name ("None") shows it
       return fieldOptions(field, form, template).includes('')

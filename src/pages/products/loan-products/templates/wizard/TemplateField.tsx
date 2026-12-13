@@ -8,6 +8,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -77,6 +78,41 @@ const TemplateField = ({
     'aria-required': field.required || undefined,
   }
 
+  const notes = (
+    <>
+      {hint && (
+        <p id={hintId} className="text-xs text-zinc-500 dark:text-zinc-400">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-xs text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </>
+  )
+
+  if (field.type === 'checkbox') {
+    // The box sits on the inputs' row, its label beside it
+    return (
+      <div className="space-y-2 md:pt-5.5">
+        <div className="flex min-h-9 items-center gap-3">
+          <Checkbox
+            {...shared}
+            checked={value === true}
+            onCheckedChange={checked => onChange(checked === true)}
+            onBlur={onBlur}
+          />
+          <Label htmlFor={id} className="cursor-pointer font-normal">
+            {label}
+          </Label>
+        </div>
+        {notes}
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>
@@ -141,16 +177,7 @@ const TemplateField = ({
         />
       )}
 
-      {hint && (
-        <p id={hintId} className="text-xs text-zinc-500 dark:text-zinc-400">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="text-xs text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
+      {notes}
     </div>
   )
 }
