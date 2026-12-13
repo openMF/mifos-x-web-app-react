@@ -248,6 +248,7 @@
       "periodIncomplete": "Seleziona un tipo per ogni periodo inserito.",
       "penalRequired": "Inserisci gli interessi di penalità e scegli su cosa si applicano.",
       "taxGroupRequired": "Seleziona un gruppo fiscale.",
+      "chartNameRequired": "Inserisci un nome per la tabella.",
       "fromDateRequired": "Seleziona la data da cui la tabella è valida.",
       "endDateBeforeFromDate": "La data di fine non può precedere la data di inizio.",
       "slabRequired": "Aggiungi almeno una fascia di tasso di interesse.",
@@ -269,6 +270,14 @@
       "slabGroupPeriodStart": "All'interno di ogni intervallo di importo, i periodi devono iniziare da 0 o 1.",
       "glMappingsRequired": "Seleziona un conto contabile per ogni associazione."
     }
+  },
+  "editRecurringDepositProduct": {
+    "heading": "Modifica prodotto deposito ricorrente",
+    "breadcrumb": "Modifica",
+    "updated": "Prodotto deposito ricorrente aggiornato correttamente.",
+    "updateFailed": "Impossibile aggiornare il prodotto deposito ricorrente.",
+    "loadFailed": "Impossibile caricare il prodotto deposito ricorrente. Aggiorna la pagina.",
+    "depositLimitsCannotBeCleared": "Gli importi minimo e massimo di deposito possono essere modificati, ma non cancellati una volta impostati."
   },
   "createShareProduct": {
     "heading": "Crea prodotto azionario",

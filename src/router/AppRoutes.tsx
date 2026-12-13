@@ -155,6 +155,7 @@ import CreateFixedDepositProduct from '@/pages/products/fixed-deposit-products/c
 import RecurringDepositProducts from '@/pages/products/recurring-deposit-products/RecurringDepositProducts'
 import ViewRecurringDepositProducts from '@/pages/products/recurring-deposit-products/ViewRecurringDepositProducts'
 import CreateRecurringDepositProducts from '@/pages/products/recurring-deposit-products/create-recurring-deposit-products/CreateRecurringDepositProducts'
+import EditRecurringDepositProduct from '@/pages/products/recurring-deposit-products/edit-recurring-deposit-product/EditRecurringDepositProduct'
 import ManageTaxConfigurations from '@/pages/products/manage-tax-configurations/ManageTaxConfigurations'
 import ManageTaxComponents from '@/pages/products/manage-tax-configurations/manage-tax-components/ManageTaxComponents'
 import ManageTaxGroups from '@/pages/products/manage-tax-configurations/manage-tax-groups/ManageTaxGroups'
@@ -929,6 +930,10 @@ const AppRoutes = () => {
           <Route
             path="/products/recurring-deposit-products/:id/general"
             element={<ViewRecurringDepositProducts />}
+          />
+          <Route
+            path="/products/recurring-deposit-products/:id/edit"
+            element={<EditRecurringDepositProduct />}
           />
 
           {/* Manage Tax Configurations */}
