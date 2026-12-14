@@ -368,6 +368,17 @@
       "glMappingsRequired": "Seleccione una cuenta contable para cada asignación obligatoria."
     }
   },
+  "editShareProduct": {
+    "heading": "Editar producto de acciones",
+    "breadcrumb": "Editar",
+    "updated": "Producto de acciones actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el producto de acciones.",
+    "loadFailed": "No se pudo cargar el producto de acciones.",
+    "validation": {
+      "sharesIssuedRequired": "Las acciones emitidas no se pueden quitar una vez definidas; introduzca un valor.",
+      "sharesPerClientRequired": "El mínimo y el máximo de acciones por cliente no se pueden quitar una vez definidos; introduzca un valor."
+    }
+  },
   "delinquencyBucket": "Cubo de morosidad",
   "fixedDepositProducts": "Productos de depósito a plazo fijo",
   "floatingRate": {
