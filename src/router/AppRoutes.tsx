@@ -126,6 +126,7 @@ import LoanProductTemplateLanding from '@/pages/products/loan-products/templates
 import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
+import EditSavingsProducts from '@/pages/products/savings-products/edit-saving-products/EditSavingsProducts'
 import ViewSavingsProducts from '@/pages/products/savings-products/ViewSavingsProducts'
 import ShareProducts from '@/pages/products/share-products/ShareProducts'
 import CreateShareProduct from '@/pages/products/share-products/create-share-product/CreateShareProduct'
@@ -814,6 +815,10 @@ const AppRoutes = () => {
           <Route
             path="/products/saving-products/:id/general"
             element={<ViewSavingsProducts />}
+          />
+          <Route
+            path="/products/saving-products/:id/edit"
+            element={<EditSavingsProducts />}
           />
 
           {/* Share Products */}
