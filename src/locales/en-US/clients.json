@@ -40,6 +40,7 @@
   "searchByNameOrExternalId": "Search by Name or External ID...",
   "success": {
     "clientCreated": "Client created successfully.",
+    "clientUpdated": "Client updated successfully.",
     "clientActivated": "Client activated successfully.",
     "clientClosed": "Client closed successfully.",
     "clientRejected": "Client rejected successfully.",
@@ -576,6 +577,7 @@
     "stepGeneral": "General",
     "loadingTemplate": "Loading client template...",
     "loadingClient": "Loading client...",
+    "retry": "Try again",
     "none": "None",
     "labelOffice": "Office",
     "selectOffice": "Select Office",
@@ -588,13 +590,16 @@
     "labelFirstName": "First Name",
     "labelMiddleName": "Middle Name",
     "labelLastName": "Last Name",
+    "labelFullName": "Full Name",
     "labelDateOfBirth": "Date of Birth",
+    "labelIncorporationDate": "Incorporation Date",
     "labelGender": "Gender",
     "selectGender": "Select Gender",
     "labelStaff": "Staff",
     "selectStaff": "Select Staff",
     "labelIsStaff": "Is staff?",
     "labelMobileNo": "Mobile No",
+    "labelCountryCode": "Country Code",
     "labelEmailAddress": "Email Address",
     "labelClientType": "Client Type",
     "selectClientType": "Select Client Type",
@@ -613,7 +618,12 @@
       "activationDateRequired": "Please enter an activation date, or uncheck Active.",
       "activationDateInFuture": "The activation date cannot be in the future.",
       "activationDateBeforeSubmitted": "The activation date cannot be before the submitted on date.",
-      "createFailed": "Failed to create client."
+      "createFailed": "Failed to create client.",
+      "loadFailed": "Failed to load the client.",
+      "updateFailed": "Failed to update client.",
+      "emailInvalid": "Please enter a valid email address.",
+      "dateOfBirthInFuture": "The date of birth cannot be in the future.",
+      "activatedOnRequired": "Please enter an activated on date."
     }
   },
   "fixedDepositApplication": {

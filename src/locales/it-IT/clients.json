@@ -40,6 +40,7 @@
   "searchByNameOrExternalId": "Cerca per nome o ID esterno...",
   "success": {
     "clientCreated": "Cliente creato con successo.",
+    "clientUpdated": "Cliente aggiornato con successo.",
     "clientActivated": "Cliente attivato con successo.",
     "clientClosed": "Cliente chiuso con successo.",
     "clientRejected": "Cliente rifiutato con successo.",
@@ -556,6 +557,7 @@
     "stepGeneral": "Generale",
     "loadingTemplate": "Caricamento del modello cliente...",
     "loadingClient": "Caricamento del cliente...",
+    "retry": "Riprova",
     "none": "Nessuno",
     "labelOffice": "Ufficio",
     "selectOffice": "Seleziona ufficio",
@@ -568,13 +570,16 @@
     "labelFirstName": "Nome",
     "labelMiddleName": "Secondo nome",
     "labelLastName": "Cognome",
+    "labelFullName": "Nome completo",
     "labelDateOfBirth": "Data di nascita",
+    "labelIncorporationDate": "Data di costituzione",
     "labelGender": "Genere",
     "selectGender": "Seleziona genere",
     "labelStaff": "Personale",
     "selectStaff": "Seleziona personale",
     "labelIsStaff": "È personale?",
     "labelMobileNo": "N. cellulare",
+    "labelCountryCode": "Prefisso internazionale",
     "labelEmailAddress": "Indirizzo e-mail",
     "labelClientType": "Tipo di cliente",
     "selectClientType": "Seleziona tipo di cliente",
@@ -593,7 +598,12 @@
       "activationDateRequired": "Inserisci una data di attivazione o deseleziona Attivo.",
       "activationDateInFuture": "La data di attivazione non può essere nel futuro.",
       "activationDateBeforeSubmitted": "La data di attivazione non può essere precedente alla data d'inserimento.",
-      "createFailed": "Impossibile creare il cliente."
+      "createFailed": "Impossibile creare il cliente.",
+      "loadFailed": "Impossibile caricare il cliente.",
+      "updateFailed": "Impossibile aggiornare il cliente.",
+      "emailInvalid": "Inserisci un indirizzo email valido.",
+      "dateOfBirthInFuture": "La data di nascita non può essere nel futuro.",
+      "activatedOnRequired": "Inserisci la data di attivazione."
     }
   },
   "fixedDepositApplication": {
