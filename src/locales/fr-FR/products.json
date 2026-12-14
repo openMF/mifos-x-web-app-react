@@ -1,6 +1,12 @@
 {
   "addCharge": "Ajouter un frais",
   "charges": "Frais",
+  "collaterals": "Garanties",
+  "createCharge": "Créer des frais",
+  "delinquencyRanges": "Plages de retard",
+  "manageDelinquencyBucketConfigurations": "Gérer les configurations de catégories de retard",
+  "taxComponents": "Composants fiscaux",
+  "taxGroups": "Groupes fiscaux",
   "createFixedDepositProduct": {
     "title": "Créer un produit de dépôt à terme",
     "stepPrefix": "Produit de dépôt à terme",
@@ -699,11 +705,24 @@
         "secondRepaymentDayOfMonth": "Deuxième jour de remboursement du mois",
         "amortizationType": "Type d'amortissement",
         "interestType": "Méthode d'intérêt",
+        "allowPartialPeriodInterestCalculation": "Calculer les intérêts pour les jours exacts d'une période partielle",
+        "isEqualAmortization": "Amortissement égal",
         "interestCalculationPeriodType": "Période de calcul des intérêts",
+        "loanScheduleType": "Type de calendrier de prêt",
         "transactionProcessingStrategyCode": "Stratégie de remboursement",
+        "loanScheduleProcessingType": "Type de traitement du calendrier de prêt",
         "graceOnPrincipalPayment": "Grâce sur le paiement du principal",
         "graceOnInterestPayment": "Grâce sur le paiement des intérêts",
-        "interestFreePeriod": "Période sans intérêt"
+        "interestFreePeriod": "Période sans intérêt",
+        "daysInYearType": "Jours dans l'année",
+        "daysInYearCustomStrategy": "Stratégie personnalisée jours par an",
+        "daysInMonthType": "Jours dans le mois",
+        "principalThresholdForLastInstallment": "Seuil de capital (%) pour la dernière échéance",
+        "canUseForTopup": "Autoriser les prêts complémentaires",
+        "delinquencyBucketId": "Catégorie de retard",
+        "enableDownPayment": "Activer l'apport initial",
+        "disbursedAmountPercentageForDownPayment": "Pourcentage du montant décaissé pour l'apport initial",
+        "enableAutoRepaymentForDownPayment": "Activer le remboursement automatique de l'apport initial"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -727,6 +746,28 @@
         "interestCalculationPeriodType": {
           "0": "Quotidienne",
           "1": "Identique à la période de remboursement"
+        },
+        "loanScheduleType": {
+          "Cumulative": "Cumulatif",
+          "Progressive": "Progressif"
+        },
+        "loanScheduleProcessingType": {
+          "Horizontal": "Horizontal",
+          "Vertical": "Vertical"
+        },
+        "daysInYearType": {
+          "1": "Réel",
+          "360": "360 jours",
+          "364": "364 jours",
+          "365": "365 jours"
+        },
+        "daysInYearCustomStrategy": {
+          "FULL_LEAP_YEAR": "Année bissextile complète",
+          "FEB_29_PERIOD_ONLY": "Période du 29 février seulement"
+        },
+        "daysInMonthType": {
+          "1": "Réel",
+          "30": "30 jours"
         }
       },
       "hints": {
@@ -735,14 +776,19 @@
         "semiMonthlyDays": "Remboursements les {{first}} et {{second}} de chaque mois",
         "semiMonthlyDaysLastDay": "Remboursements le {{first}} et le dernier jour de chaque mois",
         "lastDayOfMonth": "Dernier jour du mois",
-        "repaymentEveryLocked": "Les remboursements bimensuels ont toujours lieu toutes les 1 période"
+        "repaymentEveryLocked": "Les remboursements bimensuels ont toujours lieu toutes les 1 période",
+        "downPayment": "Part du montant décaissé que l'emprunteur paie d'avance",
+        "scheduleProgressive": "Les intérêts sont calculés sur le capital restant dû à chaque période. Utilise la stratégie d'allocation avancée des paiements.",
+        "scheduleCumulative": "Les intérêts sont calculés pour tout le calendrier au décaissement. Utilise une stratégie de remboursement standard.",
+        "principalThreshold": "Si le capital de la dernière échéance est inférieur à ce pourcentage d'une échéance normale, il est ajouté à la précédente"
       },
       "errors": {
         "min": "Doit être au moins {{min}}",
         "wholeNumber": "Doit être un nombre entier",
         "decimals": "Jusqu'à {{places}} décimales",
         "belowRepayments": "Doit être inférieur au nombre de remboursements ({{repayments}})",
-        "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})"
+        "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})",
+        "max": "Doit être au plus {{max}}"
       },
       "review": {
         "empty": "—",
@@ -755,7 +801,8 @@
       "blocked": {
         "title": "Corrigez ces étapes avant de créer le produit :",
         "goTo": "Aller à {{step}}"
-      }
+      },
+      "noneOption": "Aucune"
     }
   },
   "loanProductPaymentAllocation": {

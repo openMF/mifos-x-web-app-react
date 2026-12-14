@@ -5,10 +5,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useNavigate } from 'react-router-dom'
 
 const ManageTaxConfigurations = () => {
+  const { t } = useTranslation(['products', 'organization', 'common'])
   const navigate = useNavigate()
 
   // helper to navigate to tax config sub-pages
@@ -20,10 +22,11 @@ const ManageTaxConfigurations = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', href: '/products' },
-          { label: 'Manage Tax Configurations', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/products' },
+          { label: t('organization:manageTaxConfigurations'), current: true },
         ]}
       />
 

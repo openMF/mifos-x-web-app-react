@@ -344,7 +344,11 @@ const LoansView = () => {
   return (
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* breadcrumbs */}
-      <AppBreadCrumbs items={breadcrumbs} />
+      <AppBreadCrumbs
+        items={breadcrumbs}
+        title={breadcrumbs[3]?.label}
+        titleLiteral
+      />
 
       <RouteSuccessMessage className="mt-6" />
 

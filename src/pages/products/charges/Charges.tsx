@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -27,6 +28,7 @@ import {
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { enumLabel } from '@/lib/enum-label'
 import { ChargesApi, type GetChargesResponse } from '@/fineract-api'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -39,6 +41,7 @@ import { Plus } from 'lucide-react'
 const chargesApi = new ChargesApi(getConfiguration())
 
 const Charges = () => {
+  const { t } = useTranslation(['products', 'common'])
   // State for charges list
   const [charges, setCharges] = useState<GetChargesResponse[]>([])
   // Search filter
@@ -83,10 +86,11 @@ const Charges = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', href: '/products' },
-          { label: 'Charges', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/products' },
+          { label: t('charges'), current: true },
         ]}
       />
 
@@ -188,32 +192,17 @@ const Charges = () => {
 
                 {/* Applies To */}
                 <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
-                  {charge.chargeAppliesTo?.code
-                    ? charge.chargeAppliesTo.code
-                        .split('.')
-                        .pop()
-                        ?.replace(/^\w/, c => c.toUpperCase())
-                    : '—'}
+                  {enumLabel(charge.chargeAppliesTo)}
                 </TableCell>
 
                 {/* Charge Time */}
                 <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
-                  {charge.chargeTimeType?.code
-                    ? charge.chargeTimeType.code
-                        .split('.')
-                        .pop()
-                        ?.replace(/^\w/, c => c.toUpperCase())
-                    : '—'}
+                  {enumLabel(charge.chargeTimeType)}
                 </TableCell>
 
                 {/* Calculation Type */}
                 <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
-                  {charge.chargeCalculationType?.code
-                    ? charge.chargeCalculationType.code
-                        .split('.')
-                        .pop()
-                        ?.replace(/^\w/, c => c.toUpperCase())
-                    : '—'}
+                  {enumLabel(charge.chargeCalculationType)}
                 </TableCell>
 
                 {/* Amount */}
