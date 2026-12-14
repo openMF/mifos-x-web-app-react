@@ -25,6 +25,11 @@ const frequency: TemplateFieldConfig = {
   options: [0, 1, 6, 2],
 }
 
+const downPayment: TemplateFieldConfig = {
+  key: 'enableDownPayment',
+  type: 'checkbox',
+}
+
 describe('TemplateField', () => {
   afterEach(() => {
     cleanup()
@@ -166,5 +171,37 @@ describe('TemplateField', () => {
     expect(input.getAttribute('aria-describedby')).toBe(
       screen.getByText('Always every 1').id
     )
+  })
+
+  it('keeps a checkbox as true or false, named by its label', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <TemplateField
+        field={downPayment}
+        value={false}
+        onChange={onChange}
+        label="Enable down payment"
+        hint="Paid upfront"
+      />
+    )
+    const box = screen.getByRole('checkbox', { name: 'Enable down payment' })
+
+    expect(box.getAttribute('aria-checked')).toBe('false')
+    expect(box.getAttribute('aria-describedby')).toBe(
+      screen.getByText('Paid upfront').id
+    )
+    fireEvent.click(box)
+    rerender(
+      <TemplateField
+        field={downPayment}
+        value
+        onChange={onChange}
+        label="Enable down payment"
+      />
+    )
+    expect(box.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByText('Enable down payment'))
+
+    expect(onChange.mock.calls).toEqual([[true], [false]])
   })
 })

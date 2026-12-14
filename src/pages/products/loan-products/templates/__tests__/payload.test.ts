@@ -21,6 +21,15 @@ import edgeValues from './fixtures/personal-edge-values.json'
 import twoWheelerDefaults from './fixtures/two-wheeler-wizard-defaults.json'
 import twoWheelerEdited from './fixtures/two-wheeler-edited.json'
 import twoWheelerSemiMonthly from './fixtures/two-wheeler-semi-monthly.json'
+import autoDefaults from './fixtures/auto-wizard-defaults.json'
+import autoCumulative from './fixtures/auto-cumulative.json'
+import autoDownPaymentOff from './fixtures/auto-down-payment-off.json'
+import autoActualDays from './fixtures/auto-actual-days.json'
+import autoCumulativeActualDays from './fixtures/auto-cumulative-actual-days.json'
+import autoEdited from './fixtures/auto-edited.json'
+import consumerDurableDefaults from './fixtures/consumer-durable-wizard-defaults.json'
+import consumerDurableCumulative from './fixtures/consumer-durable-cumulative.json'
+import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -527,5 +536,125 @@ describe('buildPayload for Two Wheeler Loan', () => {
     ]) {
       expect(payload, field).not.toHaveProperty(field)
     }
+  })
+})
+
+describe('buildPayload for Auto and Consumer Durable, against the Angular web app', () => {
+  it.each([
+    ['Auto', 'the wizard defaults', 'auto', autoDefaults],
+    ['Auto', 'a Cumulative schedule', 'auto', autoCumulative],
+    ['Auto', 'down payment off', 'auto', autoDownPaymentOff],
+    ['Auto', 'actual days with a custom strategy', 'auto', autoActualDays],
+    ['Auto', 'Cumulative with actual days', 'auto', autoCumulativeActualDays],
+    ['Auto', 'edited schedule choices', 'auto', autoEdited],
+    [
+      'Consumer Durable',
+      'the wizard defaults',
+      'consumerDurable',
+      consumerDurableDefaults,
+    ],
+    [
+      'Consumer Durable',
+      'a Cumulative schedule',
+      'consumerDurable',
+      consumerDurableCumulative,
+    ],
+    [
+      'Consumer Durable',
+      'top-up on, down payment off, daily interest',
+      'consumerDurable',
+      consumerDurableEdited,
+    ],
+  ] as const)(
+    'matches Angular for %s with %s',
+    (_name, _case, profile, golden) => {
+      expect(
+        buildPayload(golden.state as FormState, profile, template)
+      ).toEqual(golden.payload)
+    }
+  )
+})
+
+describe('buildPayload for a template that chooses its schedule', () => {
+  const auto = (changes: Partial<FormState> = {}): FormState => ({
+    ...initialStateFor('auto'),
+    name: 'Auto Loan',
+    shortName: 'AL1',
+    currencyCode: 'USD',
+    principal: 500000,
+    interestRatePerPeriod: 10,
+    ...changes,
+  })
+  const cumulative = {
+    loanScheduleType: 'Cumulative',
+    transactionProcessingStrategyCode: 'mifos-standard-strategy',
+  }
+  const refundTemplate = {
+    supportedInterestRefundTypes: ['MERCHANT_ISSUED_REFUND'],
+  }
+
+  it('sends the chosen schedule and strategy, not a forced pair', () => {
+    const payload = buildPayload(auto(cumulative), 'auto')
+
+    expect(payload.loanScheduleType).toBe('CUMULATIVE')
+    expect(payload.transactionProcessingStrategyCode).toBe(
+      'mifos-standard-strategy'
+    )
+  })
+
+  it('sends refund types and the charge-off behaviour only with Progressive', () => {
+    const progressive = buildPayload(auto(), 'auto', refundTemplate)
+    const notProgressive = buildPayload(
+      auto(cumulative),
+      'auto',
+      refundTemplate
+    )
+
+    expect(progressive.supportedInterestRefundTypes).toEqual([
+      'MERCHANT_ISSUED_REFUND',
+    ])
+    expect(progressive.chargeOffBehaviour).toBe('REGULAR')
+    expect(notProgressive).not.toHaveProperty('supportedInterestRefundTypes')
+    expect(notProgressive).not.toHaveProperty('chargeOffBehaviour')
+  })
+
+  it('sends the custom days in year strategy only with the advanced strategy and actual days', () => {
+    const custom = {
+      daysInYearType: 1,
+      daysInYearCustomStrategy: 'FEB_29_PERIOD_ONLY',
+    }
+
+    expect(buildPayload(auto(custom), 'auto').daysInYearCustomStrategy).toBe(
+      'FEB_29_PERIOD_ONLY'
+    )
+    expect(
+      buildPayload(auto({ ...custom, ...cumulative }), 'auto')
+    ).not.toHaveProperty('daysInYearCustomStrategy')
+    expect(
+      buildPayload(
+        auto({ daysInYearCustomStrategy: 'FEB_29_PERIOD_ONLY' }),
+        'auto'
+      )
+    ).not.toHaveProperty('daysInYearCustomStrategy')
+  })
+
+  it('leaves a cleared last installment threshold to Fineract, but sends 0', () => {
+    expect(
+      buildPayload(auto({ principalThresholdForLastInstallment: '' }), 'auto')
+    ).not.toHaveProperty('principalThresholdForLastInstallment')
+    expect(
+      buildPayload(auto({ principalThresholdForLastInstallment: 0 }), 'auto')
+        .principalThresholdForLastInstallment
+    ).toBe(0)
+  })
+
+  it('drops the down payment details while down payment is off', () => {
+    const payload = buildPayload(auto({ enableDownPayment: false }), 'auto')
+
+    expect(payload.enableDownPayment).toBe(false)
+    expect(payload).not.toHaveProperty(
+      'disbursedAmountPercentageForDownPayment'
+    )
+    expect(payload).not.toHaveProperty('enableAutoRepaymentForDownPayment')
   })
 })

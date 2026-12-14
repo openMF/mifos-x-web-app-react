@@ -439,6 +439,9 @@ describe(
       expect(
         screen.queryByText(/^Disbursed amount percentage for down payment/)
       ).toBeNull()
+      // Nor the schedule choices Auto and Consumer Durable offer
+      expect(screen.queryByText('Loan schedule type')).toBeNull()
+      expect(screen.queryByRole('checkbox')).toBeNull()
     })
   }
 )
@@ -547,6 +550,161 @@ describe(
       const alert = await screen.findByRole('alert')
       expect(createLoanProductMock).not.toHaveBeenCalled()
       expect(alert.textContent).toContain('Go to Settings')
+    })
+  }
+)
+
+describe(
+  'LoanProductTemplateWizard for Auto and Consumer Durable Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const AUTO = '/products/loan-products/create/auto-loan'
+    const CONSUMER_DURABLE =
+      '/products/loan-products/create/consumer-durable-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const fillIn = () => {
+      type('Loan product name', 'Auto – React')
+      type('Short name', 'ALR')
+      goTo(/^Terms/)
+      type('Principal amount', '500000')
+      type('Nominal interest rate', '10')
+    }
+
+    const checkbox = (name: string) =>
+      within(openStep()).getByRole('checkbox', { name })
+
+    it('drops Payment Allocation for a Cumulative schedule and sends no allocation', async () => {
+      await renderWizard(AUTO)
+      fillIn()
+      goTo(/^Settings/)
+      expect(header(/^Payment Allocation/)).toBeTruthy()
+
+      await choose('Loan schedule type', 'Cumulative')
+
+      expect(
+        screen.queryByRole('button', { name: /^Payment Allocation/ })
+      ).toBeNull()
+      expect(
+        within(openStep()).getByRole('combobox', { name: 'Repayment strategy' })
+          .textContent
+      ).toBe('Creocore Unique')
+      expect(screen.queryByText('Loan schedule processing type')).toBeNull()
+      await choose(
+        'Repayment strategy',
+        'Penalties, Fees, Interest, Principal order'
+      )
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode: 'mifos-standard-strategy',
+      })
+      expect(request).not.toHaveProperty('paymentAllocation')
+      expect(request).not.toHaveProperty('loanScheduleProcessingType')
+      expect(request).not.toHaveProperty('chargeOffBehaviour')
+    })
+
+    it('hides the down payment details once down payment is off, and says No on Review', async () => {
+      await renderWizard(AUTO)
+      fillIn()
+      goTo(/^Settings/)
+      expect(input('Disbursed amount percentage for down payment').value).toBe(
+        '35'
+      )
+
+      fireEvent.click(checkbox('Enable down payment'))
+
+      expect(
+        screen.queryByText(/^Disbursed amount percentage for down payment/)
+      ).toBeNull()
+      expect(
+        screen.queryByText('Enable auto repayment for down payment')
+      ).toBeNull()
+      goTo(/^Review/)
+      const review = screen.getByRole('region', { name: 'Review' })
+      expect(
+        within(review).getByText('Enable down payment').nextElementSibling
+          ?.textContent
+      ).toBe('No')
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request.enableDownPayment).toBe(false)
+      expect(request).not.toHaveProperty(
+        'disbursedAmountPercentageForDownPayment'
+      )
+      expect(request).not.toHaveProperty('enableAutoRepaymentForDownPayment')
+    })
+
+    it('asks for the custom days in year strategy only for actual days', async () => {
+      await renderWizard(`${AUTO}?step=settings`)
+      expect(screen.queryByText(/^Days in year custom strategy/)).toBeNull()
+
+      await choose('Days in year', 'Actual')
+
+      expect(
+        within(openStep()).getByRole('combobox', {
+          name: /^Days in year custom strategy/,
+        })
+      ).toBeTruthy()
+    })
+
+    it('offers top-up loans on Consumer Durable, and sends the choice', async () => {
+      await renderWizard(CONSUMER_DURABLE)
+      fillIn()
+      goTo(/^Settings/)
+
+      fireEvent.click(checkbox('Allow top-up loans'))
+      goTo(/^Review/)
+      const review = screen.getByRole('region', { name: 'Review' })
+      expect(
+        within(review).getByText('Allow top-up loans').nextElementSibling
+          ?.textContent
+      ).toBe('Yes')
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0]).toMatchObject({
+        canUseForTopup: true,
+        loanScheduleType: 'PROGRESSIVE',
+        transactionProcessingStrategyCode: ADVANCED,
+      })
+    })
+
+    it('keeps top-up loans off Auto', async () => {
+      await renderWizard(`${AUTO}?step=settings`)
+
+      expect(screen.queryByText('Allow top-up loans')).toBeNull()
     })
   }
 )

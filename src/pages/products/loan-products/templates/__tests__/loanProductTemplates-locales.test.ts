@@ -100,4 +100,13 @@ describe('loan product template translations', () => {
       }
     }
   })
+  // Fineract's DaysInYearCustomStrategyType; a later one reads as the
+  // template names it
+  it.each(['FULL_LEAP_YEAR', 'FEB_29_PERIOD_ONLY'])(
+    'names the custom days in year strategy %s',
+    strategy => {
+      const key = optionLabelKey('daysInYearCustomStrategy', strategy)
+      expect(lookup(en, key), key).toBeTruthy()
+    }
+  )
 })
