@@ -190,6 +190,26 @@
       "failedFetchReasons": "Failed to fetch withdrawal reasons."
     }
   },
+  "createCollateral": {
+    "title": "Create Collateral",
+    "collateralType": "Collateral Product / Type",
+    "selectCollateral": "Select Collateral Product",
+    "noCollateralFound": "No collateral products available",
+    "basePrice": "Base Price",
+    "pctToBase": "Pct to Base",
+    "quantity": "Quantity",
+    "total": "Total",
+    "totalCollateralValue": "Total Collateral Value",
+    "confirm": "Submit",
+    "cancel": "Cancel",
+    "errors": {
+      "failedFetchClient": "Failed to fetch client details.",
+      "failedFetchTemplate": "Failed to load collateral products template.",
+      "collateralRequired": "Please select a collateral product.",
+      "quantityMin": "Quantity must be a positive whole number (at least 1).",
+      "failedCreate": "Failed to create client collateral."
+    }
+  },
   "view": {
     "status": "Status:",
     "office": "Office",
@@ -366,7 +386,11 @@
     "columnId": "ID",
     "columnOfficeName": "Office Name",
     "columnTransactionDate": "Transaction Date",
-    "columnAmount": "Amount"
+    "columnAmount": "Amount",
+    "transactionTypes": {
+      "payCharge": "Pay Charge",
+      "waiveCharge": "Waive Charge"
+    }
   },
   "identities": {
     "heading": "Client Identity",
@@ -934,5 +958,36 @@
       "validityRange": "{{from}} to {{till}}",
       "status": "Status"
     }
-  }
+  },
+  "person": "Person",
+  "entity": "Entity",
+  "statusClosed": "Closed",
+  "statusPending": "Pending",
+  "statusActive": "Active",
+  "statusRejected": "Rejected",
+  "statusWithdrawn": "Withdrawn",
+  "statusTransfer": "Transfer in progress",
+  "importClients": "Import clients",
+  "kpiTotalClients": "Total clients",
+  "kpiActive": "Active",
+  "kpiPendingReview": "Pending review",
+  "kpiClosed": "Closed",
+  "clientCount_one": "{{count}} client",
+  "clientCount": "{{count}} clients",
+  "submittedOn": "Submitted",
+  "activatedOn": "Activated",
+  "closedOn": "Closed",
+  "searchPlaceholder": "Search by client name, external ID, mobile",
+  "filters": "Filters",
+  "statusLabel": "Status",
+  "allStatuses": "All statuses",
+  "createClient": "Create client",
+  "legalForm": "Legal Form",
+  "allTypes": "All types",
+  "clearFilter": "Clear filter",
+  "clearFilters": "Clear filters",
+  "statusTransferOnHold": "Transfer on hold",
+  "listView": "List view",
+  "gridView": "Grid view",
+  "statusUnknown": "Unknown"
 }

@@ -149,7 +149,11 @@ const SharesAccountView = () => {
   return (
     <div className="min-h-screen px-6 py-10">
       {/* breadcrumbs for navigation */}
-      <AppBreadCrumbs items={breadcrumbs} />
+      <AppBreadCrumbs
+        items={breadcrumbs}
+        title={breadcrumbs[3]?.label}
+        titleLiteral
+      />
 
       {/* main card with header, dropdown actions, and tabs */}
       <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm overflow-hidden max-w-7xl mx-auto mt-6">

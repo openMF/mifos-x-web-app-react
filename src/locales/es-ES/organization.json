@@ -167,6 +167,7 @@
       "staffRequired": "Seleccione un miembro del personal."
     }
   },
+  "codes": "Códigos",
   "collateralManagement": "Gestión de garantías",
   "configurations": "Configuraciones",
   "configureMakerCheckerTasks": "Configurar tareas de revisión",
@@ -506,6 +507,7 @@
       "message": "¿Está seguro de que desea eliminar los criterios de provisión \"{{name}}\"?"
     }
   },
+  "rolesAndPermissions": "Roles y permisos",
   "searchByMaker": "Buscar por creador",
   "searchEvents": "Buscar eventos",
   "searchReports": "Buscar informes",

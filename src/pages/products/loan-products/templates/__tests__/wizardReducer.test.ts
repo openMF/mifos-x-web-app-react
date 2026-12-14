@@ -21,6 +21,15 @@ import {
 // The default fields of a real Fineract loan product template
 import templateDefaults from './fixtures/loanProductTemplateDefaults.json'
 import wizardDefaults from './fixtures/personal-wizard-defaults.json'
+import twoWheelerDefaults from './fixtures/two-wheeler-wizard-defaults.json'
+import twoWheelerEdited from './fixtures/two-wheeler-edited.json'
+import twoWheelerSemiMonthly from './fixtures/two-wheeler-semi-monthly.json'
+import autoCumulative from './fixtures/auto-cumulative.json'
+import autoDownPaymentOff from './fixtures/auto-down-payment-off.json'
+import autoActualDays from './fixtures/auto-actual-days.json'
+import autoEdited from './fixtures/auto-edited.json'
+import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
+import { visibleFields } from '../wizard/selectors'
 
 const template = {
   ...templateDefaults,
@@ -62,7 +71,7 @@ describe('wizardReducer', () => {
       })
     })
 
-    it('leaves hidden fields and the advanced strategy alone', () => {
+    it('keeps the forced strategy, while hidden fields take the template’s', () => {
       const { form } = run({
         type: 'templateLoaded',
         template: {
@@ -72,7 +81,8 @@ describe('wizardReducer', () => {
         } as WizardTemplate,
       })
 
-      expect(form.daysInYearType).toBe(INITIAL_FORM_STATE.daysInYearType)
+      // As Angular's syncTemplateDefaults; the hidden default wins in the request
+      expect(form.daysInYearType).toBe(1)
       expect(form.transactionProcessingStrategyCode).toBe(ADVANCED)
     })
 
@@ -158,17 +168,174 @@ describe('wizardReducer', () => {
 
   // The whole path the page takes, from the template to the request fields,
   // held to what the Angular wizard sends for the same values
-  it('builds Angular’s payload when its values are typed into the wizard', () => {
-    const golden = wizardDefaults.state as FormState
-    const shown = TEMPLATE_STEPS.flatMap(step => step.fields).map(f => f.key)
+  it.each([
+    ['personal', 'the wizard defaults', wizardDefaults],
+    ['twoWheeler', 'the wizard defaults', twoWheelerDefaults],
+    ['twoWheeler', 'an edited down payment and bucket', twoWheelerEdited],
+    ['twoWheeler', 'a semi-monthly frequency', twoWheelerSemiMonthly],
+    ['auto', 'a Cumulative schedule', autoCumulative],
+    ['auto', 'down payment off', autoDownPaymentOff],
+    ['auto', 'actual days with a custom strategy', autoActualDays],
+    ['auto', 'edited schedule choices', autoEdited],
+    [
+      'consumerDurable',
+      'top-up on, down payment off, daily interest',
+      consumerDurableEdited,
+    ],
+  ] as const)(
+    'builds Angular’s %s payload for %s typed into the wizard',
+    (profile, _case, golden) => {
+      const values = golden.state as FormState
+      const typed = TEMPLATE_STEPS.flatMap(step =>
+        visibleFields(step, values, profile)
+      ).map(field => set(field.key, values[field.key]))
 
-    const state: WizardState = run(
-      { type: 'templateLoaded', template },
-      ...shown.map(key => set(key, golden[key]))
+      const state: WizardState = [
+        { type: 'templateLoaded', template } as WizardAction,
+        ...typed,
+      ].reduce(wizardReducer, initialWizardState({ profile, step: 'details' }))
+
+      expect(buildPayload(state.form, profile, template)).toEqual(
+        golden.payload
+      )
+    }
+  )
+})
+
+describe('wizardReducer for Two Wheeler', () => {
+  const loaded = (extra: Partial<WizardTemplate> = {}) =>
+    wizardReducer(
+      initialWizardState({ profile: 'twoWheeler', step: 'details' }),
+      { type: 'templateLoaded', template: { ...template, ...extra } }
+    ).form
+
+  it('keeps its own starting values over the template’s', () => {
+    expect(
+      loaded({
+        principal: 5000,
+        numberOfRepayments: 12,
+        interestRatePerPeriod: 1,
+        interestRateFrequencyType: { id: 2 },
+      })
+    ).toMatchObject({
+      principal: 80000,
+      numberOfRepayments: 36,
+      interestRatePerPeriod: 14,
+      interestRateFrequencyType: 3,
+      disbursedAmountPercentageForDownPayment: 20,
+    })
+  })
+
+  it.each<[string, Partial<WizardTemplate>, FormState['delinquencyBucketId']]>([
+    ['the bucket the template assigns', { delinquencyBucket: { id: 4 } }, 4],
+    ['no bucket for an id of 0', { delinquencyBucket: { id: 0 } }, null],
+    ['None without one', {}, ''],
+  ])('starts the bucket on %s', (_case, extra, bucket) => {
+    expect(loaded(extra).delinquencyBucketId).toBe(bucket)
+  })
+})
+
+describe('wizardReducer for a template that chooses its schedule', () => {
+  const STANDARD = 'mifos-standard-strategy'
+  const loaded = () =>
+    wizardReducer(initialWizardState({ profile: 'auto', step: 'details' }), {
+      type: 'templateLoaded',
+      template: {
+        ...template,
+        transactionProcessingStrategyOptions: [
+          { code: 'creocore-strategy' },
+          { code: STANDARD },
+          { code: ADVANCED },
+        ],
+      } as unknown as WizardTemplate,
+    })
+  const after = (...actions: WizardAction[]) =>
+    actions.reduce(wizardReducer, loaded()).form
+
+  it('keeps the template’s strategies to offer', () => {
+    expect(loaded().strategies).toEqual([
+      'creocore-strategy',
+      STANDARD,
+      ADVANCED,
+    ])
+  })
+
+  it('starts Progressive on the advanced strategy', () => {
+    expect(loaded().form).toMatchObject({
+      loanScheduleType: 'Progressive',
+      transactionProcessingStrategyCode: ADVANCED,
+    })
+  })
+
+  it('moves to the first strategy Cumulative offers, and back for Progressive', () => {
+    expect(
+      after(set('loanScheduleType', 'Cumulative'))
+        .transactionProcessingStrategyCode
+    ).toBe('creocore-strategy')
+    expect(
+      after(
+        set('loanScheduleType', 'Cumulative'),
+        set('loanScheduleType', 'Progressive')
+      ).transactionProcessingStrategyCode
+    ).toBe(ADVANCED)
+  })
+
+  it('keeps a strategy the new schedule type still offers', () => {
+    expect(
+      after(
+        set('loanScheduleType', 'Cumulative'),
+        set('transactionProcessingStrategyCode', STANDARD),
+        set('loanScheduleType', 'Cumulative')
+      ).transactionProcessingStrategyCode
+    ).toBe(STANDARD)
+  })
+
+  it('moves the strategy only when the schedule type changes', () => {
+    expect(
+      after(set('transactionProcessingStrategyCode', STANDARD))
+        .transactionProcessingStrategyCode
+    ).toBe(STANDARD)
+  })
+
+  it('turns partial period interest off when leaving "Same as repayment period"', () => {
+    const form = after(
+      set('allowPartialPeriodInterestCalculation', true),
+      set('interestCalculationPeriodType', 0)
     )
 
-    expect(buildPayload(state.form, 'personal', template)).toEqual(
-      wizardDefaults.payload
+    expect(form.allowPartialPeriodInterestCalculation).toBe(false)
+    expect(
+      after(
+        set('interestCalculationPeriodType', 0),
+        set('interestCalculationPeriodType', 1)
+      ).allowPartialPeriodInterestCalculation
+    ).toBe(false)
+  })
+
+  it('seeds the schedule choices from the template', () => {
+    const { form } = wizardReducer(
+      initialWizardState({ profile: 'consumerDurable', step: 'details' }),
+      {
+        type: 'templateLoaded',
+        template: {
+          ...template,
+          isEqualAmortization: true,
+          canUseForTopup: true,
+          principalThresholdForLastInstallment: 12,
+          loanScheduleProcessingType: { value: 'Vertical' },
+          daysInYearCustomStrategy: { id: 'FEB_29_PERIOD_ONLY' },
+        } as WizardTemplate,
+      }
     )
+
+    expect(form).toMatchObject({
+      isEqualAmortization: true,
+      canUseForTopup: true,
+      principalThresholdForLastInstallment: 12,
+      daysInYearCustomStrategy: 'FEB_29_PERIOD_ONLY',
+      // Consumer Durable's own starting values win over the template's
+      loanScheduleProcessingType: 'Horizontal',
+      daysInYearType: 360,
+    })
   })
 })

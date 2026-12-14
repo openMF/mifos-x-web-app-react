@@ -129,12 +129,15 @@ const ClientsView = () => {
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        title={client?.displayName || t('client')}
+        titleLiteral={Boolean(client?.displayName)}
         items={[
           { label: tc('nav.home'), href: '/home' },
           { label: t('title'), href: '/clients' },
           {
             label: client?.displayName ?? '',
             href: `/clients/${id}/general`,
+            literal: true,
           },
           ...(activeTabLabel
             ? [
@@ -333,8 +336,7 @@ const ClientsView = () => {
                       : []),
                     {
                       label: t('view.menu.createCollateral'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/actions/create-collateral`,
                     },
                     {
                       label: t('view.menu.survey'),

@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react' // react hooks
 import { useNavigate } from 'react-router-dom' // for navigation
 
@@ -37,6 +38,7 @@ import { Plus } from 'lucide-react'
 const usersApi = new UsersApi(getConfiguration()) // API
 
 const Users = () => {
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
   const [users, setUsers] = useState<GetUsersResponse[] | null>(null) // all users
   const [searchTerm, setSearchTerm] = useState('') // search query
@@ -81,9 +83,10 @@ const Users = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Users', current: true },
+          { label: t('nav.home'), href: '/home' },
+          { label: t('nav.users'), current: true },
         ]}
       />
 

@@ -167,6 +167,7 @@
       "staffRequired": "Seleziona un membro del personale."
     }
   },
+  "codes": "Codici",
   "collateralManagement": "Gestione garanzie",
   "configurations": "Configurazioni",
   "configureMakerCheckerTasks": "Configura attività di verifica",
@@ -506,6 +507,7 @@
       "message": "Sei sicuro di voler eliminare i criteri di accantonamento \"{{name}}\"?"
     }
   },
+  "rolesAndPermissions": "Ruoli e autorizzazioni",
   "searchByMaker": "Cerca per creatore",
   "searchEvents": "Cerca eventi",
   "searchReports": "Cerca report",

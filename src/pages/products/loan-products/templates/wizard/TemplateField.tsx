@@ -8,6 +8,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -36,6 +37,15 @@ interface TemplateFieldProps {
 }
 
 const isEmpty = (value: FormValue) => value === null || value === ''
+
+/**
+ * Radix Select can't take '' as an item's value, so an empty option, such as
+ * the delinquency bucket's "None", goes by this one.
+ */
+const EMPTY_OPTION = '__empty__'
+
+const itemValue = (option: string | number) =>
+  option === '' ? EMPTY_OPTION : String(option)
 
 /**
  * One field of a template step. A number is kept as a number (or '' while
@@ -68,6 +78,41 @@ const TemplateField = ({
     'aria-required': field.required || undefined,
   }
 
+  const notes = (
+    <>
+      {hint && (
+        <p id={hintId} className="text-xs text-zinc-500 dark:text-zinc-400">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-xs text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </>
+  )
+
+  if (field.type === 'checkbox') {
+    // The box sits on the inputs' row, its label beside it
+    return (
+      <div className="space-y-2 md:pt-5.5">
+        <div className="flex min-h-9 items-center gap-3">
+          <Checkbox
+            {...shared}
+            checked={value === true}
+            onCheckedChange={checked => onChange(checked === true)}
+            onBlur={onBlur}
+          />
+          <Label htmlFor={id} className="cursor-pointer font-normal">
+            {label}
+          </Label>
+        </div>
+        {notes}
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>
@@ -77,10 +122,17 @@ const TemplateField = ({
 
       {field.type === 'select' ? (
         <Select
-          value={isEmpty(value) ? '' : String(value)}
+          // Unset shows the empty option where there is one, as Angular does
+          value={
+            isEmpty(value)
+              ? options.includes('')
+                ? EMPTY_OPTION
+                : ''
+              : String(value)
+          }
           onValueChange={selected =>
             onChange(
-              options.find(option => String(option) === selected) ?? selected
+              options.find(option => itemValue(option) === selected) ?? selected
             )
           }
           disabled={locked}
@@ -90,7 +142,7 @@ const TemplateField = ({
           </SelectTrigger>
           <SelectContent>
             {options.map(option => (
-              <SelectItem key={option} value={String(option)}>
+              <SelectItem key={option} value={itemValue(option)}>
                 {optionLabel(option)}
               </SelectItem>
             ))}
@@ -102,6 +154,15 @@ const TemplateField = ({
           type={field.type}
           inputMode={field.type === 'number' ? 'decimal' : undefined}
           min={field.min}
+          max={field.max}
+          // Fractions are the field's to limit (decimals), not the browser's
+          step={
+            field.type === 'number'
+              ? field.decimals === 0
+                ? 1
+                : 'any'
+              : undefined
+          }
           maxLength={field.maxLength}
           value={isEmpty(value) ? '' : String(value)}
           onChange={event => {
@@ -116,16 +177,7 @@ const TemplateField = ({
         />
       )}
 
-      {hint && (
-        <p id={hintId} className="text-xs text-zinc-500 dark:text-zinc-400">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="text-xs text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
+      {notes}
     </div>
   )
 }

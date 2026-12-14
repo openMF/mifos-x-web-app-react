@@ -5,7 +5,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useReducer, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Link,
@@ -24,22 +30,27 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import LoanProductAccountingStep from '../../create-loan-products/create-loan-products-stepper/LoanProductAccountingStep'
 import LoanProductChargesStep from '../../create-loan-products/create-loan-products-stepper/LoanProductChargesStep'
 import { ACCOUNTING_RULE } from '../../loanProductAccounting'
-import { HORIZONTAL_PROCESSING } from '../../loanScheduleRules'
 import PaymentAllocationStep from '../../shared-steps/payment-allocation/PaymentAllocationStep'
 import { allocationReducer } from '../../shared-steps/payment-allocation/allocationModel'
 import { toCreateRequest } from '../config/createRequest'
 import { buildPayload } from '../config/payload'
 import { cardTextKey } from '../config/productCards'
-import { profileForRoute, type TemplateProfile } from '../config/profiles'
+import {
+  initialStateFor,
+  profileForRoute,
+  type TemplateProfile,
+} from '../config/profiles'
+import { processingTypeCode } from '../config/scheduleType'
 import { TEMPLATE_STEPS, type StepId, type TemplateStep } from '../config/steps'
 import FieldsStep from './FieldsStep'
 import ReviewStep from './ReviewStep'
 import {
   showsStepErrors,
-  stepFromUrl,
+  shownStep,
   stepIsValid,
   stepStatus,
   submitBlockers,
+  visibleSteps,
   type WizardValues,
 } from './selectors'
 import SubmitBlockedSummary from './SubmitBlockedSummary'
@@ -78,7 +89,14 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
 
   const [state, dispatch] = useReducer(
     wizardReducer,
-    { profile, step: stepFromUrl(searchParams.get('step'), TEMPLATE_STEPS) },
+    {
+      profile,
+      step: shownStep(
+        searchParams.get('step'),
+        TEMPLATE_STEPS,
+        visibleSteps(TEMPLATE_STEPS, initialStateFor(profile))
+      ),
+    },
     initialWizardState
   )
   const [allocations, dispatchAllocation] = useReducer(allocationReducer, [])
@@ -90,6 +108,12 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
   const [template, setTemplate] = useState<WizardTemplate>()
   const [loadFailed, setLoadFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // A refusal takes focus when it appears: the form was inert while Create
+  // was pending, so focus has nowhere else to be
+  const focusWhenShown = useCallback(
+    (node: HTMLDivElement | null) => node?.focus(),
+    []
+  )
   // Fineract's refusal, with the values it refused
   const [refusal, setRefusal] = useState<{
     message: string
@@ -131,14 +155,30 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
 
   // The open step lives in the reducer; the URL only remembers it, without a
   // history entry per step
-  const openStep = (id: StepId) => {
-    dispatch({ type: 'openStep', step: id })
-    const params = new URLSearchParams(searchParams)
-    params.set('step', id)
-    setSearchParams(params, { replace: true })
-  }
+  const openStep = useCallback(
+    (id: StepId) => {
+      dispatch({ type: 'openStep', step: id })
+      const params = new URLSearchParams(searchParams)
+      params.set('step', id)
+      setSearchParams(params, { replace: true })
+    },
+    [searchParams, setSearchParams]
+  )
 
-  const values: WizardValues = { form: state.form, allocations, shared }
+  // Payment Allocation shows only with the advanced strategy
+  const steps = visibleSteps(TEMPLATE_STEPS, state.form)
+  // A step that stopped showing gives way to the nearest one before it
+  const currentStep = shownStep(state.currentStep, TEMPLATE_STEPS, steps)
+  useEffect(() => {
+    if (currentStep !== state.currentStep) openStep(currentStep)
+  }, [currentStep, state.currentStep, openStep])
+
+  const values: WizardValues = {
+    profile,
+    form: state.form,
+    allocations,
+    shared,
+  }
   // Shown until the user changes what was refused. Every edit gives the form,
   // the allocations or the shared steps' values a new object; opening another
   // step does not, so the message survives a look around.
@@ -149,7 +189,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
     refusal.values.shared === shared
       ? refusal.message
       : null
-  const blockers = submitBlockers(TEMPLATE_STEPS, values)
+  const blockers = submitBlockers(steps, values)
   const stepTitle = (id: StepId) => t(stepTitleKey(id))
 
   const create = async () => {
@@ -236,6 +276,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
       case 'fields':
         return (
           <FieldsStep
+            profile={profile}
             step={step}
             form={state.form}
             dispatch={dispatch}
@@ -249,7 +290,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
             template={template}
             allocations={allocations}
             dispatch={dispatchAllocation}
-            processingType={HORIZONTAL_PROCESSING}
+            processingType={processingTypeCode(state.form)}
           />
         )
       case 'charges':
@@ -272,7 +313,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
         return (
           <div className="space-y-4">
             <ReviewStep
-              steps={TEMPLATE_STEPS}
+              steps={steps}
               values={values}
               template={template}
               onEdit={openStep}
@@ -285,6 +326,8 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
             )}
             {submitError && (
               <div
+                ref={focusWhenShown}
+                tabIndex={-1}
                 role="alert"
                 className="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
               >
@@ -296,15 +339,19 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
     }
   }
 
-  const steps: WizardStepView[] = TEMPLATE_STEPS.map(step => ({
+  const stepViews: WizardStepView[] = steps.map(step => ({
     id: step.id,
     title: stepTitle(step.id),
-    status: stepStatus(step.id, state, stepIsValid(step, values)),
+    status: stepStatus(
+      step.id,
+      { ...state, currentStep },
+      stepIsValid(step, values)
+    ),
     content: content(step),
   }))
 
   const footer = (index: number) => {
-    const last = index === TEMPLATE_STEPS.length - 1
+    const last = index === steps.length - 1
     return (
       <div className="mt-8 flex items-center justify-center gap-3">
         {index === 0 ? (
@@ -321,7 +368,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
             type="button"
             variant="outline"
             className="min-w-[100px] border-[#2081C3] text-[#2081C3]"
-            onClick={() => openStep(TEMPLATE_STEPS[index - 1].id)}
+            onClick={() => openStep(steps[index - 1].id)}
           >
             <ArrowLeft className="mr-1 h-4 w-4" aria-hidden="true" />
             {tc('actions.previous')}
@@ -346,7 +393,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
           <Button
             type="button"
             className="min-w-[100px] bg-[#2081C3] text-white hover:bg-[#2081C3]/90"
-            onClick={() => openStep(TEMPLATE_STEPS[index + 1].id)}
+            onClick={() => openStep(steps[index + 1].id)}
           >
             {tc('actions.next')}
             <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
@@ -357,10 +404,16 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
   }
 
   return page(
-    <div className="bg-white dark:bg-zinc-900 border rounded-md shadow-sm p-6">
+    <div
+      className="bg-white dark:bg-zinc-900 border rounded-md shadow-sm p-6"
+      // Nothing changes under a pending Create: the request carries the
+      // values of the moment it was sent, and so does its refusal
+      inert={submitting}
+      aria-busy={submitting}
+    >
       <WizardStepper
-        steps={steps}
-        currentStepId={state.currentStep}
+        steps={stepViews}
+        currentStepId={currentStep}
         onSelect={openStep}
         footer={footer}
       />

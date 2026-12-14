@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -36,6 +37,7 @@ import { faCircle } from '@fortawesome/free-solid-svg-icons'
 const adhocApi = new AdhocQueryApiApi(getConfiguration())
 
 const AdhocQuery = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const navigate = useNavigate()
   const [queries, setQueries] = useState<AdHocData[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -75,10 +77,11 @@ const AdhocQuery = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Adhoc Query', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          { label: t('adhocQuery'), current: true },
         ]}
       />
 

@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -34,6 +35,7 @@ import { Pencil, Trash2, Plus, CheckCircle, XCircle } from 'lucide-react'
 const api = new PaymentTypeApi(getConfiguration())
 
 const Payment = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const [data, setData] = useState<PaymentTypeData[]>([])
   const [filtered, setFiltered] = useState<PaymentTypeData[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -96,10 +98,11 @@ const Payment = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Payment Types', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          { label: t('common:activities.paymentTypes'), current: true },
         ]}
       />
 
