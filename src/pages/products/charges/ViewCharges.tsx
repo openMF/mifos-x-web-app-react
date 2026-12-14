@@ -24,6 +24,7 @@ import {
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { ChargesApi, type GetChargesResponse } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { enumLabel } from '@/lib/enum-label'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPenToSquare, faTrash } from '@fortawesome/free-solid-svg-icons'
@@ -125,10 +126,7 @@ const ViewCharges = () => {
 
           <div className="font-medium">Charge Applies To</div>
           <div className="text-zinc-600 dark:text-zinc-400">
-            {charge.chargeAppliesTo?.code
-              ?.split('.')
-              .pop()
-              ?.replace(/^\w/, c => c.toUpperCase())}
+            {enumLabel(charge.chargeAppliesTo)}
           </div>
 
           <div className="font-medium">Penalty</div>
@@ -148,26 +146,17 @@ const ViewCharges = () => {
 
           <div className="font-medium">Charge Time Type</div>
           <div className="text-zinc-600 dark:text-zinc-400">
-            {charge.chargeTimeType?.code
-              ?.split('.')
-              .pop()
-              ?.replace(/^\w/, c => c.toUpperCase())}
+            {enumLabel(charge.chargeTimeType)}
           </div>
 
           <div className="font-medium">Charge Calculation Type</div>
           <div className="text-zinc-600 dark:text-zinc-400">
-            {charge.chargeCalculationType?.code
-              ?.split('.')
-              .pop()
-              ?.replace(/^\w/, c => c.toUpperCase())}
+            {enumLabel(charge.chargeCalculationType)}
           </div>
 
           <div className="font-medium">Charge Payment Mode</div>
           <div className="text-zinc-600 dark:text-zinc-400">
-            {charge.chargePaymentMode?.code
-              ?.split('.')
-              .pop()
-              ?.replace(/^\w/, c => c.toUpperCase())}
+            {enumLabel(charge.chargePaymentMode)}
           </div>
 
           <div className="font-medium">Active</div>
