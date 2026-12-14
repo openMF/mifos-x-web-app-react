@@ -368,6 +368,17 @@
       "glMappingsRequired": "Sélectionnez un compte du grand livre pour chaque affectation obligatoire."
     }
   },
+  "editShareProduct": {
+    "heading": "Modifier le produit de parts sociales",
+    "breadcrumb": "Modifier",
+    "updated": "Produit de parts sociales mis à jour avec succès.",
+    "updateFailed": "Échec de la mise à jour du produit de parts sociales.",
+    "loadFailed": "Échec du chargement du produit de parts sociales.",
+    "validation": {
+      "sharesIssuedRequired": "Les parts émises ne peuvent pas être supprimées une fois définies ; saisissez une valeur.",
+      "sharesPerClientRequired": "Le minimum et le maximum de parts par client ne peuvent pas être supprimés une fois définis ; saisissez une valeur."
+    }
+  },
   "delinquencyBucket": "Catégorie de retard",
   "fixedDepositProducts": "Produits de dépôt à terme",
   "floatingRate": {

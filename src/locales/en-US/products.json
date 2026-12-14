@@ -368,6 +368,17 @@
       "glMappingsRequired": "Select a GL account for every required mapping."
     }
   },
+  "editShareProduct": {
+    "heading": "Edit Share Product",
+    "breadcrumb": "Edit",
+    "updated": "Share product updated successfully.",
+    "updateFailed": "Failed to update the share product.",
+    "loadFailed": "Failed to load the share product.",
+    "validation": {
+      "sharesIssuedRequired": "Shares issued can't be removed once set; enter a value.",
+      "sharesPerClientRequired": "The minimum and maximum shares per client can't be removed once set; enter a value."
+    }
+  },
   "delinquencyBucket": "Delinquency Bucket",
   "fixedDepositProducts": "Fixed Deposit Products",
   "floatingRate": {

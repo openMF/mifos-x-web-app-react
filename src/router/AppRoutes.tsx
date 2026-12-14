@@ -130,6 +130,7 @@ import ViewSavingsProducts from '@/pages/products/savings-products/ViewSavingsPr
 import ShareProducts from '@/pages/products/share-products/ShareProducts'
 import CreateShareProduct from '@/pages/products/share-products/create-share-product/CreateShareProduct'
 import ViewShareProduct from '@/pages/products/share-products/ViewShareProduct'
+import EditShareProduct from '@/pages/products/share-products/edit-share-product/EditShareProduct'
 import Charges from '@/pages/products/charges/Charges'
 import ViewCharges from '@/pages/products/charges/ViewCharges'
 import EditCharges from '@/pages/products/charges/EditCharges'
@@ -825,6 +826,10 @@ const AppRoutes = () => {
           <Route
             path="/products/share-products/:id"
             element={<ViewShareProduct />}
+          />
+          <Route
+            path="/products/share-products/:id/edit"
+            element={<EditShareProduct />}
           />
 
           {/* Charges */}

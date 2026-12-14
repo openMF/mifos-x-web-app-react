@@ -8,53 +8,26 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { AxiosError } from 'axios'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import MultiStepForm from '@/components/custom/multi-step-form/MultiStepForm'
 import { ProductsApi, type PostProductsTypeRequest } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
-import ShareProductDetailsStep from './create-share-product-stepper/ShareProductDetailsStep'
-import ShareProductCurrencyStep from './create-share-product-stepper/ShareProductCurrencyStep'
-import ShareProductTermsStep from './create-share-product-stepper/ShareProductTermsStep'
-import ShareProductSettingsStep from './create-share-product-stepper/ShareProductSettingsStep'
-import ShareProductMarketPriceStep from './create-share-product-stepper/ShareProductMarketPriceStep'
-import ShareProductChargesStep from './create-share-product-stepper/ShareProductChargesStep'
-import ShareProductAccountingStep from './create-share-product-stepper/ShareProductAccountingStep'
 import {
   buildShareProductPayload,
-  getRequiredGlMappings,
   initialShareProductForm,
   type ShareProductForm,
   type ShareProductTemplate,
 } from './share-product-form'
+import {
+  getApiErrorMessage,
+  useShareProductSteps,
+} from './useShareProductSteps'
 
 const productsApi = new ProductsApi(getConfiguration())
 
 const PRODUCT_TYPE = 'share'
 const LIST_PATH = '/products/share-products'
-
-type FineractError = {
-  defaultUserMessage?: string
-  errors?: Array<{ defaultUserMessage?: string }>
-}
-
-const getApiErrorMessage = (err: unknown) => {
-  const data = (err as AxiosError<FineractError>).response?.data
-  const messages = (data?.errors ?? [])
-    .map(error => error.defaultUserMessage)
-    .filter(Boolean)
-  return messages.length > 0 ? messages.join(' ') : data?.defaultUserMessage
-}
-
-const isBlank = (value?: string) => !value || value.trim() === ''
-
-const isPositiveInteger = (value?: number) =>
-  value !== undefined && Number.isInteger(value) && value > 0
-
-/** Fineract leaves these fields optional, so they are checked only if entered */
-const isOptionalPositiveInteger = (value?: number) =>
-  value === undefined || isPositiveInteger(value)
 
 const CreateShareProduct = () => {
   const navigate = useNavigate()
@@ -93,150 +66,14 @@ const CreateShareProduct = () => {
     fetchTemplate()
   }, [t])
 
-  const validateDetails = () => {
-    if (isBlank(form.name))
-      return t('createShareProduct.validation.nameRequired')
-    if (isBlank(form.shortName))
-      return t('createShareProduct.validation.shortNameRequired')
-    if (isBlank(form.description))
-      return t('createShareProduct.validation.descriptionRequired')
-    return null
-  }
-
-  const validateCurrency = () => {
-    if (!form.currencyCode)
-      return t('createShareProduct.validation.currencyRequired')
-    if (form.digitsAfterDecimal === undefined || form.digitsAfterDecimal < 0)
-      return t('createShareProduct.validation.decimalPlacesRequired')
-    if (!isPositiveInteger(form.inMultiplesOf))
-      return t('createShareProduct.validation.inMultiplesOfInvalid')
-    return null
-  }
-
-  const validateTerms = () => {
-    if (!isPositiveInteger(form.totalShares))
-      return t('createShareProduct.validation.totalSharesRequired')
-    if (!isOptionalPositiveInteger(form.sharesIssued))
-      return t('createShareProduct.validation.sharesIssuedInvalid')
-    if (
-      form.sharesIssued !== undefined &&
-      form.sharesIssued > form.totalShares!
-    )
-      return t('createShareProduct.validation.sharesIssuedTooHigh')
-    if (form.unitPrice === undefined || form.unitPrice <= 0)
-      return t('createShareProduct.validation.unitPriceRequired')
-    return null
-  }
-
-  const validateSettings = () => {
-    const { minimumShares, nominalShares, maximumShares } = form
-    if (!isPositiveInteger(nominalShares))
-      return t('createShareProduct.validation.nominalSharesRequired')
-    if (
-      !isOptionalPositiveInteger(minimumShares) ||
-      !isOptionalPositiveInteger(maximumShares)
-    )
-      return t('createShareProduct.validation.sharesPerClientInvalid')
-    if (
-      (minimumShares !== undefined && minimumShares > nominalShares!) ||
-      (maximumShares !== undefined && nominalShares! > maximumShares)
-    )
-      return t('createShareProduct.validation.sharesPerClientOrder')
-    if (
-      form.minimumActivePeriodForDividends !== undefined &&
-      (!isPositiveInteger(form.minimumActivePeriodForDividends) ||
-        form.minimumactiveperiodFrequencyType === undefined)
-    )
-      return t('createShareProduct.validation.minimumActivePeriodInvalid')
-    if (
-      (form.lockinPeriodFrequency === undefined) !==
-      (form.lockinPeriodFrequencyType === undefined)
-    )
-      return t('createShareProduct.validation.lockinPeriodIncomplete')
-    if (
-      form.lockinPeriodFrequency !== undefined &&
-      !isPositiveInteger(form.lockinPeriodFrequency)
-    )
-      return t('createShareProduct.validation.lockinPeriodInvalid')
-    return null
-  }
-
-  const validateAccounting = () => {
-    const missing = getRequiredGlMappings(form.accountingRule).some(
-      ({ key }) => form.glMappings[key] === undefined
-    )
-    return missing
-      ? t('createShareProduct.validation.glMappingsRequired')
-      : null
-  }
-
-  const steps = [
-    {
-      title: t('createShareProduct.steps.details'),
-      validate: validateDetails,
-      component: <ShareProductDetailsStep form={form} update={update} />,
-    },
-    {
-      title: t('createShareProduct.steps.currency'),
-      validate: validateCurrency,
-      component: (
-        <ShareProductCurrencyStep
-          form={form}
-          update={update}
-          template={template}
-        />
-      ),
-    },
-    {
-      title: t('createShareProduct.steps.terms'),
-      validate: validateTerms,
-      component: <ShareProductTermsStep form={form} update={update} />,
-    },
-    {
-      title: t('createShareProduct.steps.settings'),
-      validate: validateSettings,
-      component: (
-        <ShareProductSettingsStep
-          form={form}
-          update={update}
-          template={template}
-        />
-      ),
-    },
-    {
-      title: t('createShareProduct.steps.marketPrice'),
-      component: <ShareProductMarketPriceStep form={form} update={update} />,
-    },
-    {
-      title: t('createShareProduct.steps.charges'),
-      component: (
-        <ShareProductChargesStep
-          form={form}
-          update={update}
-          template={template}
-        />
-      ),
-    },
-    {
-      title: t('createShareProduct.steps.accounting'),
-      validate: validateAccounting,
-      component: (
-        <ShareProductAccountingStep
-          form={form}
-          update={update}
-          template={template}
-        />
-      ),
-    },
-  ]
+  const { steps, validateAllSteps } = useShareProductSteps({
+    form,
+    update,
+    template,
+  })
 
   const handleSubmit = async () => {
-    // Completed steps can be reopened and edited without passing their
-    // validation again, so every step is checked once more before saving
-    for (const step of steps) {
-      const error = step.validate?.()
-      if (error) throw new Error(`${step.title}: ${error}`)
-    }
+    validateAllSteps()
 
     // The generated request type has no share capital or GL mapping fields,
     // and types the market prices and charges as a Set, which axios would
