@@ -15,7 +15,7 @@ import { ruleLabel } from '../../loanProductAccounting'
 import { useAllocationLabels } from '../../shared-steps/payment-allocation/allocationLabels'
 import type { FormValue } from '../config/formState'
 import type { StepId, TemplateField, TemplateStep } from '../config/steps'
-import { visibleFields, type WizardValues } from './selectors'
+import { fieldOptions, visibleFields, type WizardValues } from './selectors'
 import { useWizardText } from './useWizardText'
 import { stepTitleKey } from './wizardText'
 
@@ -70,12 +70,17 @@ const ReviewStep = ({ steps, values, template, onEdit }: ReviewStepProps) => {
   const { t } = useTranslation('products')
   const text = useWizardText(template)
   const allocationLabels = useAllocationLabels(template)
-  const { form, allocations, shared } = values
+  const { profile, form, allocations, shared } = values
   const empty = t('loanProductTemplates.wizard.review.empty')
   const none = t('loanProductTemplates.wizard.review.none')
 
   const display = (field: TemplateField, value: FormValue) => {
-    if (value === null || value === '') return empty
+    if (value === null || value === '') {
+      // A select whose empty option has a name ("None") shows it
+      return fieldOptions(field, form, template).includes('')
+        ? text.optionLabel(field, '')
+        : empty
+    }
     return field.type === 'select'
       ? text.optionLabel(field, value as string | number)
       : String(value)
@@ -94,7 +99,7 @@ const ReviewStep = ({ steps, values, template, onEdit }: ReviewStepProps) => {
           case 'fields':
             return (
               <ReviewGroup key={step.id} id={step.id} onEdit={onEdit}>
-                {visibleFields(step, form).map(field => (
+                {visibleFields(step, form, profile).map(field => (
                   <Entry
                     key={field.key}
                     label={text.label(field)}

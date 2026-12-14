@@ -6,17 +6,24 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY } from '../../loanScheduleRules'
-import { INITIAL_FORM_STATE, type FormState, type FormValue } from './formState'
+import {
+  INITIAL_FORM_STATE,
+  type FormKey,
+  type FormState,
+  type FormValue,
+} from './formState'
 
 /**
- * The guided templates the wizard runs. Each template PR adds its profile here,
- * with its hidden defaults and payload rules.
+ * The guided templates the wizard runs, named as their landing cards. Each
+ * template PR adds its profile here, with its hidden defaults, extra visible
+ * fields and starting values.
  */
-export type TemplateProfile = 'personal'
+export type TemplateProfile = 'personal' | 'twoWheeler'
 
 /** The wizard's path segment for each template, as on the landing cards. */
 const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
   'personal-loan': 'personal',
+  'two-wheeler-loan': 'twoWheeler',
 }
 
 /** The template a path segment opens, or `null` for one no wizard has. */
@@ -80,6 +87,7 @@ const PERSONAL_HIDDEN_DEFAULTS: HiddenDefaults = {
   dueDaysForRepaymentEvent: 1,
   overDueDaysForRepaymentEvent: 1,
   supportedInterestRefundTypes: null,
+  supportedFeeRefundTypes: null,
   enableIncomeCapitalization: false,
   enableBuydownFees: false,
   allowPartialPeriodInterestCalculation: true,
@@ -97,20 +105,76 @@ const PERSONAL_HIDDEN_DEFAULTS: HiddenDefaults = {
   delinquencyBucketId: null,
 }
 
+/**
+ * Two Wheeler: Personal's defaults, but the down payment percentage and the
+ * delinquency bucket are the user's to set (Angular's `hiddenDefaultsFor`).
+ * Down payment itself stays forced on: off, the product is a personal loan.
+ */
+const {
+  disbursedAmountPercentageForDownPayment: _downPayment,
+  delinquencyBucketId: _bucket,
+  ...personalWithoutTwoWheelerFields
+} = PERSONAL_HIDDEN_DEFAULTS
+const TWO_WHEELER_HIDDEN_DEFAULTS: HiddenDefaults = {
+  ...personalWithoutTwoWheelerFields,
+  description: 'Two Wheeler Loan Product',
+}
+
 const HIDDEN_DEFAULTS: Record<TemplateProfile, HiddenDefaults> = {
   personal: PERSONAL_HIDDEN_DEFAULTS,
+  twoWheeler: TWO_WHEELER_HIDDEN_DEFAULTS,
 }
 
 /** A copy of the template's hidden defaults, safe to change. */
 export const hiddenDefaultsFor = (profile: TemplateProfile): HiddenDefaults =>
   structuredClone(HIDDEN_DEFAULTS[profile])
 
+/** The fields a template sends without showing them. */
+export const hiddenFieldKeys = (
+  profile: TemplateProfile
+): ReadonlySet<string> => new Set(Object.keys(HIDDEN_DEFAULTS[profile]))
+
 /**
- * The form a template opens with. Personal runs on the Progressive schedule,
- * which only the advanced payment allocation strategy works with, so the
- * strategy starts there as in the Angular wizard.
+ * Fields a template shows although Custom/Advanced owns them, ported from
+ * Angular's `PROFILE_EXTRA_VISIBLE_FIELDS`.
  */
-export const initialStateFor = (_profile: TemplateProfile): FormState => ({
+const EXTRA_VISIBLE_FIELDS: Record<TemplateProfile, readonly FormKey[]> = {
+  personal: [],
+  twoWheeler: ['disbursedAmountPercentageForDownPayment'],
+}
+
+export const extraVisibleFieldsFor = (profile: TemplateProfile) =>
+  EXTRA_VISIBLE_FIELDS[profile]
+
+/**
+ * The values a template starts from, ported from Angular's
+ * `PROFILE_INITIAL_OVERRIDES`. They win over the Fineract template's values.
+ */
+const INITIAL_OVERRIDES: Record<TemplateProfile, Partial<FormState>> = {
+  personal: {},
+  twoWheeler: {
+    // A mid-range new two-wheeler on a standard 3-year EMI plan
+    principal: 80000,
+    numberOfRepayments: 36,
+    interestRatePerPeriod: 14,
+    // Per year, as the product is quoted and sold
+    interestRateFrequencyType: 3,
+    // Down payment is the product's defining feature; 20% is about 80% LTV
+    enableDownPayment: true,
+    disbursedAmountPercentageForDownPayment: 20,
+  },
+}
+
+export const initialOverridesFor = (profile: TemplateProfile) =>
+  INITIAL_OVERRIDES[profile]
+
+/**
+ * The form a template opens with. Personal and Two Wheeler run on the
+ * Progressive schedule, which only the advanced payment allocation strategy
+ * works with, so the strategy starts there as in the Angular wizard.
+ */
+export const initialStateFor = (profile: TemplateProfile): FormState => ({
   ...INITIAL_FORM_STATE,
+  ...INITIAL_OVERRIDES[profile],
   transactionProcessingStrategyCode: ADVANCED_PAYMENT_ALLOCATION_STRATEGY,
 })

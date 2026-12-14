@@ -709,7 +709,9 @@
         "transactionProcessingStrategyCode": "Repayment strategy",
         "graceOnPrincipalPayment": "Grace on principal payment",
         "graceOnInterestPayment": "Grace on interest payment",
-        "interestFreePeriod": "Interest free period"
+        "interestFreePeriod": "Interest free period",
+        "delinquencyBucketId": "Delinquency bucket",
+        "disbursedAmountPercentageForDownPayment": "Disbursed amount percentage for down payment"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -741,14 +743,16 @@
         "semiMonthlyDays": "Repayments on days {{first}} and {{second}} of each month",
         "semiMonthlyDaysLastDay": "Repayments on day {{first}} and the last day of each month",
         "lastDayOfMonth": "Last day of the month",
-        "repaymentEveryLocked": "Semi-monthly repayments are always every 1 period"
+        "repaymentEveryLocked": "Semi-monthly repayments are always every 1 period",
+        "downPayment": "Share of the disbursed amount the borrower pays upfront"
       },
       "errors": {
         "min": "Must be at least {{min}}",
         "wholeNumber": "Must be a whole number",
         "decimals": "Up to {{places}} decimal places",
         "belowRepayments": "Must be less than the number of repayments ({{repayments}})",
-        "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})"
+        "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})",
+        "max": "Must be at most {{max}}"
       },
       "review": {
         "empty": "—",
@@ -761,7 +765,8 @@
       "blocked": {
         "title": "Fix these steps before creating the product:",
         "goTo": "Go to {{step}}"
-      }
+      },
+      "noneOption": "None"
     }
   },
   "loanProductPaymentAllocation": {
