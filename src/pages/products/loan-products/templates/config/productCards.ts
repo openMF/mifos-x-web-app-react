@@ -93,14 +93,14 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'personal',
     icon: Wallet,
-    status: 'upcoming',
+    status: 'active',
     category: 'retail',
     route: 'personal-loan',
   },
   {
     id: 'twoWheeler',
     icon: Bike,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'two-wheeler-loan',
   },

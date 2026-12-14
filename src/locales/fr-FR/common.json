@@ -339,7 +339,11 @@
     "individualCollectionSheet": "Fiche de collecte individuelle",
     "frequentPostings": "Publications fréquentes",
     "createJournalEntry": "Créer une écriture comptable",
-    "chartOfAccounts": "Plan comptable"
+    "chartOfAccounts": "Plan comptable",
+    "collectionSheet": "Fiche de collecte",
+    "groups": "Groupes",
+    "clients": "Clients",
+    "centers": "Centres"
   },
   "pagination": {
     "itemsPerPage": "Éléments par page",
@@ -359,6 +363,8 @@
     "noDataFound": "Aucune donnée trouvée",
     "noNotifications": "Vous n'avez aucune notification",
     "noResults": "Aucun résultat trouvé.",
+    "notAuthorized": "Votre rôle n'inclut pas l'autorisation requise par cette page. Demandez-la à un administrateur si vous en avez besoin.",
+    "notAuthorizedTitle": "Vous n'avez pas l'autorisation d'accéder à cette page",
     "overpaid": "Surpayé",
     "pageNotExist": "Oups... Il semble que cette page n'existe pas.",
     "pending": "En attente",
@@ -663,6 +669,18 @@
     "loanAccount": "Compte de prêt",
     "savingsAccount": "Compte d'épargne",
     "sharesAccount": "Compte d'actions",
+    "recurringDepositAccount": "Compte de dépôt récurrent",
+    "editOffice": "Modifier l'agence",
+    "createPaymentType": "Créer un type de paiement",
+    "editCollateral": "Modifier la garantie",
+    "createCode": "Créer un code",
+    "createGlAccount": "Créer un compte comptable",
+    "editGlAccount": "Modifier le compte comptable",
+    "createSavingsAccount": "Créer un compte d'épargne",
+    "createSharesAccount": "Créer un compte d'actions",
+    "manageCurrencies": "Gérer les devises",
+    "migrateOpeningBalances": "Migrer les soldes d'ouverture",
+    "executePeriodicAccrualAccounting": "Exécuter la comptabilité d'exercice périodique",
     "tabs": {
       "general": "Général",
       "accountDetails": "Détails du compte",
@@ -670,7 +688,9 @@
       "charges": "Frais",
       "documents": "Documents",
       "notes": "Notes",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Tableau de bord",
+      "interestRateChart": "Grille des taux d'intérêt",
+      "standingInstructions": "Ordres permanents"
     }
   }
 }

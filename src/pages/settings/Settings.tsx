@@ -29,6 +29,7 @@ const Settings = () => {
   return (
     <div className="min-h-screen px-4 py-6 bg-gray-50 dark:bg-zinc-900">
       <AppBreadCrumbs
+        showTitle
         items={[
           { label: t('nav.home'), href: '/home' },
           { label: t('nav.settings') },

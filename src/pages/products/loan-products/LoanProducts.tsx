@@ -94,10 +94,11 @@ const LoanProducts = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', href: '/products' },
-          { label: 'Loan Products', current: true },
+          { label: tc('nav.home'), href: '/home' },
+          { label: t('title'), href: '/products' },
+          { label: t('loanProducts'), current: true },
         ]}
       />
 

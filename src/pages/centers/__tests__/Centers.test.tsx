@@ -8,7 +8,7 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import centersLocale from '@/locales/en-US/centers.json'
@@ -200,5 +200,25 @@ describe('Centers list', () => {
         offset: 0,
       })
     })
+  })
+
+  it('opens the bulk import page for centers from Import Center', async () => {
+    render(
+      <MemoryRouter initialEntries={['/centers']}>
+        <Routes>
+          <Route path="/centers" element={<Centers />} />
+          <Route
+            path="/organization/bulk-import/centers"
+            element={<div>Bulk import centers page</div>}
+          />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Import Center' })
+    )
+
+    expect(await screen.findByText('Bulk import centers page')).toBeTruthy()
   })
 })

@@ -10,6 +10,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import en from '@/locales/en-US/savings.json'
+
 const { retrieveOneMock } = vi.hoisted(() => ({
   retrieveOneMock: vi.fn(),
 }))
@@ -19,6 +21,19 @@ vi.mock('@/fineract-api', () => ({
   SavingsAccountApi: class {
     retrieveOne25 = retrieveOneMock
   },
+}))
+
+// menu labels in English, as the app shows them
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      key
+        .split('.')
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+          en
+        ) ?? key,
+  }),
 }))
 
 // lists every menu item with its link, so the test does not open the menu

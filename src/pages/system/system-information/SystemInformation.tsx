@@ -17,6 +17,7 @@ import { currentBusinessDate } from '@/lib/business-date'
 import { formatDate } from '@/lib/date-utils'
 import { envConfig } from '@/lib/env-config'
 import { getAuthToken, getOidcToken } from '@/lib/http-client'
+import type { UserDetails } from '@/lib/user-details'
 
 type Version = { version: string; hash: string }
 
@@ -44,28 +45,39 @@ const fetchFineractVersion = async (): Promise<Version> => {
   }
 }
 
+type Identity = Pick<UserDetails, 'username' | 'staffDisplayName'>
+
 /**
- * The signed-in user. The login response is only kept in the store until the
- * page reloads, so after that the username comes from the stored Basic auth
- * credential, or from /userdetails for an OIDC session.
+ * Who a /userdetails response names. Only the names are needed here, so a
+ * response without a permission list still shows who is signed in.
  */
-const fetchUser = async (
-  login: Record<string, unknown> | null
-): Promise<User> => {
-  let details = login
+const toIdentity = (data: unknown): Identity => {
+  const fields = (data ?? {}) as Record<string, unknown>
+  const text = (value: unknown) =>
+    typeof value === 'string' ? value : undefined
+  return {
+    username: text(fields.username),
+    staffDisplayName: text(fields.staffDisplayName),
+  }
+}
+
+/**
+ * The signed-in user, from the details stored at sign-in. A session signed in
+ * before those were stored falls back to the stored Basic auth credential, or
+ * to /userdetails for an OIDC session.
+ */
+const fetchUser = async (login: UserDetails | null): Promise<User> => {
+  let details: Identity | null = login
   if (!details && getOidcToken()) {
     try {
-      details = (await fineract.get('v1/userdetails')).data
+      details = toIdentity((await fineract.get('v1/userdetails')).data)
     } catch (e) {
       console.error('userdetails failed', e)
     }
   }
   const token = getAuthToken()
-  const username =
-    (details?.username as string | undefined) ??
-    (token ? atob(token).split(':')[0] : '')
-  const staffName = details?.staffDisplayName as string | undefined
-  return { username, name: staffName || username }
+  const username = details?.username ?? (token ? atob(token).split(':')[0] : '')
+  return { username, name: details?.staffDisplayName || username }
 }
 
 const linkProps = { target: '_blank', rel: 'noopener noreferrer' }

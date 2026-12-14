@@ -21,16 +21,14 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { navActiveClassName } from '@/components/custom/navbar/nav-active'
-
-interface DropdownOption {
-  label: string
-  path?: string
-  disabled?: boolean
-  onClick?: () => void
-  children?: DropdownOption[]
-}
+import {
+  filterOptionsByPermission,
+  type DropdownOption,
+} from '@/components/custom/navbar/dropdown-options'
+import { usePermissions } from '@/hooks/use-permissions'
 
 interface DropdownProps {
   name: React.ReactNode
@@ -56,6 +54,9 @@ const Dropdown = ({
   tooltip,
 }: DropdownProps) => {
   const navigate = useNavigate()
+  const { t } = useTranslation('common')
+  const { can } = usePermissions()
+  const visibleOptions = filterOptionsByPermission(options, can)
 
   const handleSelect = ({ path, onClick }: DropdownOption) => {
     // An option with its own action, such as Delete, runs it instead of navigating
@@ -99,7 +100,13 @@ const Dropdown = ({
         className="w-44 mt-2 rounded-md border border-gray-200 bg-white"
         align="start"
       >
-        {options.map((option, index) =>
+        {/* A role may allow none of the options: say so rather than open an empty menu */}
+        {!visibleOptions.length && (
+          <DropdownMenuItem disabled className={itemClassName}>
+            {t('status.noActions')}
+          </DropdownMenuItem>
+        )}
+        {visibleOptions.map((option, index) =>
           option.children ? (
             <DropdownMenuSub key={index}>
               <DropdownMenuSubTrigger className="px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">

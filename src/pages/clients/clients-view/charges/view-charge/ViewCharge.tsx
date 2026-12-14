@@ -49,7 +49,7 @@ import { canDeleteCharge, canPayCharge, canWaiveCharge } from './charge-actions'
 type ChargeTransaction = {
   id?: number
   officeName?: string
-  type?: { value?: string }
+  type?: { code?: string; value?: string }
   date?: number[]
   amount?: number
   reversed?: boolean
@@ -369,7 +369,10 @@ const ViewCharge = () => {
                       {tx.officeName}
                     </TableCell>
                     <TableCell className={strike(tx.reversed)}>
-                      {tx.type?.value}
+                      {t(
+                        `charge.transactionTypes.${tx.type?.code?.split('.').pop()}`,
+                        { defaultValue: tx.type?.value ?? '' }
+                      )}
                     </TableCell>
                     <TableCell className={strike(tx.reversed)}>
                       {formatDate(tx.date, i18n.language)}
@@ -386,7 +389,7 @@ const ViewCharge = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => navigate('../../general')}
+                onClick={() => navigate(`/clients/${clientId}/general`)}
               >
                 {tc('actions.back')}
               </Button>

@@ -1,6 +1,12 @@
 {
   "addCharge": "Aggiungi commissione",
   "charges": "Commissioni",
+  "collaterals": "Garanzie",
+  "createCharge": "Crea commissione",
+  "delinquencyRanges": "Intervalli di morosità",
+  "manageDelinquencyBucketConfigurations": "Gestisci configurazioni bucket di morosità",
+  "taxComponents": "Componenti fiscali",
+  "taxGroups": "Gruppi fiscali",
   "createFixedDepositProduct": {
     "title": "Crea prodotto di deposito vincolato",
     "stepPrefix": "Prodotto di deposito vincolato",
@@ -570,6 +576,7 @@
       "classic": "Crea prodotto di prestito (classico)",
       "convenient": "Crea prodotto di prestito (semplificato)"
     },
+    "classicLink": "Usa il modulo classico",
     "landing": {
       "title": "Creazione del prodotto di prestito",
       "subtitle": "Seleziona un prodotto qui sotto",
@@ -659,6 +666,143 @@
         "name": "Linea di credito",
         "description": "Un fido rotativo che può essere utilizzato, rimborsato e riutilizzato secondo necessità, con interessi addebitati solo sull'importo utilizzato."
       }
+    },
+    "wizard": {
+      "title": "Crea il prodotto {{template}}",
+      "loading": "Caricamento del modello di prodotto di prestito…",
+      "loadFailed": "Impossibile caricare il modello di prodotto di prestito.",
+      "retry": "Riprova",
+      "create": "Crea prodotto di prestito",
+      "saveFailed": "Impossibile creare il prodotto di prestito.",
+      "steps": {
+        "details": "Dettagli",
+        "currency": "Valuta",
+        "terms": "Termini",
+        "settings": "Impostazioni",
+        "paymentAllocation": "Ripartizione pagamento",
+        "charges": "Spese",
+        "accounting": "Contabilità",
+        "review": "Riepilogo"
+      },
+      "status": {
+        "current": "{{step}}, aperto",
+        "done": "{{step}}, completato",
+        "attention": "{{step}}, da correggere",
+        "todo": "{{step}}, non iniziato"
+      },
+      "fields": {
+        "name": "Nome del prodotto di prestito",
+        "shortName": "Nome breve",
+        "externalId": "ID esterno",
+        "currencyCode": "Valuta",
+        "principal": "Importo del capitale",
+        "numberOfRepayments": "Numero di rimborsi",
+        "interestRatePerPeriod": "Tasso di interesse nominale",
+        "interestRateFrequencyType": "Frequenza del tasso di interesse",
+        "repaymentEvery": "Rimborso ogni – valore",
+        "repaymentFrequencyType": "Rimborso ogni – periodo",
+        "firstRepaymentDayOfMonth": "Primo giorno di rimborso del mese",
+        "secondRepaymentDayOfMonth": "Secondo giorno di rimborso del mese",
+        "amortizationType": "Tipo di ammortamento",
+        "interestType": "Metodo degli interessi",
+        "allowPartialPeriodInterestCalculation": "Calcola l'interesse per i giorni esatti nel periodo parziale",
+        "isEqualAmortization": "Ammortamento a rate costanti",
+        "interestCalculationPeriodType": "Periodo di calcolo degli interessi",
+        "loanScheduleType": "Tipo di programma di prestito",
+        "transactionProcessingStrategyCode": "Strategia di rimborso",
+        "loanScheduleProcessingType": "Tipo di elaborazione del programma di prestito",
+        "graceOnPrincipalPayment": "Periodo di grazia sul capitale",
+        "graceOnInterestPayment": "Periodo di grazia sugli interessi",
+        "interestFreePeriod": "Periodo senza interessi",
+        "daysInYearType": "Giorni nell'anno",
+        "daysInYearCustomStrategy": "Strategia personalizzata per i giorni dell'anno",
+        "daysInMonthType": "Giorni nel mese",
+        "principalThresholdForLastInstallment": "Soglia di capitale (%) per l'ultima rata",
+        "canUseForTopup": "Consenti prestiti integrativi",
+        "delinquencyBucketId": "Bucket di morosità",
+        "enableDownPayment": "Abilita l'anticipo",
+        "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo",
+        "enableAutoRepaymentForDownPayment": "Abilita il rimborso automatico dell'anticipo"
+      },
+      "options": {
+        "interestRateFrequencyType": {
+          "2": "Al mese",
+          "3": "All'anno"
+        },
+        "repaymentFrequencyType": {
+          "0": "Giorni",
+          "1": "Settimane",
+          "6": "Quindicinale",
+          "2": "Mesi"
+        },
+        "amortizationType": {
+          "0": "Quote capitale costanti",
+          "1": "Rate costanti"
+        },
+        "interestType": {
+          "0": "Saldo decrescente",
+          "1": "Fisso"
+        },
+        "interestCalculationPeriodType": {
+          "0": "Giornaliero",
+          "1": "Uguale al periodo di rimborso"
+        },
+        "loanScheduleType": {
+          "Cumulative": "Cumulativo",
+          "Progressive": "Progressivo"
+        },
+        "loanScheduleProcessingType": {
+          "Horizontal": "Orizzontale",
+          "Vertical": "Verticale"
+        },
+        "daysInYearType": {
+          "1": "Effettivo",
+          "360": "360 giorni",
+          "364": "364 giorni",
+          "365": "365 giorni"
+        },
+        "daysInYearCustomStrategy": {
+          "FULL_LEAP_YEAR": "Anno bisestile completo",
+          "FEB_29_PERIOD_ONLY": "Solo periodo del 29 febbraio"
+        },
+        "daysInMonthType": {
+          "1": "Effettivo",
+          "30": "30 giorni"
+        }
+      },
+      "hints": {
+        "shortName": "Fino a 4 caratteri",
+        "periodUnit": "Conteggiato in periodi di rimborso ({{unit}})",
+        "semiMonthlyDays": "Rimborsi nei giorni {{first}} e {{second}} di ogni mese",
+        "semiMonthlyDaysLastDay": "Rimborsi il giorno {{first}} e l'ultimo giorno di ogni mese",
+        "lastDayOfMonth": "Ultimo giorno del mese",
+        "repaymentEveryLocked": "I rimborsi quindicinali avvengono sempre ogni 1 periodo",
+        "downPayment": "Quota dell'importo erogato che il mutuatario paga in anticipo",
+        "scheduleProgressive": "Gli interessi sono calcolati sul capitale residuo a ogni periodo. Usa la strategia di allocazione avanzata dei pagamenti.",
+        "scheduleCumulative": "Gli interessi sono calcolati per l'intero piano all'erogazione. Usa una strategia di rimborso standard.",
+        "principalThreshold": "Se il capitale dell'ultima rata è inferiore a questa percentuale di una rata normale, viene aggiunto a quella precedente"
+      },
+      "errors": {
+        "min": "Deve essere almeno {{min}}",
+        "wholeNumber": "Deve essere un numero intero",
+        "decimals": "Fino a {{places}} decimali",
+        "belowRepayments": "Deve essere inferiore al numero di rimborsi ({{repayments}})",
+        "atMostRepayments": "Non può superare il numero di rimborsi ({{repayments}})",
+        "max": "Deve essere al massimo {{max}}"
+      },
+      "review": {
+        "empty": "—",
+        "none": "Nessuno",
+        "edit": "Modifica {{step}}",
+        "allocation": "Regole di ripartizione per",
+        "charges": "Spese",
+        "accountingRule": "Regola contabile"
+      },
+      "blocked": {
+        "title": "Correggi questi passaggi prima di creare il prodotto:",
+        "goTo": "Vai a {{step}}"
+      },
+      "noneOption": "Nessuno"
     }
   },
   "loanProductPaymentAllocation": {

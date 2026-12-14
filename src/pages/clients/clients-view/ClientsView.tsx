@@ -21,6 +21,7 @@ import {
   type EntityDatatable,
 } from '@/components/datatables/useEntityDatatables'
 import Dropdown from '@/components/custom/navbar/Dropdown'
+import { CLIENT_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
 import { isLegalEntity } from './general-data-tab/generalDataUtils'
@@ -128,12 +129,15 @@ const ClientsView = () => {
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        title={client?.displayName || t('client')}
+        titleLiteral={Boolean(client?.displayName)}
         items={[
           { label: tc('nav.home'), href: '/home' },
           { label: t('title'), href: '/clients' },
           {
             label: client?.displayName ?? '',
             href: `/clients/${id}/general`,
+            literal: true,
           },
           ...(activeTabLabel
             ? [
@@ -221,20 +225,24 @@ const ClientsView = () => {
                       {
                         label: t('view.menu.activate'),
                         path: `clients/${client?.id}/actions/activate`,
+                        permission: CLIENT_ACTION_PERMISSIONS.activate,
                       },
                       {
                         label: t('view.menu.reject'),
                         path: `clients/${client?.id}/actions/reject`,
+                        permission: CLIENT_ACTION_PERMISSIONS.reject,
                       },
                       {
                         label: t('view.menu.withdraw'),
                         path: `clients/${client?.id}/actions/withdraw`,
+                        permission: CLIENT_ACTION_PERMISSIONS.withdraw,
                       },
                     ]
                   : []),
                 {
                   label: t('view.menu.edit'),
                   path: `clients/${client?.id}/edit`,
+                  permission: 'UPDATE_CLIENT',
                 },
                 {
                   label: t('view.menu.applications'),
@@ -247,18 +255,22 @@ const ClientsView = () => {
                     {
                       label: t('view.menu.newSavingsAccount'),
                       path: `clients/${id}/savings-accounts/create`,
+                      permission: 'CREATE_SAVINGSACCOUNT',
                     },
                     {
                       label: t('view.menu.newShareAccount'),
                       path: `clients/${id}/shares-accounts/create`,
+                      permission: 'CREATE_SHAREACCOUNT',
                     },
                     {
                       label: t('view.menu.newRecurringDepositAccount'),
                       path: `clients/${id}/recurring-deposits-accounts/create`,
+                      permission: 'CREATE_RECURRINGDEPOSITACCOUNT',
                     },
                     {
                       label: t('view.menu.newFixedDepositAccount'),
                       path: `clients/${id}/fixed-deposits-accounts/create`,
+                      permission: 'CREATE_FIXEDDEPOSITACCOUNT',
                     },
                   ],
                 },
@@ -270,6 +282,7 @@ const ClientsView = () => {
                           {
                             label: t('view.menu.close'),
                             path: `clients/${client?.id}/actions/close`,
+                            permission: CLIENT_ACTION_PERMISSIONS.close,
                           },
                         ]
                       : []),
@@ -278,6 +291,8 @@ const ClientsView = () => {
                           {
                             label: t('view.menu.transferClients'),
                             path: `clients/${client?.id}/actions/transfer-client`,
+                            permission:
+                              CLIENT_ACTION_PERMISSIONS['transfer-client'],
                           },
                         ]
                       : [
@@ -300,6 +315,10 @@ const ClientsView = () => {
                           client.staffId != null
                             ? `clients/${client.id}/actions/unassign-staff`
                             : `clients/${client.id}/actions/assign-staff`,
+                        permission:
+                          client.staffId != null
+                            ? CLIENT_ACTION_PERMISSIONS['unassign-staff']
+                            : CLIENT_ACTION_PERMISSIONS['assign-staff'],
                       },
                     ]
                   : []),
@@ -311,13 +330,13 @@ const ClientsView = () => {
                           {
                             label: t('view.menu.addCharge'),
                             path: `clients/${id}/actions/add-charge`,
+                            permission: CLIENT_ACTION_PERMISSIONS['add-charge'],
                           },
                         ]
                       : []),
                     {
                       label: t('view.menu.createCollateral'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/actions/create-collateral`,
                     },
                     {
                       label: t('view.menu.survey'),

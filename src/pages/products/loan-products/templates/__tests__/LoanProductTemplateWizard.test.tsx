@@ -1,0 +1,710 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { StrictMode } from 'react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import i18next from 'i18next'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+
+import productsLocale from '@/locales/en-US/products.json'
+// The fields a Fineract sandbox sends with the loan product template
+import sandboxTemplate from '../../__tests__/fixtures/loanProductTemplate.json'
+
+const { retrieveTemplateMock, createLoanProductMock } = vi.hoisted(() => ({
+  retrieveTemplateMock: vi.fn(),
+  createLoanProductMock: vi.fn(),
+}))
+
+vi.mock('@/fineract-api', () => ({
+  Configuration: class {},
+  LoanProductsApi: class {
+    retrieveTemplate11 = retrieveTemplateMock
+    createLoanProduct = createLoanProductMock
+  },
+}))
+
+import LoanProductTemplateWizard from '../wizard/LoanProductTemplateWizard'
+
+const ADVANCED = 'advanced-payment-allocation-strategy'
+// Every step is mounted, the Classic Charges and Accounting steps included
+const PAGE_TIMEOUT = 30_000
+
+const template = {
+  ...sandboxTemplate,
+  currencyOptions: [
+    { code: 'USD', name: 'US Dollar', displayLabel: 'US Dollar ($)' },
+  ],
+  chargeOptions: [],
+  delinquencyBucketOptions: [{ id: 3, name: 'Standard' }],
+}
+
+/** Shows where the router is, so a test can check the URL. */
+const Location = () => {
+  const { pathname, search } = useLocation()
+  return <p data-testid="location">{pathname + search}</p>
+}
+
+const renderWizard = async (
+  path = '/products/loan-products/create/personal-loan'
+) => {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Location />
+      <Routes>
+        <Route
+          path="/products/loan-products/create"
+          element={<p>Template cards</p>}
+        />
+        <Route
+          path="/products/loan-products/create/:template"
+          element={<LoanProductTemplateWizard />}
+        />
+        <Route path="/products/loan-products" element={<p>List</p>} />
+      </Routes>
+    </MemoryRouter>
+  )
+  // The steps appear once the template has loaded
+  if (!path.includes('no-such-loan')) {
+    await screen.findByRole('button', { name: /^Details, / })
+  }
+}
+
+const location = () => screen.getByTestId('location').textContent
+
+const header = (name: RegExp) => screen.getByRole('button', { name })
+
+/** The open step's region: its fields and its footer. */
+const openStep = () =>
+  screen.getAllByRole('region').find(region => !region.hasAttribute('inert'))!
+
+/** A field by its label; a required one's label ends in " *". */
+const labelled = (label: string) =>
+  new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\*)?$`)
+
+const input = (label: string) =>
+  within(openStep()).getByLabelText(labelled(label)) as HTMLInputElement
+
+const type = (label: string, value: string) =>
+  fireEvent.change(input(label), { target: { value } })
+
+const choose = async (label: string, option: string) => {
+  fireEvent.pointerDown(
+    within(openStep()).getByRole('combobox', { name: label }),
+    {
+      button: 0,
+      pointerType: 'mouse',
+    }
+  )
+  fireEvent.click(await screen.findByRole('option', { name: option }))
+}
+
+const goTo = (name: RegExp) => fireEvent.click(header(name))
+
+const create = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Create loan product' }))
+
+describe(
+  'LoanProductTemplateWizard for Personal Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    it('opens on Details, with the template’s currency chosen', async () => {
+      await renderWizard()
+
+      expect(header(/^Details, open$/)).toBeTruthy()
+      expect(input('Loan product name')).toBeTruthy()
+      expect(
+        screen.getByRole('region', { name: 'Currency' }).textContent
+      ).toContain('US Dollar ($)')
+    })
+
+    it('sends a path no template has back to the template cards', async () => {
+      await renderWizard('/products/loan-products/create/no-such-loan')
+
+      expect(await screen.findByText('Template cards')).toBeTruthy()
+    })
+
+    it('opens the step the URL names, and keeps the URL on the open step', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=terms'
+      )
+
+      expect(header(/^Terms, open$/)).toBeTruthy()
+
+      goTo(/^Settings/)
+
+      expect(location()).toBe(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+      expect(document.activeElement).toBe(header(/^Settings, open$/))
+    })
+
+    it('shows a field’s error once it loses focus, tied to the input', async () => {
+      await renderWizard()
+      const name = input('Loan product name')
+
+      expect(name.getAttribute('aria-invalid')).toBeNull()
+
+      fireEvent.blur(name)
+
+      const error = screen.getByText('This field is required')
+      expect(name.getAttribute('aria-invalid')).toBe('true')
+      expect(name.getAttribute('aria-describedby')).toContain(error.id)
+    })
+
+    it('asks for the two due days only on the semi-monthly frequency', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=terms'
+      )
+      const step = openStep()
+
+      await choose('Repaid every – period', 'Semi-monthly')
+
+      expect(
+        within(step).getByRole('combobox', {
+          name: 'First repayment day of month',
+        })
+      ).toBeTruthy()
+      expect(input('Repaid every – value').disabled).toBe(true)
+
+      await choose('Repaid every – period', 'Months')
+
+      expect(
+        within(step).queryByText('First repayment day of month')
+      ).toBeNull()
+      expect(input('Repaid every – value').disabled).toBe(false)
+    })
+
+    it('counts the grace periods in the repayment period', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+
+      expect(
+        within(openStep()).getAllByText('Counted in repayment periods (Months)')
+      ).toHaveLength(3)
+    })
+
+    it('says why a grace period as long as the loan is refused', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+      const grace = input('Grace on principal payment')
+
+      fireEvent.change(grace, { target: { value: '12' } })
+      fireEvent.blur(grace)
+
+      expect(
+        screen.getByText('Must be less than the number of repayments (12)')
+      ).toBeTruthy()
+    })
+
+    it('keeps what was typed when a load it stopped waiting for ends', async () => {
+      // StrictMode mounts twice: the first mount's load is the stale one
+      let endStaleLoad: (response: unknown) => void = () => {}
+      retrieveTemplateMock
+        .mockImplementationOnce(
+          () => new Promise(resolve => (endStaleLoad = resolve))
+        )
+        .mockResolvedValueOnce({ data: template })
+      render(
+        <StrictMode>
+          <MemoryRouter
+            initialEntries={[
+              '/products/loan-products/create/personal-loan?step=terms',
+            ]}
+          >
+            <Routes>
+              <Route
+                path="/products/loan-products/create/:template"
+                element={<LoanProductTemplateWizard />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </StrictMode>
+      )
+      const principal = (await screen.findByLabelText(
+        labelled('Principal amount')
+      )) as HTMLInputElement
+
+      fireEvent.change(principal, { target: { value: '777' } })
+      await act(async () => {
+        endStaleLoad({ data: { ...template, principal: 1000 } })
+      })
+
+      expect(retrieveTemplateMock).toHaveBeenCalledTimes(2)
+      expect(principal.value).toBe('777')
+    })
+    it('marks a step left with problems as needing attention', async () => {
+      await renderWizard()
+
+      goTo(/^Terms/)
+
+      expect(header(/^Details, needs attention$/)).toBeTruthy()
+    })
+
+    it('does not send a form with problems, and says which steps to fix', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=review'
+      )
+
+      create()
+
+      const alert = await screen.findByRole('alert')
+      expect(createLoanProductMock).not.toHaveBeenCalled()
+      expect(
+        within(alert)
+          .getAllByRole('button')
+          .map(button => button.textContent)
+      ).toEqual(['Go to Details', 'Go to Terms'])
+
+      fireEvent.click(
+        within(alert).getByRole('button', { name: 'Go to Details' })
+      )
+
+      expect(document.activeElement).toBe(header(/^Details, needs attention$/))
+      expect(
+        screen.getAllByText('This field is required').length
+      ).toBeGreaterThan(0)
+    })
+
+    it('creates the product with the advanced strategy and its allocation', async () => {
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        name: 'Personal Loan – React',
+        shortName: 'PLR',
+        currencyCode: 'USD',
+        principal: 50000,
+        interestRatePerPeriod: 12,
+        transactionProcessingStrategyCode: ADVANCED,
+        loanScheduleType: 'PROGRESSIVE',
+        accountingRule: 1,
+        locale: 'en',
+      })
+      expect(request.paymentAllocation[0].transactionType).toBe('DEFAULT')
+      expect(request).not.toHaveProperty('firstRepaymentDayOfMonth')
+      expect(await screen.findByText('List')).toBeTruthy()
+    })
+
+    it('shows Fineract’s refusal and keeps the form', async () => {
+      createLoanProductMock.mockRejectedValue({
+        isAxiosError: true,
+        response: {
+          data: {
+            errors: [
+              { defaultUserMessage: 'Loan product name already exists' },
+            ],
+          },
+        },
+      })
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+
+      create()
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Loan product name already exists'
+      )
+      expect(screen.getByDisplayValue('Personal Loan – React')).toBeTruthy()
+    })
+
+    it('locks the form while Create is pending, then focuses a refusal', async () => {
+      let refuse: (error: unknown) => void = () => {}
+      createLoanProductMock.mockImplementation(
+        () => new Promise((_resolve, reject) => (refuse = reject))
+      )
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+
+      create()
+
+      const form = header(/^Review, open$/).closest('[aria-busy]')!
+      await waitFor(() => expect(form.hasAttribute('inert')).toBe(true))
+
+      await act(async () => {
+        refuse({
+          response: {
+            data: {
+              errors: [{ defaultUserMessage: 'Short name already exists' }],
+            },
+          },
+        })
+      })
+
+      const alert = await screen.findByText('Short name already exists')
+      expect(form.hasAttribute('inert')).toBe(false)
+      expect(document.activeElement).toBe(alert)
+    })
+
+    it('keeps Fineract’s refusal while looking around, until a value changes', async () => {
+      createLoanProductMock.mockRejectedValue({
+        response: {
+          data: {
+            errors: [
+              { defaultUserMessage: 'Loan product name already exists' },
+            ],
+          },
+        },
+      })
+      await renderWizard()
+      type('Loan product name', 'Personal Loan – React')
+      type('Short name', 'PLR')
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+      goTo(/^Review/)
+      create()
+      const refusal = 'Loan product name already exists'
+      await screen.findByText(refusal)
+
+      goTo(/^Details/)
+      goTo(/^Review/)
+
+      expect(screen.getByText(refusal)).toBeTruthy()
+
+      goTo(/^Details/)
+      type('Loan product name', 'Personal Loan – React 2')
+      goTo(/^Review/)
+
+      expect(screen.queryByText(refusal)).toBeNull()
+    })
+
+    it('keeps the Personal Loan Settings step free of Two Wheeler’s fields', async () => {
+      await renderWizard(
+        '/products/loan-products/create/personal-loan?step=settings'
+      )
+
+      expect(screen.queryByText('Delinquency bucket')).toBeNull()
+      expect(
+        screen.queryByText(/^Disbursed amount percentage for down payment/)
+      ).toBeNull()
+      // Nor the schedule choices Auto and Consumer Durable offer
+      expect(screen.queryByText('Loan schedule type')).toBeNull()
+      expect(screen.queryByRole('checkbox')).toBeNull()
+    })
+  }
+)
+
+describe(
+  'LoanProductTemplateWizard for Two Wheeler Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const TWO_WHEELER = '/products/loan-products/create/two-wheeler-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const name = () => {
+      type('Loan product name', 'Two Wheeler – React')
+      type('Short name', 'TWR')
+    }
+
+    it('opens on Two Wheeler’s own starting values', async () => {
+      await renderWizard(`${TWO_WHEELER}?step=terms`)
+
+      expect(
+        screen.getByRole('heading', { name: 'Create Two Wheeler Loan product' })
+      ).toBeTruthy()
+      expect(input('Principal amount').value).toBe('80000')
+      expect(input('Number of repayments').value).toBe('36')
+      expect(input('Nominal interest rate').value).toBe('14')
+      expect(
+        within(openStep()).getByRole('combobox', {
+          name: 'Interest rate frequency',
+        }).textContent
+      ).toBe('Per year')
+    })
+
+    it('sends the down payment % and the bucket, with None as no bucket', async () => {
+      await renderWizard(TWO_WHEELER)
+      name()
+      goTo(/^Settings/)
+      expect(input('Disbursed amount percentage for down payment').value).toBe(
+        '20'
+      )
+      type('Disbursed amount percentage for down payment', '25')
+      await choose('Delinquency bucket', 'Standard')
+      await choose('Delinquency bucket', 'None')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0]).toMatchObject({
+        description: 'Two Wheeler Loan Product',
+        enableDownPayment: true,
+        disbursedAmountPercentageForDownPayment: 25,
+        delinquencyBucketId: null,
+        interestRateFrequencyType: 3,
+      })
+    })
+
+    it('sends the chosen bucket by its id, named on Review', async () => {
+      await renderWizard(TWO_WHEELER)
+      name()
+      goTo(/^Settings/)
+      await choose('Delinquency bucket', 'Standard')
+      goTo(/^Review/)
+
+      expect(
+        screen.getByRole('region', { name: 'Review' }).textContent
+      ).toContain('Standard')
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0].delinquencyBucketId).toBe(3)
+    })
+
+    it('refuses a down payment over 100%, on the field', async () => {
+      await renderWizard(`${TWO_WHEELER}?step=settings`)
+      const downPayment = input('Disbursed amount percentage for down payment')
+
+      fireEvent.change(downPayment, { target: { value: '101' } })
+      fireEvent.blur(downPayment)
+
+      expect(screen.getByText('Must be at most 100')).toBeTruthy()
+
+      goTo(/^Review/)
+      create()
+
+      const alert = await screen.findByRole('alert')
+      expect(createLoanProductMock).not.toHaveBeenCalled()
+      expect(alert.textContent).toContain('Go to Settings')
+    })
+  }
+)
+
+describe(
+  'LoanProductTemplateWizard for Auto and Consumer Durable Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const AUTO = '/products/loan-products/create/auto-loan'
+    const CONSUMER_DURABLE =
+      '/products/loan-products/create/consumer-durable-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const fillIn = () => {
+      type('Loan product name', 'Auto – React')
+      type('Short name', 'ALR')
+      goTo(/^Terms/)
+      type('Principal amount', '500000')
+      type('Nominal interest rate', '10')
+    }
+
+    const checkbox = (name: string) =>
+      within(openStep()).getByRole('checkbox', { name })
+
+    it('drops Payment Allocation for a Cumulative schedule and sends no allocation', async () => {
+      await renderWizard(AUTO)
+      fillIn()
+      goTo(/^Settings/)
+      expect(header(/^Payment Allocation/)).toBeTruthy()
+
+      await choose('Loan schedule type', 'Cumulative')
+
+      expect(
+        screen.queryByRole('button', { name: /^Payment Allocation/ })
+      ).toBeNull()
+      expect(
+        within(openStep()).getByRole('combobox', { name: 'Repayment strategy' })
+          .textContent
+      ).toBe('Creocore Unique')
+      expect(screen.queryByText('Loan schedule processing type')).toBeNull()
+      await choose(
+        'Repayment strategy',
+        'Penalties, Fees, Interest, Principal order'
+      )
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode: 'mifos-standard-strategy',
+      })
+      expect(request).not.toHaveProperty('paymentAllocation')
+      expect(request).not.toHaveProperty('loanScheduleProcessingType')
+      expect(request).not.toHaveProperty('chargeOffBehaviour')
+    })
+
+    it('hides the down payment details once down payment is off, and says No on Review', async () => {
+      await renderWizard(AUTO)
+      fillIn()
+      goTo(/^Settings/)
+      expect(input('Disbursed amount percentage for down payment').value).toBe(
+        '35'
+      )
+
+      fireEvent.click(checkbox('Enable down payment'))
+
+      expect(
+        screen.queryByText(/^Disbursed amount percentage for down payment/)
+      ).toBeNull()
+      expect(
+        screen.queryByText('Enable auto repayment for down payment')
+      ).toBeNull()
+      goTo(/^Review/)
+      const review = screen.getByRole('region', { name: 'Review' })
+      expect(
+        within(review).getByText('Enable down payment').nextElementSibling
+          ?.textContent
+      ).toBe('No')
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request.enableDownPayment).toBe(false)
+      expect(request).not.toHaveProperty(
+        'disbursedAmountPercentageForDownPayment'
+      )
+      expect(request).not.toHaveProperty('enableAutoRepaymentForDownPayment')
+    })
+
+    it('asks for the custom days in year strategy only for actual days', async () => {
+      await renderWizard(`${AUTO}?step=settings`)
+      expect(screen.queryByText(/^Days in year custom strategy/)).toBeNull()
+
+      await choose('Days in year', 'Actual')
+
+      expect(
+        within(openStep()).getByRole('combobox', {
+          name: /^Days in year custom strategy/,
+        })
+      ).toBeTruthy()
+    })
+
+    it('offers top-up loans on Consumer Durable, and sends the choice', async () => {
+      await renderWizard(CONSUMER_DURABLE)
+      fillIn()
+      goTo(/^Settings/)
+
+      fireEvent.click(checkbox('Allow top-up loans'))
+      goTo(/^Review/)
+      const review = screen.getByRole('region', { name: 'Review' })
+      expect(
+        within(review).getByText('Allow top-up loans').nextElementSibling
+          ?.textContent
+      ).toBe('Yes')
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0]).toMatchObject({
+        canUseForTopup: true,
+        loanScheduleType: 'PROGRESSIVE',
+        transactionProcessingStrategyCode: ADVANCED,
+      })
+    })
+
+    it('keeps top-up loans off Auto', async () => {
+      await renderWizard(`${AUTO}?step=settings`)
+
+      expect(screen.queryByText('Allow top-up loans')).toBeNull()
+    })
+  }
+)

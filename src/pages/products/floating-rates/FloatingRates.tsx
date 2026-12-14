@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -36,6 +37,7 @@ import { FloatingRatesApi, type GetFloatingRatesResponse } from '@/fineract-api'
 const floatingRateApi = new FloatingRatesApi(getConfiguration())
 
 const FloatingRates = () => {
+  const { t } = useTranslation(['products', 'common'])
   // Component state
   const [rates, setRates] = useState<GetFloatingRatesResponse[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -72,10 +74,11 @@ const FloatingRates = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', href: '/products' },
-          { label: 'Floating Rates', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/products' },
+          { label: t('floatingRates'), current: true },
         ]}
       />
 

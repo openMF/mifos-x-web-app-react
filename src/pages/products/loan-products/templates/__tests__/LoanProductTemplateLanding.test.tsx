@@ -15,21 +15,9 @@ import {
 } from '@testing-library/react'
 import i18next from 'i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import productsLocale from '@/locales/en-US/products.json'
-
-// Personal stands in for a ported template, so the active card can be tested
-// before any template is ported.
-vi.mock('../config/productCards', async importOriginal => {
-  const actual = await importOriginal<typeof import('../config/productCards')>()
-  return {
-    ...actual,
-    PRODUCT_CARDS: actual.PRODUCT_CARDS.map(card =>
-      card.id === 'personal' ? { ...card, status: 'active' } : card
-    ),
-  }
-})
 
 import LoanProductTemplateLanding from '../LoanProductTemplateLanding'
 
@@ -74,6 +62,14 @@ describe('LoanProductTemplateLanding', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('offers the classic form', () => {
+    renderLanding()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Use the classic form' }))
+
+    expect(location()).toBe('/products/loan-products/create/classic')
   })
 
   it('shows every template card in the Angular order', () => {

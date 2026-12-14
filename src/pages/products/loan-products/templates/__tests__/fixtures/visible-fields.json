@@ -1,0 +1,1547 @@
+{
+  "personal": {
+    "default": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "semiMonthly": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "firstRepaymentDayOfMonth",
+          "secondRepaymentDayOfMonth"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulative": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Cumulative",
+        "transactionProcessingStrategyCode": "creocore-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulativeThenProgressive": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "downPaymentOff": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "actualDays": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "dailyInterest": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": false,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    }
+  },
+  "twoWheeler": {
+    "default": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId",
+          "disbursedAmountPercentageForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "semiMonthly": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "firstRepaymentDayOfMonth",
+          "secondRepaymentDayOfMonth"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId",
+          "disbursedAmountPercentageForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulative": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId",
+          "disbursedAmountPercentageForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Cumulative",
+        "transactionProcessingStrategyCode": "creocore-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulativeThenProgressive": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId",
+          "disbursedAmountPercentageForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "downPaymentOff": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "actualDays": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId",
+          "disbursedAmountPercentageForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "dailyInterest": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "interestCalculationPeriodType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "delinquencyBucketId",
+          "disbursedAmountPercentageForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": false,
+        "daysInYearType": 1,
+        "daysInMonthType": 1,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 20,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    }
+  },
+  "auto": {
+    "default": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "semiMonthly": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "firstRepaymentDayOfMonth",
+          "secondRepaymentDayOfMonth",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulative": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Cumulative",
+        "transactionProcessingStrategyCode": "creocore-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulativeThenProgressive": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "downPaymentOff": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "actualDays": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInYearCustomStrategy",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "dailyInterest": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "isLinkedToFloatingInterestRates"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": false,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    }
+  },
+  "consumerDurable": {
+    "default": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "semiMonthly": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType",
+          "firstRepaymentDayOfMonth",
+          "secondRepaymentDayOfMonth"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulative": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Cumulative",
+        "transactionProcessingStrategyCode": "creocore-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "cumulativeThenProgressive": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "downPaymentOff": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": false,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "actualDays": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "allowPartialPeriodInterestCalculation",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInYearCustomStrategy",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": true,
+        "daysInYearType": 1,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    },
+    "dailyInterest": {
+      "steps": [
+        "details",
+        "currency",
+        "terms",
+        "settings",
+        "paymentAllocation",
+        "charges",
+        "accounting",
+        "review"
+      ],
+      "fields": {
+        "details": ["name", "shortName", "externalId"],
+        "currency": ["currencyCode"],
+        "terms": [
+          "principal",
+          "numberOfRepayments",
+          "interestRatePerPeriod",
+          "interestRateFrequencyType",
+          "repaymentEvery",
+          "repaymentFrequencyType"
+        ],
+        "settings": [
+          "amortizationType",
+          "interestType",
+          "isEqualAmortization",
+          "interestCalculationPeriodType",
+          "loanScheduleType",
+          "transactionProcessingStrategyCode",
+          "loanScheduleProcessingType",
+          "graceOnPrincipalPayment",
+          "graceOnInterestPayment",
+          "interestFreePeriod",
+          "daysInYearType",
+          "daysInMonthType",
+          "principalThresholdForLastInstallment",
+          "canUseForTopup",
+          "isInterestRecalculationEnabled",
+          "delinquencyBucketId",
+          "enableDownPayment",
+          "disbursedAmountPercentageForDownPayment",
+          "enableAutoRepaymentForDownPayment"
+        ]
+      },
+      "values": {
+        "loanScheduleType": "Progressive",
+        "transactionProcessingStrategyCode": "advanced-payment-allocation-strategy",
+        "allowPartialPeriodInterestCalculation": false,
+        "daysInYearType": 360,
+        "daysInMonthType": 30,
+        "enableDownPayment": true,
+        "disbursedAmountPercentageForDownPayment": 35,
+        "enableAutoRepaymentForDownPayment": true,
+        "isEqualAmortization": false,
+        "canUseForTopup": false,
+        "principalThresholdForLastInstallment": 5,
+        "loanScheduleProcessingType": "Horizontal",
+        "daysInYearCustomStrategy": "FULL_LEAP_YEAR"
+      }
+    }
+  }
+}

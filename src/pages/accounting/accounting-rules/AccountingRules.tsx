@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -38,6 +39,7 @@ import { formatTags, formatAccounts } from './accounting-rules.utils'
 const accountingRulesApi = new AccountingRulesApi(getConfiguration())
 
 const AccountingRules = () => {
+  const { t } = useTranslation(['accounting', 'common'])
   const navigate = useNavigate()
 
   //state to fetch accouting data
@@ -89,10 +91,11 @@ const AccountingRules = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Accounting', href: '/accounting' },
-          { label: 'Accounting Rules', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/accounting' },
+          { label: t('accountingRules'), current: true },
         ]}
       />
 

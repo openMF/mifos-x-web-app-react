@@ -41,7 +41,7 @@ interface MultiStepFormProps {
 }
 
 /** Animates open/close by measuring real content height */
-function AnimatedStepContent({
+export function AnimatedStepContent({
   isOpen,
   children,
 }: {
