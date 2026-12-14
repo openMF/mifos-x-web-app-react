@@ -25,13 +25,14 @@ import {
  * `loanProductTemplates.options.<key>.<value>`.
  */
 
-export type FieldType = 'text' | 'number' | 'select'
+export type FieldType = 'text' | 'number' | 'select' | 'checkbox'
 
 /** A list in the Fineract loan product template a select takes its options from. */
 export type TemplateOptionSource =
   | 'currencyOptions'
   | 'transactionProcessingStrategyOptions'
   | 'delinquencyBucketOptions'
+  | 'daysInYearCustomStrategyOptions'
 
 export interface TemplateField {
   key: FormKey
@@ -92,8 +93,16 @@ const AMORTIZATIONS = [0, 1]
 const INTEREST_METHODS = [0, 1]
 /** Interest calculation period ids: daily and same as repayment period. */
 const INTEREST_CALCULATION_PERIODS = [0, 1]
+/** The schedule types, as the form holds them (`buildPayload` sends codes). */
+const SCHEDULE_TYPES = ['Cumulative', 'Progressive']
+/** The schedule processing types, as the form holds them. */
+const PROCESSING_TYPES = ['Horizontal', 'Vertical']
+/** Days in year ids: actual, 360, 364 and 365 days. */
+const DAYS_IN_YEAR_TYPES = [1, 360, 364, 365]
+/** Days in month ids: actual and 30 days. */
+const DAYS_IN_MONTH_TYPES = [1, 30]
 
-/** The steps of the Personal Loan template. */
+/** The steps a template can have, with every field a ported template shows. */
 export const TEMPLATE_STEPS: readonly TemplateStep[] = [
   {
     id: 'details',
@@ -185,16 +194,27 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         required: true,
         options: INTEREST_METHODS,
       },
+      // Shown only for "Same as repayment period", as in Classic
+      { key: 'allowPartialPeriodInterestCalculation', type: 'checkbox' },
+      { key: 'isEqualAmortization', type: 'checkbox' },
       {
         key: 'interestCalculationPeriodType',
         type: 'select',
         options: INTEREST_CALCULATION_PERIODS,
       },
+      { key: 'loanScheduleType', type: 'select', options: SCHEDULE_TYPES },
+      // The schedule type decides which strategies it offers
       {
         key: 'transactionProcessingStrategyCode',
         type: 'select',
         required: true,
         optionsFrom: 'transactionProcessingStrategyOptions',
+      },
+      // Shown only with the advanced payment allocation strategy
+      {
+        key: 'loanScheduleProcessingType',
+        type: 'select',
+        options: PROCESSING_TYPES,
       },
       {
         key: 'graceOnPrincipalPayment',
@@ -220,12 +240,32 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         countsRepaymentPeriods: true,
         repaymentsLimit: 'atMost',
       },
+      { key: 'daysInYearType', type: 'select', options: DAYS_IN_YEAR_TYPES },
+      // Shown only with the advanced strategy and actual days in year, the
+      // only case Fineract takes it in
+      {
+        key: 'daysInYearCustomStrategy',
+        type: 'select',
+        required: true,
+        optionsFrom: 'daysInYearCustomStrategyOptions',
+      },
+      { key: 'daysInMonthType', type: 'select', options: DAYS_IN_MONTH_TYPES },
+      // Fineract takes 0 to 100 (LoanProductDataValidator); Angular only
+      // checks the minimum
+      {
+        key: 'principalThresholdForLastInstallment',
+        type: 'number',
+        min: 0,
+        max: 100,
+      },
+      { key: 'canUseForTopup', type: 'checkbox' },
       // Offers "None" (''), sent as null
       {
         key: 'delinquencyBucketId',
         type: 'select',
         optionsFrom: 'delinquencyBucketOptions',
       },
+      { key: 'enableDownPayment', type: 'checkbox' },
       // Fineract takes 1 to 100 with up to 6 decimals while down payment is on
       // (LoanProductDataValidator.validateDownPaymentPercentage)
       {
@@ -236,6 +276,7 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         max: 100,
         decimals: 6,
       },
+      { key: 'enableAutoRepaymentForDownPayment', type: 'checkbox' },
     ],
   },
   { id: 'paymentAllocation', kind: 'paymentAllocation', fields: [] },

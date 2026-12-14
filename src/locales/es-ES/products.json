@@ -705,13 +705,24 @@
         "secondRepaymentDayOfMonth": "Segundo día de pago del mes",
         "amortizationType": "Tipo de amortización",
         "interestType": "Método de interés",
+        "allowPartialPeriodInterestCalculation": "Calcular intereses por días exactos en período parcial",
+        "isEqualAmortization": "Amortizaciones iguales",
         "interestCalculationPeriodType": "Período de cálculo de intereses",
+        "loanScheduleType": "Tipo de calendario de pagos",
         "transactionProcessingStrategyCode": "Estrategia de pago",
+        "loanScheduleProcessingType": "Tipo de procesamiento del calendario de pagos",
         "graceOnPrincipalPayment": "Gracia en el pago del principal",
         "graceOnInterestPayment": "Gracia en el pago de intereses",
         "interestFreePeriod": "Período sin intereses",
+        "daysInYearType": "Días en el año",
+        "daysInYearCustomStrategy": "Estrategia personalizada de días en el año",
+        "daysInMonthType": "Días en el mes",
+        "principalThresholdForLastInstallment": "Umbral de capital (%) para la última cuota",
+        "canUseForTopup": "Permitir préstamos complementarios",
         "delinquencyBucketId": "Cubo de morosidad",
-        "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial"
+        "enableDownPayment": "Habilitar pago inicial",
+        "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial",
+        "enableAutoRepaymentForDownPayment": "Habilitar el pago automático para el pago inicial"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -735,6 +746,28 @@
         "interestCalculationPeriodType": {
           "0": "Diario",
           "1": "Igual que el período de pago"
+        },
+        "loanScheduleType": {
+          "Cumulative": "Acumulativa",
+          "Progressive": "Progresiva"
+        },
+        "loanScheduleProcessingType": {
+          "Horizontal": "Horizontal",
+          "Vertical": "Vertical"
+        },
+        "daysInYearType": {
+          "1": "Real",
+          "360": "360 días",
+          "364": "364 días",
+          "365": "365 días"
+        },
+        "daysInYearCustomStrategy": {
+          "FULL_LEAP_YEAR": "Año bisiesto completo",
+          "FEB_29_PERIOD_ONLY": "Solo período del 29 de febrero"
+        },
+        "daysInMonthType": {
+          "1": "Real",
+          "30": "30 días"
         }
       },
       "hints": {
@@ -744,7 +777,10 @@
         "semiMonthlyDaysLastDay": "Pagos el día {{first}} y el último día de cada mes",
         "lastDayOfMonth": "Último día del mes",
         "repaymentEveryLocked": "Los pagos quincenales son siempre cada 1 período",
-        "downPayment": "Parte del importe desembolsado que el prestatario paga por adelantado"
+        "downPayment": "Parte del importe desembolsado que el prestatario paga por adelantado",
+        "scheduleProgressive": "Los intereses se calculan sobre el capital pendiente en cada período. Usa la estrategia de asignación de pagos avanzada.",
+        "scheduleCumulative": "Los intereses se calculan para todo el calendario al desembolsar. Usa una estrategia de reembolso estándar.",
+        "principalThreshold": "Si el capital de la última cuota queda por debajo de este porcentaje de una cuota normal, se suma a la anterior"
       },
       "errors": {
         "min": "Debe ser al menos {{min}}",

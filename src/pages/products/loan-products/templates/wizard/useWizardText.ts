@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import type { FormState } from '../config/formState'
+import { isProgressive } from '../config/scheduleType'
 import { isSemiMonthly } from '../config/semiMonthly'
 import type { TemplateField } from '../config/steps'
 import { repaymentCount, type FieldError } from './selectors'
@@ -46,6 +47,14 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
           : (Array.from(
               (template as WizardTemplate).delinquencyBucketOptions ?? []
             ).find(option => option.id === value)?.name ?? String(value))
+      case 'daysInYearCustomStrategy':
+        // A strategy Fineract adds later reads as the template names it
+        return t(optionLabelKey(field.key, value), {
+          defaultValue:
+            (template as WizardTemplate).daysInYearCustomStrategyOptions?.find(
+              option => option.id === value
+            )?.value ?? String(value),
+        })
       case 'firstRepaymentDayOfMonth':
         return String(value)
       case 'secondRepaymentDayOfMonth':
@@ -89,6 +98,12 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
         return t('loanProductTemplates.wizard.hints.shortName')
       case 'disbursedAmountPercentageForDownPayment':
         return t('loanProductTemplates.wizard.hints.downPayment')
+      case 'loanScheduleType':
+        return isProgressive(form.loanScheduleType)
+          ? t('loanProductTemplates.wizard.hints.scheduleProgressive')
+          : t('loanProductTemplates.wizard.hints.scheduleCumulative')
+      case 'principalThresholdForLastInstallment':
+        return t('loanProductTemplates.wizard.hints.principalThreshold')
       case 'repaymentEvery':
         return isSemiMonthly(form.repaymentFrequencyType)
           ? t('loanProductTemplates.wizard.hints.repaymentEveryLocked')

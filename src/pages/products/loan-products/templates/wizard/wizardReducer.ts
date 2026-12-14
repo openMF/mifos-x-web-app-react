@@ -13,12 +13,17 @@ import {
   type FormValue,
 } from '../config/formState'
 import {
+  forcesProgressiveStack,
   initialOverridesFor,
   initialStateFor,
   type TemplateProfile,
 } from '../config/profiles'
+import { isProgressive, strategyChoices } from '../config/scheduleType'
 import { isSemiMonthly } from '../config/semiMonthly'
 import type { StepId } from '../config/steps'
+
+/** Interest calculation period id of "Same as repayment period". */
+const SAME_AS_REPAYMENT_PERIOD = 1
 
 /**
  * The wizard's state and every change to it. The rules that tie one field to
@@ -34,13 +39,24 @@ export interface WizardState {
   visited: StepId[]
   /** Set by the first Create, so every step with problems shows them. */
   submitAttempted: boolean
+  /** The Fineract template's repayment strategy codes. */
+  strategies: readonly string[]
 }
 
 /**
- * The template fields the wizard starts from. Fineract sends the term
- * defaults too, but the generated client leaves them out of the type.
+ * The template fields the wizard starts from. Fineract sends the term and
+ * schedule defaults too, but the generated client leaves them out of the
+ * type, and names the custom strategy options differently.
  */
 export type WizardTemplate = GetLoanProductsTemplateResponse & {
+  allowPartialPeriodInterestCalculation?: boolean | null
+  isEqualAmortization?: boolean | null
+  loanScheduleType?: { value?: string } | null
+  loanScheduleProcessingType?: { value?: string } | null
+  transactionProcessingStrategyCode?: string | null
+  principalThresholdForLastInstallment?: number | null
+  canUseForTopup?: boolean | null
+  daysInYearCustomStrategyOptions?: Array<{ id?: string; value?: string }>
   principal?: number | null
   numberOfRepayments?: number | null
   interestRatePerPeriod?: number | null
@@ -72,6 +88,7 @@ export const initialWizardState = ({
   currentStep: step,
   visited: [],
   submitAttempted: false,
+  strategies: [],
 })
 
 /**
@@ -89,12 +106,35 @@ const templateBucket = (template: WizardTemplate) => {
 }
 
 /**
- * The fields a template can show, filled from the Fineract template as the
- * Angular wizard's `syncTemplateDefaults` fills them. Hidden fields are left
- * alone: the template's hidden defaults replace them in the request anyway.
- * The strategy is not seeded either; it stays on the advanced one.
+ * The schedule type and strategy from the Fineract template, for a template
+ * that lets the user choose them; the others stay on Progressive and the
+ * advanced strategy, as in Angular.
  */
-const seededFields = (template: WizardTemplate): Partial<FormState> => ({
+const seededSchedule = (
+  template: WizardTemplate,
+  profile: TemplateProfile
+): Partial<FormState> =>
+  forcesProgressiveStack(profile)
+    ? {}
+    : {
+        loanScheduleType:
+          template.loanScheduleType?.value ??
+          INITIAL_FORM_STATE.loanScheduleType,
+        transactionProcessingStrategyCode:
+          template.transactionProcessingStrategyCode ??
+          INITIAL_FORM_STATE.transactionProcessingStrategyCode,
+      }
+
+/**
+ * The fields a template can show, filled from the Fineract template as the
+ * Angular wizard's `syncTemplateDefaults` fills them. Fields a template hides
+ * take them too, but the template's hidden defaults replace them in the
+ * request anyway.
+ */
+const seededFields = (
+  template: WizardTemplate,
+  profile: TemplateProfile
+): Partial<FormState> => ({
   currencyCode:
     Array.from(template.currencyOptions ?? [])[0]?.code ||
     INITIAL_FORM_STATE.currencyCode,
@@ -119,8 +159,68 @@ const seededFields = (template: WizardTemplate): Partial<FormState> => ({
     INITIAL_FORM_STATE.graceOnInterestPayment,
   interestFreePeriod:
     template.interestFreePeriod ?? INITIAL_FORM_STATE.interestFreePeriod,
+  allowPartialPeriodInterestCalculation:
+    template.allowPartialPeriodInterestCalculation ??
+    INITIAL_FORM_STATE.allowPartialPeriodInterestCalculation,
+  isEqualAmortization:
+    template.isEqualAmortization ?? INITIAL_FORM_STATE.isEqualAmortization,
+  ...seededSchedule(template, profile),
+  loanScheduleProcessingType:
+    template.loanScheduleProcessingType?.value ??
+    INITIAL_FORM_STATE.loanScheduleProcessingType,
+  daysInYearType:
+    template.daysInYearType?.id ?? INITIAL_FORM_STATE.daysInYearType,
+  daysInYearCustomStrategy:
+    template.daysInYearCustomStrategy?.id ??
+    INITIAL_FORM_STATE.daysInYearCustomStrategy,
+  daysInMonthType:
+    template.daysInMonthType?.id ?? INITIAL_FORM_STATE.daysInMonthType,
+  principalThresholdForLastInstallment:
+    template.principalThresholdForLastInstallment ??
+    INITIAL_FORM_STATE.principalThresholdForLastInstallment,
+  canUseForTopup: template.canUseForTopup ?? INITIAL_FORM_STATE.canUseForTopup,
   delinquencyBucketId: templateBucket(template),
 })
+
+/** The Fineract template's strategy codes. */
+const templateStrategies = (template: WizardTemplate) =>
+  Array.from(template.transactionProcessingStrategyOptions ?? []).flatMap(
+    option => (option.code ? [option.code] : [])
+  )
+
+/**
+ * The settings kept consistent as the Angular wizard's `syncDependentResets`
+ * keeps them. A schedule type change moves a strategy it no longer offers to
+ * the first one it does; only a real change does, so a strategy seeded with
+ * the form is left alone. Leaving "Same as repayment period" turns off the
+ * partial period flag, which Fineract takes for no other period type.
+ */
+const withScheduleRules = (
+  previous: FormState,
+  next: FormState,
+  strategies: readonly string[]
+): FormState => {
+  const form = { ...next }
+  if (
+    isProgressive(previous.loanScheduleType) !==
+    isProgressive(form.loanScheduleType)
+  ) {
+    const choices = strategyChoices(form.loanScheduleType, strategies)
+    if (
+      choices.length > 0 &&
+      !choices.includes(String(form.transactionProcessingStrategyCode))
+    ) {
+      form.transactionProcessingStrategyCode = choices[0]
+    }
+  }
+  if (
+    Number(form.interestCalculationPeriodType) !== SAME_AS_REPAYMENT_PERIOD &&
+    form.allowPartialPeriodInterestCalculation
+  ) {
+    form.allowPartialPeriodInterestCalculation = false
+  }
+  return form
+}
 
 /**
  * The repayment fields kept consistent, as the Angular wizard's
@@ -152,24 +252,31 @@ export const wizardReducer = (
   action: WizardAction
 ): WizardState => {
   switch (action.type) {
-    case 'templateLoaded':
+    case 'templateLoaded': {
+      const form = withSemiMonthlyRules(state.form, {
+        ...state.form,
+        ...seededFields(action.template, state.profile),
+        // A template's own starting values win, as Angular spreads them last
+        ...initialOverridesFor(state.profile),
+      })
       return {
         ...state,
-        form: withSemiMonthlyRules(state.form, {
-          ...state.form,
-          ...seededFields(action.template),
-          // A template's own starting values win, as Angular spreads them last
-          ...initialOverridesFor(state.profile),
-        }),
+        // Loading is no schedule type change: nothing moves the strategy
+        form: withScheduleRules(form, form, []),
+        strategies: templateStrategies(action.template),
       }
-    case 'setField':
+    }
+    case 'setField': {
+      const next = { ...state.form, [action.key]: action.value }
       return {
         ...state,
-        form: withSemiMonthlyRules(state.form, {
-          ...state.form,
-          [action.key]: action.value,
-        }),
+        form: withScheduleRules(
+          state.form,
+          withSemiMonthlyRules(state.form, next),
+          state.strategies
+        ),
       }
+    }
     case 'openStep': {
       if (action.step === state.currentStep) return state
       const left = state.currentStep
