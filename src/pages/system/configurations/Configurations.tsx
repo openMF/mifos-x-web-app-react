@@ -31,6 +31,8 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Pencil } from 'lucide-react'
 
+import BusinessDateTab from './BusinessDateTab'
+
 import { getConfiguration } from '@/lib/fineract-openapi'
 import {
   GlobalConfigurationApi,
@@ -39,6 +41,9 @@ import {
 } from '@/fineract-api'
 
 const api = new GlobalConfigurationApi(getConfiguration())
+
+const TABS = ['global', 'businessDate'] as const
+type Tab = (typeof TABS)[number]
 
 type ApiErrorBody = {
   defaultUserMessage?: string
@@ -113,6 +118,7 @@ const updateConfigurationItem = async (
 
 const Configurations = () => {
   const { t } = useTranslation(['organization', 'common'])
+  const [tab, setTab] = useState<Tab>('global')
   const [configs, setConfigs] = useState<GlobalConfigurationPropertyData[]>([])
   const [filter, setFilter] = useState('')
   const [loading, setLoading] = useState(true)
@@ -281,8 +287,8 @@ const Configurations = () => {
         ? 'Date Value'
         : 'Numeric Value'
 
-  return (
-    <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
+  const header = (
+    <>
       <AppBreadCrumbs
         showTitle
         items={[
@@ -291,6 +297,44 @@ const Configurations = () => {
           { label: t('configurations'), current: true },
         ]}
       />
+
+      <div
+        role="tablist"
+        aria-label={t('configurations')}
+        className="mb-6 flex gap-6 border-b border-zinc-200 dark:border-zinc-700"
+      >
+        {TABS.map(value => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={tab === value}
+            onClick={() => setTab(value)}
+            className={`-mb-px border-b-2 pb-3 text-sm font-medium transition-colors ${
+              tab === value
+                ? 'border-[#1074b9] text-[#1074b9]'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {t(`configurationsTabs.${value}`)}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+
+  if (tab === 'businessDate') {
+    return (
+      <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
+        {header}
+        <BusinessDateTab />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
+      {header}
 
       {notice && (
         <div
