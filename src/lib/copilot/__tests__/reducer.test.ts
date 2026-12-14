@@ -397,6 +397,7 @@ describe('copilotReducer, after a decision', () => {
 
     const stopped = run(waiting, decide('reject'), { type: 'cancel' })
     expect(stopped.phase).toBe('idle')
+    expect(last(stopped).decision?.decision).toBe('reject')
     expect(last(stopped)?.error).toBeUndefined()
   })
 })

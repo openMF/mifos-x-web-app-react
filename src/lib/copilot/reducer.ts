@@ -352,6 +352,7 @@ function finalize(thread: CopilotThread): CopilotThread {
     !done.text &&
     !done.reasoning &&
     !done.error &&
+    !done.decision &&
     !done.steps.length &&
     !done.cards.length &&
     !done.suggestions.length

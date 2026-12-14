@@ -25,18 +25,14 @@ import { cn } from '@/lib/utils'
 /**
  * Shown under an approval whose answer never came back. It asks Fineract,
  * with the officer's own session, whether the write ran, and says so: done
- * (do not ask again), not done (safe to ask again), or not known (check by
- * hand). Fineract is the record; nothing here guesses.
+ * (do not ask again), or still unconfirmed (check the account).
  */
 export function OutcomeCheck({
   approval,
   verify,
-  onAskAgain,
 }: {
   approval: ApprovalRequest
   verify: (approval: ApprovalRequest) => Promise<Verification>
-  /** Offered only when Fineract shows the write did not run. */
-  onAskAgain?: () => void
 }) {
   const { t } = useTranslation('copilot')
   const [result, setResult] = useState<Verification | null>(null)
@@ -112,12 +108,7 @@ export function OutcomeCheck({
               </Link>
             </Button>
           )}
-          {result.status === 'notRun' && onAskAgain && (
-            <Button size="sm" variant="outline" onClick={onAskAgain}>
-              {t('approval.askAgain')}
-            </Button>
-          )}
-          {result.status === 'unknown' && (
+          {result.status !== 'ran' && (
             <Button size="sm" variant="outline" onClick={check}>
               {t('outcome.checkAgain')}
             </Button>

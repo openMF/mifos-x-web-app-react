@@ -14,6 +14,7 @@ import {
   parseCardDate,
   takeBaseline,
   verifyOutcome,
+  type ClientLoan,
   type LoanSnapshot,
   type OutcomeSource,
 } from '../verify-outcome'
@@ -55,7 +56,9 @@ const repayment = (id: number, amount = 300, date = [2026, 11, 30]) => ({
 describe('judgeLoan', () => {
   it('finds a repayment of the amount and date on the card', () => {
     expect(
-      judgeLoan(repay, loan({ transactions: [repayment(3)] }), {})
+      judgeLoan(repay, loan({ transactions: [repayment(3)] }), {
+        maxTransactionId: null,
+      })
     ).toEqual({ status: 'ran', detail: '3' })
   })
 
@@ -75,7 +78,9 @@ describe('judgeLoan', () => {
         { ...repayment(7), repayment: false },
       ],
     })
-    expect(judgeLoan(repay, others, {})).toEqual({ status: 'notRun' })
+    expect(judgeLoan(repay, others, { maxTransactionId: null })).toEqual({
+      status: 'notRun',
+    })
   })
 
   it('reads an approval or disbursement from the loan status', () => {
@@ -84,6 +89,11 @@ describe('judgeLoan', () => {
       status: 'notRun',
     })
     expect(judgeLoan(approve, loan({ active: false }), {})).toEqual({
+      status: 'unknown',
+    })
+    expect(
+      judgeLoan(approve, loan({ active: false, closedAfterApproval: true }), {})
+    ).toEqual({
       status: 'ran',
     })
 
@@ -120,7 +130,7 @@ describe('parseCardDate', () => {
 describe('verifyOutcome', () => {
   const source = (
     snapshot: LoanSnapshot,
-    clientLoans: { id: number; pendingApproval: boolean }[] = []
+    clientLoans: ClientLoan[] = []
   ): OutcomeSource => ({
     loan: async () => snapshot,
     clientLoans: async () => clientLoans,
@@ -128,29 +138,67 @@ describe('verifyOutcome', () => {
 
   it('names the client, so the officer can open the record', async () => {
     expect(
-      await verifyOutcome(repay, source(loan({ transactions: [repayment(9)] })))
+      await verifyOutcome(
+        repay,
+        source(loan({ transactions: [repayment(9)] })),
+        { maxTransactionId: null }
+      )
     ).toEqual({ status: 'ran', detail: '9', clientId: 3 })
   })
 
   it('finds a new loan application by comparing with the loans before', async () => {
-    const create = card('mifos_loan_create', { clientId: 3, productId: 1 })
-    const before = await takeBaseline(
-      create,
-      source(loan(), [{ id: 1, pendingApproval: false }])
-    )
-    const after = source(loan(), [
-      { id: 1, pendingApproval: false },
-      { id: 4, pendingApproval: true },
-    ])
+    const create = card('mifos_loan_create', {
+      clientId: 3,
+      productId: 1,
+      principal: 300,
+      submittedOnDate: '2026-11-30',
+    })
+    const existing = { id: 1, clientId: 3 }
+    const matching = {
+      id: 4,
+      clientId: 3,
+      productId: 1,
+      principal: 300,
+      submittedOnDate: [2026, 11, 30],
+    }
+    const before = await takeBaseline(create, source(loan(), [existing]))
+    const other = { ...matching, id: 5, productId: 2 }
+    const after = source(loan(), [existing, matching, other])
     expect(await verifyOutcome(create, after, before)).toEqual({
       status: 'ran',
       clientId: 3,
       detail: '4',
     })
-    // Without knowing the loans before, a new one cannot be told apart.
+    expect(
+      await verifyOutcome(create, source(loan(), [existing, other]), before)
+    ).toEqual({
+      status: 'notRun',
+      clientId: 3,
+    })
+    expect(
+      await verifyOutcome(
+        create,
+        source(loan(), [existing, { ...matching, principal: undefined }]),
+        before
+      )
+    ).toEqual({
+      status: 'unknown',
+      clientId: 3,
+    })
     expect(await verifyOutcome(create, after)).toEqual({
       status: 'unknown',
       clientId: 3,
+    })
+  })
+
+  it('cannot attribute a matching repayment when its baseline failed', async () => {
+    const snapshot = source(loan({ transactions: [repayment(9)] }))
+    expect(await verifyOutcome(repay, snapshot)).toEqual({
+      status: 'unknown',
+      clientId: 3,
+    })
+    expect(await takeBaseline(repay, source(loan()))).toEqual({
+      maxTransactionId: null,
     })
   })
 

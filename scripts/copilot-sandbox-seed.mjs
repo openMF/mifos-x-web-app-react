@@ -119,7 +119,8 @@ async function clientId(first) {
 async function loanFor(client, product, principal) {
   const accounts = await call('GET', `/clients/${client}/accounts`)
   const loans = accounts.loanAccounts ?? []
-  if (loans.length) return [loans[0].id, false]
+  const existing = loans.find(loan => loan.productId === product)
+  if (existing) return existing.id
   const created = await call('POST', '/loans', {
     clientId: client,
     productId: product,
@@ -139,7 +140,7 @@ async function loanFor(client, product, principal) {
     loanType: 'individual',
     ...DATE,
   })
-  return [created.loanId, true]
+  return created.loanId
 }
 
 const product = await productId()
@@ -151,26 +152,55 @@ const plan = [
 ]
 for (const [first, principal, state] of plan) {
   const [client, newClient] = await clientId(first)
-  const [loan, newLoan] = await loanFor(client, product, principal)
-  if (newLoan && (state === 'approved' || state === 'active')) {
-    await call('POST', `/loans/${loan}?command=approve`, {
+  const loan = await loanFor(client, product, principal)
+  const loanPath = `/loans/${loan}`
+  let snapshot = await call('GET', loanPath)
+  if (snapshot.status.pendingApproval && state !== 'pending') {
+    await call('POST', `${loanPath}?command=approve`, {
       approvedOnDate: TODAY,
       ...DATE,
     })
+    snapshot = await call('GET', loanPath)
   }
-  if (newLoan && state === 'active') {
-    await call('POST', `/loans/${loan}?command=disburse`, {
+  if (snapshot.status.waitingForDisbursal && state === 'active') {
+    await call('POST', `${loanPath}?command=disburse`, {
       actualDisbursementDate: TODAY,
       ...DATE,
     })
-    await call('POST', `/loans/${loan}/transactions?command=repayment`, {
-      transactionDate: TODAY,
-      transactionAmount: 300,
-      ...DATE,
-    })
+    snapshot = await call('GET', loanPath)
   }
-  const status = (await call('GET', `/loans/${loan}`)).status.value
+  const expectedStatus = {
+    pending: 'pendingApproval',
+    approved: 'waitingForDisbursal',
+    active: 'active',
+  }[state]
+  if (!snapshot.status[expectedStatus]) {
+    throw new Error(
+      `Seed loan ${loan} is ${snapshot.status.value}, expected ${state}.`
+    )
+  }
+  if (state === 'active') {
+    const { transactions = [] } = await call(
+      'GET',
+      `${loanPath}?associations=transactions`
+    )
+    // Look across dates so a rerun on another day does not add a duplicate.
+    if (
+      !transactions.some(
+        tx => tx.type?.repayment && !tx.manuallyReversed && tx.amount === 300
+      )
+    ) {
+      await call('POST', `${loanPath}/transactions?command=repayment`, {
+        transactionDate: TODAY,
+        transactionAmount: 300,
+        ...DATE,
+      })
+    }
+  }
   console.log(
-    `client ${client} ${first} Copilot Test${newClient ? ' (new)' : ''}: loan ${loan}, ${status}`
+    `client ${client} ${first} Copilot Test${newClient ? ' (new)' : ''}: loan ${loan}, ${snapshot.status.value}`
   )
+  if (state === 'pending') {
+    console.log(`COPILOT_CLIENT_ID=${client} COPILOT_PENDING_LOAN_ID=${loan}`)
+  }
 }

@@ -46,7 +46,12 @@ import { cn } from '@/lib/utils'
 import { AiBadge } from './AiBadge'
 import { CopilotOrb } from './CopilotOrb'
 import { ApprovalCard } from './ApprovalCard'
-import { groupTurns, isAllowedCardRoute, visibleText } from './copilot-ui'
+import {
+  actionableApproval,
+  groupTurns,
+  isAllowedCardRoute,
+  visibleText,
+} from './copilot-ui'
 import { ErrorNotice } from './ErrorNotice'
 import { OutcomeCheck } from './OutcomeCheck'
 import { RecordDetails } from './RecordDetails'
@@ -77,6 +82,7 @@ export function MessageList({
 }) {
   const { t } = useTranslation('copilot')
   const active = isTurnActive(thread.phase)
+  const approval = actionableApproval(thread)
   const last = thread.messages[thread.messages.length - 1]
 
   return (
@@ -129,7 +135,6 @@ export function MessageList({
                           ? {
                               approval: message.decision.approval,
                               verify: verifyDecision,
-                              prompt: thread.lastPrompt,
                             }
                           : undefined
                       }
@@ -149,10 +154,10 @@ export function MessageList({
           </Fragment>
         )
       })}
-      {thread.phase === 'awaitingApproval' && thread.pendingApproval && (
+      {approval && (
         <ApprovalCard
-          key={thread.pendingApproval.cardId}
-          approval={thread.pendingApproval}
+          key={thread.phase === 'error' ? last?.id : approval.cardId}
+          approval={approval}
           onDecide={onDecide ?? (() => undefined)}
           onAskAgain={
             thread.lastPrompt
@@ -231,7 +236,6 @@ const AssistantMessage = memo(function AssistantMessage({
   outcome?: {
     approval: ApprovalRequest
     verify: (approval: ApprovalRequest) => Promise<Verification>
-    prompt?: string
   }
   retryPrompt?: string
   /** Set on the latest finished answer, to ask its question once more. */
@@ -307,13 +311,7 @@ const AssistantMessage = memo(function AssistantMessage({
           />
         )}
         {outcome && (
-          <OutcomeCheck
-            approval={outcome.approval}
-            verify={outcome.verify}
-            onAskAgain={
-              outcome.prompt ? () => onAsk(outcome.prompt as string) : undefined
-            }
-          />
+          <OutcomeCheck approval={outcome.approval} verify={outcome.verify} />
         )}
         {/* The answer switcher stays even when this answer failed, so an
             earlier answer to the same question is still within reach. */}

@@ -78,7 +78,12 @@ for (const theme of ['light', 'dark'] as const) {
     ).toBeVisible()
     await expect(
       page.locator('#checked-not-run [data-outcome="notRun"]')
-    ).toContainText('It is safe to ask again.')
+    ).toContainText('It may still go through.')
+    await expect(
+      page
+        .locator('#checked-not-run')
+        .getByRole('button', { name: 'Ask again' })
+    ).toHaveCount(0)
 
     // The launcher's status pill, in each thing it can say. Each is read
     // from the pill's own button: a section's heading says the same words

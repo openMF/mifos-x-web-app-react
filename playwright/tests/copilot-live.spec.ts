@@ -43,19 +43,26 @@ async function ask(page: Page, question: string) {
 test('reads a real record, raises a real card, and rejects it', async ({
   page,
 }) => {
+  const clientId = process.env.COPILOT_CLIENT_ID
+  const pendingLoanId = process.env.COPILOT_PENDING_LOAN_ID
+  if (!clientId?.match(/^[1-9]\d*$/) || !pendingLoanId?.match(/^[1-9]\d*$/)) {
+    throw new Error(
+      'Set COPILOT_CLIENT_ID and COPILOT_PENDING_LOAN_ID from the sandbox seed output.'
+    )
+  }
   const login = new LoginPage(page)
   await login.navigate()
   await login.loginAndWaitForDashboard('mifos', 'password')
   await page.getByRole('button', { name: 'Open Mifos X Copilot' }).click()
 
-  await ask(page, 'show client 1')
+  await ask(page, `show client ${clientId}`)
   const record = page
     .getByRole('dialog')
     .locator('dl')
     .filter({ hasText: 'Account No' })
   await expect(record.getByText('Asha', { exact: true })).toBeVisible()
 
-  await ask(page, 'approve loan 1')
+  await ask(page, `approve loan ${pendingLoanId}`)
   const card = page.getByRole('region', {
     name: 'Approve Copilot Test Loan for Asha Copilot Test',
   })

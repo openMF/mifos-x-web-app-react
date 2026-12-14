@@ -16,7 +16,7 @@ import type { ApprovalRequest } from './events'
  * panel asks it instead of guessing.
  *
  * - `ran`: Fineract shows the change. Asking again would repeat it.
- * - `notRun`: Fineract does not show it. Asking again is safe.
+ * - `notRun`: No matching change was visible at the time of the check.
  * - `unknown`: this write cannot be told apart automatically, or Fineract
  *   could not be read; the officer checks by hand.
  */
@@ -31,6 +31,7 @@ export interface LoanSnapshot {
   pendingApproval: boolean
   waitingForDisbursal: boolean
   active: boolean
+  closedAfterApproval?: boolean
   transactions: LoanTransaction[]
 }
 
@@ -46,7 +47,10 @@ export interface LoanTransaction {
 /** The loans a client has, for telling whether a new one was created. */
 export interface ClientLoan {
   id: number
-  pendingApproval: boolean
+  clientId: number
+  productId?: number
+  principal?: number
+  submittedOnDate?: number[]
 }
 
 /** How the check reads Fineract; replaced in tests. */
@@ -61,7 +65,7 @@ export interface OutcomeSource {
  * could be taken for this one.
  */
 export interface Baseline {
-  maxTransactionId?: number
+  maxTransactionId?: number | null
   loanIds?: number[]
 }
 
@@ -75,6 +79,10 @@ export function canVerify(tool: string): boolean {
   ].includes(tool)
 }
 
+export function needsBaseline(tool: string): boolean {
+  return tool === 'mifos_loan_create' || tool === 'mifos_loan_repayment'
+}
+
 /** Read what the loan or client looks like now, to compare with later. */
 export async function takeBaseline(
   approval: ApprovalRequest,
@@ -86,7 +94,7 @@ export async function takeBaseline(
     const loans = await source.clientLoans(clientId)
     return { loanIds: loans.map(loan => loan.id) }
   }
-  if (loanId !== undefined && canVerify(approval.tool)) {
+  if (loanId !== undefined && approval.tool === 'mifos_loan_repayment') {
     const loan = await source.loan(loanId)
     return { maxTransactionId: maxId(loan.transactions) }
   }
@@ -106,13 +114,36 @@ export async function verifyOutcome(
       if (clientId === undefined || !baseline.loanIds) {
         return { status: 'unknown', clientId }
       }
+      const productId = numberArg(approval.args.productId)
+      const principal = Number(approval.args.principal)
+      const date = parseCardDate(approval.args.submittedOnDate)
+      if (
+        productId === undefined ||
+        !Number.isFinite(principal) ||
+        principal <= 0 ||
+        !date
+      ) {
+        return { status: 'unknown', clientId }
+      }
+      const previousIds = new Set(baseline.loanIds)
       const loans = await source.clientLoans(clientId)
-      const created = loans.find(
-        loan => loan.pendingApproval && !baseline.loanIds!.includes(loan.id)
+      const candidates = loans.filter(
+        loan =>
+          !previousIds.has(loan.id) &&
+          loan.clientId === clientId &&
+          (loan.productId === undefined || loan.productId === productId) &&
+          (loan.principal === undefined || loan.principal === principal) &&
+          (loan.submittedOnDate === undefined ||
+            sameDay(loan.submittedOnDate, date))
       )
-      return created
+      if (!candidates.length) return { status: 'notRun', clientId }
+      const [created] = candidates
+      return candidates.length === 1 &&
+        created.productId === productId &&
+        created.principal === principal &&
+        sameDay(created.submittedOnDate, date)
         ? { status: 'ran', clientId, detail: String(created.id) }
-        : { status: 'notRun', clientId }
+        : { status: 'unknown', clientId }
     }
     if (loanId === undefined || !canVerify(approval.tool)) {
       return { status: 'unknown' }
@@ -132,17 +163,23 @@ export function judgeLoan(
 ): Verification {
   switch (approval.tool) {
     case 'mifos_loan_approve':
-      // Approved or already disbursed: the approval ran.
-      return loan.pendingApproval ? { status: 'notRun' } : { status: 'ran' }
+      if (loan.pendingApproval) return { status: 'notRun' }
+      return loan.waitingForDisbursal || loan.active || loan.closedAfterApproval
+        ? { status: 'ran' }
+        : { status: 'unknown' }
     case 'mifos_loan_disburse':
       if (loan.waitingForDisbursal) return { status: 'notRun' }
-      return loan.active ? { status: 'ran' } : { status: 'unknown' }
+      return loan.active || loan.closedAfterApproval
+        ? { status: 'ran' }
+        : { status: 'unknown' }
     case 'mifos_loan_repayment': {
       const amount = Number(approval.args.transactionAmount)
       const date = parseCardDate(approval.args.transactionDate)
       if (!Number.isFinite(amount) || !date) return { status: 'unknown' }
+      // null means a successful read with no transactions. undefined means no baseline.
+      if (baseline.maxTransactionId === undefined) return { status: 'unknown' }
       const after = baseline.maxTransactionId ?? -Infinity
-      const match = loan.transactions.find(
+      const matches = loan.transactions.filter(
         tx =>
           tx.repayment &&
           !tx.reversed &&
@@ -150,10 +187,9 @@ export function judgeLoan(
           Math.abs(tx.amount - amount) < 0.005 &&
           sameDay(tx.date, date)
       )
-      if (match) return { status: 'ran', detail: String(match.id) }
-      // With no baseline, an earlier repayment of the same amount on the
-      // same day could not be told apart, but its absence still means this
-      // one did not run.
+      if (matches.length === 1)
+        return { status: 'ran', detail: String(matches[0].id) }
+      if (matches.length > 1) return { status: 'unknown' }
       return { status: 'notRun' }
     }
     default:
@@ -194,10 +230,10 @@ function sameDay(a: number[] | undefined, b: [number, number, number]) {
   return !!a && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
 }
 
-function maxId(transactions: LoanTransaction[]): number | undefined {
+function maxId(transactions: LoanTransaction[]): number | null {
   return transactions.length
-    ? Math.max(...transactions.map(tx => tx.id))
-    : undefined
+    ? transactions.reduce((max, tx) => Math.max(max, tx.id), 0)
+    : null
 }
 
 function numberArg(raw: unknown): number | undefined {

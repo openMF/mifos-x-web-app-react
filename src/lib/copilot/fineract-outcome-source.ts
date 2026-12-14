@@ -19,6 +19,10 @@ interface RawStatus {
   pendingApproval?: boolean
   waitingForDisbursal?: boolean
   active?: boolean
+  closedObligationsMet?: boolean
+  closedWrittenOff?: boolean
+  closedRescheduled?: boolean
+  overpaid?: boolean
 }
 
 interface RawLoan {
@@ -34,7 +38,13 @@ interface RawLoan {
 }
 
 interface RawAccounts {
-  loanAccounts?: { id?: number; status?: RawStatus }[]
+  loanAccounts?: {
+    id?: number
+    clientId?: number
+    productId?: number
+    originalLoan?: number
+    timeline?: { submittedOnDate?: unknown }
+  }[]
 }
 
 /**
@@ -46,16 +56,28 @@ export function fineractOutcomeSource(): OutcomeSource {
   const clients = new ClientApi(getConfiguration())
   return {
     async loan(loanId): Promise<LoanSnapshot> {
-      const { data } = await loans.retrieveLoan(loanId, false, 'transactions')
+      const { data } = await loans.retrieveLoan(
+        loanId,
+        false,
+        'transactions',
+        undefined,
+        undefined,
+        { timeout: 5000 }
+      )
       return toSnapshot(data as unknown as RawLoan)
     },
     async clientLoans(clientId): Promise<ClientLoan[]> {
-      const { data } = await clients.retrieveAssociatedAccounts(clientId)
+      const { data } = await clients.retrieveAssociatedAccounts(clientId, {
+        timeout: 5000,
+      })
       return ((data as unknown as RawAccounts).loanAccounts ?? [])
         .filter(loan => typeof loan.id === 'number')
         .map(loan => ({
           id: loan.id as number,
-          pendingApproval: loan.status?.pendingApproval === true,
+          clientId: loan.clientId ?? clientId,
+          productId: loan.productId,
+          principal: loan.originalLoan,
+          submittedOnDate: asDate(loan.timeline?.submittedOnDate),
         }))
     },
   }
@@ -67,6 +89,12 @@ export function toSnapshot(raw: RawLoan): LoanSnapshot {
     pendingApproval: raw.status?.pendingApproval === true,
     waitingForDisbursal: raw.status?.waitingForDisbursal === true,
     active: raw.status?.active === true,
+    closedAfterApproval: !!(
+      raw.status?.closedObligationsMet ||
+      raw.status?.closedWrittenOff ||
+      raw.status?.closedRescheduled ||
+      raw.status?.overpaid
+    ),
     transactions: (raw.transactions ?? [])
       .filter(tx => typeof tx.id === 'number')
       .map(tx => ({
@@ -74,10 +102,15 @@ export function toSnapshot(raw: RawLoan): LoanSnapshot {
         repayment: tx.type?.repayment === true,
         reversed: tx.manuallyReversed === true,
         amount: Number(tx.amount ?? NaN),
-        date:
-          Array.isArray(tx.date) && tx.date.every(n => typeof n === 'number')
-            ? (tx.date as number[])
-            : undefined,
+        date: asDate(tx.date),
       })),
   }
+}
+
+function asDate(value: unknown): number[] | undefined {
+  return Array.isArray(value) &&
+    value.length === 3 &&
+    value.every(Number.isInteger)
+    ? value
+    : undefined
 }

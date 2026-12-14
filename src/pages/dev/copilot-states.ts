@@ -250,7 +250,7 @@ export const COPILOT_STATES: CopilotState[] = [
   {
     id: 'checked-not-run',
     title: 'No answer, not in Fineract',
-    note: 'The answer was lost; Fineract shows nothing, so asking again is safe.',
+    note: 'Fineract has no matching change yet. The officer can check again or open the account.',
     thread: lostDecision(),
     verification: { status: 'notRun', clientId: 12 },
   },

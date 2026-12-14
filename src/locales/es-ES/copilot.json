@@ -106,7 +106,7 @@
   "outcome": {
     "checking": "Comprobando en Fineract…",
     "ran": "Encontrado en Fineract: este cambio se ha realizado. No vuelva a preguntar, o podría hacerse dos veces.",
-    "notRun": "No está en Fineract: este cambio no se ha realizado. Puede volver a preguntar sin riesgo.",
+    "notRun": "El cambio aún no aparece en Fineract. Todavía podría realizarse. Revise la cuenta antes de volver a intentarlo.",
     "unknown": "No se ha podido comprobar automáticamente. Revise la cuenta antes de volver a intentarlo.",
     "detail": "Referencia en Fineract: {{id}}",
     "openClient": "Abrir el cliente",

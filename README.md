@@ -290,13 +290,17 @@ node scripts/copilot-sandbox-seed.mjs
 It creates three clients named "… Copilot Test", each with a loan: waiting
 for approval, approved, and active. Without an AI key the gateway's scripted
 model understands only a few phrases, but everything behind it is real:
-`show client 1`, `show loan 3`, `find client asha`, `approve loan 1` (raises
-a confirmation card). With a key (`-e COPILOT_LLM_PROVIDER=groq
+`show client <Asha client ID>`, `show loan <Meera loan ID>`, `find client asha`,
+and `approve loan <Asha loan ID>` (raises a confirmation card). Use the IDs
+printed by the seed. With a key (`-e COPILOT_LLM_PROVIDER=groq
 -e COPILOT_LLM_API_KEY=…`), ask in your own words.
 
-With that running, `COPILOT_LIVE=1 npx playwright test copilot-live` checks the
-chain end to end: a real read, a real card, and a rejection (which changes
-nothing).
+Use the `COPILOT_CLIENT_ID` and `COPILOT_PENDING_LOAN_ID` values printed by
+the seed when running the live read and rejection test.
+
+```bash
+COPILOT_CLIENT_ID="$asha_client_id" COPILOT_PENDING_LOAN_ID="$asha_loan_id" COPILOT_LIVE=1 npx playwright test copilot-live
+```
 
 ---
 

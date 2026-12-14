@@ -106,6 +106,21 @@ export function RecordDetails({
   let value: StructuredValue
   try {
     value = JSON.parse(code)
+    // Scan the original tokens. JSON.parse has already rounded unsafe integers,
+    // and numeric text inside a JSON string is safe as-is.
+    const tokens = code.matchAll(
+      /"(?:[^"\\]|\\[\s\S])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g
+    )
+    for (const [token] of tokens) {
+      if (token.startsWith('"')) continue
+      const number = Number(token)
+      if (
+        !Number.isFinite(number) ||
+        (Number.isInteger(number) && !Number.isSafeInteger(number))
+      ) {
+        return <CodeBlock code={code} language={language} />
+      }
+    }
   } catch {
     return <CodeBlock code={code} language={language} />
   }

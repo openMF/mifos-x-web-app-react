@@ -16,6 +16,7 @@ import {
   initialThread,
   isTurnActive,
   sanitizeInput,
+  type ApprovalRequest,
   type CopilotEvent,
   type Decision,
   type CopilotThread,
@@ -38,7 +39,9 @@ export type SendResult =
  * cleared on sign-out, so the next officer on a shared machine never sees
  * the previous one's questions.
  */
-export function useCopilotChat() {
+export function useCopilotChat(
+  prepareApproval?: (card: ApprovalRequest) => Promise<unknown> | undefined
+) {
   const [thread, dispatch] = useReducer(copilotReducer, initialThread)
   const { i18n } = useTranslation()
   const isAuthenticated = useAppSelector(state => state.auth.isAuthenticated)
@@ -129,21 +132,34 @@ export function useCopilotChat() {
       const controller = new AbortController()
       controllerRef.current = controller
       runningRef.current = true
-      transportRef.current ??= createCopilotTransport()
+      const transport = (transportRef.current ??= createCopilotTransport())
 
-      dispatch({
-        type: 'decide',
-        decision,
-        assistantMessageId: newId(),
-        decidedAt: Date.now(),
-      })
-      void consume(
-        transportRef.current.decide(card.cardId, decision, controller.signal),
-        controller
-      )
+      const sendDecision = () => {
+        if (
+          controller.signal.aborted ||
+          (card.expiresAt && Date.parse(card.expiresAt) <= Date.now())
+        ) {
+          if (controllerRef.current === controller) runningRef.current = false
+          return
+        }
+        dispatch({
+          type: 'decide',
+          decision,
+          assistantMessageId: newId(),
+          decidedAt: Date.now(),
+        })
+        void consume(
+          transport.decide(card.cardId, decision, controller.signal),
+          controller
+        )
+      }
+      const baseline =
+        decision === 'approve' ? prepareApproval?.(card) : undefined
+      if (baseline) void baseline.then(sendDecision, sendDecision)
+      else sendDecision()
       return { sent: true }
     },
-    [consume]
+    [consume, prepareApproval]
   )
 
   const stop = useCallback(() => {

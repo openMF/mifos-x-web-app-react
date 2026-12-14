@@ -61,7 +61,12 @@ import { cn } from '@/lib/utils'
 import { AiBadge, DemoBadge } from './AiBadge'
 import { Composer } from './Composer'
 import { DiscardApprovalDialog } from './DiscardApprovalDialog'
-import { isDisplayMode, secondsLeft, type DisplayMode } from './copilot-ui'
+import {
+  actionableApproval,
+  isDisplayMode,
+  secondsLeft,
+  type DisplayMode,
+} from './copilot-ui'
 import { MessageList, NEW_DIVIDER_ATTRIBUTE } from './MessageList'
 import { orbStateFor } from './orb/orb-state'
 import { WelcomeScreen } from './WelcomeScreen'
@@ -130,8 +135,10 @@ export default function CopilotPanel({
   // A new question discards a card still waiting on the gateway, so the
   // officer is asked first; the question waits here until they choose.
   const [discarding, setDiscarding] = useState<string | null>(null)
-  const card =
-    thread.phase === 'awaitingApproval' ? thread.pendingApproval : null
+  const card = actionableApproval(thread)
+  const [deferredError, setDeferredError] = useState<
+    'invalid_length' | 'injection_detected' | null
+  >(null)
   useEffect(() => {
     if (!card) setDiscarding(null)
   }, [card])
@@ -159,7 +166,13 @@ export default function CopilotPanel({
   const sendDiscarding = () => {
     if (discarding === null) return
     const text = discarding
-    if (sendAndFollow(text, true).sent && text === draft) setDraft('')
+    const result = sendAndFollow(text, true)
+    if (result.sent) {
+      if (text === draft) setDraft('')
+    } else if (result.reason !== 'busy') {
+      setDiscarding(null)
+      setDeferredError(result.reason)
+    }
   }
 
   const decideAndFollow = useCallback(
@@ -375,7 +388,11 @@ export default function CopilotPanel({
               <Composer
                 ref={inputRef}
                 text={draft}
-                onTextChange={setDraft}
+                onTextChange={text => {
+                  setDraft(text)
+                  setDeferredError(null)
+                }}
+                externalError={deferredError}
                 busy={busy}
                 onSend={sendAndFollow}
                 onStop={stop}

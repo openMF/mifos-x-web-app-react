@@ -106,7 +106,7 @@
   "outcome": {
     "checking": "Vérification dans Fineract…",
     "ran": "Trouvé dans Fineract : cette modification a été faite. Ne redemandez pas, elle pourrait être faite deux fois.",
-    "notRun": "Absent de Fineract : cette modification n’a pas été faite. Vous pouvez redemander sans risque.",
+    "notRun": "La modification n’est pas encore visible dans Fineract. Elle peut toujours être effectuée. Vérifiez le compte avant de réessayer.",
     "unknown": "La vérification automatique a échoué. Vérifiez le compte avant de réessayer.",
     "detail": "Référence Fineract : {{id}}",
     "openClient": "Ouvrir le client",

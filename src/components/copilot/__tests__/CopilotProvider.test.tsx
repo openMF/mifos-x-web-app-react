@@ -90,12 +90,12 @@ function Probe() {
   return null
 }
 
-function App() {
+function App({ path = '/clients/3/general' }: { path?: string }) {
   const [panel, setPanel] = useState(true)
   showPanel = setPanel
   return (
     // On a client's page, so an approved write can redraw it.
-    <MemoryRouter initialEntries={['/clients/3/general']}>
+    <MemoryRouter initialEntries={[path]}>
       <CopilotProvider>{panel && <Probe />}</CopilotProvider>
     </MemoryRouter>
   )
@@ -271,8 +271,13 @@ describe('CopilotProvider', () => {
       )
     }
 
-    it('sends a decision once, however often it is pressed', async () => {
-      fineract.loan.mockResolvedValue(loanWith())
+    it('waits for the baseline and sends a decision once', async () => {
+      let finishBaseline!: (snapshot: ReturnType<typeof loanWith>) => void
+      fineract.loan.mockReturnValueOnce(
+        new Promise(resolve => {
+          finishBaseline = resolve
+        })
+      )
       await cardWaiting()
 
       let first = { sent: false }
@@ -284,6 +289,10 @@ describe('CopilotProvider', () => {
 
       expect(first.sent).toBe(true)
       expect(second.sent).toBe(false)
+      expect(latest.state.thread.pendingApproval).toEqual(REPAY)
+      await act(async () => {
+        finishBaseline(loanWith())
+      })
       expect(latest.state.thread.pendingApproval).toBeNull()
     })
 
@@ -292,7 +301,7 @@ describe('CopilotProvider', () => {
       await cardWaiting()
       const before = latest.state.pageVersion
 
-      act(() => void latest.actions.decide('approve'))
+      await act(async () => void latest.actions.decide('approve'))
       await answer(
         { type: 'RunStarted' },
         { type: 'TextMessageContent', delta: 'Recorded.' },
@@ -301,6 +310,25 @@ describe('CopilotProvider', () => {
 
       expect(latest.state.pageVersion).toBe(before + 1)
     })
+
+    it.each(['/clients/3/edit', '/clients/3/fixed-deposits/create'])(
+      'does not refresh the form at %s after an approval',
+      async path => {
+        cleanup()
+        render(<App path={path} />)
+        fineract.loan.mockResolvedValue(loanWith())
+        await cardWaiting()
+
+        const before = latest.state.pageVersion
+        await act(async () => void latest.actions.decide('approve'))
+        await answer(
+          { type: 'RunStarted' },
+          { type: 'RunFinished', outcome: { type: 'success' } }
+        )
+
+        expect(latest.state.pageVersion).toBe(before)
+      }
+    )
 
     it('leaves the page alone after a rejection', async () => {
       fineract.loan.mockResolvedValue(loanWith())
@@ -329,12 +357,16 @@ describe('CopilotProvider', () => {
         clientId: 3,
       })
 
+      const before = latest.state.pageVersion
       fineract.loan.mockResolvedValueOnce(loanWith(7, 8))
-      expect(await latest.actions.verifyDecision(REPAY)).toEqual({
-        status: 'ran',
-        clientId: 3,
-        detail: '8',
+      await act(async () => {
+        expect(await latest.actions.verifyDecision(REPAY)).toEqual({
+          status: 'ran',
+          clientId: 3,
+          detail: '8',
+        })
       })
+      expect(latest.state.pageVersion).toBe(before + 1)
     })
 
     it('says it cannot tell when Fineract cannot be read', async () => {

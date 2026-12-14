@@ -6,7 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import type { CopilotErrorCode, CopilotMessage, TurnPhase } from '@/lib/copilot'
+import type {
+  CopilotErrorCode,
+  CopilotMessage,
+  CopilotThread,
+  TurnPhase,
+} from '@/lib/copilot'
 // The reducer module, not the package index: the index reads the deployment
 // config on load, which this file (and its tests) must not depend on.
 import { isTurnActive } from '@/lib/copilot/reducer'
@@ -323,6 +328,17 @@ const CARD_ROUTES = [
 
 export function isAllowedCardRoute(route: string | undefined): boolean {
   return !!route && CARD_ROUTES.some(pattern => pattern.test(route))
+}
+
+/** A waiting card, including a decision refused before it ran due to expired auth. */
+export function actionableApproval(thread: CopilotThread) {
+  const last = thread.messages.at(-1)
+  return thread.phase === 'awaitingApproval' ||
+    (thread.phase === 'error' &&
+      last?.error?.code === 'AUTH_EXPIRED' &&
+      last.decision?.approval.cardId === thread.pendingApproval?.cardId)
+    ? thread.pendingApproval
+    : null
 }
 
 /** A card row whose value is an amount, such as "USD 1,500.00". */
