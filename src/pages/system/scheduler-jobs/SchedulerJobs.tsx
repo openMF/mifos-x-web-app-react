@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -90,19 +90,30 @@ const SchedulerJobs = () => {
   const [error, setError] = useState<JobsError | null>(null)
   const [startedCount, setStartedCount] = useState(0)
 
+  // Refreshes can overlap; only the latest one may write state
+  const latestLoad = useRef(0)
+
   const load = useCallback(async () => {
+    const request = ++latestLoad.current
     try {
       const [jobsRes, statusRes] = await Promise.all([
         fineract.get<SchedulerJob[]>('v1/jobs'),
         schedulerApi.retrieveStatus(),
       ])
-      setJobs(jobsRes.data ?? [])
+      if (request !== latestLoad.current) return
+      const list = jobsRes.data ?? []
+      setJobs(list)
+      // A job that started running since it was selected is no longer selectable
+      setSelected(prev =>
+        prev.filter(id => !list.some(j => j.jobId === id && j.currentlyRunning))
+      )
       setSchedulerActive(Boolean(statusRes.data?.active))
       // A successful refresh clears an earlier load failure, but not per-job run failures
       setError(prev =>
         prev && 'key' in prev && prev.key === 'loadJobs' ? null : prev
       )
     } catch (err) {
+      if (request !== latestLoad.current) return
       setError({ key: 'loadJobs', detail: apiErrorDetail(err) })
     }
   }, [])
@@ -163,18 +174,19 @@ const SchedulerJobs = () => {
   const filtered = jobs.filter(j =>
     (j.displayName ?? '').toLowerCase().includes(term)
   )
-  const allFilteredSelected =
-    filtered.length > 0 && filtered.every(j => selected.includes(j.jobId ?? -1))
+  const selectableIds = filtered
+    .filter(j => !j.currentlyRunning)
+    .map(j => j.jobId ?? -1)
+  const allSelectableSelected =
+    selectableIds.length > 0 && selectableIds.every(id => selected.includes(id))
 
   // Only the jobs shown by the filter change; hidden selections are kept
-  const toggleAll = (checked: boolean) => {
-    const ids = filtered.map(j => j.jobId ?? -1)
+  const toggleAll = (checked: boolean) =>
     setSelected(prev =>
       checked
-        ? Array.from(new Set([...prev, ...ids]))
-        : prev.filter(id => !ids.includes(id))
+        ? Array.from(new Set([...prev, ...selectableIds]))
+        : prev.filter(id => !selectableIds.includes(id))
     )
-  }
 
   const toggleOne = (jobId: number, checked: boolean) =>
     setSelected(prev =>
@@ -277,7 +289,8 @@ const SchedulerJobs = () => {
               <TableHead className="px-3 py-3 w-10">
                 <Checkbox
                   aria-label={t('jobs.list.selectAll')}
-                  checked={allFilteredSelected}
+                  checked={allSelectableSelected}
+                  disabled={selectableIds.length === 0}
                   onCheckedChange={v => toggleAll(v === true)}
                 />
               </TableHead>
@@ -314,6 +327,7 @@ const SchedulerJobs = () => {
                         name: job.displayName,
                       })}
                       checked={selected.includes(id)}
+                      disabled={job.currentlyRunning}
                       onCheckedChange={v => toggleOne(id, v === true)}
                     />
                   </TableCell>
