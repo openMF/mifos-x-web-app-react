@@ -7,7 +7,14 @@
  */
 
 import { Fragment, memo, useDeferredValue, useEffect, useState } from 'react'
-import { Check, Copy, RotateCcw, ShieldAlert } from 'lucide-react'
+import {
+  ArrowUpRightIcon,
+  CheckCircleIcon,
+  ReceiptIcon,
+  XCircleIcon,
+} from '@phosphor-icons/react'
+import { Check, Copy, RotateCcw } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import MifosLogo from '@/assets/images/MifosX_logo.png'
@@ -30,14 +37,19 @@ import {
   isTurnActive,
   type ApprovalRequest,
   type CopilotMessage,
+  type Decision,
   type CopilotThread,
   type DisplayCard,
 } from '@/lib/copilot'
+import type { Verification } from '@/lib/copilot/verify-outcome'
 import { cn } from '@/lib/utils'
 import { AiBadge } from './AiBadge'
 import { CopilotOrb } from './CopilotOrb'
-import { groupTurns, visibleText } from './copilot-ui'
+import { ApprovalCard } from './ApprovalCard'
+import { groupTurns, isAllowedCardRoute, visibleText } from './copilot-ui'
 import { ErrorNotice } from './ErrorNotice'
+import { OutcomeCheck } from './OutcomeCheck'
+import { RecordDetails } from './RecordDetails'
 import { ThinkingTrail } from './ThinkingTrail'
 
 /** Marks the "New" divider, so the panel can open the conversation there. */
@@ -47,12 +59,21 @@ export function MessageList({
   thread,
   onAsk,
   newFrom,
+  onDecide,
+  verifyDecision,
+  autoFocusCard,
 }: {
   thread: CopilotThread
   /** Send a question: a suggestion chip, or the last question again. */
   onAsk: (text: string) => void
   /** The first answer that arrived while the panel was closed. */
   newFrom?: string
+  /** Confirm or reject the card waiting at the end, if there is one. */
+  onDecide?: (decision: Decision) => void
+  /** Ask Fineract whether an approval whose answer was lost ran. */
+  verifyDecision?: (approval: ApprovalRequest) => Promise<Verification>
+  /** Whether a new card takes focus; off on the states page. */
+  autoFocusCard?: boolean
 }) {
   const { t } = useTranslation('copilot')
   const active = isTurnActive(thread.phase)
@@ -77,6 +98,9 @@ export function MessageList({
               className="gap-4"
             >
               {turn.question && <UserMessage text={turn.question.text} />}
+              {!turn.question && turn.answers[0]?.decision && (
+                <DecisionMessage decision={turn.answers[0].decision} />
+              )}
               {turn.answers.length > 0 && (
                 <MessageBranchContent>
                   {turn.answers.map(message => (
@@ -98,6 +122,17 @@ export function MessageList({
                           : undefined
                       }
                       onAsk={onAsk}
+                      outcome={
+                        message.error?.outcomeUnknown &&
+                        message.decision?.decision === 'approve' &&
+                        verifyDecision
+                          ? {
+                              approval: message.decision.approval,
+                              verify: verifyDecision,
+                              prompt: thread.lastPrompt,
+                            }
+                          : undefined
+                      }
                       answerCount={turn.answers.length}
                       showSuggestions={
                         message === last && thread.phase === 'idle'
@@ -115,7 +150,17 @@ export function MessageList({
         )
       })}
       {thread.phase === 'awaitingApproval' && thread.pendingApproval && (
-        <ApprovalNote approval={thread.pendingApproval} />
+        <ApprovalCard
+          key={thread.pendingApproval.cardId}
+          approval={thread.pendingApproval}
+          onDecide={onDecide ?? (() => undefined)}
+          onAskAgain={
+            thread.lastPrompt
+              ? () => onAsk(thread.lastPrompt as string)
+              : undefined
+          }
+          autoFocus={autoFocusCard}
+        />
       )}
     </>
   )
@@ -145,6 +190,10 @@ function NewDivider() {
 const ARRIVE =
   'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300'
 
+const RECORD_PLUGINS = {
+  renderers: [{ language: 'json', component: RecordDetails }],
+}
+
 const WORD_FADE = { animation: 'fadeIn', duration: 260 } as const
 
 const UserMessage = memo(function UserMessage({ text }: { text: string }) {
@@ -172,11 +221,18 @@ const AssistantMessage = memo(function AssistantMessage({
   askAgainPrompt,
   showSuggestions,
   onAsk,
+  outcome,
   answerCount,
   branchLabels,
 }: {
   message: CopilotMessage
   live: boolean
+  /** For an approval whose answer was lost: check Fineract for it. */
+  outcome?: {
+    approval: ApprovalRequest
+    verify: (approval: ApprovalRequest) => Promise<Verification>
+    prompt?: string
+  }
   retryPrompt?: string
   /** Set on the latest finished answer, to ask its question once more. */
   askAgainPrompt?: string
@@ -231,6 +287,7 @@ const AssistantMessage = memo(function AssistantMessage({
               <MessageResponse
                 isAnimating={message.streaming}
                 animated={WORD_FADE}
+                plugins={RECORD_PLUGINS}
                 caret="block"
               >
                 {text}
@@ -247,6 +304,15 @@ const AssistantMessage = memo(function AssistantMessage({
           <ErrorNotice
             error={message.error}
             onRetry={retryPrompt ? () => onAsk(retryPrompt) : undefined}
+          />
+        )}
+        {outcome && (
+          <OutcomeCheck
+            approval={outcome.approval}
+            verify={outcome.verify}
+            onAskAgain={
+              outcome.prompt ? () => onAsk(outcome.prompt as string) : undefined
+            }
           />
         )}
         {/* The answer switcher stays even when this answer failed, so an
@@ -372,11 +438,19 @@ function AnswerActions({
 /** Read-only data the gateway attached to an answer. */
 function DataCard({ card }: { card: DisplayCard }) {
   const rows = Object.entries(card.data)
+  const actions = (card.actions ?? []).filter(action =>
+    isAllowedCardRoute(action.route)
+  )
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-white/10 dark:bg-zinc-800">
-      <h3 className="font-medium">{card.title}</h3>
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
+      <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-200">
+          <ReceiptIcon weight="duotone" className="size-4" aria-hidden="true" />
+        </span>
+        <h3 className="font-semibold [overflow-wrap:anywhere]">{card.title}</h3>
+      </div>
       {rows.length > 0 && (
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-1.5 px-3 py-2.5 [overflow-wrap:anywhere]">
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted-foreground">{label}</dt>
@@ -385,28 +459,69 @@ function DataCard({ card }: { card: DisplayCard }) {
           ))}
         </dl>
       )}
+      {/* A button opens a place in this app, and only one the app has:
+          the route comes from the gateway, so it is never followed
+          unchecked. */}
+      {actions.length > 0 && (
+        <div className="flex flex-wrap gap-2 border-t border-slate-200 px-3 py-2 dark:border-slate-700">
+          {actions.map(action => (
+            <Link
+              key={action.route}
+              to={action.route as string}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#1074b9]/30 px-3 text-sm font-medium text-[#1074b9] hover:bg-[#1074b9]/5 dark:border-sky-400/30 dark:text-sky-300 dark:hover:bg-sky-400/10"
+            >
+              {action.label}
+              <ArrowUpRightIcon
+                weight="bold"
+                className="size-3 shrink-0"
+                aria-hidden="true"
+              />
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
 
 /**
- * A write the gateway paused on. Confirming from the panel comes in a later
- * update, so this only says what is waiting; nothing is run from here.
+ * The officer's decision on a card, shown where their question would be:
+ * what they decided, on what. A rejection says plainly that nothing
+ * changed, whatever the reply below goes on to say.
  */
-function ApprovalNote({ approval }: { approval: ApprovalRequest }) {
+function DecisionMessage({
+  decision,
+}: {
+  decision: NonNullable<CopilotMessage['decision']>
+}) {
   const { t } = useTranslation('copilot')
+  const rejected = decision.decision === 'reject'
+  const DecisionIcon = rejected ? XCircleIcon : CheckCircleIcon
   return (
-    <div
-      role="status"
-      className="flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
-    >
-      <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <div>
-        <p className="font-medium">
-          {t('approvalPending.title', { summary: approval.summary })}
+    <Message from="user" className={ARRIVE}>
+      <MessageContent
+        data-decision={decision.decision}
+        className="group-[.is-user]:rounded-2xl group-[.is-user]:rounded-br-md group-[.is-user]:bg-[#1074b9] group-[.is-user]:px-3.5 group-[.is-user]:py-2 group-[.is-user]:text-white group-[.is-user]:shadow-sm"
+      >
+        <p className="flex items-start gap-2 whitespace-pre-wrap break-words">
+          <DecisionIcon
+            weight="duotone"
+            className="mt-0.5 size-4 shrink-0"
+            aria-hidden="true"
+          />
+          <span>
+            <span className="sr-only">{t('you')}: </span>
+            {t(rejected ? 'decision.rejected' : 'decision.confirmed', {
+              summary: decision.approval.summary,
+            })}
+          </span>
         </p>
-        <p className="mt-1">{t('approvalPending.body')}</p>
-      </div>
-    </div>
+        {rejected && (
+          <p className="text-xs text-white/80">
+            {t('decision.nothingChanged')}
+          </p>
+        )}
+      </MessageContent>
+    </Message>
   )
 }

@@ -62,6 +62,12 @@ export interface CopilotMessage {
   }
   /** When the question was sent, in epoch ms; shown next to the message. */
   createdAt?: number
+  /**
+   * Set on the answer to an officer's decision: what was decided, on which
+   * card. It shows the decision in the conversation, and lets the panel
+   * check in Fineract whether a write whose answer never came did run.
+   */
+  decision?: { decision: Decision; approval: ApprovalRequest }
 }
 
 export interface CopilotThread {
@@ -90,7 +96,13 @@ export type CopilotAction =
       /** Passed in rather than read here, so the reducer stays pure. */
       sentAt?: number
     }
-  | { type: 'decide'; decision: Decision; assistantMessageId: string }
+  | {
+      type: 'decide'
+      decision: Decision
+      assistantMessageId: string
+      /** Passed in rather than read here, so the reducer stays pure. */
+      decidedAt?: number
+    }
   /** The officer pressed stop. */
   | { type: 'cancel' }
   /** Sign-out or user switch: nothing of the previous session survives. */
@@ -145,12 +157,40 @@ export function copilotReducer(
         phase: 'thinking',
         pendingApproval: null,
         decidedApproval: thread.pendingApproval,
-        messages: [...thread.messages, draft(action.assistantMessageId)],
+        messages: [
+          ...thread.messages,
+          {
+            ...draft(action.assistantMessageId),
+            decision: {
+              decision: action.decision,
+              approval: thread.pendingApproval,
+            },
+            createdAt: action.decidedAt,
+          },
+        ],
       }
 
-    case 'cancel':
+    case 'cancel': {
       if (!isTurnActive(thread.phase)) return thread
-      return { ...finalize(thread), phase: 'idle' }
+      // A rejection never runs anything, so stopping it changes nothing.
+      if (!thread.decidedApproval || deciding(thread) === 'reject') {
+        return { ...finalize(thread), phase: 'idle', decidedApproval: null }
+      }
+      // Stopping only stops reading: the gateway still carries out a
+      // decision it has received. So the answer says the outcome is not
+      // known, and the panel checks Fineract, as for a lost connection.
+      const stopped = finalize(
+        updateDraft(thread, m => ({
+          ...m,
+          error: {
+            code: 'INTERNAL',
+            retryable: false,
+            outcomeUnknown: true,
+          },
+        }))
+      )
+      return { ...stopped, phase: 'idle', decidedApproval: null }
+    }
 
     case 'reset':
       return initialThread
@@ -251,6 +291,15 @@ function applyEvent(thread: CopilotThread, event: CopilotEvent): CopilotThread {
     }
 
     case 'RunError': {
+      // After a decision, asking again resends the original question, which
+      // can raise a second card for a write that may already have run. The
+      // gateway may report a retryable failure even after the write ran
+      // (its summary turn failed), so nothing after a decision is retryable.
+      const afterDecision = thread.decidedApproval !== null
+      // A rejection that got no answer still ran nothing: the card simply
+      // expires on the gateway. Only an approval's outcome can be unknown.
+      const unknown =
+        event.outcomeUnknown === true && deciding(thread) !== 'reject'
       const failed = finalize(
         updateDraft(
           {
@@ -262,8 +311,8 @@ function applyEvent(thread: CopilotThread, event: CopilotEvent): CopilotThread {
             error: {
               code: event.code,
               message: event.message,
-              retryable: event.retryable,
-              ...(event.outcomeUnknown ? { outcomeUnknown: true } : {}),
+              retryable: event.retryable && !afterDecision,
+              ...(unknown ? { outcomeUnknown: true } : {}),
             },
           })
         )
@@ -324,6 +373,13 @@ function updateDraft(
     ...thread,
     messages: [...thread.messages.slice(0, -1), update(last)],
   }
+}
+
+/** The decision the running turn is answering, if it is answering one. */
+function deciding(thread: CopilotThread): Decision | undefined {
+  return thread.decidedApproval
+    ? lastMessage(thread)?.decision?.decision
+    : undefined
 }
 
 function lastMessage(thread: CopilotThread): CopilotMessage | undefined {

@@ -15,10 +15,18 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 
 import { useAppSelector } from '@/app/hook'
 import { useCopilotChat } from '@/hooks/use-copilot-chat'
-import { isTurnActive } from '@/lib/copilot'
+import { isTurnActive, type ApprovalRequest } from '@/lib/copilot'
+import { fineractOutcomeSource } from '@/lib/copilot/fineract-outcome-source'
+import {
+  canVerify,
+  takeBaseline,
+  verifyOutcome,
+  type Baseline,
+} from '@/lib/copilot/verify-outcome'
 import {
   CopilotActionsContext,
   CopilotStateContext,
@@ -29,6 +37,9 @@ import { firstNewAnswer, replyArrived } from './copilot-ui'
 
 /** Put before the tab's title while something waits in a hidden tab. */
 const TITLE_BADGE = '● '
+
+/** Pages that show one client, group or centre, and so may need redrawing. */
+const RECORD_PAGE = /^\/(clients|groups|centers)\/\d+/
 
 /**
  * Holds the Copilot conversation for the whole signed-in app, so it outlives
@@ -46,7 +57,25 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   const [newFrom, setNewFrom] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [announcement, setAnnouncement] = useState('')
+  const [pageVersion, setPageVersion] = useState(0)
   const markTitle = useTitleBadge()
+  const { pathname } = useLocation()
+  const pathnameRef = useRef(pathname)
+  pathnameRef.current = pathname
+
+  // How each loan looked when its card was shown, so a later check can tell
+  // this decision's repayment from an earlier one of the same amount.
+  const source = useMemo(() => fineractOutcomeSource(), [])
+  const baselines = useRef(new Map<string, Promise<Baseline>>())
+  const pending = thread.pendingApproval
+  useEffect(() => {
+    if (!pending || !canVerify(pending.tool)) return
+    if (baselines.current.has(pending.cardId)) return
+    baselines.current.set(
+      pending.cardId,
+      takeBaseline(pending, source).catch(() => ({}))
+    )
+  }, [pending, source])
 
   // The phase last seen, and how many messages there were before the
   // running turn, so its answers can be told from the ones already read.
@@ -62,6 +91,18 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
       count: isTurnActive(phase) ? was.count : messages.length,
     }
     if (!replyArrived(was.phase, phase)) return
+
+    // An approved write went through: a record page behind the panel may
+    // now be out of date, so it is drawn afresh.
+    const last = messages[messages.length - 1]
+    if (
+      last?.decision?.decision === 'approve' &&
+      !last.error &&
+      phase === 'idle' &&
+      RECORD_PAGE.test(pathnameRef.current)
+    ) {
+      setPageVersion(version => version + 1)
+    }
 
     const approval = phase === 'awaitingApproval' && pendingApproval !== null
     const answer = firstNewAnswer(messages, was.count)
@@ -86,7 +127,24 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
     setAnnouncement('')
   }, [isAuthenticated])
 
-  const { send: chatSend, reset: chatReset, stop } = chat
+  const { send: chatSend, decide: chatDecide, reset: chatReset, stop } = chat
+
+  const decide = useCallback<CopilotActions['decide']>(
+    decision => {
+      const result = chatDecide(decision)
+      if (result.sent) setNewFrom(null)
+      return result
+    },
+    [chatDecide]
+  )
+
+  const verifyDecision = useCallback(
+    async (approval: ApprovalRequest) => {
+      const baseline = (await baselines.current.get(approval.cardId)) ?? {}
+      return verifyOutcome(approval, source, baseline)
+    },
+    [source]
+  )
 
   const send = useCallback(
     (text: string) => {
@@ -112,12 +170,12 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const actions = useMemo<CopilotActions>(
-    () => ({ send, stop, reset, setOpen, setDraft }),
-    [send, stop, reset, setOpen]
+    () => ({ send, decide, verifyDecision, stop, reset, setOpen, setDraft }),
+    [send, decide, verifyDecision, stop, reset, setOpen]
   )
   const state = useMemo<CopilotState>(
-    () => ({ thread, open, unread, newFrom, draft }),
-    [thread, open, unread, newFrom, draft]
+    () => ({ thread, open, unread, newFrom, draft, pageVersion }),
+    [thread, open, unread, newFrom, draft, pageVersion]
   )
 
   return (

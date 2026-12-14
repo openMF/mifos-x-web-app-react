@@ -76,6 +76,42 @@
     "counter": "{{count}} sur {{max}} caractères"
   },
   "disclaimer": "Mifos X Copilot vous aide à trouver des réponses. Toute opération qui déplace de l'argent requiert toujours votre validation.",
+  "record": {
+    "title": "Détails de la fiche",
+    "empty": "Vide",
+    "loading": "Chargement de la fiche…"
+  },
+  "approval": {
+    "expiredTitle": "Confirmation expirée",
+    "eyebrow": "Votre confirmation est nécessaire",
+    "timeLeft": "Encore {{time}}",
+    "reference": "Référence {{reference}}",
+    "expired": "Cette confirmation a expiré. Rien n’a été modifié.",
+    "askAgain": "Redemander",
+    "confirm": "Confirmer",
+    "reject": "Refuser",
+    "note": "Rien ne change tant que vous n’avez pas confirmé. Ce qui est affiché ici sera exécuté tel quel.",
+    "discard": {
+      "title": "Envoyer un nouveau message ?",
+      "text": "Une confirmation est en attente. Envoyer un nouveau message l’annule.",
+      "send": "Envoyer quand même",
+      "keep": "Garder la confirmation"
+    }
+  },
+  "decision": {
+    "confirmed": "Confirmé : {{summary}}",
+    "rejected": "Refusé : {{summary}}",
+    "nothingChanged": "Rien n’a été modifié."
+  },
+  "outcome": {
+    "checking": "Vérification dans Fineract…",
+    "ran": "Trouvé dans Fineract : cette modification a été faite. Ne redemandez pas, elle pourrait être faite deux fois.",
+    "notRun": "Absent de Fineract : cette modification n’a pas été faite. Vous pouvez redemander sans risque.",
+    "unknown": "La vérification automatique a échoué. Vérifiez le compte avant de réessayer.",
+    "detail": "Référence Fineract : {{id}}",
+    "openClient": "Ouvrir le client",
+    "checkAgain": "Vérifier à nouveau"
+  },
   "a11y": {
     "working": "Traitement de votre question",
     "replyReady": "Réponse prête",
@@ -93,10 +129,6 @@
     "notes": "Notes de travail",
     "notesCaution": "Texte de travail de l'assistant. Ce n'est ni un compte rendu de la manière dont la réponse a été produite, ni une évaluation de crédit. Vérifiez chaque chiffre dans la fiche du client.",
     "stepCount": "Étapes : {{count}}"
-  },
-  "approvalPending": {
-    "title": "Votre confirmation est nécessaire : {{summary}}",
-    "body": "La confirmation des actions depuis Copilot arrivera dans une prochaine mise à jour. Rien n'a été modifié."
   },
   "retry": "Reposer la question",
   "actions": {

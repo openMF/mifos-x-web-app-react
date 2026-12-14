@@ -1,0 +1,618 @@
+event:tool_call
+data:{"tool":"mifos_client_details","label":"Reading the client record","phase":"started","read_only":true}
+
+event:tool_call
+data:{"tool":"mifos_client_details","label":"Read the client record","phase":"finished","read_only":true,"duration_ms":266}
+
+event:token
+data:{"delta":"Here "}
+
+event:token
+data:{"delta":"is "}
+
+event:token
+data:{"delta":"what "}
+
+event:token
+data:{"delta":"Mifos "}
+
+event:token
+data:{"delta":"X "}
+
+event:token
+data:{"delta":"returned "}
+
+event:token
+data:{"delta":"(mock-model "}
+
+event:token
+data:{"delta":"mode, "}
+
+event:token
+data:{"delta":"a "}
+
+event:token
+data:{"delta":"real "}
+
+event:token
+data:{"delta":"model "}
+
+event:token
+data:{"delta":"would "}
+
+event:token
+data:{"delta":"summarize "}
+
+event:token
+data:{"delta":"this):\n"}
+
+event:token
+data:{"delta":"\n"}
+
+event:token
+data:{"delta":"```json\n"}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"1,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"accountNo\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"000000001\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"status\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"300,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"code\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"clientStatusType.active\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"value\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Active\"\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"active\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"true,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"activationDate\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"[ "}
+
+event:token
+data:{"delta":"2026, "}
+
+event:token
+data:{"delta":"11, "}
+
+event:token
+data:{"delta":"30 "}
+
+event:token
+data:{"delta":"],\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"firstname\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Asha\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"lastname\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Copilot "}
+
+event:token
+data:{"delta":"Test\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"displayName\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Asha "}
+
+event:token
+data:{"delta":"Copilot "}
+
+event:token
+data:{"delta":"Test\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"isStaff\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"officeId\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"1,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"officeName\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Head "}
+
+event:token
+data:{"delta":"Office\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"timeline\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"submittedOnDate\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"[ "}
+
+event:token
+data:{"delta":"2026, "}
+
+event:token
+data:{"delta":"11, "}
+
+event:token
+data:{"delta":"30 "}
+
+event:token
+data:{"delta":"],\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"activatedOnDate\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"[ "}
+
+event:token
+data:{"delta":"2026, "}
+
+event:token
+data:{"delta":"11, "}
+
+event:token
+data:{"delta":"30 "}
+
+event:token
+data:{"delta":"],\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"activatedByUsername\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"mifos\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"activatedByFirstname\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"App\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"activatedByLastname\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Administrator\"\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"savingsProductName\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"1\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"legalForm\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"1,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"code\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"legalFormType.person\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"value\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Person\"\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"clientCollateralManagements\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"[ "}
+
+event:token
+data:{"delta":"],\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"groups\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"[ "}
+
+event:token
+data:{"delta":"]\n"}
+
+event:token
+data:{"delta":"}\n"}
+
+event:token
+data:{"delta":"```"}
+
+event:done
+data:{"conversation_id":"conv-dfd69faf-ea59-4324-a9f1-a0c926e47198"}
+

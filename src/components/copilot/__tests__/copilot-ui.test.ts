@@ -17,7 +17,9 @@ import {
   groupTurns,
   firstNewAnswer,
   formatCountdown,
+  isAllowedCardRoute,
   isDisplayMode,
+  isMoneyValue,
   launcherStatus,
   replyArrived,
   replyPreview,
@@ -340,6 +342,63 @@ describe('replyPreview', () => {
   it('is empty when there is nothing to show', () => {
     expect(replyPreview('')).toBe('')
     expect(replyPreview('```\ncode only\n```')).toBe('')
+  })
+})
+
+describe('groupTurns, with a decision', () => {
+  const msg = (
+    id: string,
+    role: 'user' | 'assistant',
+    decision?: CopilotMessage['decision']
+  ): CopilotMessage => ({
+    id,
+    role,
+    text: id,
+    streaming: false,
+    steps: [],
+    cards: [],
+    suggestions: [],
+    decision,
+  })
+
+  it('makes the answer to a decision a turn of its own', () => {
+    const decision = {
+      decision: 'approve' as const,
+      approval: { cardId: 'c', tool: 't', args: {}, rows: [], summary: 's' },
+    }
+    const turns = groupTurns([
+      msg('q', 'user'),
+      msg('card-answer', 'assistant'),
+      msg('decided', 'assistant', decision),
+    ])
+    expect(turns).toHaveLength(2)
+    expect(turns[1].question).toBeUndefined()
+    expect(turns[1].answers.map(a => a.id)).toEqual(['decided'])
+  })
+})
+
+describe('isAllowedCardRoute', () => {
+  it('opens only pages this app has', () => {
+    expect(isAllowedCardRoute('/clients/12/general')).toBe(true)
+    expect(isAllowedCardRoute('/groups/3/loans-accounts/9/general')).toBe(true)
+    // Client loans have no page here yet.
+    expect(isAllowedCardRoute('/clients/12/loans-accounts/9/general')).toBe(
+      false
+    )
+    expect(isAllowedCardRoute('https://evil.test/clients/1/general')).toBe(
+      false
+    )
+    expect(isAllowedCardRoute('/clients/12/general?next=/admin')).toBe(false)
+    expect(isAllowedCardRoute(undefined)).toBe(false)
+  })
+})
+
+describe('isMoneyValue', () => {
+  it('spots a currency amount', () => {
+    expect(isMoneyValue('USD 1,500.00')).toBe(true)
+    expect(isMoneyValue('INR 42,000')).toBe(true)
+    expect(isMoneyValue('Asha Copilot Test')).toBe(false)
+    expect(isMoneyValue('000000001')).toBe(false)
   })
 })
 

@@ -258,6 +258,46 @@ The AI provider and model (`COPILOT_LLM_PROVIDER`, `COPILOT_LLM_MODEL`,
 `COPILOT_LLM_API_KEY`, `COPILOT_LLM_BASE_URL`) are gateway settings; see the
 gateway README.
 
+### Try the whole chain on your machine (Docker, public sandbox)
+
+No Java needed: Docker builds the gateway, and the public sandbox
+(`https://sandbox.mifos.community`, user `mifos`, password `password`) is the
+Fineract.
+
+```bash
+# In a checkout of openMF/mcp-mifosx
+docker build -t mifos-copilot-gateway:local ./gateway
+docker run --rm -p 8090:8090 \
+  -e COPILOT_ALLOWED_ORIGINS=http://localhost:5173 \
+  -e FINERACT_BASE_URL=https://sandbox.mifos.community \
+  mifos-copilot-gateway:local
+```
+
+```bash
+# This app: .env.development.local (.env.local is overridden by .env.development)
+VITE_FINERACT_API_URL=https://sandbox.mifos.community
+VITE_MIFOS_ENABLE_COPILOT=true
+VITE_MIFOS_COPILOT_MCP_BASE_URL=http://localhost:8090
+```
+
+The sandbox is wiped from time to time, so give the Copilot something to talk
+about first:
+
+```bash
+node scripts/copilot-sandbox-seed.mjs
+```
+
+It creates three clients named "… Copilot Test", each with a loan: waiting
+for approval, approved, and active. Without an AI key the gateway's scripted
+model understands only a few phrases, but everything behind it is real:
+`show client 1`, `show loan 3`, `find client asha`, `approve loan 1` (raises
+a confirmation card). With a key (`-e COPILOT_LLM_PROVIDER=groq
+-e COPILOT_LLM_API_KEY=…`), ask in your own words.
+
+With that running, `COPILOT_LIVE=1 npx playwright test copilot-live` checks the
+chain end to end: a real read, a real card, and a rejection (which changes
+nothing).
+
 ---
 
 ## 🤝 Contributing

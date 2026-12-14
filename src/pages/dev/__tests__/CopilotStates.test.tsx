@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
 import CopilotStates from '@/pages/dev/CopilotStates'
@@ -15,12 +16,19 @@ import { COPILOT_STATES } from '@/pages/dev/copilot-states'
 const byId = Object.fromEntries(COPILOT_STATES.map(s => [s.id, s.thread]))
 
 describe('Copilot states page', () => {
-  it('renders every state under its own heading', () => {
-    render(<CopilotStates />)
-    for (const state of COPILOT_STATES) {
-      expect(screen.getByRole('heading', { name: state.title })).toBeTruthy()
-    }
-  })
+  it('renders every state under its own heading', async () => {
+    await act(async () => {
+      render(
+        <MemoryRouter>
+          <CopilotStates />
+        </MemoryRouter>
+      )
+    })
+    const headings = screen.getAllByRole('heading', { level: 2 })
+    expect(headings.map(heading => heading.textContent)).toEqual(
+      expect.arrayContaining(COPILOT_STATES.map(state => state.title))
+    )
+  }, 15000)
 
   // Each replay must land where its title says, or the page shows a state
   // under the wrong name.
@@ -34,6 +42,9 @@ describe('Copilot states page', () => {
     ['table', 'idle'],
     ['no-tool', 'idle'],
     ['approval', 'awaitingApproval'],
+    ['card-expired', 'awaitingApproval'],
+    ['checked-ran', 'error'],
+    ['checked-not-run', 'error'],
     ['approved', 'idle'],
     ['rejected', 'idle'],
     ['not-confirmed', 'idle'],

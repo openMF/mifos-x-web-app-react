@@ -17,6 +17,7 @@ import {
   isTurnActive,
   sanitizeInput,
   type CopilotEvent,
+  type Decision,
   type CopilotThread,
   type CopilotTransport,
   type SanitizeResult,
@@ -109,6 +110,42 @@ export function useCopilotChat() {
     [consume, i18n.language]
   )
 
+  /**
+   * Confirm or reject the write waiting on the card. Sent once: the card
+   * leaves the conversation the moment it is decided, and a second press
+   * finds nothing to decide.
+   */
+  const decide = useCallback(
+    (decision: Decision): { sent: boolean } => {
+      const card = threadRef.current.pendingApproval
+      if (
+        !card ||
+        runningRef.current ||
+        isTurnActive(threadRef.current.phase)
+      ) {
+        return { sent: false }
+      }
+      controllerRef.current?.abort()
+      const controller = new AbortController()
+      controllerRef.current = controller
+      runningRef.current = true
+      transportRef.current ??= createCopilotTransport()
+
+      dispatch({
+        type: 'decide',
+        decision,
+        assistantMessageId: newId(),
+        decidedAt: Date.now(),
+      })
+      void consume(
+        transportRef.current.decide(card.cardId, decision, controller.signal),
+        controller
+      )
+      return { sent: true }
+    },
+    [consume]
+  )
+
   const stop = useCallback(() => {
     controllerRef.current?.abort()
     controllerRef.current = null
@@ -129,7 +166,7 @@ export function useCopilotChat() {
   }, [isAuthenticated, reset])
   useEffect(() => () => controllerRef.current?.abort(), [])
 
-  return { thread, send, stop, reset }
+  return { thread, send, decide, stop, reset }
 }
 
 function newId(): string {

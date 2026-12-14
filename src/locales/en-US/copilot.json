@@ -76,6 +76,42 @@
     "counter": "{{count}} of {{max}} characters"
   },
   "disclaimer": "Mifos X Copilot helps you find answers. Anything that moves money still needs your approval.",
+  "record": {
+    "title": "Record details",
+    "empty": "Empty",
+    "loading": "Loading record…"
+  },
+  "approval": {
+    "expiredTitle": "Confirmation expired",
+    "eyebrow": "Your confirmation is needed",
+    "timeLeft": "{{time}} left",
+    "reference": "Reference {{reference}}",
+    "expired": "This confirmation has expired. Nothing was changed.",
+    "askAgain": "Ask again",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "note": "Nothing changes until you confirm. Exactly what is shown here will run.",
+    "discard": {
+      "title": "Send a new message?",
+      "text": "A confirmation is waiting. Sending a new message cancels it.",
+      "send": "Send anyway",
+      "keep": "Keep the confirmation"
+    }
+  },
+  "decision": {
+    "confirmed": "Confirmed: {{summary}}",
+    "rejected": "Rejected: {{summary}}",
+    "nothingChanged": "Nothing was changed."
+  },
+  "outcome": {
+    "checking": "Checking Fineract…",
+    "ran": "Found in Fineract: this change was made. Do not ask again, or it may be made twice.",
+    "notRun": "Not in Fineract: this change was not made. It is safe to ask again.",
+    "unknown": "This could not be checked automatically. Check the account before you try again.",
+    "detail": "Fineract reference: {{id}}",
+    "openClient": "Open the client",
+    "checkAgain": "Check again"
+  },
   "a11y": {
     "working": "Working on your question",
     "replyReady": "Reply ready",
@@ -93,10 +129,6 @@
     "notes": "Working notes",
     "notesCaution": "The assistant's own working text. Not a record of how the answer was produced, and not a credit assessment. Check every figure against the client record.",
     "stepCount": "Steps: {{count}}"
-  },
-  "approvalPending": {
-    "title": "Your confirmation is needed: {{summary}}",
-    "body": "Confirming actions from the Copilot is coming in an update. Nothing has been changed."
   },
   "retry": "Ask again",
   "actions": {

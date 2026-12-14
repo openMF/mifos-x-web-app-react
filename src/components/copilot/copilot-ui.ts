@@ -127,7 +127,11 @@ export function elapsedSeconds(ms: number): number {
   return Math.max(1, Math.round(ms / 1000))
 }
 
-/** One question and every answer it got: asking again adds a branch. */
+/**
+ * One question and every answer it got: asking again adds a branch. A turn
+ * that answers an officer's decision has no question; its answer carries
+ * the decision instead.
+ */
 export interface Turn {
   question?: CopilotMessage
   answers: CopilotMessage[]
@@ -143,7 +147,9 @@ export function groupTurns(messages: CopilotMessage[]): Turn[] {
   for (const message of messages) {
     const last = turns[turns.length - 1]
     if (message.role === 'assistant') {
-      if (last) last.answers.push(message)
+      // The answer to a decision is a step of its own, not another answer
+      // to the question that raised the card.
+      if (last && !message.decision) last.answers.push(message)
       else turns.push({ answers: [message] })
     } else if (
       last?.question?.text === message.text &&
@@ -220,6 +226,14 @@ export function secondsLeft(
   return Math.max(0, Math.ceil((at - now) / 1000))
 }
 
+/**
+ * How long the gateway holds a confirmation (`COPILOT_APPROVAL_TTL_SECONDS`,
+ * 300 by default): a full countdown ring. Measured against this, not
+ * against when a card was first seen, so a card that arrived while the
+ * panel was elsewhere is not drawn as partly gone.
+ */
+export const APPROVAL_LIFETIME_SECONDS = 300
+
 /** "4:05" for 245 seconds: minutes, then seconds in two digits. */
 export function formatCountdown(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds))
@@ -294,4 +308,24 @@ export function dayPart(hour: number): DayPart {
   if (hour >= 5 && hour < 12) return 'morning'
   if (hour >= 12 && hour < 18) return 'afternoon'
   return 'evening'
+}
+
+/**
+ * In-app places a button on a gateway card may open. Anything else is
+ * ignored: a route comes from the gateway, and through the model from
+ * text it read, so it is never followed unchecked. Only routes this app
+ * has are listed (client loans have no page here yet).
+ */
+const CARD_ROUTES = [
+  /^\/clients\/\d+\/general$/,
+  /^\/groups\/\d+\/loans-accounts\/\d+\/general$/,
+]
+
+export function isAllowedCardRoute(route: string | undefined): boolean {
+  return !!route && CARD_ROUTES.some(pattern => pattern.test(route))
+}
+
+/** A card row whose value is an amount, such as "USD 1,500.00". */
+export function isMoneyValue(value: string): boolean {
+  return /^[A-Z]{3}\s?-?[\d,]+(\.\d+)?$/.test(value.trim())
 }
