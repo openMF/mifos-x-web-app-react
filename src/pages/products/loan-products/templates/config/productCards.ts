@@ -142,7 +142,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'auto',
     icon: Car,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'auto-loan',
   },
@@ -156,7 +156,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'consumerDurable',
     icon: MonitorSmartphone,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'consumer-durable-loan',
   },

@@ -29,6 +29,7 @@ import autoDownPaymentOff from './fixtures/auto-down-payment-off.json'
 import autoActualDays from './fixtures/auto-actual-days.json'
 import autoEdited from './fixtures/auto-edited.json'
 import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
+import recalculationOptions from './fixtures/interestRecalculationOptions.json'
 import { visibleFields } from '../wizard/selectors'
 
 const template = {
@@ -337,5 +338,74 @@ describe('wizardReducer for a template that chooses its schedule', () => {
       loanScheduleProcessingType: 'Horizontal',
       daysInYearType: 360,
     })
+  })
+})
+
+describe('wizardReducer with interest recalculation', () => {
+  const autoStart = () =>
+    initialWizardState({ profile: 'auto', step: 'settings' })
+  const loaded = (extra: object = {}) =>
+    wizardReducer(autoStart(), {
+      type: 'templateLoaded',
+      template: {
+        ...template,
+        ...recalculationOptions,
+        ...extra,
+      } as unknown as WizardTemplate,
+    })
+
+  it('keeps the template’s recalculation options', () => {
+    const { recalculationOptions: kept } = loaded()
+
+    expect(kept.rescheduleStrategyTypeOptions.map(option => option.id)).toEqual(
+      [3, 2, 1, 4]
+    )
+    expect(kept.interestRecalculationDayOfWeekTypeOptions).toHaveLength(7)
+  })
+
+  it('starts a template that has recalculation on with a complete setup', () => {
+    const { form } = loaded({ isInterestRecalculationEnabled: true })
+
+    expect(form).toMatchObject({
+      isInterestRecalculationEnabled: true,
+      preClosureInterestCalculationStrategy: 1,
+      rescheduleStrategyMethod: 4,
+      interestRecalculationCompoundingMethod: 0,
+      recalculationRestFrequencyType: 1,
+    })
+  })
+
+  it('moves a Progressive reschedule strategy when recalculation comes back on Cumulative', () => {
+    const { form } = [
+      set('isInterestRecalculationEnabled', true),
+      set('isInterestRecalculationEnabled', false),
+      set('loanScheduleType', 'Cumulative'),
+      set('isInterestRecalculationEnabled', true),
+    ].reduce(wizardReducer, loaded())
+
+    expect(form.rescheduleStrategyMethod).toBe(3)
+  })
+
+  it('keeps a reschedule strategy the schedule type takes', () => {
+    const { form } = [
+      set('isInterestRecalculationEnabled', true),
+      set('loanScheduleType', 'Cumulative'),
+      set('rescheduleStrategyMethod', 1),
+      set('isInterestRecalculationEnabled', false),
+      set('isInterestRecalculationEnabled', true),
+    ].reduce(wizardReducer, loaded())
+
+    expect(form.rescheduleStrategyMethod).toBe(1)
+  })
+
+  it('fills nothing it has no options for', () => {
+    const { form } = wizardReducer(autoStart(), {
+      type: 'templateLoaded',
+      template: { ...template, isInterestRecalculationEnabled: true },
+    } as WizardAction)
+
+    expect(form.isInterestRecalculationEnabled).toBe(true)
+    expect(form.preClosureInterestCalculationStrategy).toBe('')
+    expect(form.rescheduleStrategyMethod).toBe('')
   })
 })

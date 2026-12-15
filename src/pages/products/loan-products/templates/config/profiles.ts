@@ -24,11 +24,7 @@ export type TemplateProfile =
   | 'auto'
   | 'consumerDurable'
 
-/**
- * The wizard's path segment for each template, as on the landing cards. Auto
- * and Consumer Durable open by path while their cards stay Upcoming: their
- * interest recalculation settings come with MXWAR-433.
- */
+/** The wizard's path segment for each template, as on the landing cards. */
 const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
   'personal-loan': 'personal',
   'two-wheeler-loan': 'twoWheeler',
@@ -141,8 +137,8 @@ const hiddenDefaultsShowing = (
 /**
  * The fields Auto and Consumer Durable show of Personal's hidden ones, ported
  * from Angular's `AUTO_VISIBLE_KEYS` and `CONSUMER_DURABLE_VISIBLE_KEYS`.
- * Their values come from the form: the fields this port has no control for
- * yet (floating rates, interest recalculation) keep the form's `false`.
+ * Their values come from the form: floating rates, which this port has no
+ * control for yet, keep the form's `false`.
  */
 const SCHEDULE_CHOICE_FIELDS: readonly FormKey[] = [
   'allowPartialPeriodInterestCalculation',

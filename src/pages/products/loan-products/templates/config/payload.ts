@@ -20,6 +20,7 @@ import {
   hiddenDefaultsFor,
   type TemplateProfile,
 } from './profiles'
+import { recalculationFieldShows } from './interestRecalculation'
 import { isProgressive } from './scheduleType'
 import { withRepaymentDays } from './semiMonthly'
 
@@ -257,8 +258,16 @@ export const buildPayload = (
   if (!payload.holdGuaranteeFunds) {
     for (const field of GUARANTEE_FUNDS_FIELDS) delete payload[field]
   }
-  if (!payload.isInterestRecalculationEnabled) {
-    for (const field of INTEREST_RECALCULATION_FIELDS) delete payload[field]
+  // With recalculation on, only the fields that show and hold a value: Angular
+  // drops the blank ones, and this port the hidden ones too, so a value left
+  // behind by another frequency isn't sent
+  for (const field of INTEREST_RECALCULATION_FIELDS) {
+    if (
+      isBlank(payload[field]) ||
+      !recalculationFieldShows(field, payload as FormState)
+    ) {
+      delete payload[field]
+    }
   }
 
   for (const [field, codes] of Object.entries(ENUM_CODES)) {
