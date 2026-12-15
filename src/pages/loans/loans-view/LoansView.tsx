@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -23,6 +23,9 @@ import { LoansApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { LOAN_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 import { usePermissions } from '@/hooks/use-permissions'
+import UndoLoanTransactionDialog, {
+  type LoanUndo,
+} from '@/pages/loans/loans-view/UndoLoanTransactionDialog'
 
 import { faCircle, faMoneyBill } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -43,6 +46,38 @@ type ExtendedLoan = GetLoansLoanIdResponse & {
   inArrears?: boolean
   loanStatus?: GetLoansLoanIdStatus
   loanStatusType?: { value?: string }
+  canDisburse?: boolean
+  isInterestRecalculationEnabled?: boolean
+}
+
+/** Transaction type flags Fineract sends that the generated type lacks */
+type TransactionKind = {
+  disbursement?: boolean
+  reAge?: boolean
+  reAmortize?: boolean
+}
+
+/** Transactions of a kind that still stand, i.e. were not undone */
+const standing = (ln: ExtendedLoan, kind: keyof TransactionKind) =>
+  (ln.transactions ?? []).filter(
+    tx =>
+      (tx.type as TransactionKind | undefined)?.[kind] && !tx.manuallyReversed
+  ).length
+
+const UNDO_CHARGE_OFF: LoanUndo = {
+  label: 'Undo Charge-Off',
+  what: 'charge-off',
+  command: 'undo-charge-off',
+}
+const UNDO_RE_AGE: LoanUndo = {
+  label: 'Undo Re-Age',
+  what: 're-age',
+  command: 'undoReAge',
+}
+const UNDO_RE_AMORTIZE: LoanUndo = {
+  label: 'Undo Re-Amortize',
+  what: 're-amortization',
+  command: 'undoReAmortize',
 }
 
 /* loan stages helper */
@@ -81,6 +116,7 @@ interface MenuItem {
   label: string
   path?: string
   disabled?: boolean
+  onClick?: () => void
   children?: MenuItem[]
 }
 
@@ -89,6 +125,7 @@ type LoanAction = keyof typeof LOAN_ACTION_PERMISSIONS
 function buildLoanMenu(
   loan: ExtendedLoan,
   can: (permission?: string) => boolean,
+  onUndo: (undo: LoanUndo) => void,
   groupId?: string,
   loanId?: string
 ) {
@@ -107,6 +144,11 @@ function buildLoanMenu(
   }
   const compact = <T,>(a: Array<T | null | undefined>) =>
     a.filter(Boolean) as T[]
+  // An undo is confirmed in a dialog on this page, as in the Angular web app
+  const addUndo = (undo: LoanUndo, permission: string) => {
+    if (can(permission))
+      items.push({ label: undo.label, onClick: () => onUndo(undo) })
+  }
 
   switch (stage) {
     case 'CREATED': {
@@ -153,12 +195,24 @@ function buildLoanMenu(
       add('Foreclosure', 'Foreclosure')
       add('Make Repayment', 'MakeRepayment')
       add('Undo Disbursal', 'UndoDisbursal')
-      add('Add Interest Pause', 'AddInterestPause')
+      // a tranche loan can still be disbursed and its last tranche undone
+      if (loan.canDisburse || loan.multiDisburseLoan)
+        add('Disburse', 'Disburse')
+      if (loan.multiDisburseLoan && standing(loan, 'disbursement') > 1)
+        add('Undo Last Disbursal', 'UndoLastDisbursal')
+      // Fineract rejects an interest pause unless interest is recalculated
+      if (loan.isInterestRecalculationEnabled)
+        add('Add Interest Pause', 'AddInterestPause')
       add('Assign Loan Officer', 'AssignLoanOfficer')
       add('Prepay Loan', 'PrepayLoan')
-      add('Charge-Off', 'Charge-Off')
-      add('Re-Age', 'Re-Age')
-      add('Re-Amortize', 'Re-Amortize')
+      // Fineract takes each of these once, so after it the menu offers the undo
+      if (loan.chargedOff) addUndo(UNDO_CHARGE_OFF, 'UNDOCHARGEOFF_LOAN')
+      else add('Charge-Off', 'Charge-Off')
+      if (standing(loan, 'reAge')) addUndo(UNDO_RE_AGE, 'UNDO_REAGE_LOAN')
+      else add('Re-Age', 'Re-Age')
+      if (standing(loan, 'reAmortize'))
+        addUndo(UNDO_RE_AMORTIZE, 'UNDO_REAMORTIZE_LOAN')
+      else add('Re-Amortize', 'Re-Amortize')
 
       const payments = compact([
         allow('Goodwill Credit', 'GoodwillCredit'),
@@ -191,6 +245,8 @@ function buildLoanMenu(
       add('Add Loan Charge', 'AddLoanCharge')
       add('Credit Balance Refund', 'CreditBalanceRefund')
       add('Make Repayment', 'MakeRepayment')
+      // a repaid tranche loan can still take another tranche
+      if (loan.multiDisburseLoan) add('Disburse', 'Disburse')
       break
     }
 
@@ -202,6 +258,8 @@ function buildLoanMenu(
 
     case 'CLOSED':
     default: {
+      if (loan.status?.closedObligationsMet && loan.multiDisburseLoan)
+        add('Disburse', 'Disburse')
       const payments = compact([
         allow('Goodwill Credit', 'GoodwillCredit'),
         allow('Interest Payment Waiver', 'InterestPaymentWaiver'),
@@ -298,7 +356,28 @@ const LoansView = () => {
   const datatables = useEntityDatatables('m_loan')
 
   // build actions + tabs
-  const actions = loan ? buildLoanMenu(loan, can, groupId, loanId) : []
+  // The undo is kept with the loan it was picked on, so going to another loan
+  // (browser Back) closes the dialog and cannot post it to that loan
+  const [picked, setPicked] = useState<{ loanId?: string; undo: LoanUndo }>()
+  // and coming back to a loan does not reopen an undo picked there before
+  useEffect(() => setPicked(undefined), [loanId])
+  const undo = picked && picked.loanId === loanId ? picked.undo : null
+  // Drops only the undo this dialog was opened for, so a late answer cannot
+  // close an undo picked after it, on this loan or another one
+  const dropUndo = () => setPicked(p => (p === picked ? undefined : p))
+  const menuRef = useRef<HTMLDivElement>(null)
+  // Until the next loan loads, the page still holds the one before, so its
+  // actions are not offered for the next loan
+  const actions =
+    loan && loan.id === Number(loanId)
+      ? buildLoanMenu(
+          loan,
+          can,
+          u => setPicked({ loanId, undo: u }),
+          groupId,
+          loanId
+        )
+      : []
   const base = `groups/${groupId}/loans-accounts/${loanId}`
   // tabs that only apply to some loans show for those loans, as in the Angular web app
   const tab = (show: unknown, label: string, path: string) =>
@@ -374,7 +453,7 @@ const LoansView = () => {
 
         {/* actions dropdown */}
         <div className="flex flex-col h-full">
-          <div className="flex justify-end">
+          <div className="flex justify-end" ref={menuRef}>
             <Dropdown
               name={
                 <span className="flex items-center gap-2">
@@ -390,6 +469,20 @@ const LoansView = () => {
           </div>
         </div>
       </div>
+
+      {/* A new dialog for each loan, so an error or a running request of the
+          loan before does not show up in the next one */}
+      <UndoLoanTransactionDialog
+        key={loanId}
+        loanId={loanId}
+        undo={undo}
+        returnFocusTo={menuRef}
+        onClose={dropUndo}
+        onDone={() => {
+          dropUndo()
+          reload()
+        }}
+      />
 
       {/* tabs + outlet */}
       <AppTabs tabs={tabs} />
