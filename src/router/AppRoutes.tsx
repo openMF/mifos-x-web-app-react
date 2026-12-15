@@ -149,6 +149,8 @@ import ViewDelinquencyBucket from '@/pages/products/manage-delinquency-buckets/d
 import EditDelinquencyBucket from '@/pages/products/manage-delinquency-buckets/delinquency-bucket/EditDelinquencyBucket'
 import ProductsMix from '@/pages/products/products-mix/ProductsMix'
 import CreateProductMix from '@/pages/products/products-mix/CreateProductMix'
+import EditProductMix from '@/pages/products/products-mix/EditProductMix'
+import ViewProductMix from '@/pages/products/products-mix/ViewProductMix'
 import FixedDepositProducts from '@/pages/products/fixed-deposit-products/FixedDepositProducts'
 import ViewFixedDepositProducts from '@/pages/products/fixed-deposit-products/ViewFixedDepositProducts'
 import CreateFixedDepositProduct from '@/pages/products/fixed-deposit-products/create-fixed-deposit-product/CreateFixedDepositProduct'
@@ -898,6 +900,14 @@ const AppRoutes = () => {
           <Route
             path="/products/products-mix/create"
             element={<CreateProductMix />}
+          />
+          <Route
+            path="/products/products-mix/:id"
+            element={<ViewProductMix />}
+          />
+          <Route
+            path="/products/products-mix/:id/edit"
+            element={<EditProductMix />}
           />
 
           {/* Fixed Deposit Products */}

@@ -8,7 +8,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { AxiosError } from 'axios'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppMultiSelect from '@/components/custom/select/AppMultiSelect'
@@ -25,15 +24,10 @@ import {
 import { LoanProductsApi, ProductMixApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
+import { apiErrorMessage, type ProductOption } from './types'
+
 const loanProductsApi = new LoanProductsApi(getConfiguration())
 const productMixApi = new ProductMixApi(getConfiguration())
-
-type ApiErrorResponse = {
-  defaultUserMessage?: string
-  errors?: Array<{ defaultUserMessage?: string }>
-}
-
-type ProductOption = { id?: number; name?: string }
 
 /**
  * The real shape of both product mix templates:
@@ -130,12 +124,7 @@ const CreateProductMix = () => {
       }
       navigate('/products/products-mix', { state })
     } catch (err) {
-      const data = (err as AxiosError<ApiErrorResponse>).response?.data
-      setError(
-        data?.errors?.[0]?.defaultUserMessage ||
-          data?.defaultUserMessage ||
-          t('productMix.errors.createFailed')
-      )
+      setError(apiErrorMessage(err) ?? t('productMix.errors.createFailed'))
     } finally {
       setSubmitting(false)
     }

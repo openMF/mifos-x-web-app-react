@@ -412,26 +412,39 @@
   "product": "Produit",
   "productMix": {
     "columns": {
+      "allowedProducts": "Produits autorisés",
       "productName": "Nom du produit",
       "restrictedProducts": "Produits restreints"
     },
-    "created": "Combinaison de produits créée avec succès.",
     "createTitle": "Créer une combinaison de produits",
+    "created": "Combinaison de produits créée avec succès.",
+    "deleteConfirm": "Voulez-vous vraiment supprimer la combinaison de produits de {{name}} ?",
+    "deleteTitle": "Supprimer la combinaison de produits",
+    "deleted": "Combinaison de produits supprimée avec succès.",
+    "editTitle": "Modifier la combinaison de produits",
     "errors": {
       "createFailed": "Échec de la création de la combinaison de produits.",
+      "deleteFailed": "Échec de la suppression de la combinaison de produits.",
+      "loadFailed": "Échec du chargement de la combinaison de produits.",
+      "notFound": "Ce produit de prêt n'a pas de combinaison de produits.",
+      "restrictedByOtherMix": "La combinaison de produits a été enregistrée, mais {{names}} reste restreint car sa propre combinaison de produits restreint {{product}}. Supprimez-y aussi la restriction.",
       "restrictionsFailed": "Échec du chargement des produits pouvant être restreints.",
-      "templateFailed": "Échec du chargement des produits de prêt."
+      "templateFailed": "Échec du chargement des produits de prêt.",
+      "updateFailed": "Échec de la mise à jour de la combinaison de produits.",
+      "updateNotSupported": "Cette version de Fineract ne peut pas mettre à jour une combinaison de produits qui conserve un produit restreint. Mettez à jour Fineract, ou supprimez cette combinaison de produits et recréez-la."
     },
     "fields": {
       "productRequired": "Produit *",
       "restrictedProductsRequired": "Produits restreints *"
     },
+    "noProducts": "Aucun produit",
     "placeholders": {
       "noProducts": "Chaque produit de prêt a déjà une combinaison de produits",
       "noRestrictedProducts": "Aucun autre produit de prêt n'est disponible",
       "selectProduct": "Sélectionnez un produit de prêt",
       "selectRestrictedProducts": "Sélectionnez les produits qui ne peuvent pas être combinés"
-    }
+    },
+    "updated": "Combinaison de produits mise à jour avec succès."
   },
   "productsMix": "Mix produits",
   "recurringDepositProducts": "Produits de dépôt récurrent",
