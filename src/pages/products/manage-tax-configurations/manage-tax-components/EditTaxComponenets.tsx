@@ -11,33 +11,26 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import {
-  TaxComponentsApi,
-  type GetTaxesComponentsResponse,
-} from '@/fineract-api'
+import { TaxComponentsApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { inputToFineractDate } from '@/lib/date-utils'
+import { datatableErrorMessage } from '@/lib/datatables-api'
+import {
+  toDateInputValue,
+  type TaxComponentDetails,
+} from './tax-component-types'
 
 const taxComponentsApi = new TaxComponentsApi(getConfiguration())
-
-//date format function
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return ''
-  const [year, month, day] = dateStr.split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-}
 
 const EditTaxComponents = () => {
   const navigate = useNavigate()
   const { id } = useParams()
 
-  const [taxComponent, setTaxComponent] =
-    useState<GetTaxesComponentsResponse | null>(null)
+  const [taxComponent, setTaxComponent] = useState<TaxComponentDetails | null>(
+    null
+  )
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   //formdata to edit
   const [formData, setFormData] = useState({
@@ -50,15 +43,18 @@ const EditTaxComponents = () => {
     const fetchTaxComponent = async () => {
       try {
         const res = await taxComponentsApi.retrieveTaxComponent(Number(id))
-        const data = res.data
+        const data: TaxComponentDetails = res.data
         setTaxComponent(data)
         setFormData({
           name: data.name ?? '',
           percentage: data.percentage?.toString() ?? '',
-          startDate: data.startDate ?? '',
+          startDate: toDateInputValue(data.startDate),
         })
       } catch (err) {
         console.error('Failed to fetch tax component', err)
+        setError(
+          datatableErrorMessage(err) ?? 'Failed to load the tax component'
+        )
       }
     }
     fetchTaxComponent()
@@ -66,21 +62,43 @@ const EditTaxComponents = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submitting) return
+    setSubmitting(true)
+    setError(null)
     try {
       await taxComponentsApi.updateTaxCompoent(Number(id), {
         name: formData.name,
         percentage: +formData.percentage,
-        startDate: formatDate(formData.startDate),
+        startDate: inputToFineractDate(formData.startDate),
         locale: 'en',
         dateFormat: 'dd MMMM yyyy',
       })
       navigate(`/products/tax-configurations/tax-components/${id}`)
     } catch (err) {
       console.error('Failed to update tax component', err)
+      setError(datatableErrorMessage(err) ?? 'Failed to update tax component')
+    } finally {
+      setSubmitting(false)
     }
   }
 
-  if (!taxComponent) return <div className="p-10 text-center">Loading...</div>
+  const percentage = Number(formData.percentage)
+  const isValid =
+    !!formData.name.trim() &&
+    formData.percentage !== '' &&
+    percentage > 0 &&
+    percentage <= 100 &&
+    !!formData.startDate
+
+  if (!taxComponent) {
+    return error ? (
+      <p role="alert" className="p-10 text-center text-red-600">
+        {error}
+      </p>
+    ) : (
+      <div className="p-10 text-center">Loading...</div>
+    )
+  }
 
   return (
     <div className="min-h-screen px-4 py-6 bg-gray-50 dark:bg-zinc-900">
@@ -133,6 +151,23 @@ const EditTaxComponents = () => {
             />
           </div>
 
+          {taxComponent.debitAccountType?.code && (
+            <div className="space-y-2">
+              <Label>Debit Account Type</Label>
+              <Input value={taxComponent.debitAccountType.code} disabled />
+            </div>
+          )}
+
+          {taxComponent.debitAccount?.name && (
+            <div className="space-y-2">
+              <Label>Debit Account</Label>
+              <Input
+                value={`(${taxComponent.debitAccount.glCode}) ${taxComponent.debitAccount.name}`}
+                disabled
+              />
+            </div>
+          )}
+
           {taxComponent.creditAccountType?.code && (
             <div className="space-y-2">
               <Label>Credit Account Type</Label>
@@ -162,6 +197,12 @@ const EditTaxComponents = () => {
             />
           </div>
 
+          {error && (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
           <div className="flex justify-end gap-4 pt-6">
             <Button
               type="button"
@@ -175,11 +216,9 @@ const EditTaxComponents = () => {
             <Button
               type="submit"
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
-              disabled={
-                !formData.name || !formData.percentage || !formData.startDate
-              }
+              disabled={!isValid || submitting}
             >
-              Submit
+              {submitting ? 'Saving...' : 'Submit'}
             </Button>
           </div>
         </form>

@@ -9,11 +9,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import {
-  TaxComponentsApi,
-  type GetTaxesComponentsResponse,
-} from '@/fineract-api'
+import { TaxComponentsApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import type { TaxComponentDetails } from './tax-component-types'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 
@@ -39,8 +37,9 @@ const formatDateArray = (startDate: unknown) => {
 const ViewTaxComponents = () => {
   const navigate = useNavigate()
   const { id } = useParams()
-  const [taxComponent, setTaxComponent] =
-    useState<GetTaxesComponentsResponse | null>(null)
+  const [taxComponent, setTaxComponent] = useState<TaxComponentDetails | null>(
+    null
+  )
 
   useEffect(() => {
     const fetchTaxComponent = async () => {
@@ -101,15 +100,24 @@ const ViewTaxComponents = () => {
             {taxComponent.percentage?.toFixed(2)} %
           </div>
 
-          <div className="font-medium">Debit Account Type</div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            Missing in OpenAPI
-          </div>
+          {taxComponent.debitAccountType && (
+            <>
+              <div className="font-medium">Debit Account Type</div>
+              <div className="text-zinc-600 dark:text-zinc-400">
+                {taxComponent.debitAccountType.code}
+              </div>
+            </>
+          )}
 
-          <div className="font-medium">Debit Account</div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            Missing in OpenAPI
-          </div>
+          {taxComponent.debitAccount && (
+            <>
+              <div className="font-medium">Debit Account</div>
+              <div className="text-zinc-600 dark:text-zinc-400">
+                ({taxComponent.debitAccount.glCode}){' '}
+                {taxComponent.debitAccount.name}
+              </div>
+            </>
+          )}
 
           {taxComponent.creditAccountType && (
             <>
