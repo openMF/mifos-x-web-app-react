@@ -18,8 +18,10 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 
 const loansApi = new LoansApi(getConfiguration())
 
-const UndoDisbursal = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Undo Disbursal' })
+/** Undoes the disbursal, or with `last` only the latest tranche of a tranche loan */
+const UndoDisbursal = ({ last = false }: { last?: boolean }) => {
+  const title = last ? 'Undo Last Disbursal' : 'Undo Disbursal'
+  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: title })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -41,7 +43,11 @@ const UndoDisbursal = () => {
     setSaving(true)
     setError(null)
     try {
-      await loansApi.stateTransitions(Number(loanId), { note }, 'undoDisbursal')
+      await loansApi.stateTransitions(
+        Number(loanId),
+        { note },
+        last ? 'undolastdisbursal' : 'undoDisbursal'
+      )
       navigate(-1)
     } catch (e) {
       console.error('undo disbursal failed', e)
@@ -60,7 +66,7 @@ const UndoDisbursal = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Undo Disbursal</h2>
+        <h2 className="text-2xl font-semibold mb-6">{title}</h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* note input */}
