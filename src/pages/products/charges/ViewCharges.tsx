@@ -25,6 +25,7 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { ChargesApi, type GetChargesResponse } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { enumLabel } from '@/lib/enum-label'
+import type { ChargeTaxGroup } from './charge-tax-group'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPenToSquare, faTrash } from '@fortawesome/free-solid-svg-icons'
@@ -53,6 +54,8 @@ const ViewCharges = () => {
   }, [id])
 
   if (!charge) return <div className="p-10 text-center">Loading...</div>
+
+  const taxGroup = (charge as { taxGroup?: ChargeTaxGroup }).taxGroup
 
   // Handle delete charge
   const handleDelete = async () => {
@@ -158,6 +161,15 @@ const ViewCharges = () => {
           <div className="text-zinc-600 dark:text-zinc-400">
             {enumLabel(charge.chargePaymentMode)}
           </div>
+
+          {taxGroup?.name && (
+            <>
+              <div className="font-medium">Tax Group</div>
+              <div className="text-zinc-600 dark:text-zinc-400">
+                {taxGroup.name}
+              </div>
+            </>
+          )}
 
           <div className="font-medium">Active</div>
           <div className="text-zinc-600 dark:text-zinc-400">
