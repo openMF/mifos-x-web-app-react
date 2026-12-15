@@ -16,6 +16,7 @@ import { GroupsApi } from '@/fineract-api'
 import type { ExtendedGroupResponse } from '@/pages/groups/types'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
+import { getMeetingFrequencyKey } from '@/pages/groups/groups-view/group-actions/attach-meeting-utils'
 import { faCircle, faPeopleGroup } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Menu } from 'lucide-react'
@@ -261,6 +262,17 @@ const GroupsView = () => {
   // status value for tooltip + color
   const statusVal = group?.status?.value
 
+  // Fineract sends the frequency in English, so translate it
+  // and show the interval, e.g. Every 2 weeks
+  const calendar = group?.collectionMeetingCalendar
+  const frequencyKey = getMeetingFrequencyKey(
+    calendar?.frequency,
+    calendar?.interval
+  )
+  const meetingFrequency = frequencyKey
+    ? t(frequencyKey, { count: calendar?.interval })
+    : (calendar?.frequency?.value?.toLowerCase() ?? '')
+
   // Derive the active tab from the URL segment after /groups/:id
   const tabSegment = pathname.split(`/groups/${id}/`)[1]?.split('/')[0] ?? ''
   const activeTabLabel = (
@@ -311,20 +323,32 @@ const GroupsView = () => {
               title={statusVal || tc('status.unknown')}
               className={`w-3 h-3 ${statusColor(statusVal)}`}
             />
-            <span>{t('view.groupName')}</span>
-          </div>
-          <div>{t('view.missingInOpenAPI')}</div>
-          <div>
-            {t('view.centerName')} {group?.name}
+            <span>{group?.name ?? t('view.groupName')}</span>
           </div>
           <div>
-            {t('view.staff')} {group?.staffName ?? t('view.missingInOpenAPI')}
+            {t('view.office')} {group?.officeName}
           </div>
           <div>
-            {t('view.activationDate')}{' '}
-            {formatDate(group?.timeline?.activatedOnDate, i18n.language) ||
-              t('view.missingInOpenAPI')}
+            {t('view.accountNo')} {group?.accountNo}
           </div>
+          <div>
+            {t('view.externalId')} {group?.externalId}
+          </div>
+          {/* only groups that belong to a center have a center name */}
+          {group?.centerName && (
+            <div>
+              {t('view.centerName')} {group.centerName}
+            </div>
+          )}
+          <div>
+            {t('view.staff')} {group?.staffName ?? t('view.unassigned')}
+          </div>
+          {group?.timeline?.activatedOnDate && (
+            <div>
+              {t('view.activationDate')}{' '}
+              {formatDate(group.timeline.activatedOnDate, i18n.language)}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col h-full">
@@ -340,8 +364,16 @@ const GroupsView = () => {
           </div>
 
           <div className="mt-30 bg-[#0662a3] px-4 py-2 rounded-md text-sm font-medium text-white">
-            <div>{t('view.nextMeetingOn')} </div>
-            <div>{t('view.meetingFrequency')} </div>
+            <div>
+              {t('view.nextMeetingOn')}{' '}
+              {formatDate(
+                group?.collectionMeetingCalendar?.nextTenRecurringDates?.[0],
+                i18n.language
+              )}
+            </div>
+            <div>
+              {t('view.meetingFrequency')} {meetingFrequency}
+            </div>
           </div>
         </div>
       </div>
