@@ -285,6 +285,7 @@ import UndoApprovalSavingsAccount from '@/pages/saving-product/saving-account-ac
 import TransferFunds from '@/pages/saving-product/saving-account-actions/transfer-funds/TransferFunds'
 import LoansView from '@/pages/loans/loans-view/LoansView'
 import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTab'
+import LoansRescheduleLoanTab from '@/pages/loans/loans-view/reschedule-loan-tab/LoansRescheduleLoanTab'
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
 import LoansRepaymentScheduleTab from '@/pages/loans/loans-view/repayment-schedule-tab/LoansRepaymentScheduleTab'
 import LoansTransactions from '@/pages/loans/loans-view/transactions/LoansTransactions'
@@ -1776,6 +1777,10 @@ const AppRoutes = () => {
             <Route path="notes" element={<LoansNotesTab />} />
             <Route path="originators" element={<LoansOriginatorsTab />} />
             <Route path="charges" element={<LoansChargesTab />} />
+            <Route
+              path="loan-reschedules"
+              element={<LoansRescheduleLoanTab />}
+            />
             <Route path="guarantors" element={<LoansGuarantorsTab />} />
             <Route
               path="overdue-charges"
