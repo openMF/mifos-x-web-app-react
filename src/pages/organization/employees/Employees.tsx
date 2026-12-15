@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -41,6 +42,7 @@ import {
 const employeesApi = new StaffApi(getConfiguration())
 
 const Employees = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const [employees, setEmployees] = useState<StaffData[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [page, setPage] = useState(1)
@@ -86,10 +88,11 @@ const Employees = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Manage Employees', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          { label: t('manageEmployees'), current: true },
         ]}
       />
 

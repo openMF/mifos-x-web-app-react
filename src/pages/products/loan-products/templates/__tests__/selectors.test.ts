@@ -10,10 +10,11 @@ import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import {
   initialAllocations,
+  type AllocationState,
   type AllocationTemplate,
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
-import { initialStateFor } from '../config/profiles'
+import { initialStateFor, type TemplateProfile } from '../config/profiles'
 import { SEMI_MONTHLY_FREQUENCY_TYPE as SEMI_MONTHLY } from '../config/semiMonthly'
 import {
   TEMPLATE_STEPS,
@@ -26,10 +27,11 @@ import {
   fieldOptions,
   isLocked,
   showsStepErrors,
-  stepFromUrl,
+  shownStep,
   stepStatus,
   submitBlockers,
   visibleFields,
+  visibleSteps,
   type WizardValues,
 } from '../wizard/selectors'
 import { initialWizardState, type WizardState } from '../wizard/wizardReducer'
@@ -74,6 +76,7 @@ const filled = (changes: Partial<FormState> = {}): FormState => ({
 })
 
 const values = (changes: Partial<WizardValues> = {}): WizardValues => ({
+  profile: 'personal',
   form: filled(),
   allocations: initialAllocations(allocationTemplate),
   shared: { accountingRule: 1, charges: [] },
@@ -92,7 +95,7 @@ const semiMonthly = (
 
 describe('visibleFields', () => {
   const dayKeys = (form: FormState) =>
-    visibleFields(step('terms'), form)
+    visibleFields(step('terms'), form, 'personal')
       .map(f => f.key)
       .filter(key => key.endsWith('RepaymentDayOfMonth'))
 
@@ -104,6 +107,36 @@ describe('visibleFields', () => {
     expect(dayKeys(filled({ repaymentFrequencyType: 2 }))).toEqual([])
   })
 
+  it.each<[TemplateProfile, string[]]>([
+    ['personal', []],
+    [
+      'twoWheeler',
+      ['delinquencyBucketId', 'disbursedAmountPercentageForDownPayment'],
+    ],
+  ])('shows %s the settings Personal hides: %j', (profile, extra) => {
+    const keys = visibleFields(
+      step('settings'),
+      filled({ enableDownPayment: true }),
+      profile
+    ).map(f => f.key)
+
+    expect(keys.slice(7)).toEqual(extra)
+  })
+
+  it('shows the down payment % only while down payment is on', () => {
+    const shown = (enableDownPayment: boolean) =>
+      visibleFields(
+        step('settings'),
+        filled({ enableDownPayment }),
+        'twoWheeler'
+      )
+        .map(f => f.key)
+        .includes('disbursedAmountPercentageForDownPayment')
+
+    expect(shown(true)).toBe(true)
+    expect(shown(false)).toBe(false)
+  })
+
   it('locks "repaid every" only on the semi-monthly frequency', () => {
     const repaymentEvery = field('repaymentEvery')
 
@@ -111,6 +144,67 @@ describe('visibleFields', () => {
       isLocked(repaymentEvery, filled({ repaymentFrequencyType: SEMI_MONTHLY }))
     ).toBe(true)
     expect(isLocked(repaymentEvery, filled())).toBe(false)
+  })
+})
+
+describe('visibleFields for a template that chooses its schedule', () => {
+  const auto = (changes: Partial<FormState> = {}) =>
+    visibleFields(
+      step('settings'),
+      { ...initialStateFor('auto'), ...changes },
+      'auto'
+    ).map(f => f.key)
+  const cumulative = {
+    loanScheduleType: 'Cumulative',
+    transactionProcessingStrategyCode: 'mifos-standard-strategy',
+  }
+
+  it('asks for the custom days in year strategy only with the advanced strategy and actual days', () => {
+    expect(auto({ daysInYearType: 1 })).toContain('daysInYearCustomStrategy')
+    expect(auto({ daysInYearType: 365 })).not.toContain(
+      'daysInYearCustomStrategy'
+    )
+    expect(auto({ ...cumulative, daysInYearType: 1 })).not.toContain(
+      'daysInYearCustomStrategy'
+    )
+  })
+
+  it('offers the processing type only with the advanced strategy', () => {
+    expect(auto()).toContain('loanScheduleProcessingType')
+    expect(auto(cumulative)).not.toContain('loanScheduleProcessingType')
+  })
+
+  it('offers partial period interest only for "Same as repayment period"', () => {
+    expect(auto()).toContain('allowPartialPeriodInterestCalculation')
+    expect(auto({ interestCalculationPeriodType: 0 })).not.toContain(
+      'allowPartialPeriodInterestCalculation'
+    )
+  })
+
+  it('shows the down payment details only while down payment is on', () => {
+    const dependents = [
+      'disbursedAmountPercentageForDownPayment',
+      'enableAutoRepaymentForDownPayment',
+    ]
+
+    expect(auto()).toEqual(expect.arrayContaining(dependents))
+    for (const key of dependents) {
+      expect(auto({ enableDownPayment: false })).not.toContain(key)
+    }
+  })
+})
+
+describe('visibleSteps', () => {
+  const ids = (changes: Partial<FormState>) =>
+    visibleSteps(TEMPLATE_STEPS, filled(changes)).map(s => s.id)
+
+  it('shows Payment Allocation only with the advanced strategy', () => {
+    expect(ids({})).toContain('paymentAllocation')
+    expect(
+      ids({ transactionProcessingStrategyCode: 'mifos-standard-strategy' })
+    ).toEqual(
+      TEMPLATE_STEPS.map(s => s.id).filter(id => id !== 'paymentAllocation')
+    )
   })
 })
 
@@ -128,6 +222,14 @@ describe('fieldError', () => {
     ['shortName', 'PLONE', 'maxLength'],
     ['shortName', 'PL1', null],
     ['graceOnPrincipalPayment', '', null],
+    // Fineract's down payment rule: 1 to 100, up to 6 decimals
+    ['disbursedAmountPercentageForDownPayment', '', 'required'],
+    ['disbursedAmountPercentageForDownPayment', 0, 'min'],
+    ['disbursedAmountPercentageForDownPayment', 1, null],
+    ['disbursedAmountPercentageForDownPayment', 100, null],
+    ['disbursedAmountPercentageForDownPayment', 101, 'max'],
+    ['disbursedAmountPercentageForDownPayment', 12.1234567, 'decimals'],
+    ['delinquencyBucketId', '', null],
     // Fineract reads these as whole numbers
     ['repaymentEvery', 1.5, 'decimals'],
     ['graceOnPrincipalPayment', 1.5, 'decimals'],
@@ -213,6 +315,59 @@ describe('submitBlockers', () => {
     ).toEqual(['settings'])
   })
 
+  it.each([
+    [-1, ['settings']],
+    [0, []],
+    [100, []],
+    [101, ['settings']],
+  ])(
+    'takes a last installment threshold of %j within 0 to 100',
+    (threshold, blocked) => {
+      expect(
+        submitBlockers(
+          TEMPLATE_STEPS,
+          values({
+            profile: 'auto',
+            form: {
+              ...filled(),
+              ...initialStateFor('auto'),
+              name: 'Auto Loan',
+              shortName: 'AL1',
+              currencyCode: 'USD',
+              principal: 500000,
+              interestRatePerPeriod: 10,
+              principalThresholdForLastInstallment: threshold,
+            },
+          })
+        )
+      ).toEqual(blocked)
+    }
+  )
+
+  it('checks the allocation order against the form’s processing type', () => {
+    // A due rule ahead of the past due ones: Horizontal refuses mixed due types
+    const mixed: AllocationState = initialAllocations(allocationTemplate).map(
+      tab => ({
+        ...tab,
+        order: [
+          'DUE_PENALTY',
+          ...PAYMENT_RULES.filter(rule => rule !== 'DUE_PENALTY'),
+        ],
+      })
+    )
+    const blockers = (processing: string) =>
+      submitBlockers(
+        TEMPLATE_STEPS,
+        values({
+          form: filled({ loanScheduleProcessingType: processing }),
+          allocations: mixed,
+        })
+      )
+
+    expect(blockers('Horizontal')).toEqual(['paymentAllocation'])
+    expect(blockers('Vertical')).toEqual([])
+  })
+
   it('blocks a payment allocation without a DEFAULT rule', () => {
     expect(submitBlockers(TEMPLATE_STEPS, values({ allocations: [] }))).toEqual(
       ['paymentAllocation']
@@ -279,14 +434,23 @@ describe('stepStatus', () => {
   })
 })
 
-describe('stepFromUrl', () => {
+describe('shownStep', () => {
   it.each([
     ['terms', 'terms'],
     ['review', 'review'],
     ['nope', 'details'],
     [null, 'details'],
-  ])('opens %s as %s', (param, id) => {
-    expect(stepFromUrl(param, TEMPLATE_STEPS)).toBe(id)
+  ])('opens %s as %s while every step shows', (param, id) => {
+    expect(shownStep(param, TEMPLATE_STEPS, TEMPLATE_STEPS)).toBe(id)
+  })
+
+  it('gives a step that stopped showing to the nearest one before it', () => {
+    const shown = TEMPLATE_STEPS.filter(step => step.id !== 'paymentAllocation')
+    const before =
+      TEMPLATE_STEPS[
+        TEMPLATE_STEPS.findIndex(step => step.id === 'paymentAllocation') - 1
+      ].id
+    expect(shownStep('paymentAllocation', TEMPLATE_STEPS, shown)).toBe(before)
   })
 })
 
@@ -297,7 +461,17 @@ describe('fieldOptions', () => {
       { code: 'mifos-standard-strategy' },
       { code: ADVANCED },
     ],
+    delinquencyBucketOptions: [
+      { id: 3, name: 'Standard' },
+      { id: 7, name: 'Strict' },
+    ],
   } as unknown as GetLoanProductsTemplateResponse
+
+  it('offers None, then the template’s delinquency buckets', () => {
+    expect(
+      fieldOptions(field('delinquencyBucketId'), filled(), template)
+    ).toEqual(['', 3, 7])
+  })
 
   it('offers the template’s currencies', () => {
     expect(fieldOptions(field('currencyCode'), filled(), template)).toEqual([
@@ -314,6 +488,37 @@ describe('fieldOptions', () => {
         template
       )
     ).toEqual([ADVANCED])
+  })
+
+  it('offers the template’s other strategies for a Cumulative schedule', () => {
+    expect(
+      fieldOptions(
+        field('transactionProcessingStrategyCode'),
+        filled({ loanScheduleType: 'Cumulative' }),
+        template
+      )
+    ).toEqual(['mifos-standard-strategy'])
+  })
+
+  it('offers the advanced strategy for Progressive even when the template lacks it', () => {
+    expect(
+      fieldOptions(field('transactionProcessingStrategyCode'), filled(), {
+        transactionProcessingStrategyOptions: [
+          { code: 'mifos-standard-strategy' },
+        ],
+      } as unknown as GetLoanProductsTemplateResponse)
+    ).toEqual([ADVANCED])
+  })
+
+  it('offers the template’s custom days in year strategies', () => {
+    expect(
+      fieldOptions(field('daysInYearCustomStrategy'), filled(), {
+        daysInYearCustomStrategyOptions: [
+          { id: 'FULL_LEAP_YEAR', value: 'Full Leap Year' },
+          { id: 'FEB_29_PERIOD_ONLY', value: 'Feb 29 Period Only' },
+        ],
+      } as unknown as GetLoanProductsTemplateResponse)
+    ).toEqual(['FULL_LEAP_YEAR', 'FEB_29_PERIOD_ONLY'])
   })
 
   it('offers second days after the first one', () => {

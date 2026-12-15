@@ -8,12 +8,39 @@
 import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import { INITIAL_FORM_STATE } from '../config/formState'
-import { hiddenDefaultsFor, initialStateFor } from '../config/profiles'
+import {
+  extraVisibleFieldsFor,
+  hiddenDefaultsFor,
+  initialOverridesFor,
+  initialStateFor,
+  profileForRoute,
+  type TemplateProfile,
+} from '../config/profiles'
+import { SEMI_MONTHLY_FREQUENCY_TYPE } from '../config/semiMonthly'
 import { TEMPLATE_STEPS } from '../config/steps'
+import { visibleFields } from '../wizard/selectors'
+// Each Angular template's hiddenDefaultsFor, PROFILE_EXTRA_VISIBLE_FIELDS and
+// PROFILE_INITIAL_OVERRIDES
+import angularProfiles from './fixtures/profile-config.json'
 
-const shownFields = TEMPLATE_STEPS.flatMap(step =>
-  step.fields.map(field => field.key)
-)
+const PROFILES: TemplateProfile[] = [
+  'personal',
+  'twoWheeler',
+  'auto',
+  'consumerDurable',
+]
+
+/** Every field a template can show, with every dependent field showing. */
+const shownFields = (profile: TemplateProfile) => {
+  const form = {
+    ...initialStateFor(profile),
+    enableDownPayment: true,
+    repaymentFrequencyType: SEMI_MONTHLY_FREQUENCY_TYPE,
+  }
+  return TEMPLATE_STEPS.flatMap(step =>
+    visibleFields(step, form, profile).map(field => field.key)
+  )
+}
 
 describe('Personal Loan profile', () => {
   it('starts on the advanced payment allocation strategy', () => {
@@ -30,12 +57,6 @@ describe('Personal Loan profile', () => {
     expect(INITIAL_FORM_STATE).toEqual(before)
   })
 
-  it('shows no field its hidden defaults would overwrite', () => {
-    const hidden = hiddenDefaultsFor('personal')
-
-    expect(shownFields.filter(field => field in hidden)).toEqual([])
-  })
-
   it('returns a fresh copy of the hidden defaults on each call', () => {
     const first = hiddenDefaultsFor('personal') as Record<string, unknown>
     const baseline = structuredClone(first)
@@ -44,5 +65,82 @@ describe('Personal Loan profile', () => {
     ;(first.principalVariationsForBorrowerCycle as unknown[]).push('changed')
 
     expect(hiddenDefaultsFor('personal')).toEqual(baseline)
+  })
+})
+
+describe.each(PROFILES)('the %s profile', profile => {
+  it('shows no field its hidden defaults would overwrite', () => {
+    const hidden = hiddenDefaultsFor(profile)
+
+    expect(shownFields(profile).filter(field => field in hidden)).toEqual([])
+  })
+
+  it('starts on the advanced payment allocation strategy', () => {
+    expect(initialStateFor(profile).transactionProcessingStrategyCode).toBe(
+      ADVANCED
+    )
+  })
+})
+
+describe('Two Wheeler profile', () => {
+  it('hides what Personal hides, but for the down payment % and the bucket', () => {
+    const { description, ...twoWheeler } = hiddenDefaultsFor('twoWheeler')
+    const {
+      description: _personalDescription,
+      disbursedAmountPercentageForDownPayment: _downPayment,
+      delinquencyBucketId: _bucket,
+      ...personal
+    } = hiddenDefaultsFor('personal')
+
+    expect(description).toBe('Two Wheeler Loan Product')
+    expect(twoWheeler).toEqual(personal)
+  })
+
+  it('keeps down payment on', () => {
+    expect(hiddenDefaultsFor('twoWheeler').enableDownPayment).toBe(true)
+  })
+
+  it('starts from its own values', () => {
+    expect(initialStateFor('twoWheeler')).toMatchObject({
+      principal: 80000,
+      numberOfRepayments: 36,
+      interestRatePerPeriod: 14,
+      interestRateFrequencyType: 3,
+      enableDownPayment: true,
+      disbursedAmountPercentageForDownPayment: 20,
+    })
+  })
+})
+
+describe.each(PROFILES)(
+  'the %s profile, against the Angular web app',
+  profile => {
+    const angular = angularProfiles[profile]
+
+    it('hides the same fields, with the same values', () => {
+      expect(hiddenDefaultsFor(profile)).toEqual(angular.hiddenDefaults)
+    })
+
+    it('shows the same extra fields', () => {
+      expect(extraVisibleFieldsFor(profile)).toEqual(angular.extraVisible)
+    })
+
+    it('starts from the same values', () => {
+      expect(initialOverridesFor(profile)).toEqual(angular.initialOverrides)
+    })
+  }
+)
+
+describe('profileForRoute', () => {
+  it.each([
+    ['personal-loan', 'personal'],
+    ['two-wheeler-loan', 'twoWheeler'],
+    ['auto-loan', 'auto'],
+    ['consumer-durable-loan', 'consumerDurable'],
+    ['education-loan', null],
+    ['toString', null],
+    [undefined, null],
+  ])('opens %s as %s', (route, profile) => {
+    expect(profileForRoute(route)).toBe(profile)
   })
 })

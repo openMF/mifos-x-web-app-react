@@ -83,6 +83,7 @@ const OidcUsers = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
           { label: t('oidcUsers.home'), href: '/home' },
           { label: t('oidcUsers.users'), current: true },

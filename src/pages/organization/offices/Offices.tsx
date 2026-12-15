@@ -181,6 +181,7 @@ const Offices = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
           { label: t('common:nav.home'), href: '/home' },
           { label: t('title'), href: '/organization' },
@@ -216,7 +217,7 @@ const Offices = () => {
 
         <Button
           className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
-          onClick={() => navigate('/organization/offices/import')}
+          onClick={() => navigate('/organization/bulk-import/offices')}
         >
           <Upload className="mr-2" /> {t('offices.import')}
         </Button>

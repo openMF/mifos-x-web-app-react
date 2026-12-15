@@ -9,9 +9,11 @@ import { useTranslation } from 'react-i18next'
 
 import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import type { FormState } from '../config/formState'
+import { isProgressive } from '../config/scheduleType'
 import { isSemiMonthly } from '../config/semiMonthly'
 import type { TemplateField } from '../config/steps'
 import { repaymentCount, type FieldError } from './selectors'
+import type { WizardTemplate } from './wizardReducer'
 import { fieldLabelKey, optionLabelKey } from './wizardText'
 
 const LAST_DAY_OF_MONTH = 31
@@ -39,6 +41,20 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
             option => option.code === value
           )?.name ?? String(value)
         )
+      case 'delinquencyBucketId':
+        return value === ''
+          ? t('loanProductTemplates.wizard.noneOption')
+          : (Array.from(
+              (template as WizardTemplate).delinquencyBucketOptions ?? []
+            ).find(option => option.id === value)?.name ?? String(value))
+      case 'daysInYearCustomStrategy':
+        // A strategy Fineract adds later reads as the template names it
+        return t(optionLabelKey(field.key, value), {
+          defaultValue:
+            (template as WizardTemplate).daysInYearCustomStrategyOptions?.find(
+              option => option.id === value
+            )?.value ?? String(value),
+        })
       case 'firstRepaymentDayOfMonth':
         return String(value)
       case 'secondRepaymentDayOfMonth':
@@ -80,6 +96,14 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
     switch (field.key) {
       case 'shortName':
         return t('loanProductTemplates.wizard.hints.shortName')
+      case 'disbursedAmountPercentageForDownPayment':
+        return t('loanProductTemplates.wizard.hints.downPayment')
+      case 'loanScheduleType':
+        return isProgressive(form.loanScheduleType)
+          ? t('loanProductTemplates.wizard.hints.scheduleProgressive')
+          : t('loanProductTemplates.wizard.hints.scheduleCumulative')
+      case 'principalThresholdForLastInstallment':
+        return t('loanProductTemplates.wizard.hints.principalThreshold')
       case 'repaymentEvery':
         return isSemiMonthly(form.repaymentFrequencyType)
           ? t('loanProductTemplates.wizard.hints.repaymentEveryLocked')
@@ -103,6 +127,8 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
         return tc('errors.maxLength', { max: field.maxLength })
       case 'min':
         return t('loanProductTemplates.wizard.errors.min', { min: field.min })
+      case 'max':
+        return t('loanProductTemplates.wizard.errors.max', { max: field.max })
       case 'repayments':
         return field.repaymentsLimit === 'below'
           ? t('loanProductTemplates.wizard.errors.belowRepayments', {

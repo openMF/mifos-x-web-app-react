@@ -40,6 +40,7 @@
   "searchByNameOrExternalId": "Buscar por nombre o Id. externo...",
   "success": {
     "clientCreated": "Cliente creado exitosamente.",
+    "clientUpdated": "Cliente actualizado exitosamente.",
     "clientActivated": "Cliente activado exitosamente.",
     "clientClosed": "Cliente cerrado exitosamente.",
     "clientRejected": "Cliente rechazado con éxito.",
@@ -365,7 +366,11 @@
     "columnId": "ID",
     "columnOfficeName": "Nombre de la Oficina",
     "columnTransactionDate": "Fecha de Transacción",
-    "columnAmount": "Monto"
+    "columnAmount": "Monto",
+    "transactionTypes": {
+      "payCharge": "Pagar Cargo",
+      "waiveCharge": "Exonerar Cargo"
+    }
   },
   "identities": {
     "heading": "Identidad del Cliente",
@@ -552,6 +557,7 @@
     "stepGeneral": "General",
     "loadingTemplate": "Cargando la plantilla del cliente...",
     "loadingClient": "Cargando el cliente...",
+    "retry": "Intentar de nuevo",
     "none": "Ninguno",
     "labelOffice": "Oficina",
     "selectOffice": "Seleccionar oficina",
@@ -564,13 +570,16 @@
     "labelFirstName": "Nombre",
     "labelMiddleName": "Segundo nombre",
     "labelLastName": "Apellido",
+    "labelFullName": "Nombre completo",
     "labelDateOfBirth": "Fecha de nacimiento",
+    "labelIncorporationDate": "Fecha de constitución",
     "labelGender": "Género",
     "selectGender": "Seleccionar género",
     "labelStaff": "Personal",
     "selectStaff": "Seleccionar personal",
     "labelIsStaff": "¿Es empleado?",
     "labelMobileNo": "N.º de móvil",
+    "labelCountryCode": "Código de país",
     "labelEmailAddress": "Correo electrónico",
     "labelClientType": "Tipo de cliente",
     "selectClientType": "Seleccionar tipo de cliente",
@@ -589,7 +598,12 @@
       "activationDateRequired": "Introduzca una fecha de activación o desmarque Activo.",
       "activationDateInFuture": "La fecha de activación no puede ser futura.",
       "activationDateBeforeSubmitted": "La fecha de activación no puede ser anterior a la fecha de registro.",
-      "createFailed": "No se pudo crear el cliente."
+      "createFailed": "No se pudo crear el cliente.",
+      "loadFailed": "No se pudo cargar el cliente.",
+      "updateFailed": "No se pudo actualizar el cliente.",
+      "emailInvalid": "Introduzca una dirección de correo electrónico válida.",
+      "dateOfBirthInFuture": "La fecha de nacimiento no puede ser futura.",
+      "activatedOnRequired": "Introduzca la fecha de activación."
     }
   },
   "fixedDepositApplication": {
@@ -924,5 +938,36 @@
       "validityRange": "{{from}} a {{till}}",
       "status": "Estado"
     }
-  }
+  },
+  "person": "Persona",
+  "entity": "Entidad",
+  "statusClosed": "Cerrado",
+  "statusPending": "Pendiente",
+  "statusActive": "Activo",
+  "statusRejected": "Rechazado",
+  "statusWithdrawn": "Retirado",
+  "statusTransfer": "Transferencia en progreso",
+  "importClients": "Importar clientes",
+  "kpiTotalClients": "Total de clientes",
+  "kpiActive": "Activo",
+  "kpiPendingReview": "Pendiente de revisión",
+  "kpiClosed": "Cerrado",
+  "clientCount_one": "{{count}} cliente",
+  "clientCount": "{{count}} clientes",
+  "submittedOn": "Enviado",
+  "activatedOn": "Activado",
+  "closedOn": "Cerrado",
+  "searchPlaceholder": "Buscar por nombre, ID externo, móvil",
+  "filters": "Filtros",
+  "statusLabel": "Estado",
+  "allStatuses": "Todos los estados",
+  "createClient": "Crear cliente",
+  "legalForm": "Forma jurídica",
+  "allTypes": "Todos los tipos",
+  "clearFilter": "Limpiar filtro",
+  "clearFilters": "Limpiar filtros",
+  "statusTransferOnHold": "Transferencia en espera",
+  "listView": "Vista de lista",
+  "gridView": "Vista de cuadrícula",
+  "statusUnknown": "Desconocido"
 }
