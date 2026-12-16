@@ -72,7 +72,9 @@
     "centerActivated": "Centro attivato con successo.",
     "centerClosed": "Centro chiuso con successo.",
     "staffAssigned": "Personale assegnato con successo.",
-    "meetingAttached": "Riunione collegata con successo."
+    "meetingAttached": "Riunione collegata con successo.",
+    "meetingUpdated": "Riunione aggiornata con successo.",
+    "meetingScheduleUpdated": "Calendario riunioni aggiornato con successo."
   },
   "errors": {
     "failedActivateCenter": "Impossibile attivare il centro.",
@@ -125,6 +127,46 @@
       "failedAttachMeeting": "Impossibile collegare la riunione al centro."
     }
   },
+  "editMeeting": {
+    "heading": "Modifica Riunione",
+    "editSchedule": "Modifica Calendario",
+    "labelFrequency": "Frequenza di ripetizione*",
+    "labelInterval": "Intervallo di ripetizione*",
+    "labelRepeatsOnDay": "Ripete il giorno*",
+    "labelEffectiveFrom": "Le modifiche di cui sopra decorrono da*",
+    "placeholderFrequency": "Seleziona frequenza",
+    "placeholderInterval": "Seleziona intervallo",
+    "placeholderRepeatsOnDay": "Seleziona giorno",
+    "errors": {
+      "missingParams": "L'ID del centro o del calendario è mancante o non valido.",
+      "failedFetchMeeting": "Impossibile caricare i dettagli della riunione.",
+      "frequencyRequired": "La frequenza di ripetizione è obbligatoria.",
+      "intervalRequired": "L'intervallo di ripetizione è obbligatorio.",
+      "dayRequired": "Il giorno di ripetizione è obbligatorio.",
+      "dateRequired": "La data di decorrenza è obbligatoria.",
+      "dateInPast": "La data di decorrenza non può essere nel passato.",
+      "dateBeforeMin": "La data di decorrenza non può essere precedente al 1° gennaio 2000.",
+      "dateAfterMax": "La data di decorrenza supera la data futura massima consentita.",
+      "failedUpdateMeeting": "Impossibile aggiornare la riunione del centro."
+    }
+  },
+  "editMeetingSchedule": {
+    "heading": "Modifica Calendario Riunioni",
+    "labelPresentMeetingDate": "Data riunione esistente*",
+    "labelNewMeetingDate": "Nuova data riunione*",
+    "placeholderPresentMeetingDate": "Seleziona la data riunione esistente",
+    "noUpcomingDates": "Nessuna data di riunione imminente disponibile.",
+    "errors": {
+      "missingParams": "L'ID del centro o del calendario è mancante o non valido.",
+      "failedFetchMeeting": "Impossibile caricare il calendario della riunione.",
+      "presentDateRequired": "La data riunione esistente è obbligatoria.",
+      "newDateRequired": "La nuova data riunione è obbligatoria.",
+      "dateBeforeBusinessDate": "La nuova data riunione non può essere precedente alla data operativa.",
+      "dateAfterMax": "La nuova data riunione supera la data futura massima consentita.",
+      "failedRefreshBusinessDate": "Impossibile verificare la data operativa corrente. Riprova.",
+      "failedUpdateSchedule": "Impossibile aggiornare il calendario della riunione."
+    }
+  },
   "view": {
     "centerName": "Nome Centro :",
     "accountNo": "N. Conto:",
@@ -133,6 +175,8 @@
     "activationDate": "Data di Attivazione :",
     "nextMeetingOn": "Prossima Riunione il:",
     "meetingFrequency": "Frequenza Riunioni:",
+    "unassigned": "Non assegnato",
+    "editMeeting": "Modifica Riunione",
     "missingInOpenAPI": "Mancante in OpenAPI",
     "confirmDelete": "Sei sicuro di voler eliminare questo centro?",
     "tabs": {

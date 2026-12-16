@@ -21,8 +21,34 @@ declare module '@/fineract-api' {
   }
 }
 
+export type CalendarOptionItem = {
+  id?: number
+  code?: string
+  value?: string
+}
+
+export interface CenterCollectionMeetingCalendar {
+  id?: number
+  calendarInstanceId?: number
+  title?: string
+  startDate?: number[] | string
+  frequency?: CalendarOptionItem
+  interval?: number
+  repeating?: boolean
+  repeatsOnDay?: CalendarOptionItem
+  repeatsOnDayOfMonth?: number
+  repeatsOnNthDayOfMonth?: CalendarOptionItem
+  entityType?: CalendarOptionItem
+  nextTenRecurringDates?: Array<number[] | string>
+  frequencyOptions?: CalendarOptionItem[]
+  repeatsOnDayOptions?: CalendarOptionItem[]
+}
+
 export interface ExtendedCenterResponse extends GetCentersCenterIdResponse {
+  accountNo?: string
   externalId?: string
+  hierarchy?: string
+  collectionMeetingCalendar?: CenterCollectionMeetingCalendar
   staffId?: number
   staffName?: string
   staffOptions?: Array<{
