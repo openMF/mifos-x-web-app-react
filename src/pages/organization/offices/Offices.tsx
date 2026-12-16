@@ -28,51 +28,20 @@ import {
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { getConfiguration } from '@/lib/fineract-openapi'
-import { OfficesApi, type GetOfficesResponse } from '@/fineract-api'
+import { OfficesApi } from '@/fineract-api'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ChevronDown, ChevronRight, Plus, Upload } from 'lucide-react'
 import { formatDate } from '@/lib/date-utils'
+import {
+  buildOfficeTree,
+  type OfficeNode,
+  type OfficeWithParent,
+} from '@/lib/office-tree'
 
 const officesApi = new OfficesApi(getConfiguration())
-
-/** Fineract sends the parent office; the generated type leaves it out (ISSUES.md) */
-type OfficeWithParent = GetOfficesResponse & {
-  parentId?: number | null
-  parentName?: string | null
-}
-
-interface OfficeNode extends OfficeWithParent {
-  id: number
-  children: OfficeNode[]
-}
-
-/**
- * Nests the flat office list by parentId, children sorted by name, as the
- * Angular web app's tree view does. Offices without a parent are roots.
- */
-const buildOfficeTree = (offices: OfficeWithParent[]): OfficeNode[] => {
-  const nodes = new Map<number, OfficeNode>()
-  offices.forEach(office => {
-    if (office.id !== undefined)
-      nodes.set(office.id, { ...office, id: office.id, children: [] })
-  })
-  const roots: OfficeNode[] = []
-  nodes.forEach(node => {
-    const parent = node.parentId ? nodes.get(node.parentId) : undefined
-    if (parent) {
-      parent.children.push(node)
-    } else {
-      roots.push(node)
-    }
-  })
-  const byName = (a: OfficeNode, b: OfficeNode) =>
-    (a.name ?? '').localeCompare(b.name ?? '')
-  nodes.forEach(node => node.children.sort(byName))
-  return roots.sort(byName)
-}
 
 const Offices = () => {
   const [offices, setOffices] = useState<OfficeWithParent[]>([])

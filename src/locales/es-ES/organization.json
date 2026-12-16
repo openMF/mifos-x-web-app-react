@@ -495,6 +495,24 @@
   "nav": {
     "funds": "Fondos"
   },
+  "officePicker": {
+    "cascadeNote": "Al seleccionar una oficina también se seleccionan sus suboficinas.",
+    "clear": "Borrar",
+    "headOffice": "Oficina principal",
+    "loadFailed": "No se pudieron cargar las oficinas.",
+    "loading": "Cargando oficinas…",
+    "noMatches": "Ninguna oficina coincide con \"{{query}}\".",
+    "required": "Seleccione al menos una oficina.",
+    "retry": "Reintentar",
+    "searchLabel": "Buscar oficinas",
+    "searchPlaceholder": "Buscar por nombre de oficina o Id. externo",
+    "selectAll": "Seleccionar todo",
+    "selectedCount": "{{selected}} de {{total}} oficinas seleccionadas",
+    "selectedOffices": "Oficinas seleccionadas",
+    "subOffices_one": "{{count}} suboficina",
+    "subOffices_other": "{{count}} suboficinas",
+    "title": "Seleccione las oficinas aplicables"
+  },
   "offices": {
     "collapseAll": "Contraer todo",
     "collapseOffice": "Contraer {{name}}",
