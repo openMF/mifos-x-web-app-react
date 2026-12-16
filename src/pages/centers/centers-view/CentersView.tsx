@@ -196,8 +196,8 @@ const CentersView = () => {
             ]
           : []),
 
-        // Close only if active and not already closed
-        ...(isActive && !isClosed
+        // Close if not already closed
+        ...(!isClosed
           ? [
               {
                 label: t('view.menu.close'),
