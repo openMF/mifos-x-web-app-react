@@ -7,7 +7,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
-import { INITIAL_FORM_STATE, type FormState } from '../config/formState'
+import {
+  INITIAL_FORM_STATE,
+  INTEREST_RECALCULATION_FIELDS,
+  type FormState,
+} from '../config/formState'
 import { buildPayload } from '../config/payload'
 import { initialStateFor, initialOverridesFor } from '../config/profiles'
 // The default fields of a real Fineract loan product template
@@ -30,6 +34,9 @@ import autoEdited from './fixtures/auto-edited.json'
 import consumerDurableDefaults from './fixtures/consumer-durable-wizard-defaults.json'
 import consumerDurableCumulative from './fixtures/consumer-durable-cumulative.json'
 import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
+import autoRecalculationDefaults from './fixtures/auto-recalculation-defaults.json'
+import autoRecalculationMonthlyOnDay from './fixtures/auto-recalculation-monthly-on-day.json'
+import consumerDurableRecalculationCumulative from './fixtures/consumer-durable-recalculation-cumulative.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -565,6 +572,24 @@ describe('buildPayload for Auto and Consumer Durable, against the Angular web ap
       'consumerDurable',
       consumerDurableEdited,
     ],
+    [
+      'Auto',
+      'interest recalculation as it starts',
+      'auto',
+      autoRecalculationDefaults,
+    ],
+    [
+      'Auto',
+      'a monthly rest on day 15 and monthly compounding',
+      'auto',
+      autoRecalculationMonthlyOnDay,
+    ],
+    [
+      'Consumer Durable',
+      'interest recalculation on a Cumulative schedule',
+      'consumerDurable',
+      consumerDurableRecalculationCumulative,
+    ],
   ] as const)(
     'matches Angular for %s with %s',
     (_name, _case, profile, golden) => {
@@ -656,5 +681,85 @@ describe('buildPayload for a template that chooses its schedule', () => {
       'disbursedAmountPercentageForDownPayment'
     )
     expect(payload).not.toHaveProperty('enableAutoRepaymentForDownPayment')
+  })
+})
+
+describe('buildPayload with interest recalculation', () => {
+  const recalculating = (changes: Partial<FormState> = {}): FormState => ({
+    ...(autoRecalculationDefaults.state as FormState),
+    ...changes,
+  })
+
+  it('sends none of the family while recalculation is off, whatever it holds', () => {
+    const payload = buildPayload(
+      recalculating({
+        isInterestRecalculationEnabled: false,
+        isArrearsBasedOnOriginalSchedule: true,
+        disallowInterestCalculationOnPastDue: true,
+      }),
+      'auto'
+    )
+
+    expect(payload.isInterestRecalculationEnabled).toBe(false)
+    for (const field of INTEREST_RECALCULATION_FIELDS) {
+      expect(payload).not.toHaveProperty(field)
+    }
+  })
+
+  // Angular sends these; Fineract reads them only for the frequency chosen
+  it('drops a value left behind by another frequency', () => {
+    const payload = buildPayload(
+      recalculating({
+        recalculationRestFrequencyType: 4,
+        recalculationRestFrequencyInterval: 1,
+        recalculationRestFrequencyNthDayType: -2,
+        recalculationRestFrequencyOnDayType: 10,
+        recalculationRestFrequencyDayOfWeekType: 7,
+        recalculationCompoundingFrequencyType: 4,
+      }),
+      'auto'
+    )
+
+    expect(payload.recalculationRestFrequencyNthDayType).toBe(-2)
+    expect(payload.recalculationRestFrequencyOnDayType).toBe(10)
+    expect(payload).not.toHaveProperty(
+      'recalculationRestFrequencyDayOfWeekType'
+    )
+    // Compounding is off (0), so its frequency is hidden too
+    expect(payload).not.toHaveProperty('recalculationCompoundingFrequencyType')
+  })
+
+  it('drops a blank interval', () => {
+    const payload = buildPayload(
+      recalculating({
+        recalculationRestFrequencyType: 3,
+        recalculationRestFrequencyInterval: '',
+        recalculationRestFrequencyDayOfWeekType: 1,
+      }),
+      'auto'
+    )
+
+    expect(payload).not.toHaveProperty('recalculationRestFrequencyInterval')
+    expect(payload.recalculationRestFrequencyDayOfWeekType).toBe(1)
+  })
+
+  it('sends the past due rule for Progressive only', () => {
+    const disallow = { disallowInterestCalculationOnPastDue: true }
+
+    expect(
+      buildPayload(recalculating(disallow), 'auto')
+        .disallowInterestCalculationOnPastDue
+    ).toBe(true)
+    expect(
+      buildPayload(
+        recalculating({
+          ...disallow,
+          loanScheduleType: 'Cumulative',
+          transactionProcessingStrategyCode: 'mifos-standard-strategy',
+          rescheduleStrategyMethod: 3,
+        }),
+        'auto'
+      )
+    ).not.toHaveProperty('disallowInterestCalculationOnPastDue')
   })
 })

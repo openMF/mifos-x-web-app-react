@@ -102,6 +102,17 @@ describe('LoanProductTemplateLanding', () => {
     expect(location()).toBe('/products/loan-products/create/personal-loan')
   })
 
+  it.each([
+    ['Auto Loan', 'auto-loan'],
+    ['Consumer Durable Loan', 'consumer-durable-loan'],
+  ])('opens the %s template', (name, path) => {
+    renderLanding()
+
+    fireEvent.click(screen.getByRole('button', { name: `Create: ${name}` }))
+
+    expect(location()).toBe(`/products/loan-products/create/${path}`)
+  })
+
   it('filters by search and keeps the search in the URL', () => {
     renderLanding()
 

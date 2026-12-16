@@ -381,6 +381,100 @@ describe('submitBlockers', () => {
   })
 })
 
+describe('submitBlockers with interest recalculation', () => {
+  /** Auto with recalculation on as it starts, which Fineract takes. */
+  const recalculating = (changes: Partial<FormState> = {}): WizardValues =>
+    values({
+      profile: 'auto',
+      form: {
+        ...filled(),
+        ...initialStateFor('auto'),
+        name: 'Auto Loan',
+        shortName: 'AL1',
+        currencyCode: 'USD',
+        principal: 500000,
+        interestRatePerPeriod: 10,
+        interestCalculationPeriodType: 0,
+        isInterestRecalculationEnabled: true,
+        preClosureInterestCalculationStrategy: 1,
+        rescheduleStrategyMethod: 4,
+        interestRecalculationCompoundingMethod: 0,
+        recalculationRestFrequencyType: 1,
+        ...changes,
+      },
+    })
+  const compounding = {
+    interestRecalculationCompoundingMethod: 1,
+    recalculationCompoundingFrequencyType: 4,
+    recalculationCompoundingFrequencyInterval: 1,
+  }
+
+  it('lets the starting setup through', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating())).toEqual([])
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating(compounding))).toEqual(
+      []
+    )
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['equal amortization', { isEqualAmortization: true }],
+    [
+      'interest calculated monthly without partial periods',
+      {
+        interestCalculationPeriodType: 1,
+        allowPartialPeriodInterestCalculation: false,
+      },
+    ],
+    [
+      'compounding that is not the repayment frequency',
+      { ...compounding, recalculationCompoundingFrequencyType: 3 },
+    ],
+    [
+      'a compounding interval that is not a multiple of "repaid every"',
+      { ...compounding, repaymentEvery: 2 },
+    ],
+    [
+      'a shown interval left blank',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: '',
+      },
+    ],
+    [
+      'an interval past what Fineract stores',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: 2_147_483_648,
+      },
+    ],
+    [
+      'a shown interval of 0',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: 0,
+      },
+    ],
+  ])('blocks Settings for %s', (_name, changes) => {
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating(changes))).toEqual([
+      'settings',
+    ])
+  })
+
+  it('ignores the hidden recalculation fields', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        recalculating({
+          recalculationRestFrequencyInterval: '',
+          recalculationCompoundingFrequencyInterval: 3,
+          isInterestRecalculationEnabled: false,
+          rescheduleStrategyMethod: '',
+        })
+      )
+    ).toEqual([])
+  })
+})
+
 describe('stepStatus', () => {
   const state = (changes: Partial<WizardState>): WizardState => ({
     ...initialWizardState({ profile: 'personal', step: 'terms' }),
@@ -456,6 +550,7 @@ describe('shownStep', () => {
 
 describe('fieldOptions', () => {
   const template = {
+    rescheduleStrategyTypeOptions: [1, 2, 3, 4].map(id => ({ id })),
     currencyOptions: [{ code: 'USD' }, { code: 'INR' }],
     transactionProcessingStrategyOptions: [
       { code: 'mifos-standard-strategy' },
@@ -529,5 +624,18 @@ describe('fieldOptions', () => {
         template
       )
     ).toEqual([28, 29, 30, 31])
+  })
+
+  it('offers the reschedule strategies the schedule type takes', () => {
+    const reschedule = field('rescheduleStrategyMethod')
+
+    expect(fieldOptions(reschedule, filled(), template)).toEqual([4])
+    expect(
+      fieldOptions(
+        reschedule,
+        filled({ loanScheduleType: 'Cumulative' }),
+        template
+      )
+    ).toEqual([1, 2, 3])
   })
 })
