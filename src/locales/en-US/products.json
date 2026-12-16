@@ -736,6 +736,8 @@
         "isArrearsBasedOnOriginalSchedule": "Arrears recognition based on original schedule",
         "disallowInterestCalculationOnPastDue": "Do not calculate interest on past due principal balances",
         "delinquencyBucketId": "Delinquency bucket",
+        "maxTrancheCount": "Maximum number of tranches",
+        "overdueDaysForNPA": "Days overdue before NPA",
         "enableDownPayment": "Enable down payment",
         "disbursedAmountPercentageForDownPayment": "Disbursed amount percentage for down payment",
         "enableAutoRepaymentForDownPayment": "Enable auto repayment for down payment"
@@ -839,7 +841,9 @@
         "scheduleCumulative": "Interest is worked out for the whole schedule at disbursement. Uses a standard repayment strategy.",
         "principalThreshold": "If the last installment's principal falls below this share of a regular installment, it joins the one before it",
         "recalculationInterval": "Counted in the frequency's unit ({{unit}})",
-        "compoundingInterval": "Counted in the frequency's unit ({{unit}}), as a multiple of Repaid every ({{every}})"
+        "compoundingInterval": "Counted in the frequency's unit ({{unit}}), as a multiple of Repaid every ({{every}})",
+        "maxTrancheCount": "How many separate disbursements one loan can be paid out in",
+        "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing"
       },
       "errors": {
         "min": "Must be at least {{min}}",

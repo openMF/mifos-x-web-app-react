@@ -164,6 +164,10 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
           : null
       case 'secondRepaymentDayOfMonth':
         return repaymentDaysHint(form)
+      case 'maxTrancheCount':
+        return t('loanProductTemplates.wizard.hints.maxTrancheCount')
+      case 'overdueDaysForNPA':
+        return t('loanProductTemplates.wizard.hints.overdueDaysForNPA')
       default:
         return null
     }

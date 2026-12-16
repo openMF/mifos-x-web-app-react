@@ -736,6 +736,8 @@
         "isArrearsBasedOnOriginalSchedule": "Reconocimiento de atrasos basado en el calendario original",
         "disallowInterestCalculationOnPastDue": "No calcular intereses sobre saldos de capital vencidos",
         "delinquencyBucketId": "Cubo de morosidad",
+        "maxTrancheCount": "Número máximo de tramos",
+        "overdueDaysForNPA": "Días de mora antes de NPA",
         "enableDownPayment": "Habilitar pago inicial",
         "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial",
         "enableAutoRepaymentForDownPayment": "Habilitar el pago automático para el pago inicial"
@@ -839,7 +841,9 @@
         "scheduleCumulative": "Los intereses se calculan para todo el calendario al desembolsar. Usa una estrategia de reembolso estándar.",
         "principalThreshold": "Si el capital de la última cuota queda por debajo de este porcentaje de una cuota normal, se suma a la anterior",
         "recalculationInterval": "Contado en la unidad de la frecuencia ({{unit}})",
-        "compoundingInterval": "Contado en la unidad de la frecuencia ({{unit}}), como múltiplo de Pago cada ({{every}})"
+        "compoundingInterval": "Contado en la unidad de la frecuencia ({{unit}}), como múltiplo de Pago cada ({{every}})",
+        "maxTrancheCount": "En cuántos desembolsos separados se puede pagar un préstamo",
+        "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo"
       },
       "errors": {
         "min": "Debe ser al menos {{min}}",

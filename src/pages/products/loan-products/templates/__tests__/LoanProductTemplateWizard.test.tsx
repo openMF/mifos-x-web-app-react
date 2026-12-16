@@ -813,3 +813,104 @@ describe(
     })
   }
 )
+
+describe(
+  'LoanProductTemplateWizard for Education and Agriculture Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const EDUCATION = '/products/loan-products/create/education-loan'
+    const AGRICULTURE = '/products/loan-products/create/agriculture-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const name = (shortName: string) => {
+      type('Loan product name', `${shortName} – React`)
+      type('Short name', shortName)
+    }
+
+    it('runs Education without Payment Allocation, and sends its tranches', async () => {
+      await renderWizard(EDUCATION)
+      name('EDU')
+      expect(
+        screen.getByRole('heading', { name: 'Create Education Loan product' })
+      ).toBeTruthy()
+      expect(
+        screen.queryByRole('button', { name: /^Payment Allocation/ })
+      ).toBeNull()
+      goTo(/^Settings/)
+      expect(input('Maximum number of tranches').value).toBe('8')
+      expect(input('Grace on principal payment').value).toBe('24')
+      expect(screen.queryByText('Loan schedule type')).toBeNull()
+
+      const tranches = input('Maximum number of tranches')
+      fireEvent.change(tranches, { target: { value: '1' } })
+      fireEvent.blur(tranches)
+      expect(screen.getByText('Must be at least 2')).toBeTruthy()
+      type('Maximum number of tranches', '3')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Education Loan Product',
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode: 'mifos-standard-strategy',
+        interestCalculationPeriodType: 0,
+        multiDisburseLoan: true,
+        maxTrancheCount: 3,
+        graceOnPrincipalPayment: 24,
+      })
+      expect(request).not.toHaveProperty('paymentAllocation')
+    })
+
+    it('runs Agriculture as one repayment after 12 months, and sends its NPA days', async () => {
+      await renderWizard(AGRICULTURE)
+      name('AGRI')
+      goTo(/^Terms/)
+      expect(input('Number of repayments').value).toBe('1')
+      expect(input('Repaid every – value').value).toBe('12')
+      goTo(/^Settings/)
+      expect(input('Days overdue before NPA').value).toBe('180')
+      expect(screen.queryByText('Grace on principal payment')).toBeNull()
+      type('Days overdue before NPA', '360')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Agriculture Loan Product',
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode:
+          'principal-interest-penalties-fees-order-strategy',
+        interestType: 1,
+        numberOfRepayments: 1,
+        repaymentEvery: 12,
+        overdueDaysForNPA: 360,
+      })
+      expect(request).not.toHaveProperty('multiDisburseLoan')
+    })
+  }
+)

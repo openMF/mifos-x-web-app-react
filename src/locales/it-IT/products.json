@@ -736,6 +736,8 @@
         "isArrearsBasedOnOriginalSchedule": "Rilevazione degli arretrati basata sul piano originale",
         "disallowInterestCalculationOnPastDue": "Non calcolare interessi sul capitale scaduto",
         "delinquencyBucketId": "Bucket di morosità",
+        "maxTrancheCount": "Numero massimo di tranche",
+        "overdueDaysForNPA": "Giorni di ritardo prima di NPA",
         "enableDownPayment": "Abilita l'anticipo",
         "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo",
         "enableAutoRepaymentForDownPayment": "Abilita il rimborso automatico dell'anticipo"
@@ -839,7 +841,9 @@
         "scheduleCumulative": "Gli interessi sono calcolati per l'intero piano all'erogazione. Usa una strategia di rimborso standard.",
         "principalThreshold": "Se il capitale dell'ultima rata è inferiore a questa percentuale di una rata normale, viene aggiunto a quella precedente",
         "recalculationInterval": "Contato nell'unità della frequenza ({{unit}})",
-        "compoundingInterval": "Contato nell'unità della frequenza ({{unit}}), come multiplo di Rimborso ogni ({{every}})"
+        "compoundingInterval": "Contato nell'unità della frequenza ({{unit}}), come multiplo di Rimborso ogni ({{every}})",
+        "maxTrancheCount": "In quante erogazioni separate può essere versato un prestito",
+        "overdueDaysForNPA": "Giorni in cui una rata può restare scaduta prima che il prestito sia considerato deteriorato"
       },
       "errors": {
         "min": "Deve essere almeno {{min}}",

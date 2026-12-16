@@ -736,6 +736,8 @@
         "isArrearsBasedOnOriginalSchedule": "Reconnaissance des arriérés basée sur l'échéancier initial",
         "disallowInterestCalculationOnPastDue": "Ne pas calculer d'intérêts sur le capital échu impayé",
         "delinquencyBucketId": "Catégorie de retard",
+        "maxTrancheCount": "Nombre maximal de tranches",
+        "overdueDaysForNPA": "Jours de retard avant NPA",
         "enableDownPayment": "Activer l'apport initial",
         "disbursedAmountPercentageForDownPayment": "Pourcentage du montant décaissé pour l'apport initial",
         "enableAutoRepaymentForDownPayment": "Activer le remboursement automatique de l'apport initial"
@@ -839,7 +841,9 @@
         "scheduleCumulative": "Les intérêts sont calculés pour tout le calendrier au décaissement. Utilise une stratégie de remboursement standard.",
         "principalThreshold": "Si le capital de la dernière échéance est inférieur à ce pourcentage d'une échéance normale, il est ajouté à la précédente",
         "recalculationInterval": "Compté dans l'unité de la fréquence ({{unit}})",
-        "compoundingInterval": "Compté dans l'unité de la fréquence ({{unit}}), en multiple de Remboursement tous les ({{every}})"
+        "compoundingInterval": "Compté dans l'unité de la fréquence ({{unit}}), en multiple de Remboursement tous les ({{every}})",
+        "maxTrancheCount": "En combien de décaissements distincts un prêt peut être versé",
+        "overdueDaysForNPA": "Jours pendant lesquels une échéance peut rester impayée avant que le prêt soit considéré comme non performant"
       },
       "errors": {
         "min": "Doit être au moins {{min}}",

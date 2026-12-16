@@ -87,6 +87,9 @@ const conditionHolds = (key: FormKey, form: FormState) => {
     return isSemiMonthly(form.repaymentFrequencyType)
   }
   switch (key) {
+    // Classic shows the tranche count only for a multi-disburse product
+    case 'maxTrancheCount':
+      return !!form.multiDisburseLoan
     // Fineract takes the flag only for "Same as repayment period"
     case 'allowPartialPeriodInterestCalculation':
       return (

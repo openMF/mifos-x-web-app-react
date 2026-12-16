@@ -37,6 +37,10 @@ import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
 import autoRecalculationDefaults from './fixtures/auto-recalculation-defaults.json'
 import autoRecalculationMonthlyOnDay from './fixtures/auto-recalculation-monthly-on-day.json'
 import consumerDurableRecalculationCumulative from './fixtures/consumer-durable-recalculation-cumulative.json'
+import educationDefaults from './fixtures/education-wizard-defaults.json'
+import educationEdited from './fixtures/education-edited.json'
+import agricultureDefaults from './fixtures/agriculture-wizard-defaults.json'
+import agricultureEdited from './fixtures/agriculture-edited.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -761,5 +765,99 @@ describe('buildPayload with interest recalculation', () => {
         'auto'
       )
     ).not.toHaveProperty('disallowInterestCalculationOnPastDue')
+  })
+})
+
+describe('buildPayload for Education and Agriculture, against the Angular web app', () => {
+  it.each([
+    ['Education', 'the wizard defaults', 'education', educationDefaults],
+    [
+      'Education',
+      '3 tranches and a shorter moratorium',
+      'education',
+      educationEdited,
+    ],
+    ['Agriculture', 'the wizard defaults', 'agriculture', agricultureDefaults],
+    [
+      'Agriculture',
+      'two 6-month repayments and a longer NPA period',
+      'agriculture',
+      agricultureEdited,
+    ],
+  ] as const)(
+    'matches Angular for %s with %s',
+    (_name, _case, profile, golden) => {
+      expect(
+        buildPayload(golden.state as FormState, profile, template)
+      ).toEqual(golden.payload)
+    }
+  )
+})
+
+describe('buildPayload for a template on the pinned Cumulative schedule', () => {
+  const form = (profile: 'education' | 'agriculture') => ({
+    ...initialStateFor(profile),
+    name: 'Pinned',
+    shortName: 'PIN',
+    currencyCode: 'USD',
+  })
+  const MULTI_DISBURSE = {
+    multiDisburseLoan: true,
+    maxTrancheCount: 8,
+    allowFullTermForTranche: false,
+    disallowExpectedDisbursements: true,
+  }
+
+  it('sends the multi-disburse fields for Education only', () => {
+    expect(buildPayload(form('education'), 'education')).toMatchObject(
+      MULTI_DISBURSE
+    )
+
+    const agriculture = buildPayload(form('agriculture'), 'agriculture')
+    for (const field of Object.keys(MULTI_DISBURSE)) {
+      expect(agriculture, field).not.toHaveProperty(field)
+    }
+  })
+
+  it.each(['education', 'agriculture'] as const)(
+    'never sends a balance cap or variable installments for %s',
+    profile => {
+      const payload = buildPayload(form(profile), profile)
+
+      expect(payload).not.toHaveProperty('outstandingLoanBalance')
+      expect(payload).not.toHaveProperty('allowVariableInstallments')
+    }
+  )
+
+  it.each([
+    ['education', 'mifos-standard-strategy'],
+    ['agriculture', 'principal-interest-penalties-fees-order-strategy'],
+  ] as const)(
+    'sends %s on the Cumulative schedule with %s, whatever the form holds',
+    (profile, strategy) => {
+      const payload = buildPayload(
+        {
+          ...form(profile),
+          loanScheduleType: 'Progressive',
+          transactionProcessingStrategyCode: ADVANCED,
+        },
+        profile
+      )
+
+      expect(payload).toMatchObject({
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode: strategy,
+      })
+      expect(payload).not.toHaveProperty('chargeOffBehaviour')
+    }
+  )
+
+  it('sends Agriculture’s days overdue before NPA from the form', () => {
+    expect(
+      buildPayload(
+        { ...form('agriculture'), overdueDaysForNPA: 360 },
+        'agriculture'
+      ).overdueDaysForNPA
+    ).toBe(360)
   })
 })

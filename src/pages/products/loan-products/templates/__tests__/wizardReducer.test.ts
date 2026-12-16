@@ -236,6 +236,68 @@ describe('wizardReducer for Two Wheeler', () => {
   })
 })
 
+describe('wizardReducer for Education and Agriculture', () => {
+  const loaded = (
+    profile: 'education' | 'agriculture',
+    extra: Partial<WizardTemplate> = {}
+  ) =>
+    wizardReducer(initialWizardState({ profile, step: 'details' }), {
+      type: 'templateLoaded',
+      template: { ...template, ...extra },
+    }).form
+
+  it.each([
+    ['education', 'mifos-standard-strategy'],
+    ['agriculture', 'principal-interest-penalties-fees-order-strategy'],
+  ] as const)(
+    'keeps %s on the Cumulative schedule with %s once the template loads',
+    (profile, strategy) => {
+      expect(
+        loaded(profile, {
+          loanScheduleType: { value: 'Progressive' },
+          transactionProcessingStrategyCode: ADVANCED,
+        })
+      ).toMatchObject({
+        loanScheduleType: 'Cumulative',
+        transactionProcessingStrategyCode: strategy,
+      })
+    }
+  )
+
+  it('takes the template’s tranche count and NPA days, but a template’s own values win', () => {
+    const fromTemplate = { maxTrancheCount: 5, overdueDaysForNPA: 60 }
+
+    expect(loaded('education', fromTemplate)).toMatchObject({
+      maxTrancheCount: 8,
+      overdueDaysForNPA: 60,
+    })
+    expect(loaded('agriculture', fromTemplate)).toMatchObject({
+      maxTrancheCount: 5,
+      overdueDaysForNPA: 180,
+    })
+  })
+
+  it('keeps Education’s multi-disburse on, as its request sends it, whatever the template says', () => {
+    expect(loaded('education').multiDisburseLoan).toBe(true)
+    expect(
+      loaded('education', { multiDisburseLoan: false }).multiDisburseLoan
+    ).toBe(true)
+  })
+
+  it('shows the tranche count the request sends when the template says no multi-disburse', () => {
+    const form = loaded('education', { multiDisburseLoan: false })
+    const settings = TEMPLATE_STEPS.find(step => step.id === 'settings')!
+
+    expect(
+      visibleFields(settings, form, 'education').map(field => field.key)
+    ).toContain('maxTrancheCount')
+    expect(buildPayload(form, 'education')).toMatchObject({
+      multiDisburseLoan: true,
+      maxTrancheCount: 8,
+    })
+  })
+})
+
 describe('wizardReducer for a template that chooses its schedule', () => {
   const STANDARD = 'mifos-standard-strategy'
   const loaded = () =>

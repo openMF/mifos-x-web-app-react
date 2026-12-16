@@ -28,6 +28,16 @@ const PROFILES: TemplateProfile[] = [
   'twoWheeler',
   'auto',
   'consumerDurable',
+  'education',
+  'agriculture',
+]
+
+/** The templates that start on the Progressive schedule. */
+const PROGRESSIVE_PROFILES: TemplateProfile[] = [
+  'personal',
+  'twoWheeler',
+  'auto',
+  'consumerDurable',
 ]
 
 /** Every field a template can show, with every dependent field showing. */
@@ -74,11 +84,32 @@ describe.each(PROFILES)('the %s profile', profile => {
 
     expect(shownFields(profile).filter(field => field in hidden)).toEqual([])
   })
+})
 
+describe.each(PROGRESSIVE_PROFILES)('the %s profile', profile => {
   it('starts on the advanced payment allocation strategy', () => {
     expect(initialStateFor(profile).transactionProcessingStrategyCode).toBe(
       ADVANCED
     )
+  })
+})
+
+describe.each([
+  ['education', 'mifos-standard-strategy'],
+  ['agriculture', 'principal-interest-penalties-fees-order-strategy'],
+] as const)('the %s profile', (profile, strategy) => {
+  it('starts on the Cumulative schedule with its own strategy', () => {
+    expect(initialStateFor(profile)).toMatchObject({
+      loanScheduleType: 'Cumulative',
+      transactionProcessingStrategyCode: strategy,
+    })
+  })
+
+  it('pins the same schedule and strategy in the request', () => {
+    expect(hiddenDefaultsFor(profile)).toMatchObject({
+      loanScheduleType: 'Cumulative',
+      transactionProcessingStrategyCode: strategy,
+    })
   })
 })
 
@@ -137,7 +168,9 @@ describe('profileForRoute', () => {
     ['two-wheeler-loan', 'twoWheeler'],
     ['auto-loan', 'auto'],
     ['consumer-durable-loan', 'consumerDurable'],
-    ['education-loan', null],
+    ['education-loan', 'education'],
+    ['agriculture-loan', 'agriculture'],
+    ['gold-loan', null],
     ['toString', null],
     [undefined, null],
   ])('opens %s as %s', (route, profile) => {
