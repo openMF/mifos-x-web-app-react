@@ -16,12 +16,16 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 
-import {
-  AccountingRulesApi,
-  type AccountingRuleData,
-  type AccountRuleRequest,
-} from '@/fineract-api'
+import { AccountingRulesApi, type AccountingRuleData } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+
+import RuleTagPicker from './RuleTagPicker'
+import {
+  buildRulePayload,
+  hasTagsForRuleType,
+  type AccountingRuleForm,
+  type RuleType,
+} from './accounting-rules.utils'
 
 const accountingRulesApi = new AccountingRulesApi(getConfiguration())
 
@@ -29,10 +33,10 @@ const CreateAccountingRule = () => {
   const navigate = useNavigate()
 
   const [template, setTemplate] = useState<AccountingRuleData | null>(null)
-  const [debitRuleType, setDebitRuleType] = useState('fixedAccount')
-  const [creditRuleType, setCreditRuleType] = useState('fixedAccount')
+  const [debitRuleType, setDebitRuleType] = useState<RuleType>('fixedAccount')
+  const [creditRuleType, setCreditRuleType] = useState<RuleType>('fixedAccount')
 
-  const [formData, setFormData] = useState<AccountRuleRequest>({
+  const [formData, setFormData] = useState<AccountingRuleForm>({
     name: '',
     description: '',
   })
@@ -52,7 +56,9 @@ const CreateAccountingRule = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      await accountingRulesApi.createAccountingRule(formData)
+      await accountingRulesApi.createAccountingRule(
+        buildRulePayload(formData, debitRuleType, creditRuleType)
+      )
       navigate('/accounting/accounting-rules')
     } catch (err) {
       console.error('Failed to create accounting rule', err)
@@ -118,7 +124,7 @@ const CreateAccountingRule = () => {
             </Label>
             <RadioGroup
               value={debitRuleType}
-              onValueChange={setDebitRuleType}
+              onValueChange={value => setDebitRuleType(value as RuleType)}
               className="flex gap-6"
             >
               <div className="flex items-center gap-2">
@@ -147,12 +153,21 @@ const CreateAccountingRule = () => {
               selectOptions={accountOptions}
             />
           ) : (
-            <div className="space-y-2">
-              <Label>Debit Tags</Label>
-              <div className="w-full rounded-md border border-input px-3 py-2 text-sm text-muted-foreground bg-muted/40">
-                Missing in OpenAPI
-              </div>
-            </div>
+            <RuleTagPicker
+              side="debit"
+              options={template?.allowedDebitTagOptions ?? []}
+              selected={formData.debitTags ?? []}
+              onSelectedChange={ids =>
+                setFormData(prev => ({ ...prev, debitTags: ids }))
+              }
+              allowMultiple={formData.allowMultipleDebitEntries ?? false}
+              onAllowMultipleChange={value =>
+                setFormData(prev => ({
+                  ...prev,
+                  allowMultipleDebitEntries: value,
+                }))
+              }
+            />
           )}
 
           {/* Credit rule type */}
@@ -162,7 +177,7 @@ const CreateAccountingRule = () => {
             </Label>
             <RadioGroup
               value={creditRuleType}
-              onValueChange={setCreditRuleType}
+              onValueChange={value => setCreditRuleType(value as RuleType)}
               className="flex gap-6"
             >
               <div className="flex items-center gap-2">
@@ -191,12 +206,21 @@ const CreateAccountingRule = () => {
               selectOptions={accountOptions}
             />
           ) : (
-            <div className="space-y-2">
-              <Label>Credit Tags</Label>
-              <div className="w-full rounded-md border border-input px-3 py-2 text-sm text-muted-foreground bg-muted/40">
-                Missing in OpenAPI
-              </div>
-            </div>
+            <RuleTagPicker
+              side="credit"
+              options={template?.allowedCreditTagOptions ?? []}
+              selected={formData.creditTags ?? []}
+              onSelectedChange={ids =>
+                setFormData(prev => ({ ...prev, creditTags: ids }))
+              }
+              allowMultiple={formData.allowMultipleCreditEntries ?? false}
+              onAllowMultipleChange={value =>
+                setFormData(prev => ({
+                  ...prev,
+                  allowMultipleCreditEntries: value,
+                }))
+              }
+            />
           )}
 
           <div className="space-y-2">
@@ -220,6 +244,9 @@ const CreateAccountingRule = () => {
             </Button>
             <Button
               type="submit"
+              disabled={
+                !hasTagsForRuleType(formData, debitRuleType, creditRuleType)
+              }
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
               Submit

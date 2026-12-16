@@ -16,12 +16,17 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 
-import {
-  AccountingRulesApi,
-  type AccountingRuleData,
-  type AccountRuleRequest,
-} from '@/fineract-api'
+import { AccountingRulesApi, type AccountingRuleData } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+
+import RuleTagPicker from './RuleTagPicker'
+import {
+  buildRulePayload,
+  hasTagsForRuleType,
+  tagOptionsWithSaved,
+  type AccountingRuleForm,
+  type RuleType,
+} from './accounting-rules.utils'
 
 const accountingRulesApi = new AccountingRulesApi(getConfiguration())
 
@@ -34,10 +39,10 @@ const EditAccountingRules = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [debitRuleType, setDebitRuleType] = useState('fixedAccount')
-  const [creditRuleType, setCreditRuleType] = useState('fixedAccount')
+  const [debitRuleType, setDebitRuleType] = useState<RuleType>('fixedAccount')
+  const [creditRuleType, setCreditRuleType] = useState<RuleType>('fixedAccount')
 
-  const [formData, setFormData] = useState<AccountRuleRequest>({
+  const [formData, setFormData] = useState<AccountingRuleForm>({
     name: '',
     description: '',
   })
@@ -83,6 +88,14 @@ const EditAccountingRules = () => {
           officeId: ruleRes.data.officeId,
           accountToDebit: ruleRes.data.debitAccounts?.[0]?.id,
           accountToCredit: ruleRes.data.creditAccounts?.[0]?.id,
+          debitTags: (ruleRes.data.debitTags ?? [])
+            .map(t => t.tag?.id)
+            .filter((tagId): tagId is number => tagId !== undefined),
+          creditTags: (ruleRes.data.creditTags ?? [])
+            .map(t => t.tag?.id)
+            .filter((tagId): tagId is number => tagId !== undefined),
+          allowMultipleDebitEntries: ruleRes.data.allowMultipleDebitEntries,
+          allowMultipleCreditEntries: ruleRes.data.allowMultipleCreditEntries,
           description: ruleRes.data.description ?? '',
         })
 
@@ -135,7 +148,10 @@ const EditAccountingRules = () => {
 
     try {
       setIsSubmitting(true)
-      await accountingRulesApi.updateAccountingRule(Number(id), formData)
+      await accountingRulesApi.updateAccountingRule(
+        Number(id),
+        buildRulePayload(formData, debitRuleType, creditRuleType)
+      )
       navigate('/accounting/accounting-rules')
     } catch (err) {
       console.error('Failed to update accounting rule', err)
@@ -220,7 +236,7 @@ const EditAccountingRules = () => {
             </Label>
             <RadioGroup
               value={debitRuleType}
-              onValueChange={setDebitRuleType}
+              onValueChange={value => setDebitRuleType(value as RuleType)}
               className="flex gap-6"
             >
               <div className="flex items-center gap-2">
@@ -249,12 +265,24 @@ const EditAccountingRules = () => {
               selectOptions={accountOptions}
             />
           ) : (
-            <div className="space-y-2">
-              <Label>Debit Tags</Label>
-              <div className="w-full rounded-md border border-input px-3 py-2 text-sm text-muted-foreground bg-muted/40">
-                Missing in OpenAPI
-              </div>
-            </div>
+            <RuleTagPicker
+              side="debit"
+              options={tagOptionsWithSaved(
+                template?.allowedDebitTagOptions,
+                rule.debitTags
+              )}
+              selected={formData.debitTags ?? []}
+              onSelectedChange={ids =>
+                setFormData(prev => ({ ...prev, debitTags: ids }))
+              }
+              allowMultiple={formData.allowMultipleDebitEntries ?? false}
+              onAllowMultipleChange={value =>
+                setFormData(prev => ({
+                  ...prev,
+                  allowMultipleDebitEntries: value,
+                }))
+              }
+            />
           )}
 
           <div className="flex flex-wrap items-center gap-6">
@@ -263,7 +291,7 @@ const EditAccountingRules = () => {
             </Label>
             <RadioGroup
               value={creditRuleType}
-              onValueChange={setCreditRuleType}
+              onValueChange={value => setCreditRuleType(value as RuleType)}
               className="flex gap-6"
             >
               <div className="flex items-center gap-2">
@@ -292,12 +320,24 @@ const EditAccountingRules = () => {
               selectOptions={accountOptions}
             />
           ) : (
-            <div className="space-y-2">
-              <Label>Credit Tags</Label>
-              <div className="w-full rounded-md border border-input px-3 py-2 text-sm text-muted-foreground bg-muted/40">
-                Missing in OpenAPI
-              </div>
-            </div>
+            <RuleTagPicker
+              side="credit"
+              options={tagOptionsWithSaved(
+                template?.allowedCreditTagOptions,
+                rule.creditTags
+              )}
+              selected={formData.creditTags ?? []}
+              onSelectedChange={ids =>
+                setFormData(prev => ({ ...prev, creditTags: ids }))
+              }
+              allowMultiple={formData.allowMultipleCreditEntries ?? false}
+              onAllowMultipleChange={value =>
+                setFormData(prev => ({
+                  ...prev,
+                  allowMultipleCreditEntries: value,
+                }))
+              }
+            />
           )}
 
           <div className="space-y-2">
@@ -321,7 +361,10 @@ const EditAccountingRules = () => {
             </Button>
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting ||
+                !hasTagsForRuleType(formData, debitRuleType, creditRuleType)
+              }
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
               {isSubmitting ? 'Submitting...' : 'Submit'}
