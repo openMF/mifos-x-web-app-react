@@ -20,6 +20,7 @@ import {
 } from '../config/interestRecalculation'
 import {
   forcesProgressiveStack,
+  hiddenDefaultsFor,
   initialOverridesFor,
   initialStateFor,
   type TemplateProfile,
@@ -72,6 +73,9 @@ export type WizardTemplate = GetLoanProductsTemplateResponse & {
   graceOnPrincipalPayment?: number | null
   graceOnInterestPayment?: number | null
   interestFreePeriod?: number | null
+  multiDisburseLoan?: boolean | null
+  maxTrancheCount?: number | null
+  overdueDaysForNPA?: number | null
   /** The bucket the template assigns; an id of 0 or less means none. */
   delinquencyBucket?: { id?: number } | null
   delinquencyBucketId?: number | null
@@ -135,6 +139,22 @@ const seededSchedule = (
       }
 
 /**
+ * Multi-disburse as the request sends it. A template that fixes it in its
+ * hidden defaults keeps that value in the form, so the tranche count shows
+ * whenever the request carries it. Angular takes the Fineract template's
+ * value instead, which can hide a tranche count Education still sends.
+ */
+const seededMultiDisburse = (
+  template: WizardTemplate,
+  profile: TemplateProfile
+): FormValue => {
+  const pinned = hiddenDefaultsFor(profile).multiDisburseLoan
+  return typeof pinned === 'boolean'
+    ? pinned
+    : (template.multiDisburseLoan ?? INITIAL_FORM_STATE.multiDisburseLoan)
+}
+
+/**
  * The fields a template can show, filled from the Fineract template as the
  * Angular wizard's `syncTemplateDefaults` fills them. Fields a template hides
  * take them too, but the template's hidden defaults replace them in the
@@ -192,6 +212,11 @@ const seededFields = (
     template.isInterestRecalculationEnabled ??
     INITIAL_FORM_STATE.isInterestRecalculationEnabled,
   delinquencyBucketId: templateBucket(template),
+  multiDisburseLoan: seededMultiDisburse(template, profile),
+  maxTrancheCount:
+    template.maxTrancheCount ?? INITIAL_FORM_STATE.maxTrancheCount,
+  overdueDaysForNPA:
+    template.overdueDaysForNPA ?? INITIAL_FORM_STATE.overdueDaysForNPA,
 })
 
 /** The Fineract template's strategy codes. */

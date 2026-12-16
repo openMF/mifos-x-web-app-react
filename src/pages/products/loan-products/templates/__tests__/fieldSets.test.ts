@@ -78,6 +78,13 @@ const EDITS: Record<string, Partial<FormState>[]> = {
     RECALCULATION_ON,
     { isInterestRecalculationEnabled: false },
   ],
+  multiDisburseOff: [{ multiDisburseLoan: false }],
+  tranchesAndGrace: [{ maxTrancheCount: 3 }, { graceOnPrincipalPayment: 12 }],
+  bulletEdited: [
+    { numberOfRepayments: 2 },
+    { repaymentEvery: 6 },
+    { overdueDaysForNPA: 360 },
+  ],
 }
 
 /** A field Angular shows that the port leaves to a later PR: Auto's floating rates. */
@@ -127,18 +134,22 @@ const withoutUnported = (
 })
 
 describe('what each template shows', () => {
-  describe.each(['personal', 'twoWheeler', 'auto', 'consumerDurable'] as const)(
-    'the %s template',
-    profile => {
-      it.each(Object.keys(EDITS))('matches Angular for %s', scenario => {
-        const angular = angularFieldSets[profile][scenario as AngularScenario]
+  describe.each([
+    'personal',
+    'twoWheeler',
+    'auto',
+    'consumerDurable',
+    'education',
+    'agriculture',
+  ] as const)('the %s template', profile => {
+    it.each(Object.keys(EDITS))('matches Angular for %s', scenario => {
+      const angular = angularFieldSets[profile][scenario as AngularScenario]
 
-        expect(shownAfter(profile, EDITS[scenario])).toEqual(
-          withoutUnported(angular)
-        )
-      })
-    }
-  )
+      expect(shownAfter(profile, EDITS[scenario])).toEqual(
+        withoutUnported(angular)
+      )
+    })
+  })
 })
 
 describe('TEMPLATE_STEPS', () => {

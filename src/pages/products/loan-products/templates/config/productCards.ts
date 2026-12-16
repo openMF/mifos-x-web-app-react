@@ -114,7 +114,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'education',
     icon: GraduationCap,
-    status: 'upcoming',
+    status: 'active',
     category: 'retail',
     route: 'education-loan',
   },
@@ -135,7 +135,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'agriculture',
     icon: Wheat,
-    status: 'upcoming',
+    status: 'active',
     category: 'groupAgri',
     route: 'agriculture-loan',
   },

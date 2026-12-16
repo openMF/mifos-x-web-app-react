@@ -103,6 +103,8 @@ describe('LoanProductTemplateLanding', () => {
   })
 
   it.each([
+    ['Education Loan', 'education-loan'],
+    ['Agriculture Loan', 'agriculture-loan'],
     ['Auto Loan', 'auto-loan'],
     ['Consumer Durable Loan', 'consumer-durable-loan'],
   ])('opens the %s template', (name, path) => {

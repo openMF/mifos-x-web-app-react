@@ -416,6 +416,20 @@ describe('submitBlockers with interest recalculation', () => {
     )
   })
 
+  it('takes intervals up to 32,767, the most Fineract stores', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        recalculating({
+          ...compounding,
+          recalculationCompoundingFrequencyInterval: 32_767,
+          recalculationRestFrequencyType: 2,
+          recalculationRestFrequencyInterval: 32_767,
+        })
+      )
+    ).toEqual([])
+  })
+
   it.each<[string, Partial<FormState>]>([
     ['equal amortization', { isEqualAmortization: true }],
     [
@@ -444,8 +458,12 @@ describe('submitBlockers with interest recalculation', () => {
       'an interval past what Fineract stores',
       {
         recalculationRestFrequencyType: 2,
-        recalculationRestFrequencyInterval: 2_147_483_648,
+        recalculationRestFrequencyInterval: 32_768,
       },
+    ],
+    [
+      'a compounding interval past what Fineract stores',
+      { ...compounding, recalculationCompoundingFrequencyInterval: 32_768 },
     ],
     [
       'a shown interval of 0',
@@ -470,6 +488,82 @@ describe('submitBlockers with interest recalculation', () => {
           isInterestRecalculationEnabled: false,
           rescheduleStrategyMethod: '',
         })
+      )
+    ).toEqual([])
+  })
+})
+
+describe('Education and Agriculture fields', () => {
+  /** A template's form with every required field filled. */
+  const pinned = (
+    profile: 'education' | 'agriculture',
+    changes: Partial<FormState> = {}
+  ): WizardValues =>
+    values({
+      profile,
+      form: {
+        ...initialStateFor(profile),
+        name: 'Pinned',
+        shortName: 'PIN',
+        currencyCode: 'USD',
+        ...changes,
+      },
+    })
+  const settingsKeys = (
+    profile: 'education' | 'agriculture',
+    changes: Partial<FormState> = {}
+  ) =>
+    visibleFields(step('settings'), pinned(profile, changes).form, profile).map(
+      ({ key }) => key
+    )
+
+  it('shows the tranche count only while multi-disburse is on', () => {
+    expect(settingsKeys('education')).toContain('maxTrancheCount')
+    expect(
+      settingsKeys('education', { multiDisburseLoan: false })
+    ).not.toContain('maxTrancheCount')
+  })
+
+  it('lets both templates through as they start', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, pinned('education'))).toEqual([])
+    expect(submitBlockers(TEMPLATE_STEPS, pinned('agriculture'))).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['1 tranche', { maxTrancheCount: 1 }],
+    ['a blank tranche count', { maxTrancheCount: '' }],
+    ['a part tranche', { maxTrancheCount: 2.5 }],
+    ['more tranches than Fineract stores', { maxTrancheCount: 2_147_483_648 }],
+  ])('blocks Education’s Settings for %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, pinned('education', changes))
+    ).toEqual(['settings'])
+  })
+
+  it('takes 2 tranches', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        pinned('education', { maxTrancheCount: 2 })
+      )
+    ).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['blank days overdue before NPA', { overdueDaysForNPA: '' }],
+    ['negative days', { overdueDaysForNPA: -1 }],
+    ['more days than Fineract stores', { overdueDaysForNPA: 32_768 }],
+  ])('blocks Agriculture’s Settings for %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, pinned('agriculture', changes))
+    ).toEqual(['settings'])
+  })
+
+  it.each([0, 32_767])('takes %i days overdue before NPA', days => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        pinned('agriculture', { overdueDaysForNPA: days })
       )
     ).toEqual([])
   })
