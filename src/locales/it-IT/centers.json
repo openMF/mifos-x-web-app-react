@@ -64,6 +64,7 @@
       "dateRequired": "Si prega di inserire una data di chiusura.",
       "dateInFuture": "La data di chiusura non può essere nel futuro.",
       "dateBeforeActivated": "La data di chiusura non può essere antecedente alla data di attivazione.",
+      "dateBeforeSubmitted": "La data di chiusura non può essere antecedente alla data di invio.",
       "reasonRequired": "Si prega di selezionare un motivo di chiusura.",
       "failedFetchReasons": "Impossibile recuperare i motivi di chiusura."
     }
