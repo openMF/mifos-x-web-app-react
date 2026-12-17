@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { Input } from '@/components/ui/input'
@@ -33,11 +33,28 @@ const toInputDate = (d: unknown): string => {
   return typeof d === 'string' ? d : ''
 }
 
+// helper: maps Fineract teller status (enum string or numeric code) -> '300' | '400' | ''
+const mapTellerStatus = (status: unknown): string => {
+  if (status == null) return ''
+  const normalized = String(status).trim().toUpperCase()
+  if (normalized === 'ACTIVE' || normalized === '300') return '300'
+  if (normalized === 'INACTIVE' || normalized === '400') return '400'
+  return ''
+}
+
 const EditTellers = () => {
   const { id } = useParams()
   const navigate = useNavigate()
 
   const [offices, setOffices] = useState<GetOfficesResponse[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [retryCount, setRetryCount] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
+  const [unsupportedStatus, setUnsupportedStatus] = useState<string | null>(
+    null
+  )
+  const submitTokenRef = useRef(0)
 
   const [formData, setFormData] = useState({
     tellerName: '',
@@ -45,7 +62,7 @@ const EditTellers = () => {
     description: '',
     startDate: '', // yyyy-MM-dd
     endDate: '', // yyyy-MM-dd
-    status: '300', // ACTIVE | INACTIVE
+    status: '', // ACTIVE | INACTIVE
   })
 
   const toFineractDate = (isoDate: string): string => {
@@ -61,36 +78,76 @@ const EditTellers = () => {
 
   // fetch offices + teller details
   useEffect(() => {
+    let cancelled = false
+    submitTokenRef.current += 1
+    setLoaded(false)
+    setLoadError(null)
+    setSubmitting(false)
+    setUnsupportedStatus(null)
+
     const fetchData = async () => {
       try {
         const offRes = await officesApi.retrieveOffices()
+        if (cancelled) return
         setOffices(offRes.data || [])
 
         if (id) {
           const tRes = await tellersApi.findTeller(Number(id))
-          const t = (tRes.data ?? {}) as typeof tRes.data & { endDate?: string }
+          if (cancelled) return
+          const t = (tRes.data ?? {}) as typeof tRes.data & {
+            description?: string
+            endDate?: string
+          }
+          const mappedStatus = mapTellerStatus(t.status)
+          setUnsupportedStatus(
+            mappedStatus === ''
+              ? t.status != null && String(t.status).trim() !== ''
+                ? String(t.status)
+                : 'Unknown'
+              : null
+          )
           setFormData({
             tellerName: t.name ?? '',
             officeId: (t.officeId ?? '').toString(),
-            description: t.name ?? '',
+            description: t.description ?? '',
             startDate: toInputDate(t.startDate),
             endDate: toInputDate(t.endDate),
-            status: t.status != null ? String(t.status) : '300',
+            status: mappedStatus,
           })
+          setLoaded(true)
         }
       } catch (err) {
-        console.error('Failed to load teller/offices', err)
+        if (!cancelled) {
+          console.error('Failed to load teller/offices', err)
+          setLoadError('Failed to load teller details. Please try again.')
+        }
       }
     }
     fetchData()
-  }, [id])
 
-  const handleChange = (field: string, value: string) =>
+    return () => {
+      cancelled = true
+      submitTokenRef.current += 1
+    }
+  }, [id, retryCount])
+
+  const handleChange = (field: string, value: string) => {
+    if (field === 'status' && (value === '300' || value === '400')) {
+      setUnsupportedStatus(null)
+    }
     setFormData(p => ({ ...p, [field]: value }))
+  }
+
+  const isStatusSupported =
+    formData.status === '300' || formData.status === '400'
 
   // submit updated teller
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!id || !loaded || submitting || !isStatusSupported) return
+
+    const submitToken = ++submitTokenRef.current
+    setSubmitting(true)
     try {
       await tellersApi.updateTeller(Number(id), {
         name: formData.tellerName,
@@ -105,11 +162,17 @@ const EditTellers = () => {
         status: number
         endDate: string | null
       })
+      if (submitToken !== submitTokenRef.current) return
       alert('Teller updated successfully!')
       navigate('/organization/tellers')
     } catch (err) {
+      if (submitToken !== submitTokenRef.current) return
       console.error('Failed to update teller', err)
       alert('Failed to update teller')
+    } finally {
+      if (submitToken === submitTokenRef.current) {
+        setSubmitting(false)
+      }
     }
   }
 
@@ -127,6 +190,23 @@ const EditTellers = () => {
 
       <div className="bg-white dark:bg-zinc-900 rounded-md border p-8 shadow max-w-xl mx-auto">
         <h2 className="text-2xl font-semibold mb-6">Edit Tellers</h2>
+
+        {loadError && (
+          <div
+            role="alert"
+            className="mb-6 flex items-center justify-between gap-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+          >
+            <span>{loadError}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRetryCount(c => c + 1)}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           {/* Teller Name */}
@@ -197,6 +277,12 @@ const EditTellers = () => {
                 { id: '400', name: 'Inactive' },
               ]}
             />
+            {unsupportedStatus && (
+              <p className="text-sm text-red-600">
+                Unsupported teller status ({unsupportedStatus}). Please select
+                Active or Inactive before submitting.
+              </p>
+            )}
           </div>
 
           {/* Buttons */}
@@ -210,6 +296,7 @@ const EditTellers = () => {
             </Button>
             <Button
               type="submit"
+              disabled={!loaded || submitting || !isStatusSupported}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
               Submit
