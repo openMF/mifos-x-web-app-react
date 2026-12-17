@@ -18,11 +18,15 @@ import AppSelect from '@/components/custom/select/AppSelect'
 
 import {
   GeneralLedgerAccountApi,
-  type GetGLAccountsTemplateResponse,
-  type GLAccountData,
   type CodeValueData,
+  type GLAccountData,
+  type PutGLAccountsRequest,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import {
+  getGlAccountTypeOptions,
+  type ExtendedGLAccountsTemplateResponse,
+} from './glAccountTemplateOptions'
 
 //gl accounts base api
 const glApi = new GeneralLedgerAccountApi(getConfiguration())
@@ -33,7 +37,7 @@ const EditGlAccounts = () => {
 
   //gives a template for editing
   const [template, setTemplate] =
-    useState<GetGLAccountsTemplateResponse | null>(null)
+    useState<ExtendedGLAccountsTemplateResponse | null>(null)
 
   //stores the state for account type and usage
   const [selectedAccountType, setSelectedAccountType] = useState<string>('')
@@ -96,35 +100,17 @@ const EditGlAccounts = () => {
 
   const handleAccountTypeChange = useCallback(
     (value: string) => {
-      const id = parseInt(value)
-
-      switch (id) {
-        case 1:
-          setParentOptions(template?.assetHeaderAccountOptions || [])
-          setTagOptions(template?.allowedAssetsTagOptions || [])
-          break
-        case 2:
-          setParentOptions(template?.liabilityHeaderAccountOptions || [])
-          setTagOptions(template?.allowedLiabilitiesTagOptions || [])
-          break
-        case 3:
-          setParentOptions(template?.equityHeaderAccountOptions || [])
-          setTagOptions(template?.allowedEquityTagOptions || [])
-          break
-        case 4:
-          // setParentOptions(template?.incomeHeaderAccountOptions || []);
-          setTagOptions(template?.allowedIncomeTagOptions || [])
-          break
-        case 5:
-          setParentOptions(template?.expenseHeaderAccountOptions || [])
-          setTagOptions(template?.allowedExpensesTagOptions || [])
-          break
-        default:
-          setParentOptions([])
-          setTagOptions([])
-      }
+      const { parentOptions: nextParents, tagOptions: nextTags } =
+        getGlAccountTypeOptions(template, value)
+      const currentAccountId = Number(id)
+      setParentOptions(
+        Number.isFinite(currentAccountId)
+          ? nextParents.filter(option => option.id !== currentAccountId)
+          : nextParents
+      )
+      setTagOptions(nextTags)
     },
-    [template]
+    [id, template]
   )
 
   //to fill in the account type and account usage dropdowns
@@ -145,16 +131,21 @@ const EditGlAccounts = () => {
     }
 
     try {
-      await glApi.updateGLAccount1(Number(id), {
+      const payload: Omit<PutGLAccountsRequest, 'parentId' | 'tagId'> & {
+        parentId?: number | null
+        tagId?: number | null
+      } = {
         name: formData.name,
         glCode: formData.glCode,
         type: parseInt(formData.type),
         usage: parseInt(formData.usage),
         manualEntriesAllowed: formData.manualEntriesAllowed,
         description: formData.description,
-        parentId: formData.parentId ? Number(formData.parentId) : undefined,
-        tagId: formData.tagId ? Number(formData.tagId) : undefined,
-      })
+        // Fineract preserves omitted fields on PUT, so cleared associations must send null
+        parentId: formData.parentId ? Number(formData.parentId) : null,
+        tagId: formData.tagId ? Number(formData.tagId) : null,
+      }
+      await glApi.updateGLAccount1(Number(id), payload as PutGLAccountsRequest)
       alert('GL Account updated successfully!')
       navigate('/accounting/chart-of-accounts')
     } catch (err) {
@@ -192,7 +183,12 @@ const EditGlAccounts = () => {
               selectOnChange={value => {
                 setSelectedAccountType(value)
                 handleAccountTypeChange(value)
-                setFormData(prev => ({ ...prev, type: value }))
+                setFormData(prev => ({
+                  ...prev,
+                  type: value,
+                  parentId: value === prev.type ? prev.parentId : '',
+                  tagId: value === prev.type ? prev.tagId : '',
+                }))
               }}
               selectPlaceholder="Select type"
               selectOptions={(template?.accountTypeOptions || [])
