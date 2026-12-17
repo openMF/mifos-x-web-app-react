@@ -473,7 +473,9 @@
       "goodwillCreditExpense": "Expenses from goodwill credit",
       "chargeOffExpense": "Charge-off expense",
       "chargeOffFraudExpense": "Charge-off fraud expense",
-      "overpaymentLiability": "Overpayment liability"
+      "overpaymentLiability": "Overpayment liability",
+      "incomeFromDiscountFee": "Income from discount fee",
+      "deferredIncomeLiability": "Deferred income"
     },
     "enableAccrualActivityPosting": "Enable accrual activity posting on the installment due date",
     "selectAccount": "Select an account",
@@ -958,6 +960,114 @@
     "strategies": {
       "RULE_BASED": "Rule based",
       "PRINCIPAL_ONLY": "Principal only"
+    }
+  },
+  "workingCapitalProducts": {
+    "productType": {
+      "label": "Product",
+      "options": {
+        "loan": "Loan",
+        "working-capital": "Working Capital"
+      }
+    },
+    "view": {
+      "heading": "Working Capital Product: {{name}}",
+      "loadFailed": "The working capital product could not be loaded.",
+      "sections": {
+        "details": "Details",
+        "currency": "Currency",
+        "terms": "Terms",
+        "settings": "Settings",
+        "moratorium": "Moratorium",
+        "accounting": "Accounting"
+      },
+      "fields": {
+        "shortName": "Short name",
+        "externalId": "External id",
+        "fund": "Fund",
+        "startDate": "Start date",
+        "closeDate": "Close date",
+        "description": "Description",
+        "currency": "Currency",
+        "decimalPlaces": "Decimal places",
+        "inMultiplesOf": "Currency in multiples of",
+        "principal": "Principal",
+        "paymentAmountCalculationStrategy": "Payment amount calculation strategy",
+        "annualEir": "Annual EIR",
+        "paymentAmount": "Payment amount",
+        "periodPaymentRate": "Period payment rate",
+        "discount": "Discount",
+        "breach": "Breach",
+        "enableNearBreach": "Enable near breach",
+        "nearBreach": "Near breach",
+        "breachGraceDays": "Breach grace days",
+        "breachStartType": "Breach start type",
+        "repayEvery": "Repay every",
+        "amortization": "Amortization",
+        "npvDayCount": "Net present value day count",
+        "paymentAllocation": "Payment allocation transactions",
+        "delinquencyBucket": "Delinquency bucket",
+        "unassigned": "Unassigned",
+        "installmentLevelDelinquency": "Enable installment level delinquency",
+        "delinquencyGraceDays": "Delinquency grace days",
+        "delinquencyStartType": "Delinquency start type",
+        "allowAttributeOverrides": "Allow overriding select terms and settings in loan accounts",
+        "accountingType": "Type"
+      },
+      "range": "{{value}} (Min {{min}} : Max {{max}})",
+      "percentRange": "{{value}} % (Min {{min}} : Max {{max}})",
+      "breachDetails": {
+        "name": "Breach",
+        "nearBreachName": "Near breach",
+        "frequency": "Frequency",
+        "calculationType": "Calculation type",
+        "amount": "Amount",
+        "threshold": "Threshold"
+      },
+      "overrides": {
+        "breach": "Breach",
+        "delinquencyBucketClassification": "Delinquency bucket classification",
+        "discountDefault": "Discount default",
+        "periodPaymentFrequency": "Period payment frequency",
+        "periodPaymentFrequencyType": "Period payment frequency type"
+      },
+      "allocation": {
+        "transactionType": "Transaction type",
+        "order": "Order",
+        "rule": "Payment allocation rule"
+      },
+      "accounting": {
+        "rules": {
+          "NONE": "No accounting",
+          "ACC_DEF_REV_AM": "Accrual with deferred revenue amortization"
+        },
+        "assetsLiabilities": "Assets / Liabilities"
+      }
+    },
+    "options": {
+      "strategies": {
+        "TPV": "Total payment volume",
+        "ANNUAL_EIR": "Annual EIR",
+        "PAYMENT_AMOUNT": "Payment amount"
+      },
+      "amortizationTypes": {
+        "EIR": "Effective interest rate",
+        "FLAT": "Flat"
+      },
+      "frequencyTypes": {
+        "DAYS": "Days",
+        "WEEKS": "Weeks",
+        "MONTHS": "Months",
+        "YEARS": "Years"
+      },
+      "startTypes": {
+        "LOAN_CREATION": "Loan creation",
+        "DISBURSEMENT": "Disbursement"
+      },
+      "calculationTypes": {
+        "PERCENTAGE": "Percentage",
+        "FLAT": "Flat"
+      }
     }
   }
 }

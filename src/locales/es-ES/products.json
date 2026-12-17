@@ -473,7 +473,9 @@
       "goodwillCreditExpense": "Gastos por crédito de buena voluntad",
       "chargeOffExpense": "Gasto por castigo",
       "chargeOffFraudExpense": "Gasto por castigo por fraude",
-      "overpaymentLiability": "Pasivo por sobrepago"
+      "overpaymentLiability": "Pasivo por sobrepago",
+      "incomeFromDiscountFee": "Ingresos por comisión de descuento",
+      "deferredIncomeLiability": "Ingresos diferidos"
     },
     "enableAccrualActivityPosting": "Registrar la actividad de devengo en la fecha de vencimiento de la cuota",
     "selectAccount": "Seleccione una cuenta",
@@ -958,6 +960,114 @@
     "strategies": {
       "RULE_BASED": "Basada en reglas",
       "PRINCIPAL_ONLY": "Solo capital"
+    }
+  },
+  "workingCapitalProducts": {
+    "productType": {
+      "label": "Producto",
+      "options": {
+        "loan": "Préstamo",
+        "working-capital": "Capital de trabajo"
+      }
+    },
+    "view": {
+      "heading": "Producto de capital de trabajo: {{name}}",
+      "loadFailed": "No se pudo cargar el producto de capital de trabajo.",
+      "sections": {
+        "details": "Detalles",
+        "currency": "Moneda",
+        "terms": "Términos",
+        "settings": "Configuración",
+        "moratorium": "Moratoria",
+        "accounting": "Contabilidad"
+      },
+      "fields": {
+        "shortName": "Nombre corto",
+        "externalId": "Id externo",
+        "fund": "Fondo",
+        "startDate": "Fecha de inicio",
+        "closeDate": "Fecha de cierre",
+        "description": "Descripción",
+        "currency": "Moneda",
+        "decimalPlaces": "Decimales",
+        "inMultiplesOf": "Moneda en múltiplos de",
+        "principal": "Capital",
+        "paymentAmountCalculationStrategy": "Estrategia de cálculo del monto de pago",
+        "annualEir": "TIE anual",
+        "paymentAmount": "Monto de pago",
+        "periodPaymentRate": "Tasa de pago del período",
+        "discount": "Descuento",
+        "breach": "Incumplimiento",
+        "enableNearBreach": "Habilitar casi incumplimiento",
+        "nearBreach": "Casi incumplimiento",
+        "breachGraceDays": "Días de gracia del incumplimiento",
+        "breachStartType": "Inicio del incumplimiento",
+        "repayEvery": "Pagar cada",
+        "amortization": "Amortización",
+        "npvDayCount": "Días para el valor presente neto",
+        "paymentAllocation": "Transacciones de asignación de pagos",
+        "delinquencyBucket": "Grupo de morosidad",
+        "unassigned": "Sin asignar",
+        "installmentLevelDelinquency": "Habilitar morosidad a nivel de cuota",
+        "delinquencyGraceDays": "Días de gracia de morosidad",
+        "delinquencyStartType": "Inicio de la morosidad",
+        "allowAttributeOverrides": "Permitir modificar términos y configuraciones seleccionados en las cuentas de préstamo",
+        "accountingType": "Tipo"
+      },
+      "range": "{{value}} (Mín {{min}} : Máx {{max}})",
+      "percentRange": "{{value}} % (Mín {{min}} : Máx {{max}})",
+      "breachDetails": {
+        "name": "Incumplimiento",
+        "nearBreachName": "Casi incumplimiento",
+        "frequency": "Frecuencia",
+        "calculationType": "Tipo de cálculo",
+        "amount": "Monto",
+        "threshold": "Umbral"
+      },
+      "overrides": {
+        "breach": "Incumplimiento",
+        "delinquencyBucketClassification": "Clasificación del grupo de morosidad",
+        "discountDefault": "Descuento predeterminado",
+        "periodPaymentFrequency": "Frecuencia de pago del período",
+        "periodPaymentFrequencyType": "Tipo de frecuencia de pago del período"
+      },
+      "allocation": {
+        "transactionType": "Tipo de transacción",
+        "order": "Orden",
+        "rule": "Regla de asignación de pagos"
+      },
+      "accounting": {
+        "rules": {
+          "NONE": "Sin contabilidad",
+          "ACC_DEF_REV_AM": "Devengo con amortización de ingresos diferidos"
+        },
+        "assetsLiabilities": "Activos / Pasivos"
+      }
+    },
+    "options": {
+      "strategies": {
+        "TPV": "Volumen total de pagos",
+        "ANNUAL_EIR": "TIE anual",
+        "PAYMENT_AMOUNT": "Monto de pago"
+      },
+      "amortizationTypes": {
+        "EIR": "Tasa de interés efectiva",
+        "FLAT": "Plana"
+      },
+      "frequencyTypes": {
+        "DAYS": "Días",
+        "WEEKS": "Semanas",
+        "MONTHS": "Meses",
+        "YEARS": "Años"
+      },
+      "startTypes": {
+        "LOAN_CREATION": "Creación del préstamo",
+        "DISBURSEMENT": "Desembolso"
+      },
+      "calculationTypes": {
+        "PERCENTAGE": "Porcentaje",
+        "FLAT": "Fijo"
+      }
     }
   }
 }
