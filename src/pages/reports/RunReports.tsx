@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ReportsApi, OfficesApi, RunReportsApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { getReportErrorMessage } from '@/lib/report-error'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react'
@@ -122,10 +123,8 @@ const RunReports: React.FC = () => {
       })
 
       alert('Report request successful! Check the Network tab for the data.')
-    } catch (_err) {
-      setError(
-        'Access Denied (403). This endpoint may be restricted on the demo server, but the SDK integration is now correct.'
-      )
+    } catch (err) {
+      setError(getReportErrorMessage(err))
     }
   }
 
