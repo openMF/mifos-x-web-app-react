@@ -233,6 +233,11 @@ describe('fieldError', () => {
     // Fineract reads these as whole numbers
     ['repaymentEvery', 1.5, 'decimals'],
     ['graceOnPrincipalPayment', 1.5, 'decimals'],
+    // Fineract stores these in a SMALLINT column
+    ['numberOfRepayments', 32_767, null],
+    ['numberOfRepayments', 32_768, 'max'],
+    ['repaymentEvery', 32_767, null],
+    ['repaymentEvery', 32_768, 'max'],
     // The form has 12 repayments: grace must be shorter, the interest free
     // period at most as long
     ['graceOnPrincipalPayment', 11, null],
@@ -244,6 +249,24 @@ describe('fieldError', () => {
     expect(fieldError(field(key), filled({ [key]: value }))).toBe(error)
   })
 })
+
+it.each<[FormKey, number, string | null]>([
+  ['graceOnPrincipalPayment', 32_766, null],
+  ['graceOnPrincipalPayment', 32_767, 'repayments'],
+  ['graceOnInterestPayment', 32_767, 'repayments'],
+  ['interestFreePeriod', 32_767, null],
+  ['interestFreePeriod', 32_768, 'repayments'],
+])(
+  'keeps %s = %s within the most repayments Fineract stores: %s',
+  (key, value, error) => {
+    expect(
+      fieldError(
+        field(key),
+        filled({ numberOfRepayments: 32_767, [key]: value })
+      )
+    ).toBe(error)
+  }
+)
 
 it('checks no repayments limit until the number of repayments is set', () => {
   expect(
@@ -257,6 +280,15 @@ it('checks no repayments limit until the number of repayments is set', () => {
 describe('submitBlockers', () => {
   it('lets a filled form through', () => {
     expect(submitBlockers(TEMPLATE_STEPS, values())).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['repayments', { numberOfRepayments: 32_768 }],
+    ['repayment periods', { repaymentEvery: 32_768 }],
+  ])('blocks Terms with more %s than Fineract stores', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, values({ form: filled(changes) }))
+    ).toEqual(['terms'])
   })
 
   it('lists the steps with problems, in order', () => {

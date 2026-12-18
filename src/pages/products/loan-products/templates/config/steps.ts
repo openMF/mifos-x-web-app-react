@@ -110,9 +110,11 @@ const DAYS_IN_MONTH_TYPES = [1, 30]
 /** The largest whole number Fineract stores in an INT column. */
 const FINERACT_INT_MAX = 2_147_483_647
 /**
- * The largest whole number Fineract stores in a SMALLINT column: the
- * recalculation intervals and the days overdue before NPA. A larger one
- * passes Fineract's checks but fails when the product is saved.
+ * The largest whole number Fineract stores in a SMALLINT column: the number
+ * of repayments, how often they fall, the recalculation intervals and the
+ * days overdue before NPA. A larger one passes Fineract's checks but fails
+ * when the product is saved. Grace periods are below the number of
+ * repayments, so they stay within it too.
  */
 const FINERACT_SMALLINT_MAX = 32_767
 /** The fewest tranches a multi-disburse product takes, as in Angular. */
@@ -157,6 +159,7 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         type: 'number',
         required: true,
         min: 1,
+        max: FINERACT_SMALLINT_MAX,
         decimals: 0,
       },
       {
@@ -177,6 +180,7 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         type: 'number',
         required: true,
         min: 1,
+        max: FINERACT_SMALLINT_MAX,
         decimals: 0,
       },
       {
