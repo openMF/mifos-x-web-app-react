@@ -7,12 +7,14 @@
  */
 import { Outlet, Navigate, useLocation } from 'react-router-dom'
 
-import { hasSession, needsTwoFactorVerification } from '@/lib/http-client'
+import { needsTwoFactorVerification } from '@/lib/http-client'
+import { useAuthSession } from '@/hooks/use-auth-session'
 import { usePasswordExpiry } from '@/hooks/use-password-expiry'
 import { useTwoFactorRequired } from '@/hooks/use-two-factor-required'
 
 const ProtectedRoutes = () => {
   const location = useLocation()
+  const session = useAuthSession()
   usePasswordExpiry()
   useTwoFactorRequired()
 
@@ -28,8 +30,9 @@ const ProtectedRoutes = () => {
     )
   }
 
-  // Either sign-in flow (Basic password login or OIDC) counts as a session.
-  return hasSession() ? <Outlet /> : <Navigate to="/login" />
+  // Either sign-in flow (Basic password login or OIDC) with a complete
+  // committed session record counts as authenticated.
+  return session ? <Outlet /> : <Navigate to="/login" />
 }
 
 export default ProtectedRoutes

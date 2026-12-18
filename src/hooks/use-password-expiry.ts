@@ -10,11 +10,10 @@ import { useNavigate } from 'react-router-dom'
 
 import { useAppDispatch } from '@/app/hook'
 import {
-  captureTarget,
   decodeBase64Utf8,
   getAuthToken,
   getSignedInUser,
-  getTenantId,
+  getStoredAuthSession,
 } from '@/lib/http-client'
 import {
   getPendingRenewal,
@@ -47,9 +46,12 @@ export const usePasswordExpiry = () => {
   useEffect(() => {
     const onExpired = (event: Event) => {
       const detail = (event as CustomEvent<PasswordExpiredDetail>).detail
+      const session = getStoredAuthSession()
       const token = getAuthToken()
+      if (!session || session.mode !== 'basic' || !token) return
+      if (detail?.sessionId && detail.sessionId !== session.id) return
       // Sent with a password that has been changed since: nothing to renew.
-      if (!isForCurrentSession(detail, token, getTenantId())) return
+      if (!isForCurrentSession(detail, token, session.tenant)) return
 
       // Several requests usually fail at once; the first one sets this up.
       if (!getPendingRenewal()) {
@@ -59,10 +61,10 @@ export const usePasswordExpiry = () => {
         const username =
           user?.username ?? (token ? usernameFromToken(token) : null)
 
-        if (!token || !userId || !username) {
+        if (!userId || !username) {
           // Nothing to change the password with. Signing in again gets the
           // user id and key from Fineract's sign-in answer.
-          dispatch(logout())
+          dispatch(logout(session.id))
           navigate('/login', { replace: true })
           return
         }
@@ -72,7 +74,9 @@ export const usePasswordExpiry = () => {
           username,
           authKey: token,
           reason: 'expired',
-          ...captureTarget(),
+          server: session.server,
+          tenant: session.tenant,
+          sessionId: session.id,
         })
       }
       navigate('/renew-password', { replace: true })

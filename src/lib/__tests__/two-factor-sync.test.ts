@@ -64,6 +64,21 @@ class FakeBroadcastChannel {
   }
 }
 
+const SESSION_ID = 'basic-session-a'
+const makeBasicSession = (
+  credential: string,
+  sessionId = SESSION_ID
+): Record<string, string> => ({
+  mifosAuthSessionV2: JSON.stringify({
+    id: sessionId,
+    mode: 'basic',
+    credential,
+    server: 'https://app.example.org',
+    tenant: 'default',
+  }),
+  [`mifosSessionCredential:${sessionId}`]: JSON.stringify({ credential }),
+})
+
 async function setup(options?: {
   local?: Record<string, string>
   session?: Record<string, string>
@@ -101,15 +116,23 @@ async function setup(options?: {
   }
 
   const clearPendingVerification = vi.fn()
+  const getPendingVerification = vi.fn(() => ({ sessionId: SESSION_ID }))
   vi.doMock('@/lib/two-factor', () => ({
     clearPendingVerification,
+    getPendingVerification,
+  }))
+  const clearPendingRenewal = vi.fn()
+  const getPendingRenewal = vi.fn(() => null)
+  vi.doMock('@/lib/password-renewal', () => ({
+    clearPendingRenewal,
+    getPendingRenewal,
   }))
 
   const sync = await import('../two-factor-sync')
   const httpClient = await import('../http-client')
 
-  const emitStorage = (key: string | null) => {
-    const event = { key } as StorageEvent
+  const emitStorage = (key: string | null, oldValue: string | null = null) => {
+    const event = { key, oldValue } as StorageEvent
     for (const cb of windowListeners.get('storage') ?? []) {
       cb(event)
     }
@@ -121,6 +144,7 @@ async function setup(options?: {
     local,
     session,
     clearPendingVerification,
+    getPendingVerification,
     emitStorage,
   }
 }
@@ -130,6 +154,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.doUnmock('@/lib/two-factor')
+  vi.doUnmock('@/lib/password-renewal')
   FakeBroadcastChannel.channels.clear()
 })
 
@@ -147,12 +172,16 @@ describe('startTwoFactorSync', () => {
     expect(FakeBroadcastChannel.channels.get('mifos-two-factor')?.size).toBe(1)
   })
 
-  it('provides the sessionStorage token when another tab requests it with the same credential', async () => {
+  it('provides the sessionStorage token when another tab requests it for the same session and credential', async () => {
     const validTo = Date.now() + 60_000
     const { sync } = await setup({
-      local: { mifosToken: 'cred-A' },
+      local: makeBasicSession('cred-A'),
       session: {
-        mifosTwoFactorToken: JSON.stringify({ token: 'tfa-123', validTo }),
+        [`mifosTwoFactorToken:${SESSION_ID}`]: JSON.stringify({
+          token: 'tfa-123',
+          validTo,
+          sessionId: SESSION_ID,
+        }),
       },
     })
 
@@ -162,11 +191,16 @@ describe('startTwoFactorSync', () => {
     const received: unknown[] = []
     peer.addEventListener('message', e => received.push(e.data))
 
-    peer.postMessage({ type: 'REQUEST_TOKEN', authorization: 'cred-A' })
+    peer.postMessage({
+      type: 'REQUEST_TOKEN',
+      sessionId: SESSION_ID,
+      authorization: 'cred-A',
+    })
 
     expect(received).toEqual([
       {
         type: 'PROVIDE_TOKEN',
+        sessionId: SESSION_ID,
         authorization: 'cred-A',
         token: 'tfa-123',
         validTo,
@@ -174,12 +208,16 @@ describe('startTwoFactorSync', () => {
     ])
   })
 
-  it('does not share the token when the requesting credential belongs to another user', async () => {
+  it('does not share the token when the requesting session or credential belongs to another sign-in', async () => {
     const validTo = Date.now() + 60_000
     const { sync } = await setup({
-      local: { mifosToken: 'cred-A' },
+      local: makeBasicSession('cred-A'),
       session: {
-        mifosTwoFactorToken: JSON.stringify({ token: 'tfa-123', validTo }),
+        [`mifosTwoFactorToken:${SESSION_ID}`]: JSON.stringify({
+          token: 'tfa-123',
+          validTo,
+          sessionId: SESSION_ID,
+        }),
       },
     })
 
@@ -189,7 +227,16 @@ describe('startTwoFactorSync', () => {
     const received: unknown[] = []
     peer.addEventListener('message', e => received.push(e.data))
 
-    peer.postMessage({ type: 'REQUEST_TOKEN', authorization: 'cred-B' })
+    peer.postMessage({
+      type: 'REQUEST_TOKEN',
+      sessionId: SESSION_ID,
+      authorization: 'cred-B',
+    })
+    peer.postMessage({
+      type: 'REQUEST_TOKEN',
+      sessionId: 'other-session',
+      authorization: 'cred-A',
+    })
 
     expect(received).toEqual([])
   })
@@ -198,8 +245,11 @@ describe('startTwoFactorSync', () => {
     const validTo = Date.now() + 60_000
     const { sync } = await setup({
       local: {
-        mifosToken: 'cred-A',
-        mifosTwoFactorToken: JSON.stringify({ token: 'tfa-rem', validTo }),
+        ...makeBasicSession('cred-A'),
+        [`mifosTwoFactorToken:${SESSION_ID}`]: JSON.stringify({
+          token: 'tfa-rem',
+          validTo,
+        }),
       },
       session: {},
     })
@@ -210,18 +260,25 @@ describe('startTwoFactorSync', () => {
     const received: unknown[] = []
     peer.addEventListener('message', e => received.push(e.data))
 
-    peer.postMessage({ type: 'REQUEST_TOKEN', authorization: 'cred-A' })
+    peer.postMessage({
+      type: 'REQUEST_TOKEN',
+      sessionId: SESSION_ID,
+      authorization: 'cred-A',
+    })
 
     expect(received).toEqual([])
   })
 
-  it('drops pending verification and session token when mifosToken changes or storage is cleared', async () => {
+  it('drops pending verification and session token when mifosAuthSessionV2 changes or storage is cleared', async () => {
     const validTo = Date.now() + 60_000
-    const { sync, session, clearPendingVerification, emitStorage } =
+    const initialLocal = makeBasicSession('cred-A')
+    const oldSessionRaw = initialLocal.mifosAuthSessionV2
+    const tokenKey = `mifosTwoFactorToken:${SESSION_ID}`
+    const { sync, local, session, clearPendingVerification, emitStorage } =
       await setup({
-        local: { mifosToken: 'cred-A' },
+        local: initialLocal,
         session: {
-          mifosTwoFactorToken: JSON.stringify({ token: 'tfa-123', validTo }),
+          [tokenKey]: JSON.stringify({ token: 'tfa-123', validTo }),
         },
       })
 
@@ -230,25 +287,26 @@ describe('startTwoFactorSync', () => {
     // Unrelated storage key does nothing
     emitStorage('mifosTenant')
     expect(clearPendingVerification).not.toHaveBeenCalled()
-    expect(session.data.mifosTwoFactorToken).toBeDefined()
+    expect(session.data[tokenKey]).toBeDefined()
 
-    // Credential key clears both
-    emitStorage('mifosToken')
+    // Active session change clears pending verification and session token
+    delete local.data.mifosAuthSessionV2
+    emitStorage('mifosAuthSessionV2', oldSessionRaw)
     expect(clearPendingVerification).toHaveBeenCalledTimes(1)
-    expect(session.data.mifosTwoFactorToken).toBeUndefined()
+    expect(session.data[tokenKey]).toBeUndefined()
 
     // Null key (localStorage.clear()) also clears
-    session.data.mifosTwoFactorToken = 're-added'
-    emitStorage(null)
+    session.data[tokenKey] = 're-added'
+    emitStorage(null, oldSessionRaw)
     expect(clearPendingVerification).toHaveBeenCalledTimes(2)
-    expect(session.data.mifosTwoFactorToken).toBeUndefined()
+    expect(session.data[tokenKey]).toBeUndefined()
   })
 })
 
 describe('requestSharedTwoFactorToken', () => {
   it('resolves false immediately when BroadcastChannel is unavailable or user has no auth token', async () => {
     const noChannel = await setup({
-      local: { mifosToken: 'cred-A' },
+      local: makeBasicSession('cred-A'),
       withoutBroadcastChannel: true,
     })
     await expect(noChannel.sync.requestSharedTwoFactorToken()).resolves.toBe(
@@ -262,7 +320,7 @@ describe('requestSharedTwoFactorToken', () => {
   it('stores the received token in sessionStorage and resolves true when another tab answers', async () => {
     const validTo = Date.now() + 60_000
     const { sync, httpClient, session, local } = await setup({
-      local: { mifosToken: 'cred-A' },
+      local: makeBasicSession('cred-A'),
       session: {},
     })
 
@@ -271,6 +329,7 @@ describe('requestSharedTwoFactorToken', () => {
       if (event.data?.type === 'REQUEST_TOKEN') {
         responder.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId: event.data.sessionId,
           authorization: event.data.authorization,
           token: 'shared-tfa-token',
           validTo,
@@ -283,24 +342,34 @@ describe('requestSharedTwoFactorToken', () => {
     expect(httpClient.getStoredTwoFactorToken()).toEqual({
       token: 'shared-tfa-token',
       validTo,
+      sessionId: SESSION_ID,
     })
-    expect(session.data.mifosTwoFactorToken).toBeDefined()
-    expect(local.data.mifosTwoFactorRequired).toBe('true')
+    expect(session.data[`mifosTwoFactorToken:${SESSION_ID}`]).toBeDefined()
+    expect(local.data[`mifosSessionTfaRequired:${SESSION_ID}`]).toBe('required')
   })
 
-  it('ignores mismatched credentials, expired tokens, and malformed messages, then times out false', async () => {
+  it('ignores mismatched sessions, credentials, expired tokens, and malformed messages, then times out false', async () => {
     vi.useFakeTimers()
     const { sync, httpClient } = await setup({
-      local: { mifosToken: 'cred-A' },
+      local: makeBasicSession('cred-A'),
       session: {},
     })
 
     const responder = new FakeBroadcastChannel('mifos-two-factor')
     responder.addEventListener('message', event => {
       if (event.data?.type === 'REQUEST_TOKEN') {
+        // Wrong session
+        responder.postMessage({
+          type: 'PROVIDE_TOKEN',
+          sessionId: 'other-session',
+          authorization: 'cred-A',
+          token: 'wrong-session-token',
+          validTo: Date.now() + 60_000,
+        })
         // Wrong user
         responder.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId: SESSION_ID,
           authorization: 'cred-B',
           token: 'wrong-user-token',
           validTo: Date.now() + 60_000,
@@ -308,6 +377,7 @@ describe('requestSharedTwoFactorToken', () => {
         // Expired
         responder.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId: SESSION_ID,
           authorization: 'cred-A',
           token: 'expired-token',
           validTo: Date.now() - 1000,
@@ -315,6 +385,7 @@ describe('requestSharedTwoFactorToken', () => {
         // Malformed token (valid validTo)
         responder.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId: SESSION_ID,
           authorization: 'cred-A',
           token: 123,
           validTo: Date.now() + 60_000,
@@ -322,6 +393,7 @@ describe('requestSharedTwoFactorToken', () => {
         // Malformed validTo (valid token; string timestamp would pass `> Date.now()` without typeof check)
         responder.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId: SESSION_ID,
           authorization: 'cred-A',
           token: 'valid-token',
           validTo: String(Date.now() + 60_000),
@@ -336,20 +408,21 @@ describe('requestSharedTwoFactorToken', () => {
     expect(httpClient.getStoredTwoFactorToken()).toBeNull()
   })
 
-  it('ignores a response if the local auth token changed while waiting', async () => {
+  it('ignores a response if the active session changed while waiting', async () => {
     vi.useFakeTimers()
     const { sync, local, httpClient } = await setup({
-      local: { mifosToken: 'cred-A' },
+      local: makeBasicSession('cred-A'),
       session: {},
     })
 
     const responder = new FakeBroadcastChannel('mifos-two-factor')
     responder.addEventListener('message', event => {
       if (event.data?.type === 'REQUEST_TOKEN') {
-        // Tab switched user before response arrived
-        local.data.mifosToken = 'cred-B'
+        // Tab switched session before response arrived
+        Object.assign(local.data, makeBasicSession('cred-B', 'basic-session-b'))
         responder.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId: SESSION_ID,
           authorization: 'cred-A',
           token: 'stale-user-token',
           validTo: Date.now() + 60_000,

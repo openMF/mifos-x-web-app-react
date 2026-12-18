@@ -15,16 +15,20 @@ import {
   isOidcUsable,
   isSilentRenewFrame,
 } from '@/lib/oidc-config'
-import { clearAuthToken, clearOidcToken, setOidcToken } from '@/lib/http-client'
-import { markOidcSessionEstablished } from '@/lib/oidc-session'
+import {
+  captureTarget,
+  commitOidcSession,
+  getStoredAuthSessionId,
+  requestTo,
+} from '@/lib/http-client'
+import {
+  getOidcPrincipal,
+  markOidcSessionEstablished,
+} from '@/lib/oidc-session'
 import fineract from '@/lib/axios'
 import { useAppDispatch } from '@/app/hook'
-import {
-  clearStoredUserDetails,
-  setStoredUserDetails,
-  toUserDetails,
-} from '@/lib/user-details'
 import { setUser } from '@/pages/login/loginSlice'
+import { toUserDetails } from '@/lib/user-details'
 
 /**
  * Waits for the provider to finish exchanging the authorization code, then
@@ -36,6 +40,11 @@ const CallbackHandler = () => {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const { t } = useTranslation('auth')
+  const principal = getOidcPrincipal(auth.user)
+  const providerUser =
+    typeof auth.user?.toStorageString === 'function'
+      ? auth.user.toStorageString()
+      : undefined
 
   useEffect(() => {
     if (auth.isLoading) return
@@ -48,12 +57,13 @@ const CallbackHandler = () => {
       if (auth.error) {
         console.error('OIDC callback failed', auth.error)
       }
-      clearOidcToken()
       navigate('/login', { replace: true, state: { oidcError: true } })
       return
     }
 
     let cancelled = false
+    const target = captureTarget()
+    const sessionIdAtStart = getStoredAuthSessionId()
 
     // Signing in at the provider is not the same as being accepted by
     // Fineract: the server only honours bearer tokens when its oauth profile
@@ -65,31 +75,39 @@ const CallbackHandler = () => {
         // Validate with a request-scoped header rather than storing the token
         // first: if this component unmounts mid-request, nothing has been
         // persisted, so an unvalidated token can never survive into a reload.
-        const response = await fineract.get('v1/userdetails', {
-          headers: { Authorization: `Bearer ${accessToken}` },
+        const request = requestTo(target, 'v1/userdetails')
+        const response = await fineract.get(request.url, {
+          headers: {
+            ...request.headers,
+            Authorization: `Bearer ${accessToken}`,
+          },
         })
         if (cancelled) return
-        setOidcToken(accessToken, expiresAt)
-        // The same response says what this user may do. Storing it (or
-        // clearing a previous user's) keeps the menus and route guards right
-        // for this user, also after a reload.
-        const details = toUserDetails(response.data)
-        if (details) {
-          setStoredUserDetails(details)
-        } else {
-          clearStoredUserDetails()
+        if (getStoredAuthSessionId() !== sessionIdAtStart) {
+          navigate('/login', { replace: true, state: { oidcError: true } })
+          return
         }
+        // Publish the OIDC token, target, principal, user details and session
+        // identity together, clearing any previous password or two-factor
+        // session.
+        const details = toUserDetails(response.data)
+        const session = commitOidcSession({
+          accessToken,
+          expiresAt,
+          target,
+          principal,
+          details: details
+            ? (details as unknown as Record<string, unknown>)
+            : null,
+          providerUser,
+        })
         dispatch(setUser(details))
         // Only now may background renewals write to the token store.
-        markOidcSessionEstablished()
-        // The OIDC session replaces any password session, so the two
-        // credentials never coexist.
-        clearAuthToken()
+        markOidcSessionEstablished(session.id, principal)
         navigate('/home', { replace: true })
       } catch (error) {
         if (cancelled) return
         console.error('Fineract rejected the OIDC access token', error)
-        clearOidcToken()
         navigate('/login', { replace: true, state: { oidcError: true } })
       }
     }
@@ -105,6 +123,8 @@ const CallbackHandler = () => {
     auth.error,
     auth.user?.access_token,
     auth.user?.expires_at,
+    principal,
+    providerUser,
     navigate,
     dispatch,
   ])

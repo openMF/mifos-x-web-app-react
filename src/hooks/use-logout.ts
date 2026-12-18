@@ -10,8 +10,17 @@ import { useNavigate } from 'react-router-dom'
 
 import { useAppDispatch } from '@/app/hook'
 import fineract from '@/lib/axios'
-import { getAuthToken, getTwoFactorToken } from '@/lib/http-client'
+import {
+  getAuthToken,
+  getStoredAuthSession,
+  getStoredAuthSessionId,
+  getTwoFactorToken,
+} from '@/lib/http-client'
 import { getOidcUserManager } from '@/lib/oidc-config'
+import {
+  clearOidcSessionState,
+  doesOidcUserMatchSession,
+} from '@/lib/oidc-session'
 import { invalidateAccessToken } from '@/lib/two-factor'
 import { logout } from '@/pages/login/loginSlice'
 
@@ -33,24 +42,47 @@ export const useLogout = () => {
 
   return useCallback(async () => {
     const manager = getOidcUserManager()
+    // Bind logout to the session that initiated it so async cleanup cannot
+    // revoke or clear a newer session started meanwhile.
+    const initialSession = getStoredAuthSession()
+    const initialSessionId = initialSession?.id ?? null
+    const authKey = initialSession?.mode === 'basic' ? getAuthToken() : null
+    const twoFactorToken =
+      initialSession?.mode === 'basic'
+        ? getTwoFactorToken(initialSession.id)
+        : null
+    const isStillOwner = () => getStoredAuthSessionId() === initialSessionId
 
     // The stored user, not the mirrored token, is what says a provider
     // session exists: the token is dropped as soon as it expires, and a
     // sign-out after that point still has to reach the provider.
     const oidcUser = await manager?.getUser().catch(() => null)
+    if (!isStillOwner()) return
 
     // A two-factor token stays valid at Fineract until it expires (a day, or
     // a week with "Remember me"), so end it there before it is forgotten
     // here. This never blocks the sign-out for long.
-    const authKey = getAuthToken()
-    const twoFactorToken = getTwoFactorToken()
-    if (authKey && twoFactorToken) {
-      await invalidateAccessToken(fineract, authKey, twoFactorToken)
+    if (initialSession?.mode === 'basic' && authKey && twoFactorToken) {
+      await invalidateAccessToken(fineract, authKey, twoFactorToken, 5000, {
+        server: initialSession.server,
+        tenant: initialSession.tenant,
+      })
+      if (!isStillOwner()) return
     }
 
-    dispatch(logout())
+    const matchesProviderUser =
+      !!oidcUser &&
+      (initialSession?.mode === 'oidc'
+        ? doesOidcUserMatchSession(oidcUser, initialSession)
+        : initialSession === null)
 
-    if (manager && oidcUser) {
+    dispatch(logout(initialSessionId))
+    if (getStoredAuthSessionId() !== null) return
+    if (initialSession?.mode === 'oidc') {
+      clearOidcSessionState(initialSession.id)
+    }
+
+    if (manager && matchesProviderUser) {
       try {
         // signoutRedirect() reads the stored user to set id_token_hint and
         // removes it itself, so it has to run before any cleanup of ours —
@@ -65,12 +97,22 @@ export const useLogout = () => {
         // The redirect failed before the library could clean up, so drop the
         // stored user here and finish the sign-out locally.
         console.error('OIDC sign-out at the provider failed', error)
-        await manager.removeUser().catch(removeError => {
-          console.error('Could not clear the stored OIDC user', removeError)
-        })
+        if (getStoredAuthSessionId() !== null) return
+        const latestOidcUser = await manager.getUser().catch(() => null)
+        if (getStoredAuthSessionId() !== null) return
+        if (
+          !initialSession?.principal ||
+          doesOidcUserMatchSession(latestOidcUser, initialSession)
+        ) {
+          await manager.removeUser().catch(removeError => {
+            console.error('Could not clear the stored OIDC user', removeError)
+          })
+        }
       }
     }
 
-    navigate('/login', { replace: true })
+    if (getStoredAuthSessionId() === null) {
+      navigate('/login', { replace: true })
+    }
   }, [dispatch, navigate])
 }

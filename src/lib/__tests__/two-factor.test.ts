@@ -77,7 +77,25 @@ const TARGET = { server: 'https://app.example.org', tenant: 'default' }
 
 const dispatched: Event[] = []
 
+const tfaKey = (id: string) => `mifosTwoFactorToken:${id}`
+const storedSession = (stored: Record<string, string>) =>
+  JSON.parse(stored.mifosAuthSessionV2 ?? '{}')
+
 function stub(stored: Record<string, string>) {
+  if (stored.mifosAuthSessionV2) {
+    const record = storedSession(stored)
+    if (stored.mifosTwoFactorRequired) {
+      stored.mifosAuthSessionV2 = JSON.stringify({
+        ...record,
+        twoFactorRequired: true,
+        twoFactorRemembered: stored.mifosTwoFactorRequired === 'remembered',
+      })
+    }
+    if (stored.mifosTwoFactorToken) {
+      stored[tfaKey(record.id)] = stored.mifosTwoFactorToken
+      delete stored.mifosTwoFactorToken
+    }
+  }
   vi.resetModules()
   dispatched.length = 0
   vi.stubGlobal('window', {
@@ -99,8 +117,28 @@ function stub(stored: Record<string, string>) {
   })
 }
 
-const storedToken = (token: string, validTo = Date.now() + DAY) =>
-  JSON.stringify({ token, validTo })
+const SESSION_ID = 'tfa-session-1'
+
+const sessionRecord = (
+  id = SESSION_ID,
+  tenant = 'default',
+  server = 'https://app.example.org'
+) =>
+  JSON.stringify({
+    id,
+    mode: 'basic',
+    server,
+    tenant,
+    credential: ['other-session', 'newer-session'].includes(id)
+      ? OTHER_KEY
+      : KEY,
+  })
+
+const storedToken = (
+  token: string,
+  validTo = Date.now() + DAY,
+  sessionId: string | undefined = SESSION_ID
+) => JSON.stringify({ token, validTo, ...(sessionId ? { sessionId } : {}) })
 
 /** A client that records each call and answers with `data`. */
 function recordingClient(data: unknown = {}) {
@@ -144,7 +182,11 @@ afterEach(() => {
 
 describe('two-factor token storage', () => {
   it('sends the token with the password credential it belongs to', async () => {
-    stub({ mifosToken: KEY, mifosTwoFactorToken: storedToken('abc') })
+    stub({
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+      mifosTwoFactorToken: storedToken('abc'),
+    })
     const { getAuthHeaders } = await import('../http-client')
 
     expect(getAuthHeaders()).toEqual({
@@ -163,6 +205,7 @@ describe('two-factor token storage', () => {
 
   it('drops an expired token and then asks for a new code', async () => {
     const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorRequired: 'true',
       mifosTwoFactorToken: storedToken('old', Date.now() - 1000),
@@ -178,6 +221,7 @@ describe('two-factor token storage', () => {
 
   it('treats an unreadable stored token as expired', async () => {
     const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorToken: 'not json',
     }
@@ -189,7 +233,7 @@ describe('two-factor token storage', () => {
   })
 
   it('does not ask for a code for a session that never needed one', async () => {
-    stub({ mifosToken: KEY })
+    stub({ mifosAuthSessionV2: sessionRecord(), mifosToken: KEY })
     const { needsTwoFactorVerification } = await import('../http-client')
 
     expect(needsTwoFactorVerification()).toBe(false)
@@ -197,6 +241,7 @@ describe('two-factor token storage', () => {
 
   it('does not ask for a code while the token is valid', async () => {
     stub({
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorRequired: 'true',
       mifosTwoFactorToken: storedToken('abc'),
@@ -208,6 +253,7 @@ describe('two-factor token storage', () => {
 
   it('forgets everything two-factor on sign-out', async () => {
     const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorRequired: 'true',
       mifosTwoFactorToken: storedToken('abc'),
@@ -453,24 +499,31 @@ describe('two-factor requests', () => {
 
 describe('the fineract client', () => {
   it('announces a missing token so the user can enter a new code', async () => {
-    stub({ mifosToken: KEY })
+    stub({ mifosAuthSessionV2: sessionRecord(), mifosToken: KEY })
     const { default: fineract } = await import('../axios')
     const { TWO_FACTOR_REQUIRED_EVENT } = await import('../two-factor')
     fineract.defaults.adapter = async config => {
-      throw refused(403, bare(403), {
+      const error = refused(403, bare(403), {
         Authorization: String(config.headers.Authorization),
       })
+      error.config = config
+      throw error
     }
 
     await expect(fineract.get('/v1/offices')).rejects.toBeInstanceOf(AxiosError)
     expect(dispatched.map(e => e.type)).toEqual([TWO_FACTOR_REQUIRED_EVENT])
     expect((dispatched[0] as CustomEvent).detail).toEqual({
       authorization: `Basic ${KEY}`,
+      sessionId: SESSION_ID,
     })
   })
 
   it('sends the stored token, but not with a credential given for one request', async () => {
-    stub({ mifosToken: KEY, mifosTwoFactorToken: storedToken('abc') })
+    stub({
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+      mifosTwoFactorToken: storedToken('abc'),
+    })
     const { default: fineract } = await import('../axios')
     const sent: Record<string, unknown>[] = []
     fineract.defaults.adapter = async config => {
@@ -486,6 +539,45 @@ describe('the fineract client', () => {
     expect(sent[0][HEADER]).toBe('abc')
     expect(sent[1][HEADER]).toBeUndefined()
     expect(sent[1].Authorization).toBe(`Basic ${OTHER_KEY}`)
+  })
+
+  it('suppresses a stale two-factor rejection after a newer token is verified for the same session', async () => {
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
+    }
+    const session: Record<string, string> = {
+      [tfaKey(SESSION_ID)]: storedToken('token-B'),
+    }
+    stub(local)
+    vi.stubGlobal('sessionStorage', {
+      getItem: (key: string) => session[key] ?? null,
+      setItem: (key: string, value: string) => {
+        session[key] = value
+      },
+      removeItem: (key: string) => {
+        delete session[key]
+      },
+    })
+    const { announceTwoFactorRequired, TWO_FACTOR_REQUIRED_EVENT } =
+      await import('../two-factor')
+
+    const stale = refused(401, bare(401), {
+      Authorization: `Basic ${KEY}`,
+      [HEADER]: 'token-A',
+    })
+    await expect(
+      announceTwoFactorRequired(stale, SESSION_ID)
+    ).rejects.toBeInstanceOf(AxiosError)
+    expect(dispatched).toEqual([])
+
+    const current = refused(401, bare(401), {
+      Authorization: `Basic ${KEY}`,
+      [HEADER]: 'token-B',
+    })
+    await expect(
+      announceTwoFactorRequired(current, SESSION_ID)
+    ).rejects.toBeInstanceOf(AxiosError)
+    expect(dispatched.map(e => e.type)).toEqual([TWO_FACTOR_REQUIRED_EVENT])
   })
 })
 
@@ -559,13 +651,13 @@ describe('signing in', () => {
       permissions: ['ALL_FUNCTIONS'],
     })
     expect(JSON.stringify(result.payload)).not.toContain(KEY)
-    expect(JSON.parse(stored.mifosUserDetails).permissions).toEqual([
-      'ALL_FUNCTIONS',
-    ])
-    expect(stored.mifosToken).toBe(KEY)
-    expect(JSON.parse(stored.mifosTwoFactorToken).token).toBe('new')
-    expect(stored.mifosTwoFactorRequired).toBe('true')
-    expect(JSON.parse(stored.mifosUser)).toMatchObject({
+    expect(storedSession(stored).details.permissions).toEqual(['ALL_FUNCTIONS'])
+    expect(storedSession(stored).credential).toBe(KEY)
+    expect(JSON.parse(stored[tfaKey(storedSession(stored).id)]).token).toBe(
+      'new'
+    )
+    expect(storedSession(stored).twoFactorRequired).toBe(true)
+    expect(storedSession(stored).user).toMatchObject({
       userId: 1,
       username: 'mifos',
     })
@@ -574,6 +666,7 @@ describe('signing in', () => {
 
   it('resumes a session whose token expired', async () => {
     const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorRequired: 'true',
     }
@@ -584,6 +677,7 @@ describe('signing in', () => {
       username: 'mifos',
       authKey: KEY,
       reason: 'expired',
+      sessionId: SESSION_ID,
     })
 
     const result = await slice.completeTwoFactor({
@@ -592,11 +686,19 @@ describe('signing in', () => {
     })(vi.fn(), () => ({}), undefined)
 
     expect(result.meta.requestStatus).toBe('fulfilled')
-    expect(JSON.parse(stored.mifosTwoFactorToken).token).toBe('again')
+    expect(JSON.parse(stored[tfaKey(storedSession(stored).id)]).token).toBe(
+      'again'
+    )
+    expect(JSON.parse(stored[tfaKey(storedSession(stored).id)]).sessionId).toBe(
+      SESSION_ID
+    )
   })
 
   it('does not attach a token to a credential that changed meanwhile', async () => {
-    const stored: Record<string, string> = { mifosToken: OTHER_KEY }
+    const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord('other-session'),
+      mifosToken: OTHER_KEY,
+    }
     const { slice } = await load(stored)
 
     const result = await slice.completeTwoFactor({
@@ -606,6 +708,7 @@ describe('signing in', () => {
         target: TARGET,
         rememberMe: false,
         reason: 'expired',
+        sessionId: SESSION_ID,
       },
       accessToken: { token: 'x', validFrom: 1, validTo: Date.now() + DAY },
     })(vi.fn(), () => ({}), undefined)
@@ -624,6 +727,7 @@ describe('signing in', () => {
       rememberMe: false,
       reason: 'signIn' as const,
       user: signInAnswer,
+      sessionId: null,
     }
     twoFactor.setPendingVerification(verification)
     // Signing out here, or in another tab, drops the waiting sign-in.
@@ -639,8 +743,39 @@ describe('signing in', () => {
     expect(stored.mifosTwoFactorToken).toBeUndefined()
   })
 
-  it('does not finish when another tab changed the tenant meanwhile', async () => {
-    const stored: Record<string, string> = {}
+  it('does not finish a resumed verification when another tab changed the tenant meanwhile', async () => {
+    const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(SESSION_ID, 'default'),
+      mifosToken: KEY,
+      mifosTwoFactorRequired: 'true',
+    }
+    const { slice, twoFactor } = await load(stored)
+    const verification = {
+      username: 'mifos',
+      authKey: KEY,
+      target: TARGET,
+      rememberMe: false,
+      reason: 'expired' as const,
+      sessionId: SESSION_ID,
+    }
+    twoFactor.setPendingVerification(verification)
+    stored.mifosAuthSessionV2 = sessionRecord(SESSION_ID, 'other')
+
+    const result = await slice.completeTwoFactor({
+      verification,
+      accessToken: { token: 'x', validFrom: 1, validTo: Date.now() + DAY },
+    })(vi.fn(), () => ({}), undefined)
+
+    expect(result.payload).toBe(slice.TARGET_CHANGED)
+    expect(stored.mifosTwoFactorToken).toBeUndefined()
+    expect(twoFactor.getPendingVerification()).toBeNull()
+  })
+
+  it('rejects a pending sign-in completion if another session started meanwhile', async () => {
+    const stored: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord('newer-session', 'tenant2'),
+      mifosToken: OTHER_KEY,
+    }
     const { slice, twoFactor } = await load(stored)
     const verification = {
       username: 'mifos',
@@ -649,19 +784,63 @@ describe('signing in', () => {
       rememberMe: false,
       reason: 'signIn' as const,
       user: signInAnswer,
+      sessionId: null,
     }
     twoFactor.setPendingVerification(verification)
-    stored.mifosTenant = 'other'
 
     const result = await slice.completeTwoFactor({
       verification,
       accessToken: { token: 'x', validFrom: 1, validTo: Date.now() + DAY },
     })(vi.fn(), () => ({}), undefined)
 
-    expect(result.payload).toBe(slice.TARGET_CHANGED)
-    expect(stored.mifosToken).toBeUndefined()
+    expect(result.payload).toBe(slice.SESSION_CHANGED)
+    expect(stored.mifosToken).toBe(OTHER_KEY)
+    expect(JSON.parse(stored.mifosAuthSessionV2).id).toBe('newer-session')
     expect(stored.mifosTwoFactorToken).toBeUndefined()
     expect(twoFactor.getPendingVerification()).toBeNull()
+  })
+
+  it('publishes both credential and two-factor token before committing the new session record', async () => {
+    const stored: Record<string, string> = {}
+    const { slice, twoFactor } = await load(stored)
+    const verification = {
+      username: 'mifos',
+      authKey: KEY,
+      target: { server: 'https://app.example.org', tenant: 'tenant2' },
+      rememberMe: false,
+      reason: 'signIn' as const,
+      user: signInAnswer,
+      sessionId: null,
+    }
+    twoFactor.setPendingVerification(verification)
+
+    let sawSessionWithoutTfa = false
+    const origSetItem = globalThis.localStorage.setItem
+    vi.stubGlobal('localStorage', {
+      ...globalThis.localStorage,
+      setItem: (key: string, value: string) => {
+        if (key === 'mifosAuthSessionV2') {
+          const snapshot = JSON.parse(value)
+          const token = JSON.parse(stored[tfaKey(snapshot.id)] ?? '{}')
+          sawSessionWithoutTfa =
+            snapshot.credential !== KEY || token.sessionId !== snapshot.id
+        }
+        origSetItem(key, value)
+      },
+    })
+
+    const result = await slice.completeTwoFactor({
+      verification,
+      accessToken: { token: 'fresh', validFrom: 1, validTo: Date.now() + DAY },
+    })(vi.fn(), () => ({}), undefined)
+
+    expect(result.meta.requestStatus).toBe('fulfilled')
+    expect(sawSessionWithoutTfa).toBe(false)
+    const committed = JSON.parse(stored.mifosAuthSessionV2)
+    expect(committed.tenant).toBe('tenant2')
+    expect(JSON.parse(stored[tfaKey(storedSession(stored).id)]).sessionId).toBe(
+      committed.id
+    )
   })
 
   it('keeps "Remember me" for the sign-in after a password renewal', async () => {
@@ -703,7 +882,7 @@ describe('signing in', () => {
       undefined
     )
 
-    expect(stored.mifosToken).toBe(KEY)
+    expect(storedSession(stored).credential).toBe(KEY)
     expect(stored.mifosTwoFactorToken).toBeUndefined()
     expect(stored.mifosTwoFactorRequired).toBeUndefined()
   })
@@ -755,34 +934,41 @@ describe('where the token is kept', () => {
   }
 
   it('keeps it for this browser session only without "Remember me"', async () => {
-    const local: Record<string, string> = { mifosToken: KEY }
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+    }
     const session: Record<string, string> = {}
     stubBoth(local, session)
     const http = await import('../http-client')
 
     http.setTwoFactorToken('abc', Date.now() + DAY, false)
 
-    expect(JSON.parse(session.mifosTwoFactorToken).token).toBe('abc')
+    expect(JSON.parse(session[tfaKey(SESSION_ID)]).token).toBe('abc')
     expect(local.mifosTwoFactorToken).toBeUndefined()
     expect(http.getAuthHeaders()[HEADER]).toBe('abc')
     expect(http.isTwoFactorRemembered()).toBe(false)
   })
 
   it('keeps it across browser restarts with "Remember me"', async () => {
-    const local: Record<string, string> = { mifosToken: KEY }
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+    }
     const session: Record<string, string> = {}
     stubBoth(local, session)
     const http = await import('../http-client')
 
     http.setTwoFactorToken('abc', Date.now() + DAY, true)
 
-    expect(JSON.parse(local.mifosTwoFactorToken).token).toBe('abc')
+    expect(JSON.parse(local[tfaKey(SESSION_ID)]).token).toBe('abc')
     expect(session.mifosTwoFactorToken).toBeUndefined()
     expect(http.isTwoFactorRemembered()).toBe(true)
   })
 
   it('asks for a new code once the browser session that held it is gone', async () => {
     const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorRequired: 'true',
     }
@@ -793,7 +979,14 @@ describe('where the token is kept', () => {
   })
 
   it('keeps the "Remember me" choice when the user verifies again', async () => {
-    stubBoth({ mifosToken: KEY, mifosTwoFactorRequired: 'remembered' }, {})
+    stubBoth(
+      {
+        mifosAuthSessionV2: sessionRecord(),
+        mifosToken: KEY,
+        mifosTwoFactorRequired: 'remembered',
+      },
+      {}
+    )
     const { verificationFromStoredSession } = await import('../two-factor')
 
     expect(verificationFromStoredSession()?.rememberMe).toBe(true)
@@ -801,12 +994,13 @@ describe('where the token is kept', () => {
 
   it('drops both copies on sign-out', async () => {
     const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
       mifosToken: KEY,
       mifosTwoFactorRequired: 'true',
       mifosTwoFactorToken: storedToken('remembered'),
     }
     const session: Record<string, string> = {
-      mifosTwoFactorToken: storedToken('session'),
+      [tfaKey(SESSION_ID)]: storedToken('session'),
     }
     stubBoth(local, session)
     const http = await import('../http-client')
@@ -825,16 +1019,24 @@ describe('sharing the token between tabs', () => {
   })
 
   /** Another tab of the same browser session holding `token`. */
-  function otherTab(authorization: string, token: string) {
+  function otherTab(
+    authorization: string,
+    token: string,
+    sessionId = SESSION_ID,
+    matchRequest = true
+  ) {
     const tab = new BroadcastChannel('mifos-two-factor')
     channels.push(tab)
     tab.onmessage = event => {
       if (
         event.data?.type === 'REQUEST_TOKEN' &&
-        event.data.authorization === authorization
+        (!matchRequest ||
+          (event.data.sessionId === sessionId &&
+            event.data.authorization === authorization))
       ) {
         tab.postMessage({
           type: 'PROVIDE_TOKEN',
+          sessionId,
           authorization,
           token,
           validTo: Date.now() + DAY,
@@ -852,10 +1054,13 @@ describe('sharing the token between tabs', () => {
     })
   }
 
-  it('takes the token of another tab signed in with the same credential', async () => {
-    const local: Record<string, string> = { mifosToken: KEY }
+  it('takes the token of another tab in the same session', async () => {
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+    }
     stubTab(local)
-    otherTab(KEY, 'shared')
+    otherTab(KEY, 'shared', SESSION_ID)
     const { requestSharedTwoFactorToken } = await import('../two-factor-sync')
     const { getTwoFactorToken } = await import('../http-client')
 
@@ -864,9 +1069,12 @@ describe('sharing the token between tabs', () => {
   })
 
   it('never takes a token for another credential', async () => {
-    const local: Record<string, string> = { mifosToken: KEY }
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+    }
     stubTab(local)
-    otherTab(OTHER_KEY, 'someone-elses')
+    otherTab(OTHER_KEY, 'someone-elses', SESSION_ID, false)
     const { requestSharedTwoFactorToken } = await import('../two-factor-sync')
     const { getTwoFactorToken } = await import('../http-client')
 
@@ -874,10 +1082,108 @@ describe('sharing the token between tabs', () => {
     expect(getTwoFactorToken()).toBeNull()
   })
 
+  it('ignores a token from a different session even with the same credential', async () => {
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord('new-session'),
+      mifosToken: KEY,
+    }
+    stubTab(local)
+    otherTab(KEY, 'old-session-token', 'old-session', false)
+    const { requestSharedTwoFactorToken } = await import('../two-factor-sync')
+    const { getTwoFactorToken } = await import('../http-client')
+
+    expect(await requestSharedTwoFactorToken(200)).toBe(false)
+    expect(getTwoFactorToken()).toBeNull()
+  })
+
+  it('reports false when setTwoFactorToken declines a mismatched session or storage throws', async () => {
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord('session-B'),
+    }
+    stubTab(local)
+    const http = await import('../http-client')
+    expect(
+      http.setTwoFactorToken('tok', Date.now() + DAY, false, 'session-A')
+    ).toBe(false)
+
+    otherTab(KEY, 'shared', 'session-B')
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceeded')
+      },
+      removeItem: () => {},
+    })
+    const { requestSharedTwoFactorToken } = await import('../two-factor-sync')
+    expect(await requestSharedTwoFactorToken(500)).toBe(false)
+  })
+
+  it('preserves pending verification and renewal owned by a newer session on a delayed storage event', async () => {
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord('session-B'),
+    }
+    const listeners: ((event: StorageEvent) => void)[] = []
+    stubTab(local)
+    vi.stubGlobal(
+      'BroadcastChannel',
+      class {
+        addEventListener() {}
+        close() {}
+      }
+    )
+    vi.stubGlobal('window', {
+      ...globalThis.window,
+      addEventListener: (type: string, cb: (event: StorageEvent) => void) => {
+        if (type === 'storage') listeners.push(cb)
+      },
+    })
+    const { startTwoFactorSync } = await import('../two-factor-sync')
+    const { getPendingVerification, setPendingVerification } =
+      await import('../two-factor')
+    const { getPendingRenewal, setPendingRenewal } =
+      await import('../password-renewal')
+    const { AUTH_SESSION_KEY } = await import('../http-client')
+
+    startTwoFactorSync()
+    const verification = {
+      username: 'bob',
+      authKey: KEY,
+      target: { server: 'https://localhost:8443', tenant: 'default' },
+      rememberMe: false,
+      reason: 'signIn' as const,
+      sessionId: 'session-B',
+    }
+    const renewal = {
+      userId: 2,
+      username: 'bob',
+      authKey: KEY,
+      reason: 'signIn' as const,
+      tenant: 'default',
+      server: 'https://localhost:8443',
+      sessionId: 'session-B',
+    }
+    setPendingVerification(verification)
+    setPendingRenewal(renewal)
+
+    for (const listener of listeners) {
+      listener({
+        key: AUTH_SESSION_KEY,
+        oldValue: sessionRecord('session-A'),
+        newValue: sessionRecord('session-B'),
+      } as StorageEvent)
+    }
+
+    expect(getPendingVerification()).toBe(verification)
+    expect(getPendingRenewal()).toBe(renewal)
+  })
+
   it('answers another tab only with a token of this browser session', async () => {
-    const local: Record<string, string> = { mifosToken: KEY }
+    const local: Record<string, string> = {
+      mifosAuthSessionV2: sessionRecord(),
+      mifosToken: KEY,
+    }
     const session: Record<string, string> = {
-      mifosTwoFactorToken: storedToken('mine'),
+      [tfaKey(SESSION_ID)]: storedToken('mine'),
     }
     stubTab(local)
     vi.stubGlobal('sessionStorage', {
@@ -901,10 +1207,15 @@ describe('sharing the token between tabs', () => {
     const answer = new Promise(resolve => {
       asker.onmessage = event => resolve(event.data)
     })
-    asker.postMessage({ type: 'REQUEST_TOKEN', authorization: KEY })
+    asker.postMessage({
+      type: 'REQUEST_TOKEN',
+      sessionId: SESSION_ID,
+      authorization: KEY,
+    })
 
     expect(await answer).toMatchObject({
       type: 'PROVIDE_TOKEN',
+      sessionId: SESSION_ID,
       authorization: KEY,
       token: 'mine',
     })

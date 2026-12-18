@@ -52,7 +52,7 @@ export const BEHAVIOR = {
    * Angular variant uses `sessionStorage` and a different key
    * (`mifosXCredentials`).
    */
-  authStorageKey: 'mifosToken',
+  authStorageKey: 'mifosAuthSessionV2',
 
   /**
    * Where the app keeps the credentials stored under `authStorageKey`.
