@@ -270,6 +270,14 @@
       "glMappingsRequired": "Seleziona un conto contabile per ogni associazione."
     }
   },
+  "editRecurringDepositProduct": {
+    "heading": "Modifica prodotto deposito ricorrente",
+    "breadcrumb": "Modifica",
+    "updated": "Prodotto deposito ricorrente aggiornato correttamente.",
+    "updateFailed": "Impossibile aggiornare il prodotto deposito ricorrente.",
+    "loadFailed": "Impossibile caricare il prodotto deposito ricorrente. Aggiorna la pagina.",
+    "depositLimitsCannotBeCleared": "Gli importi minimo e massimo di deposito possono essere modificati, ma non cancellati una volta impostati."
+  },
   "createShareProduct": {
     "heading": "Crea prodotto azionario",
     "breadcrumb": "Crea",

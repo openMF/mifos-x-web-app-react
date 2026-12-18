@@ -270,6 +270,14 @@
       "glMappingsRequired": "Seleccione una cuenta contable para cada asignación."
     }
   },
+  "editRecurringDepositProduct": {
+    "heading": "Editar producto de depósito recurrente",
+    "breadcrumb": "Editar",
+    "updated": "Producto de depósito recurrente actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el producto de depósito recurrente.",
+    "loadFailed": "No se pudo cargar el producto de depósito recurrente. Actualice la página.",
+    "depositLimitsCannotBeCleared": "Los importes mínimo y máximo de depósito se pueden cambiar, pero no borrar una vez definidos."
+  },
   "createShareProduct": {
     "heading": "Crear producto de acciones",
     "breadcrumb": "Crear",
