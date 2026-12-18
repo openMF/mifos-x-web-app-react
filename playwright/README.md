@@ -9,13 +9,57 @@ Only the `SELECTORS` block inside each page object changes between Angular and R
 
 ## Structure
 
-- `config/`: the React values for the shared contracts: selectors, routes and behaviour flags
-- `pages/`: page objects (`BasePage.ts`, `login.page.ts`)
-- `tests/`: browser specs (`login.spec.ts`, `template-editor.spec.ts`)
+- `config/`: the React values for the shared contracts: selectors, routes, behaviour flags and the login accounts
+- `pages/`: page objects for login, logout, the clients list, the create-client form, the client page and its actions, the loan actions and the savings account pages
+- `tests/`: browser specs
 - `fixtures/`: the Fineract REST client and the `test` fixtures (`fineractApi`, `apiSetup`, `cleanupGuard`)
 - `factories/`: create clients, groups, loans, savings accounts, charges and users through the API
 - `utils/`: retry, readiness, naming, cleanup and sleep helpers
 - `types/`: shared test data types
+- `auth.setup.ts`, `auth-helpers.ts`: log in once and save the session
+
+## Logged-in Session
+
+The `setup` project logs in through the login page and saves the session to
+`playwright/.auth/user.json`. The `chromium` project loads it, so a spec starts
+logged in. A spec that needs the login page resets it:
+
+```ts
+test.use({ storageState: { cookies: [], origins: [] } })
+```
+
+## Files Shared With openMF/web-app
+
+The test data layer and the specs listed in `shared-with-web-app.json` are the
+same files as in the Angular suite. A spec there calls page object methods
+only, and each app has its own page objects with the same method names. What
+differs between the apps lives in `config/` and `pages/`.
+
+- Change a shared file in both repos. While the web-app pull request is not
+  merged yet, put its number under `pendingPullRequests` in
+  `shared-with-web-app.json`: the check then accepts a file that matches
+  that pull request. Take the number out once it is merged.
+- `npm run check:e2e-shared` compares them with openMF/web-app on GitHub.
+  `npm run check:e2e-shared -- --web-app ../web-app` compares with a local
+  checkout. The `e2e-shared-files` workflow runs it on pull requests that
+  touch `playwright/`.
+- To bring over one more spec from web-app: copy it, add the page object
+  methods it calls, and add the file to `shared-with-web-app.json`.
+
+## Smoke Tests
+
+Tests tagged `@smoke` are the short set over the critical paths: login,
+logout, the home page, create and activate a client, approve and disburse a
+loan, approve and activate a savings account, deposit and withdraw.
+
+- Run them: `npm run test:e2e:smoke`
+
+## Known Defects
+
+`tests/known-defects.spec.ts` lists defects of the app that the shared specs
+had to step around. Each test there states what the app should do and is
+marked `test.fail()`. When a defect is fixed its test starts to pass, which
+Playwright reports as a failure: remove the test and the workaround it names.
 
 ## SelectorMap Pattern
 
