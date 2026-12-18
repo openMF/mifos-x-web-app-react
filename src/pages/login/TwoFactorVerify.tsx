@@ -11,8 +11,13 @@ import { useTranslation } from 'react-i18next'
 
 import { useAppDispatch } from '@/app/hook'
 import fineract from '@/lib/axios'
-import { hasSession, needsTwoFactorVerification } from '@/lib/http-client'
 import {
+  getStoredAuthSessionId,
+  hasSession,
+  needsTwoFactorVerification,
+} from '@/lib/http-client'
+import {
+  clearPendingVerification,
   fetchDeliveryMethods,
   getPendingVerification,
   isOtpInvalidError,
@@ -79,21 +84,49 @@ const TwoFactorVerify = () => {
   const codeInput = useRef<HTMLInputElement>(null)
 
   /**
-   * Later requests go to the server and tenant last chosen in any tab, so
-   * the code is only asked for while those are still the signed-in ones.
+   * For a resumed session, the stored server, tenant and session must still
+   * match; for a pending sign-in, the attempt must not have been superseded.
    */
-  const changedTarget = () => !!verification && targetChanged(verification)
+  const changedTarget = () => {
+    if (!verification) return false
+    if (verification.reason === 'signIn') {
+      return (
+        getPendingVerification() !== verification ||
+        (verification.sessionId !== undefined &&
+          getStoredAuthSessionId() !== verification.sessionId)
+      )
+    }
+    return (
+      (!!verification.sessionId &&
+        getStoredAuthSessionId() !== verification.sessionId) ||
+      targetChanged(verification)
+    )
+  }
   const targetChangedMessage = () =>
-    t('twoFactor.tenantChanged', { tenant: verification?.target.tenant })
+    verification?.reason === 'signIn'
+      ? t('twoFactor.sessionChanged')
+      : t('twoFactor.tenantChanged', { tenant: verification?.target.tenant })
 
   useEffect(() => {
     if (!verification) return
     let cancelled = false
 
     const load = async () => {
-      if (targetChanged(verification)) {
+      if (
+        verification.reason === 'signIn'
+          ? getPendingVerification() !== verification ||
+            (verification.sessionId !== undefined &&
+              getStoredAuthSessionId() !== verification.sessionId)
+          : (!!verification.sessionId &&
+              getStoredAuthSessionId() !== verification.sessionId) ||
+            targetChanged(verification)
+      ) {
         setError(
-          t('twoFactor.tenantChanged', { tenant: verification.target.tenant })
+          verification.reason === 'signIn'
+            ? t('twoFactor.sessionChanged')
+            : t('twoFactor.tenantChanged', {
+                tenant: verification.target.tenant,
+              })
         )
         setStep('unavailable')
         return
@@ -243,7 +276,14 @@ const TwoFactorVerify = () => {
   }
 
   const leave = () => {
-    dispatch(logout())
+    if (verification.reason === 'signIn') {
+      clearPendingVerification(verification)
+    } else if (
+      !verification.sessionId ||
+      getStoredAuthSessionId() === verification.sessionId
+    ) {
+      dispatch(logout(verification.sessionId))
+    }
     navigate('/login', { replace: true })
   }
 

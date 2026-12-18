@@ -29,10 +29,20 @@ const TEMPLATE_FORM_DATA = {
 
 const signIn = async (page: Page) => {
   await page.addInitScript(() => {
-    // Any stored credential satisfies the route guard; no request is made
-    // with it because the endpoints below are stubbed.
+    // Seed a complete committed session matching the route guard and request
+    // context; no real request is sent because the endpoints below are stubbed.
     localStorage.setItem('mifosToken', btoa('mifos:password'))
     localStorage.setItem('mifosTenant', 'default')
+    localStorage.setItem(
+      'mifosAuthSessionV2',
+      JSON.stringify({
+        id: 'playwright-template-editor-session',
+        mode: 'basic',
+        credential: btoa('mifos:password'),
+        server: window.location.origin,
+        tenant: 'default',
+      })
+    )
   })
 }
 

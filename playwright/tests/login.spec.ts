@@ -92,13 +92,24 @@ test.describe('Login Page', () => {
   // There the login page stores the tenant but no server: a stored server
   // would send requests past the proxy (see Login.tsx and lib/axios.ts).
   test('should persist the tenant but no server override on submit', async () => {
+    // mifosAuthSessionV2 is committed only after authentication succeeds.
+    test.skip(
+      skipBackendTests,
+      'Skipping backend-dependent test (SKIP_BACKEND_TESTS set).'
+    )
+
     await loginPage.fillField(loginPage.usernameInput, 'mifos')
     await loginPage.fillField(loginPage.passwordInput, 'password')
 
     await loginPage.submitLoginForm()
 
     await expect
-      .poll(async () => loginPage.getLocalStorageValue('mifosTenant'))
+      .poll(
+        async () =>
+          JSON.parse(
+            (await loginPage.getLocalStorageValue('mifosAuthSessionV2')) ?? '{}'
+          ).tenant
+      )
       .toBe('default')
     // The submit handler writes the server before the tenant, so once the
     // tenant is stored, a server would be too.

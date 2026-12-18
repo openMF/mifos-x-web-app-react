@@ -7,7 +7,7 @@
  */
 
 import { envConfig } from '@/lib/env-config'
-import { getAuthHeaders } from '@/lib/http-client'
+import { getAuthHeaders, getStoredAuthSession } from '@/lib/http-client'
 import type { CopilotEvent } from './events'
 import { gatewayMode, type GatewayMode } from './gateway-mode'
 import { createMockTransport } from './mock'
@@ -80,7 +80,9 @@ export function getBackendOrigin(): string | undefined {
   const apiUrl = envConfig.apiUrl.trim()
   if (!apiUrl || apiUrl.startsWith('/')) return undefined
   const server = (
-    localStorage.getItem('mifosServer') || 'https://localhost:8443'
+    getStoredAuthSession()?.server ||
+    localStorage.getItem('mifosServer') ||
+    'https://localhost:8443'
   ).trim()
   try {
     return new URL(server).origin

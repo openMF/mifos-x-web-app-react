@@ -10,6 +10,8 @@ import type { AxiosError, AxiosInstance } from 'axios'
 import {
   captureTarget,
   getAuthToken,
+  getStoredAuthSession,
+  getTwoFactorToken,
   isTwoFactorRemembered,
   requestTo,
   TWO_FACTOR_HEADER,
@@ -71,8 +73,7 @@ export interface PendingVerification {
   authKey: string
   /**
    * The server and tenant the password was checked by. The code requests go
-   * there, and the sign-in only finishes while the stored server and tenant,
-   * which every later request reads, are still these.
+   * there, and a finished sign-in publishes this target with its credentials.
    */
   target: RequestTarget
   /** Ask Fineract for its longer-lived ("extended") access token. */
@@ -84,6 +85,11 @@ export interface PendingVerification {
   reason: 'signIn' | 'expired'
   /** Fineract's sign-in answer, to finish the sign-in with. */
   user?: Record<string, unknown>
+  /**
+   * Committed session id when the attempt began (for signIn) or the session id
+   * being re-verified (for expired).
+   */
+  sessionId?: string | null
 }
 
 /**
@@ -101,7 +107,10 @@ export const setPendingVerification = (
   pending = verification
 }
 
-export const clearPendingVerification = (): void => {
+export const clearPendingVerification = (
+  expected?: PendingVerification
+): void => {
+  if (expected && pending !== expected) return
   pending = null
 }
 
@@ -110,22 +119,24 @@ export const clearPendingVerification = (): void => {
  * gone: it reuses the stored credential, so the user only enters a new code.
  */
 export const verificationFromStoredSession = (): PendingVerification | null => {
+  const session = getStoredAuthSession()
   const authKey = getAuthToken()
   const username = authKey ? usernameFromBasicToken(authKey) : null
-  if (!authKey || !username) return null
+  if (!session || session.mode !== 'basic' || !authKey || !username) return null
   return {
     username,
     authKey,
-    target: captureTarget(),
+    target: { server: session.server, tenant: session.tenant },
     // Keep the choice made at sign-in.
     rememberMe: isTwoFactorRemembered(),
     reason: 'expired',
+    sessionId: session.id,
   }
 }
 
 /**
- * True when another tab changed the stored server or tenant since the
- * verification started. Its credential and token then belong elsewhere.
+ * True when another tab changed the stored server or tenant since an expired
+ * session verification started.
  */
 export const targetChanged = (verification: PendingVerification): boolean => {
   const now = captureTarget()
@@ -235,14 +246,19 @@ export const invalidateAccessToken = async (
   client: AxiosInstance,
   authKey: string,
   token: string,
-  timeoutMs = 5000
+  timeoutMs = 5000,
+  target?: RequestTarget
 ): Promise<boolean> => {
   try {
+    const request = target
+      ? requestTo(target, '/v1/twofactor/invalidate')
+      : { url: '/v1/twofactor/invalidate', headers: {} }
     await client.post(
-      '/v1/twofactor/invalidate',
+      request.url,
       { token },
       {
         headers: {
+          ...request.headers,
           Authorization: `Basic ${authKey}`,
           [TWO_FACTOR_HEADER]: token,
         },
@@ -340,14 +356,25 @@ export const isTwoFactorRejection = (error: unknown): boolean => {
 export interface TwoFactorRequiredDetail {
   /** The Authorization header the refused request carried. */
   authorization: string
+  /** The session that dispatched the refused request, if session-bound. */
+  sessionId?: string
 }
 
 /** Tells the signed-in layout that a new code is needed, then rejects. */
 export const announceTwoFactorRequired = (
-  error: AxiosError
+  error: AxiosError,
+  sessionId?: string
 ): Promise<never> => {
+  // Suppress stale rejections from an older token after the user has already
+  // verified with a newer token in the same session.
+  const sentToken = header(error, TWO_FACTOR_HEADER)
+  const currentToken = getTwoFactorToken(sessionId) ?? ''
+  if (sentToken !== currentToken) {
+    return Promise.reject(error)
+  }
   const detail: TwoFactorRequiredDetail = {
     authorization: header(error, 'Authorization'),
+    ...(sessionId ? { sessionId } : {}),
   }
   window.dispatchEvent(new CustomEvent(TWO_FACTOR_REQUIRED_EVENT, { detail }))
   return Promise.reject(error)

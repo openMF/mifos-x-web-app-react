@@ -6,14 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import {
-  clearStoredUserDetails,
-  getStoredUserDetails,
-  setStoredUserDetails,
-  toUserDetails,
-} from '../user-details'
+import { toUserDetails } from '../user-details'
 
 /** What POST /authentication answers for a password sign-in. */
 const signInResponse = {
@@ -28,25 +23,6 @@ const signInResponse = {
   permissions: ['READ_LOAN', 'REPAYMENT_LOAN'],
   shouldRenewPassword: false,
 }
-
-let stored: Record<string, string>
-
-beforeEach(() => {
-  stored = {}
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => stored[key] ?? null,
-    setItem: (key: string, value: string) => {
-      stored[key] = value
-    },
-    removeItem: (key: string) => {
-      delete stored[key]
-    },
-  })
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('toUserDetails', () => {
   it('keeps who signed in and their permissions', () => {
@@ -78,33 +54,5 @@ describe('toUserDetails', () => {
     expect(
       toUserDetails({ permissions: ['READ_LOAN', 7, null] })?.permissions
     ).toEqual(['READ_LOAN'])
-  })
-})
-
-describe('stored user details', () => {
-  it('survive a reload until they are cleared', () => {
-    const details = toUserDetails(signInResponse)!
-    setStoredUserDetails(details)
-    expect(getStoredUserDetails()).toEqual(details)
-
-    clearStoredUserDetails()
-    expect(getStoredUserDetails()).toBeNull()
-  })
-
-  it('are removed, not left from the previous user, when storage is full', () => {
-    stored.mifosUserDetails = JSON.stringify({ permissions: ['ALL_FUNCTIONS'] })
-    vi.mocked(localStorage).setItem = () => {
-      throw new DOMException('Quota exceeded', 'QuotaExceededError')
-    }
-
-    expect(() =>
-      setStoredUserDetails(toUserDetails(signInResponse)!)
-    ).not.toThrow()
-    expect(getStoredUserDetails()).toBeNull()
-  })
-
-  it('are null when the stored value is unreadable', () => {
-    stored.mifosUserDetails = '{not json'
-    expect(getStoredUserDetails()).toBeNull()
   })
 })

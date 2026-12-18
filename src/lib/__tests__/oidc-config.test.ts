@@ -211,7 +211,8 @@ describe('getOidcUserManager', () => {
     )
     expect(first?.settings.response_type).toBe('code')
     expect(first?.settings.scope).toBe('openid profile email offline_access')
-    expect(first?.settings.automaticSilentRenew).toBe(true)
+    // PR #395 drives renewal from oidc-session.ts with session-id binding.
+    expect(first?.settings.automaticSilentRenew).toBe(false)
   })
 
   it('falls back to window.location.origin if oidcFrontendUrl is malformed', async () => {

@@ -9,6 +9,74 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 
+const basicSessionStorage = (
+  credential: string,
+  options?: {
+    id?: string
+    tenant?: string
+    server?: string
+    tfaToken?: string
+    tfaValidTo?: number
+  }
+): Record<string, string> => {
+  const id = options?.id ?? 'basic-session-1'
+  const tenant = options?.tenant ?? 'default'
+  const server = options?.server ?? 'https://fineract.example.org'
+  const out: Record<string, string> = {
+    mifosTenant: tenant,
+    mifosAuthSessionV2: JSON.stringify({
+      id,
+      mode: 'basic',
+      credential,
+      server,
+      tenant,
+    }),
+    [`mifosSessionCredential:${id}`]: JSON.stringify({ credential }),
+  }
+  if (options?.tfaToken) {
+    out[`mifosTwoFactorToken:${id}`] = JSON.stringify({
+      token: options.tfaToken,
+      validTo: options.tfaValidTo ?? Date.now() + 60_000,
+    })
+  }
+  return out
+}
+
+const oidcSessionStorage = (
+  token: string,
+  options?: {
+    id?: string
+    expiresAt?: number
+    tenant?: string
+    server?: string
+    principal?: string
+  }
+): Record<string, string> => {
+  const id = options?.id ?? 'oidc-session-1'
+  const tenant = options?.tenant ?? 'default'
+  const server = options?.server ?? 'https://fineract.example.org'
+  const expiresAt = options?.expiresAt ?? Math.floor(Date.now() / 1000) + 300
+  const principal =
+    options?.principal ??
+    JSON.stringify(['https://idp.example.org', 'alice-sub'])
+  return {
+    mifosTenant: tenant,
+    mifosAuthSessionV2: JSON.stringify({
+      id,
+      mode: 'oidc',
+      credential: token,
+      expiresAt,
+      server,
+      tenant,
+      principal,
+    }),
+    [`mifosSessionCredential:${id}`]: JSON.stringify({
+      credential: token,
+      expiresAt,
+    }),
+  }
+}
+
 async function setup(options?: {
   env?: Record<string, string>
   stored?: Record<string, string>
@@ -46,7 +114,17 @@ async function setup(options?: {
   })
 
   const renewOidcSession = vi.fn()
-  const endOidcSession = vi.fn().mockResolvedValue(undefined)
+  const endOidcSession = vi.fn(async (sessionId?: string) => {
+    const raw = stored.mifosAuthSessionV2
+    if (!raw) return false
+    const parsed = JSON.parse(raw) as { id?: string }
+    if (sessionId && parsed.id !== sessionId) return false
+    delete stored.mifosAuthSessionV2
+    if (parsed.id) {
+      delete stored[`mifosSessionCredential:${parsed.id}`]
+    }
+    return true
+  })
   const isOidcSessionEstablished = vi.fn(
     () => options?.oidcEstablished ?? false
   )
@@ -86,6 +164,7 @@ async function setup(options?: {
   return {
     fineract,
     getServerUrl,
+    stored,
     sent,
     sentAuthHeaders,
     setAdapter,
@@ -132,14 +211,10 @@ describe('baseURL and getServerUrl handling', () => {
 describe('request interceptor headers and bearer HTTPS guard', () => {
   it('preserves caller-supplied Authorization and strips stored two-factor token', async () => {
     const { fineract, sent } = await setup({
-      stored: {
-        mifosToken: btoa('old:pass'),
-        mifosTwoFactorToken: JSON.stringify({
-          token: 'old-tfa',
-          validTo: Date.now() + 60_000,
-        }),
-        mifosTenant: 'default',
-      },
+      stored: basicSessionStorage(btoa('old:pass'), {
+        tenant: 'default',
+        tfaToken: 'old-tfa',
+      }),
     })
 
     await fineract.get('/v1/userdetails', {
@@ -148,15 +223,15 @@ describe('request interceptor headers and bearer HTTPS guard', () => {
 
     expect(sent[0].headers.Authorization).toBe('Bearer candidate-token')
     expect(sent[0].headers['Fineract-Platform-TFA-Token']).toBeUndefined()
-    expect(sent[0].headers['Fineract-Platform-TenantId']).toBe('default')
+    // Explicit Authorization calls must not inherit the active session's tenant.
+    expect(sent[0].headers['Fineract-Platform-TenantId']).toBeUndefined()
   })
 
   it('preserves caller-supplied Fineract-Platform-TenantId over stored tenant', async () => {
     const { fineract, sent } = await setup({
-      stored: {
-        mifosToken: btoa('user:pass'),
-        mifosTenant: 'other-tenant',
-      },
+      stored: basicSessionStorage(btoa('user:pass'), {
+        tenant: 'other-tenant',
+      }),
     })
 
     await fineract.get('/v1/offices', {
@@ -166,13 +241,14 @@ describe('request interceptor headers and bearer HTTPS guard', () => {
     expect(sent[0].headers['Fineract-Platform-TenantId']).toBe('bound-tenant')
   })
 
-  it('refuses to send a Bearer token when localStorage.mifosServer overrides baseURL to non-HTTPS', async () => {
+  it('refuses to send a Bearer token when the committed session server is non-HTTPS', async () => {
     const { fineract, sent } = await setup({
       env: { FINERACT_API_URL: 'https://safe.example.org' },
       stored: {
-        mifosServer: 'http://insecure-override.example.org',
-        mifosOidcAccessToken: 'secret-jwt',
-        mifosOidcExpiresAt: String(Math.floor(Date.now() / 1000) + 300),
+        mifosServer: 'https://safe.example.org',
+        ...oidcSessionStorage('secret-jwt', {
+          server: 'http://insecure-override.example.org',
+        }),
       },
     })
 
@@ -200,10 +276,9 @@ describe('request interceptor headers and bearer HTTPS guard', () => {
   it('allows sending a Bearer token over relative proxy URLs', async () => {
     const { fineract, sent } = await setup({
       env: { FINERACT_API_URL: '' },
-      stored: {
-        mifosOidcAccessToken: 'secret-jwt',
-        mifosOidcExpiresAt: String(Math.floor(Date.now() / 1000) + 300),
-      },
+      stored: oidcSessionStorage('secret-jwt', {
+        server: 'https://app.example.org',
+      }),
     })
 
     await fineract.get('/v1/clients')
@@ -213,10 +288,9 @@ describe('request interceptor headers and bearer HTTPS guard', () => {
 })
 
 describe('response interceptor 401 OIDC renewal', () => {
-  const validOidcStorage = () => ({
-    mifosOidcAccessToken: 'stale-jwt',
-    mifosOidcExpiresAt: String(Math.floor(Date.now() / 1000) + 300),
-  })
+  const OIDC_SESSION_ID = 'oidc-session-1'
+  const validOidcStorage = () =>
+    oidcSessionStorage('stale-jwt', { id: OIDC_SESSION_ID })
 
   const makeStatusError = async (
     config: InternalAxiosRequestConfig,
@@ -257,7 +331,7 @@ describe('response interceptor 401 OIDC renewal', () => {
 
   it('does not attempt renewal on Basic auth 401', async () => {
     const { fineract, setAdapter, renewOidcSession } = await setup({
-      stored: { mifosToken: btoa('user:pass') },
+      stored: basicSessionStorage(btoa('user:pass')),
       oidcEstablished: true,
     })
 
@@ -307,14 +381,20 @@ describe('response interceptor 401 OIDC renewal', () => {
   })
 
   it('still renews when /health appears only in the query string', async () => {
-    const { fineract, setAdapter, renewOidcSession } = await setup({
+    const { fineract, stored, setAdapter, renewOidcSession } = await setup({
       stored: validOidcStorage(),
       oidcEstablished: true,
     })
 
-    renewOidcSession.mockResolvedValueOnce({
-      status: 'renewed',
-      token: 'fresh-jwt',
+    renewOidcSession.mockImplementationOnce(async () => {
+      stored[`mifosSessionCredential:${OIDC_SESSION_ID}`] = JSON.stringify({
+        credential: 'fresh-jwt',
+        expiresAt: Math.floor(Date.now() / 1000) + 600,
+      })
+      return {
+        status: 'renewed',
+        token: 'fresh-jwt',
+      }
     })
 
     let calls = 0
@@ -332,19 +412,31 @@ describe('response interceptor 401 OIDC renewal', () => {
 
     const res = await fineract.get('/v1/clients?next=/health')
     expect(res.data).toEqual({ recovered: true })
-    expect(renewOidcSession).toHaveBeenCalledWith('stale-jwt')
+    expect(renewOidcSession).toHaveBeenCalledWith('stale-jwt', OIDC_SESSION_ID)
   })
 
   it('retries once with the renewed bearer token and does not loop if the retry also 401s', async () => {
-    const { fineract, sent, sentAuthHeaders, setAdapter, renewOidcSession } =
-      await setup({
-        stored: validOidcStorage(),
-        oidcEstablished: true,
-      })
+    const {
+      fineract,
+      stored,
+      sent,
+      sentAuthHeaders,
+      setAdapter,
+      renewOidcSession,
+    } = await setup({
+      stored: validOidcStorage(),
+      oidcEstablished: true,
+    })
 
-    renewOidcSession.mockResolvedValue({
-      status: 'renewed',
-      token: 'fresh-jwt',
+    renewOidcSession.mockImplementation(async () => {
+      stored[`mifosSessionCredential:${OIDC_SESSION_ID}`] = JSON.stringify({
+        credential: 'fresh-jwt',
+        expiresAt: Math.floor(Date.now() / 1000) + 600,
+      })
+      return {
+        status: 'renewed',
+        token: 'fresh-jwt',
+      }
     })
 
     setAdapter(async config => {
@@ -377,7 +469,7 @@ describe('response interceptor 401 OIDC renewal', () => {
       response: { status: 401 },
     })
 
-    expect(endOidcSession).toHaveBeenCalledTimes(1)
+    expect(endOidcSession).toHaveBeenCalledWith(OIDC_SESSION_ID)
     expect(assign).toHaveBeenCalledWith('/login')
   })
 
@@ -399,7 +491,7 @@ describe('response interceptor 401 OIDC renewal', () => {
         response: { status: 401 },
       })
 
-      expect(endOidcSession).toHaveBeenCalledTimes(1)
+      expect(endOidcSession).toHaveBeenCalledWith(OIDC_SESSION_ID)
       expect(assign).not.toHaveBeenCalled()
     }
   })

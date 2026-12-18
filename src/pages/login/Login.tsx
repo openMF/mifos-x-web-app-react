@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { loginUser, RENEW_PASSWORD, TWO_FACTOR } from '@/pages/login/loginSlice'
 import { type RootState, type AppDispatch } from '@/app/store'
@@ -39,10 +39,24 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation, Trans } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/custom/language-switcher/LanguageSwitcher'
 import { envConfig } from '@/lib/env-config'
-import { getTenantId, getTenantOptions, setTenantId } from '@/lib/http-client'
+import {
+  getAuthenticatedContext,
+  getStoredAuthSession,
+  getTenantId,
+  getTenantOptions,
+  normalizeServerUrl,
+  subscribeAuthSession,
+} from '@/lib/http-client'
 import { isOidcUsable } from '@/lib/oidc-config'
 import OidcLoginButton from '@/pages/login/OidcLoginButton'
 import { useTheme } from '@/hooks/use-theme'
+
+const useHasUsableSession = (): boolean =>
+  useSyncExternalStore(
+    subscribeAuthSession,
+    () => getAuthenticatedContext() !== null,
+    () => false
+  )
 
 const Login = () => {
   const navigate = useNavigate()
@@ -51,7 +65,7 @@ const Login = () => {
   const oidcError = (location.state as { oidcError?: boolean } | null)
     ?.oidcError
   const { t } = useTranslation(['auth', 'common'])
-  const { user } = useSelector((state: RootState) => state.auth)
+  const hasUsableSession = useHasUsableSession()
 
   // Fineract enforces exactly one authentication scheme per server
   // (SecurityValidationConfig refuses to start with both basicauth and oauth2
@@ -60,10 +74,10 @@ const Login = () => {
   const oidcOnly = isOidcUsable()
 
   useEffect(() => {
-    if (user) {
-      navigate('/home')
+    if (hasUsableSession) {
+      navigate('/home', { replace: true })
     }
-  }, [user, navigate])
+  }, [hasUsableSession, navigate])
 
   const dispatch = useDispatch<AppDispatch>()
   const { loading, error } = useSelector((state: RootState) => state.auth)
@@ -72,7 +86,11 @@ const Login = () => {
   const isDockerProxy = !envConfig.apiUrl
   const [server, setServer] = useState(() => {
     if (isDockerProxy) return ''
-    return localStorage.getItem('mifosServer') || 'https://localhost:8443'
+    return (
+      getStoredAuthSession()?.server ||
+      localStorage.getItem('mifosServer') ||
+      'https://localhost:8443'
+    )
   })
   const tenantOptions = getTenantOptions()
   const [tenant, setTenant] = useState(() => {
@@ -90,11 +108,15 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!isDockerProxy) {
-      localStorage.setItem('mifosServer', server)
+    // Keep the chosen server and tenant on this sign-in attempt only; shared
+    // storage changes only once authentication fully completes.
+    const target = {
+      server: isDockerProxy
+        ? window.location.origin
+        : normalizeServerUrl(server),
+      tenant,
     }
-    setTenantId(tenant)
-    const result = await dispatch(loginUser({ ...form, rememberMe }))
+    const result = await dispatch(loginUser({ ...form, rememberMe, target }))
     if (loginUser.rejected.match(result)) {
       if (result.payload === RENEW_PASSWORD) navigate('/renew-password')
       if (result.payload === TWO_FACTOR) navigate('/two-factor')

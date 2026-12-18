@@ -40,15 +40,19 @@ export interface PendingRenewal {
   /** At sign-in, or while already signed in. */
   reason: 'signIn' | 'expired'
   /**
-   * The tenant the user belongs to. Another tab may sign in to a different
-   * tenant meanwhile, and requests always go to the shared one, so the
-   * change is only sent while that is still this tenant.
+   * The tenant the user belongs to. The change and re-sign-in are bound to
+   * this tenant regardless of any other tab's selection.
    */
   tenant: string
   /** The server it was issued by, for the same reason. */
   server: string
   /** "Remember me" at sign-in, for the sign-in after the renewal. */
   rememberMe?: boolean
+  /**
+   * Committed session id when the attempt began (for signIn) or the active
+   * session id being renewed (for expired).
+   */
+  sessionId?: string | null
 }
 
 export interface PasswordExpiredDetail {
@@ -57,6 +61,8 @@ export interface PasswordExpiredDetail {
   authorization: string
   /** The tenant the refused request was sent to. */
   tenant: string
+  /** The session that dispatched the refused request, if session-bound. */
+  sessionId?: string
 }
 
 /**
@@ -72,7 +78,8 @@ export const setPendingRenewal = (renewal: PendingRenewal): void => {
   pending = renewal
 }
 
-export const clearPendingRenewal = (): void => {
+export const clearPendingRenewal = (expected?: PendingRenewal): void => {
+  if (expected && pending !== expected) return
   pending = null
 }
 
