@@ -1,0 +1,43 @@
+name: e2e-shared-files
+
+# The Playwright test data layer and some specs are the same files as in
+# openMF/web-app (listed in playwright/shared-with-web-app.json). This
+# fails when one of them no longer matches, so a change made here only, or
+# there only, is noticed.
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'playwright/**'
+      - 'scripts/check-e2e-shared-files.mjs'
+  # Catches a change made in openMF/web-app only.
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared-files:
+    name: Shared E2E files match web-app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compare the shared files with openMF/web-app
+        run: npm run check:e2e-shared
