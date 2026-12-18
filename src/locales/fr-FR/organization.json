@@ -170,6 +170,21 @@
   "codes": "Codes",
   "collateralManagement": "Gestion des garanties",
   "configurations": "Configurations",
+  "configurationsTabs": {
+    "global": "Configurations globales",
+    "businessDate": "Date d'activité"
+  },
+  "businessDateTab": {
+    "businessDate": "Date d'activité",
+    "cobDate": "Date de clôture (COB)",
+    "notSet": "Non définie",
+    "edit": "Modifier {{name}}",
+    "disabled": "Les dates d'activité ne sont pas activées. Activez cette configuration dans Configurations globales pour les voir et les modifier.",
+    "cobNote": "Définir la date d'activité fixe aussi la date de clôture (COB) au jour précédent.",
+    "loadFailed": "Échec du chargement des dates d'activité.",
+    "updateFailed": "Échec de la mise à jour de la date.",
+    "retry": "Réessayer"
+  },
   "configureMakerCheckerTasks": "Configurer les tâches de vérification",
   "currencyConfiguration": "Configuration des devises",
   "entityChecks": {

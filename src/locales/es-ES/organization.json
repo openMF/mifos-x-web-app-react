@@ -170,6 +170,21 @@
   "codes": "Códigos",
   "collateralManagement": "Gestión de garantías",
   "configurations": "Configuraciones",
+  "configurationsTabs": {
+    "global": "Configuraciones globales",
+    "businessDate": "Fecha de negocio"
+  },
+  "businessDateTab": {
+    "businessDate": "Fecha de negocio",
+    "cobDate": "Fecha de cierre (COB)",
+    "notSet": "Sin definir",
+    "edit": "Editar {{name}}",
+    "disabled": "Las fechas de negocio no están habilitadas. Active esta configuración en Configuraciones globales para verlas y cambiarlas.",
+    "cobNote": "Al definir la fecha de negocio, la fecha de cierre (COB) pasa al día anterior.",
+    "loadFailed": "No se pudieron cargar las fechas de negocio.",
+    "updateFailed": "No se pudo actualizar la fecha.",
+    "retry": "Reintentar"
+  },
   "configureMakerCheckerTasks": "Configurar tareas de revisión",
   "currencyConfiguration": "Configuración de moneda",
   "entityChecks": {
