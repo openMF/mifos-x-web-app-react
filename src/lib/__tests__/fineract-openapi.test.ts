@@ -59,4 +59,55 @@ describe('getConfiguration', () => {
       expect(sent[0].withCredentials).toBe(true)
     }
   )
+
+  it(
+    'follows the selected server in direct-server deployments',
+    {
+      timeout: 30_000,
+    },
+    async () => {
+      const stored: Record<string, string> = {
+        mifosServer: 'https://selected.example.org/',
+        mifosTenant: 'tenant2',
+        mifosToken: 'dGVuYW50MnVzZXI6c2VjcmV0',
+      }
+      vi.resetModules()
+      vi.stubGlobal('window', {
+        __env: {
+          FINERACT_API_URL: 'https://default.example.org',
+          FINERACT_API_PROVIDER: '/fineract-provider',
+          FINERACT_API_VERSION: '/api',
+          FINERACT_PLATFORM_TENANT_IDENTIFIER: 'default',
+        },
+        location: { origin: 'https://app.example.org', pathname: '/home' },
+      })
+      vi.stubGlobal('localStorage', {
+        getItem: (key: string) => stored[key] ?? null,
+        setItem: () => {},
+        removeItem: () => {},
+      })
+      const { getConfiguration } = await import('../fineract-openapi')
+      const { OfficesApi } = await import('@/fineract-api')
+
+      const sent: InternalAxiosRequestConfig[] = []
+      axios.defaults.adapter = async config => {
+        sent.push(config)
+        return { data: [], status: 200, statusText: 'OK', headers: {}, config }
+      }
+
+      const officesApi = new OfficesApi(getConfiguration())
+      await officesApi.retrieveOffices()
+
+      expect(sent[0].url).toBe(
+        'https://selected.example.org/fineract-provider/api/v1/offices'
+      )
+
+      stored.mifosServer = 'https://other.example.org'
+      await officesApi.retrieveOffices()
+
+      expect(sent[1].url).toBe(
+        'https://other.example.org/fineract-provider/api/v1/offices'
+      )
+    }
+  )
 })
