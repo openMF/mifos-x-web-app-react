@@ -13,12 +13,15 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 import { useTranslation } from 'react-i18next'
 import { CentersApi } from '@/fineract-api'
+import { todayInputValue } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import {
   type ExtendedCenterResponse,
   buildCenterUpdatePayload,
+  isPendingCenter,
+  toDateInput,
 } from './center-types'
 
 const centersApi = new CentersApi(getConfiguration())
@@ -33,6 +36,7 @@ const EditCenters = () => {
   const [name, setName] = useState('')
   const [staffId, setStaffId] = useState<string>('')
   const [externalId, setExternalId] = useState('')
+  const [activationDate, setActivationDate] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -69,6 +73,9 @@ const EditCenters = () => {
         setName(centerData.name ?? '')
         setExternalId(centerData.externalId ?? '')
         setStaffId(centerData.staffId ? String(centerData.staffId) : '')
+        setActivationDate(
+          toDateInput(centerData.activationDate) || todayInputValue()
+        )
       } catch (err) {
         if (ignore) return
         console.error("Can't fetch center", err)
@@ -88,17 +95,25 @@ const EditCenters = () => {
     name: s.displayName ?? '',
   }))
 
+  const isPending = isPendingCenter(center?.status)
   const formDisabled = loading || loadError || saving
+  const submitDisabled =
+    formDisabled || !name.trim() || (isPending && !activationDate)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!id || formDisabled || !name.trim()) return
+    if (!id || submitDisabled) return
 
     const submissionToken = ++submissionTokenRef.current
     setSaving(true)
     setError(null)
     try {
-      const payload = buildCenterUpdatePayload(name, externalId, staffId)
+      const payload = buildCenterUpdatePayload(
+        name,
+        externalId,
+        staffId,
+        isPending ? activationDate : undefined
+      )
       await centersApi.update12(Number(id), payload)
       if (submissionTokenRef.current !== submissionToken) return
       navigate(`/centers/${id}/general`)
@@ -193,6 +208,23 @@ const EditCenters = () => {
                 disabled={formDisabled}
               />
             </div>
+
+            {isPending && (
+              <div className="w-full space-y-2">
+                <Label htmlFor="center-activation-date">
+                  {t('activate.labelActivationDate')}
+                </Label>
+                <Input
+                  id="center-activation-date"
+                  type="date"
+                  max={todayInputValue()}
+                  value={activationDate}
+                  onChange={e => setActivationDate(e.target.value)}
+                  disabled={formDisabled}
+                  required
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex gap-4 pt-4">
@@ -208,7 +240,7 @@ const EditCenters = () => {
 
             <Button
               type="submit"
-              disabled={formDisabled || !name.trim()}
+              disabled={submitDisabled}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
             >
               {saving ? tc('actions.saving') : tc('actions.submit')}

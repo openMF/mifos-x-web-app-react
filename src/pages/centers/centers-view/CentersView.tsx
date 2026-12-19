@@ -34,6 +34,7 @@ import type { DropdownOption } from '@/components/custom/navbar/dropdown-options
 import { CENTER_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
+import { isPendingCenter } from '../center-types'
 
 // API instance
 const centersApi = new CentersApi(getConfiguration())
@@ -100,10 +101,7 @@ const CentersView = () => {
     center.status?.description === 'Closed' ||
     (center.status as { value?: string } | undefined)?.value === 'Closed' ||
     center.status?.id === 600
-  const isPending =
-    statusVal === 'groupingStatusType.pending' ||
-    center.status?.description === 'Pending' ||
-    center.status?.id === 100
+  const isPending = isPendingCenter(center.status)
   const hasCal = !!center?.collectionMeetingCalendar // calendar check
   const hasStaff = !!center?.staffId // staff check
 
