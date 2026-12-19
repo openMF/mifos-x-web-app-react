@@ -27,6 +27,15 @@ interface SelectProps {
   selectClassname?: string
   selectEmptyMessage?: string
   disabled?: boolean
+  /**
+   * Tells assistive technology the field must be filled in. The label's
+   * asterisk is only seen, so a required select should set this too.
+   */
+  required?: boolean
+  /** Marks the select as failing validation, for assistive technology */
+  invalid?: boolean
+  /** The id of the message that says what is wrong with the value */
+  describedBy?: string
 }
 
 const AppSelect = ({
@@ -38,6 +47,9 @@ const AppSelect = ({
   selectClassname = 'w-full md:w-[48%] space-y-2',
   selectEmptyMessage,
   disabled = false,
+  required = false,
+  invalid = false,
+  describedBy,
 }: SelectProps) => {
   const { t } = useTranslation('common')
   const selectId = useId()
@@ -50,7 +62,13 @@ const AppSelect = ({
         onValueChange={selectOnChange}
         disabled={disabled}
       >
-        <SelectTrigger id={selectId} className="w-full">
+        <SelectTrigger
+          id={selectId}
+          className="w-full"
+          aria-required={required || undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+        >
           <SelectValue placeholder={selectPlaceholder} />
         </SelectTrigger>
         <SelectContent>

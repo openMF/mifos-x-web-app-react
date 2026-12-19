@@ -7,24 +7,44 @@
  */
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import ClientGeneralStep from './create-clients-stepper/ClientGeneralStep'
+import ClientFamilyMembersStep from './create-clients-stepper/ClientFamilyMembersStep'
+import ClientAddressStep from './create-clients-stepper/ClientAddressStep'
+import type { AddressFieldConfigStatus } from './create-clients-stepper/client-form'
+import ClientDatatableStep from './create-clients-stepper/ClientDatatableStep'
+import ClientPreviewStep from './create-clients-stepper/ClientPreviewStep'
+import {
+  buildClientRequest,
+  datatablesForLegalForm,
+  validateAddresses,
+  validateDatatable,
+  validateGeneral,
+} from './create-clients-stepper/client-form'
 import { todayInputValue } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
-import { ClientApi } from '@/fineract-api'
+import { buildInitialDatatableValues } from '@/lib/datatable-entry-values'
+import { formatDatatableLabel } from '@/lib/datatables-api'
+import type { DatatableValues } from '@/lib/datatable-entry-values'
+import { ClientApi, EntityFieldConfigurationApi } from '@/fineract-api'
 import type {
+  AddressFieldConfiguration,
+  ClientAddressInput,
+  ClientFamilyMemberInput,
+  ClientFormState,
   ExtendedClientTemplate,
-  ExtendedPostClientsRequest,
 } from '@/pages/clients/types'
-import { useEffect, useState } from 'react'
-import MultiStepForm from '@/components/custom/multi-step-form/MultiStepForm'
+import { useEffect, useMemo, useState } from 'react'
+import MultiStepForm, {
+  type MultiStepFormStep,
+} from '@/components/custom/multi-step-form/MultiStepForm'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { RouteSuccessState } from '@/components/custom/route-success-message/RouteSuccessMessage'
 import type { AxiosError } from 'axios'
 
 const clientApi = new ClientApi(getConfiguration())
-
-/** Fineract legal form ids, from the clientLegalFormOptions template */
-const LEGAL_FORM_ENTITY = 2
+const fieldConfigurationApi = new EntityFieldConfigurationApi(
+  getConfiguration()
+)
 
 type ClientApiErrorResponse = {
   defaultUserMessage?: string
@@ -44,36 +64,28 @@ const getClientErrorMessage = (error: unknown, fallback: string) => {
   )
 }
 
-/**
- * Fineract stores an entity's name in fullname and a person's in
- * firstname/middlename/lastname, and rejects a request that carries both. The
- * form collects a first and last name either way, so join them for an entity.
- */
-const buildClientRequest = (
-  formData: ExtendedPostClientsRequest
-): ExtendedPostClientsRequest => {
-  if (formData.legalFormId !== LEGAL_FORM_ENTITY) {
-    return formData
-  }
-
-  const { firstname, middlename: _middlename, lastname, ...rest } = formData
-  return {
-    ...rest,
-    fullname:
-      [firstname?.trim(), lastname?.trim()].filter(Boolean).join(' ') ||
-      undefined,
-  }
-}
-
 const CreateClients = () => {
   const navigate = useNavigate()
   const { t } = useTranslation('clients')
   const { t: tc } = useTranslation('common')
   const [clientTemplate, setClientTemplate] = useState<ExtendedClientTemplate>()
+  const [addressFieldConfig, setAddressFieldConfig] = useState<
+    AddressFieldConfiguration[]
+  >([])
+  const [addressFieldConfigStatus, setAddressFieldConfigStatus] =
+    useState<AddressFieldConfigStatus>('loading')
+  /** Bumped by Retry to load the address field configuration again */
+  const [addressFieldConfigAttempt, setAddressFieldConfigAttempt] = useState(0)
+  const [familyMembers, setFamilyMembers] = useState<ClientFamilyMemberInput[]>(
+    []
+  )
+  const [addresses, setAddresses] = useState<ClientAddressInput[]>([])
+  /** Each data table's entry, by registered table name */
+  const [datatableValues, setDatatableValues] = useState<
+    Record<string, DatatableValues>
+  >({})
 
-  const [formData, setFormData] = useState<ExtendedPostClientsRequest>({
-    locale: 'en',
-    dateFormat: 'yyyy-MM-dd',
+  const [formData, setFormData] = useState<ClientFormState>({
     legalFormId: 1,
     active: false,
     // Fineract requires it and the Angular app defaults it to today
@@ -98,7 +110,7 @@ const CreateClients = () => {
           formData.officeId ? true : undefined
         )
         if (stale) return
-        // The generated type lacks the code value option lists the API returns
+        // The generated type lacks the option lists the API returns
         setClientTemplate(response.data as ExtendedClientTemplate)
       } catch (err) {
         console.log('Failed to fetch initial data: ', err)
@@ -110,9 +122,69 @@ const CreateClients = () => {
     }
   }, [formData.officeId])
 
+  const isAddressEnabled = !!clientTemplate?.isAddressEnabled
+
+  // Which address fields to show, from Admin > System > Address configuration.
+  // Until it loads the Add Address dialog would have no fields, so the step
+  // waits for it and offers a retry when it fails
+  useEffect(() => {
+    if (!isAddressEnabled) return
+    let stale = false
+    setAddressFieldConfigStatus('loading')
+    fieldConfigurationApi
+      .getAddresses('ADDRESS')
+      .then(response => {
+        if (stale) return
+        setAddressFieldConfig(
+          (response.data ?? []) as unknown as AddressFieldConfiguration[]
+        )
+        setAddressFieldConfigStatus('loaded')
+      })
+      .catch(err => {
+        if (stale) return
+        console.error('Failed to load address fields', err)
+        setAddressFieldConfigStatus('error')
+      })
+    return () => {
+      stale = true
+    }
+  }, [isAddressEnabled, addressFieldConfigAttempt])
+
+  // A data table is set up for a Person or an Entity, so the legal form
+  // decides which ones are filled in
+  const datatables = useMemo(
+    () =>
+      datatablesForLegalForm(clientTemplate?.datatables, formData.legalFormId),
+    [clientTemplate?.datatables, formData.legalFormId]
+  )
+
+  // Give each table its blank entry the first time it shows
+  useEffect(() => {
+    setDatatableValues(current => {
+      const missing = datatables.filter(
+        d => d.registeredTableName && !current[d.registeredTableName]
+      )
+      if (missing.length === 0) return current
+      const next = { ...current }
+      for (const datatable of missing) {
+        next[datatable.registeredTableName as string] =
+          buildInitialDatatableValues(datatable.columnHeaderData ?? [])
+      }
+      return next
+    })
+  }, [datatables])
+
   const handleSubmit = async () => {
     try {
-      const response = await clientApi.create6(buildClientRequest(formData))
+      const response = await clientApi.create6(
+        buildClientRequest({
+          form: formData,
+          familyMembers,
+          addresses: isAddressEnabled ? addresses : undefined,
+          datatables,
+          datatableValues,
+        })
+      )
       // Land on the new client rather than the list, which hides a pending
       // client, and carry a message so the create is confirmed either way
       const clientId = response.data?.clientId ?? response.data?.resourceId
@@ -128,63 +200,84 @@ const CreateClients = () => {
     }
   }
 
-  // Fineract rejects these outright, so catch them before the request goes out
-  const validateGeneral = (): string | null => {
-    if (!formData.officeId) {
-      return t('form.errors.officeRequired')
-    }
-    // Fineract treats a name of only spaces as blank
-    const firstname = formData.firstname?.trim()
-    const lastname = formData.lastname?.trim()
-    // An entity's name is one fullname, so either field is enough
-    if (formData.legalFormId === LEGAL_FORM_ENTITY) {
-      if (!firstname && !lastname) {
-        return t('form.errors.entityNameRequired')
-      }
-    } else if (!firstname || !lastname) {
-      return t('form.errors.namesRequired')
-    }
-    if (!formData.submittedOnDate) {
-      return t('form.errors.submittedOnRequired')
-    }
-    if (formData.submittedOnDate > todayInputValue()) {
-      return t('form.errors.submittedOnInFuture')
-    }
-    if (formData.active && !formData.activationDate) {
-      return t('form.errors.activationDateRequired')
-    }
-    // The date input's max is not enforced: the stepper submits with a button
-    if (
-      formData.active &&
-      formData.activationDate &&
-      formData.activationDate > todayInputValue()
-    ) {
-      return t('form.errors.activationDateInFuture')
-    }
-    // Fineract rejects an activation date before the submitted on date
-    if (
-      formData.active &&
-      formData.activationDate &&
-      formData.activationDate < formData.submittedOnDate
-    ) {
-      return t('form.errors.activationDateBeforeSubmitted')
-    }
-    return null
-  }
-
   if (!clientTemplate) {
     return <div className="text-center py-10">{t('form.loadingTemplate')}</div>
   }
 
-  //stepper forms
-  const steps = [
+  // The steps of the Angular web app: General, Family Members, Address (when
+  // turned on), one per client data table, and Preview
+  const steps: MultiStepFormStep[] = [
     {
+      id: 'general',
       title: t('form.stepGeneral'),
-      validate: validateGeneral,
+      validate: () => validateGeneral(formData, t),
       component: (
         <ClientGeneralStep
           formData={formData}
           onChange={setFormData}
+          template={clientTemplate}
+        />
+      ),
+    },
+    {
+      id: 'family-members',
+      title: t('familyMembers.heading'),
+      component: (
+        <ClientFamilyMembersStep
+          members={familyMembers}
+          onChange={setFamilyMembers}
+          options={clientTemplate.familyMemberOptions}
+        />
+      ),
+    },
+    ...(isAddressEnabled
+      ? [
+          {
+            id: 'address',
+            title: t('view.tabs.address'),
+            validate: () =>
+              validateAddresses(addresses, addressFieldConfigStatus, t),
+            component: (
+              <ClientAddressStep
+                addresses={addresses}
+                onChange={setAddresses}
+                template={clientTemplate.address?.[0]}
+                fieldConfig={addressFieldConfig}
+                fieldConfigStatus={addressFieldConfigStatus}
+                onRetryFieldConfig={() =>
+                  setAddressFieldConfigAttempt(attempt => attempt + 1)
+                }
+              />
+            ),
+          },
+        ]
+      : []),
+    ...datatables.map(datatable => {
+      const name = datatable.registeredTableName ?? ''
+      const values = datatableValues[name] ?? {}
+      return {
+        id: `datatable:${name}`,
+        title: formatDatatableLabel(name),
+        validate: () => validateDatatable(datatable, values, t),
+        component: (
+          <ClientDatatableStep
+            datatable={datatable}
+            values={values}
+            onChange={next =>
+              setDatatableValues(current => ({ ...current, [name]: next }))
+            }
+          />
+        ),
+      }
+    }),
+    {
+      id: 'preview',
+      title: t('form.stepPreview'),
+      component: (
+        <ClientPreviewStep
+          form={formData}
+          familyMembers={familyMembers}
+          addresses={isAddressEnabled ? addresses : undefined}
           template={clientTemplate}
         />
       ),
