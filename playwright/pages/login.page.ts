@@ -8,7 +8,7 @@
 
 import { Page, Locator, expect } from '@playwright/test'
 import { BasePage } from './BasePage'
-import { LOGIN_SELECTORS } from '../config/selectors'
+import { DASHBOARD_SELECTORS, LOGIN_SELECTORS } from '../config/selectors'
 import { ROUTES } from '../config/routes'
 
 /**
@@ -118,6 +118,22 @@ export class LoginPage extends BasePage {
       timeout: 30000,
       waitUntil: 'networkidle',
     })
+  }
+
+  /** Acknowledge the home warning after a fresh interactive sign-in. */
+  async acknowledgeHomeWarning(): Promise<void> {
+    const warning = this.page.getByRole('alertdialog', {
+      name: DASHBOARD_SELECTORS.warningTitle,
+      exact: true,
+    })
+    await expect(warning).toBeVisible()
+    await warning
+      .getByRole('button', {
+        name: DASHBOARD_SELECTORS.warningAction,
+        exact: true,
+      })
+      .click()
+    await expect(warning).toBeHidden()
   }
 
   async isLoginButtonEnabled(): Promise<boolean> {

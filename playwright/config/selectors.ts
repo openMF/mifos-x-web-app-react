@@ -55,10 +55,14 @@ export const LOGIN_SELECTORS: LoginSelectors = {
 
 export interface DashboardSelectors {
   toolbar: string
+  warningTitle: string
+  warningAction: string
 }
 
 export const DASHBOARD_SELECTORS: DashboardSelectors = {
   toolbar: 'header',
+  warningTitle: 'Warning',
+  warningAction: 'OK',
 }
 
 // ---------------------------------------------------------------------------
