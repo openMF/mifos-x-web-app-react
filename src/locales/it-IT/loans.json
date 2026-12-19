@@ -288,6 +288,22 @@
       "failedAssign": "Impossibile assegnare il responsabile prestiti. Riprova."
     }
   },
+  "screenReports": {
+    "selectLabel": "Report schermate prestito",
+    "selectPlaceholder": "Seleziona un report schermata",
+    "noTemplates": "Nessun report schermata prestito disponibile.",
+    "generateReport": "Genera report",
+    "generating": "Generazione...",
+    "outputTitle": "Risultato del report",
+    "print": "Stampa",
+    "emptyOutput": "Seleziona un report schermata.",
+    "errors": {
+      "failedLoad": "Impossibile caricare i report schermata prestito. Riprova.",
+      "failedGenerate": "Impossibile generare il report schermata prestito. Riprova.",
+      "emptyResponse": "Il report schermata selezionato non ha restituito alcun contenuto.",
+      "popupBlocked": "Impossibile aprire la finestra di stampa. Consenti i pop-up e riprova."
+    }
+  },
   "dashboard": {
     "title": "Cruscotto del prestito",
     "loading": "Caricamento...",
