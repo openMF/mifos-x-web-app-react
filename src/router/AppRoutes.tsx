@@ -123,7 +123,7 @@ import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
 import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
 import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
-import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
+import LoanProductViewRoute from '@/pages/products/loan-products/LoanProductViewRoute'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
 import EditSavingsProducts from '@/pages/products/savings-products/edit-saving-products/EditSavingsProducts'
@@ -800,9 +800,14 @@ const AppRoutes = () => {
               </Suspense>
             }
           />
+          {/* Loan and working capital products (?productType=working-capital) */}
           <Route
             path="/products/loan-products/:id/general"
-            element={<ViewLoanProducts />}
+            element={<LoanProductViewRoute />}
+          />
+          <Route
+            path="/products/loan-products/:id/datatables/:datatableName"
+            element={<LoanProductViewRoute />}
           />
 
           {/* Savings Products */}
