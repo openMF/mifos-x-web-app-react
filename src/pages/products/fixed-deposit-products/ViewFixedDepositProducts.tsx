@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 
 import {
   FixedDepositProductApi,
@@ -17,6 +17,9 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { Separator } from '@radix-ui/react-separator'
+import { Button } from '@/components/ui/button'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 
 // The generated enum types have only id and code, but Fineract also returns the display value
 const enumLabel = (e?: { code?: string }) =>
@@ -32,10 +35,12 @@ type FixedDepositProduct = GetFixedDepositProductsProductIdResponse & {
 
 const ViewFixedDepositProducts = () => {
   const { id } = useParams() // product ID from route params
+  const navigate = useNavigate()
 
   const [fdProducts, setFdProducts] = useState<FixedDepositProduct>()
 
   const { i18n } = useTranslation()
+  const { t: tc } = useTranslation('common')
 
   /** An amount in the product's currency, e.g. $1,250.00, or "—". */
   const money = (value?: number) => {
@@ -87,6 +92,18 @@ const ViewFixedDepositProducts = () => {
       />
 
       <RouteSuccessMessage className="mb-4" />
+
+      {/* Action buttons */}
+      <div className="flex my-4">
+        <Button
+          className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
+          onClick={() =>
+            navigate(`/products/fixed-deposit-products/${id}/edit`)
+          }
+        >
+          <FontAwesomeIcon icon={faPenToSquare} /> {tc('actions.edit')}
+        </Button>
+      </div>
 
       {/* FD Product Details Card */}
       <div className="bg-white dark:bg-zinc-800 rounded-md border border-zinc-200 dark:border-zinc-700 shadow-sm">

@@ -127,6 +127,14 @@
       "templateFailed": "No se pudieron cargar las opciones del producto de depósito a plazo fijo. Inténtelo de nuevo más tarde."
     }
   },
+  "editFixedDepositProduct": {
+    "title": "Editar producto de depósito a plazo fijo",
+    "success": "Producto de depósito a plazo fijo actualizado correctamente.",
+    "errors": {
+      "loadFailed": "No se pudo cargar el producto de depósito a plazo fijo. Inténtelo de nuevo más tarde.",
+      "updateFailed": "No se pudo actualizar el producto de depósito a plazo fijo."
+    }
+  },
   "createRecurringDepositProduct": {
     "heading": "Crear producto de depósito recurrente",
     "breadcrumb": "Crear",
