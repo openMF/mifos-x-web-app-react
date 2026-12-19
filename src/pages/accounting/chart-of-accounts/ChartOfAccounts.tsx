@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/select'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 
 import {
   GeneralLedgerAccountApi,
@@ -103,6 +104,8 @@ const ChartOfAccounts = () => {
           { label: t('chartOfAccounts'), current: true },
         ]}
       />
+
+      <RouteSuccessMessage className="mt-6" />
 
       {/* Add Account Button */}
       <div className="mb-6">
