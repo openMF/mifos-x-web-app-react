@@ -175,6 +175,7 @@ import EditReports from '@/pages/system/manage-reports/EditReports'
 import CreateReports from '@/pages/system/manage-reports/CreateReports'
 import RolesAndPermissions from '@/pages/system/roles-and-permissions/RolesAndPermissions'
 import CreateRolesAndPermissions from '@/pages/system/roles-and-permissions/CreateRolesAndPermissions'
+import ViewRolesAndPermissions from '@/pages/system/roles-and-permissions/ViewRolesAndPermissions'
 import EditRolesAndPermissions from '@/pages/system/roles-and-permissions/EditRolesAndPermissions'
 import AccountNumberPreferences from '@/pages/system/account-number-preferences/AccountNumberPreferences'
 import CreateAccountNumberPreferences from '@/pages/system/account-number-preferences/CreateAccountNumberPreferences'
@@ -1013,6 +1014,10 @@ const AppRoutes = () => {
           <Route
             path="/system/roles-and-permissions/add"
             element={<CreateRolesAndPermissions />}
+          />
+          <Route
+            path="/system/roles-and-permissions/:id"
+            element={<ViewRolesAndPermissions />}
           />
           <Route
             path="/system/roles-and-permissions/:id/edit"
