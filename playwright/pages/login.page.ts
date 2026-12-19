@@ -54,10 +54,6 @@ export class LoginPage extends BasePage {
     return this.page.getByRole('checkbox', { name: /remember me/i })
   }
 
-  get forgotPasswordButton(): Locator {
-    return this.page.getByRole('button', { name: /forgot password/i })
-  }
-
   get passwordVisibilityToggle(): Locator {
     return this.page.getByRole('button', {
       name: /show password|hide password/i,

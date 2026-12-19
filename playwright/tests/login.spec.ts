@@ -26,8 +26,29 @@ test.describe('Login Page', () => {
     await loginPage.assertOnLoginPage()
   })
 
-  test('should keep login button enabled when form is empty', async () => {
+  test('should keep login button disabled until the form is filled', async () => {
+    await expect(loginPage.loginButton).toBeDisabled()
+
+    await loginPage.fillField(loginPage.usernameInput, 'mifos')
+    await loginPage.fillField(loginPage.passwordInput, 'short')
+    await expect(loginPage.loginButton).toBeDisabled()
+
+    await loginPage.fillField(loginPage.passwordInput, 'password')
     await expect(loginPage.loginButton).toBeEnabled()
+  })
+
+  test('should say which field is required once it is left empty', async ({
+    page,
+  }) => {
+    await expect(page.getByText('Username is required')).toHaveCount(0)
+
+    await loginPage.usernameInput.focus()
+    await loginPage.usernameInput.blur()
+    await expect(page.getByText('Username is required')).toBeVisible()
+
+    await loginPage.passwordInput.focus()
+    await loginPage.passwordInput.blur()
+    await expect(page.getByText('Password is required')).toBeVisible()
   })
 
   test('should have proper page title', async ({ page }) => {
@@ -105,9 +126,15 @@ test.describe('Login Page', () => {
     expect(await loginPage.getLocalStorageValue('mifosServer')).toBeNull()
   })
 
-  test('should show forgot password action', async () => {
-    await expect(loginPage.forgotPasswordButton).toBeVisible()
-    await expect(loginPage.forgotPasswordButton).toBeEnabled()
+  test('should show the connection details instead of fixed text', async ({
+    page,
+  }) => {
+    const details = page.getByRole('region', { name: 'Connection' })
+
+    // Behind the same-origin proxy the server is this page's own host.
+    await expect(details).toContainText(new URL(page.url()).host)
+    await expect(details).toContainText('default')
+    await expect(details).not.toContainText('250518 - cf693b0f')
   })
 
   test('should successfully login', async () => {

@@ -161,6 +161,7 @@ The application uses environment variables for configuration. Copy `.env.sample`
 | `VITE_FINERACT_PLATFORM_TENANT_IDENTIFIER`  | Tenant identifier for multi-tenant deployments             | `default`                |
 | `VITE_FINERACT_PLATFORM_TENANTS_IDENTIFIER` | More tenants to offer on the sign-in page, comma separated | (empty)                  |
 | `VITE_MIFOS_SESSION_IDLE_TIMEOUT`           | Sign out after this many ms without activity (0 = off)     | `300000`                 |
+| `VITE_MIFOS_MIN_PASSWORD_LENGTH`            | Shortest password the sign-in page accepts                 | `8`                      |
 
 > **Note:** In development, `.env.development` intentionally leaves
 > `VITE_FINERACT_API_URL` empty so requests use relative URLs and go through the
