@@ -160,4 +160,34 @@ describe('MultiStepForm submit', () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
+
+  it('blocks clicking forward to a completed step when the current step is invalid', () => {
+    let broken = false
+    const steps: MultiStepFormStep[] = [
+      {
+        title: 'FIRST',
+        component: <p>first</p>,
+        validate: () => (broken ? 'First is broken' : null),
+      },
+      { title: 'SECOND', component: <p>second</p> },
+      { title: 'LAST', component: <p>last</p> },
+    ]
+    render(
+      <MultiStepForm
+        prefix="Form"
+        steps={steps}
+        onSubmit={async () => undefined}
+      />
+    )
+    // Complete FIRST and SECOND so SECOND is marked completed
+    next()
+    next()
+    // Return to FIRST, break it, and try to jump forward to completed SECOND
+    fireEvent.click(screen.getByRole('button', { name: /^FORM :\s*FIRST$/ }))
+    broken = true
+    fireEvent.click(screen.getByRole('button', { name: /^FORM :\s*SECOND$/ }))
+
+    expect(screen.getAllByText('First is broken').length).toBeGreaterThan(0)
+    expect(isDone('SECOND')).toBe(true)
+  })
 })
