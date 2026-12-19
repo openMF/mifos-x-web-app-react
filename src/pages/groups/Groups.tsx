@@ -29,8 +29,13 @@ import {
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
-import { GroupsApi, type GetGroupsPageItems } from '@/fineract-api'
+import {
+  GroupsApi,
+  type GetGroupsPageItems,
+  type GetGroupsStatus,
+} from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -41,14 +46,79 @@ import { useTranslation } from 'react-i18next'
 interface ExtendedGroupsPageItem extends GetGroupsPageItems {
   accountNo?: string
   externalId?: string
+  status?: GetGroupsStatus & { value?: string }
 }
 
-import { Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Upload } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircle } from '@fortawesome/free-solid-svg-icons'
 import { Checkbox } from '@/components/ui/checkbox'
 
 const groupsApi = new GroupsApi(getConfiguration())
+
+const STATUS_PENDING = 100
+const STATUS_ACTIVE = 300
+const STATUS_CLOSED = 600
+// Same wait as the web app before searching
+const SEARCH_DEBOUNCE_MS = 500
+
+// Only these columns can be sorted by the server
+type SortColumn = 'name' | 'officeName'
+
+interface SortState {
+  column: SortColumn | ''
+  order: 'asc' | 'desc' | ''
+}
+
+const NO_SORT: SortState = { column: '', order: '' }
+
+// Same click order as the web app: asc, then desc, then no sort
+const nextSort = (sort: SortState, column: SortColumn): SortState => {
+  if (sort.column !== column) return { column, order: 'asc' }
+  if (sort.order === 'asc') return { column, order: 'desc' }
+  return NO_SORT
+}
+
+interface GroupsQuery {
+  name: string
+  externalId: string
+  page: number
+  itemsPerPage: number
+  sort: SortState
+}
+
+// Get one page of groups from the server
+const fetchGroupsPage = async ({
+  name,
+  externalId,
+  page,
+  itemsPerPage,
+  sort,
+}: GroupsQuery) => {
+  const response = await groupsApi.retrieveAll24(
+    undefined, // officeId
+    undefined, // staffId
+    externalId || undefined, // exact match
+    name || undefined, // server matches any part of the name
+    undefined, // underHierarchy
+    true, // paged
+    (page - 1) * itemsPerPage, // offset
+    itemsPerPage, // limit
+    // Without an order the server can repeat or skip groups between pages
+    sort.column || 'id', // orderBy
+    sort.order || 'asc' // sortOrder
+  )
+  const items = Array.from(
+    response.data?.pageItems ?? []
+  ) as ExtendedGroupsPageItem[]
+  return { items, total: response.data?.totalFilteredRecords ?? items.length }
+}
+
+const statusColour = (statusId?: number) => {
+  if (statusId === STATUS_ACTIVE) return 'text-green-500'
+  if (statusId === STATUS_PENDING) return 'text-yellow-500'
+  return 'text-zinc-400'
+}
 
 const Groups = () => {
   const navigate = useNavigate()
@@ -57,74 +127,102 @@ const Groups = () => {
 
   // State for groups data
   const [groups, setGroups] = useState<ExtendedGroupsPageItem[]>([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState(false)
   // Search filter state
   const [searchTerm, setSearchTerm] = useState('')
+  const [externalIdTerm, setExternalIdTerm] = useState('')
   // Pagination state
   const [page, setPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(10)
-  // Checkbox toggle (show pending vs only active)
-  const [checked, setChecked] = useState(false)
-
-  // Fetch groups on mount
-  const fetchGroups = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const response = await groupsApi.retrieveAll24(
-        undefined, // officeId
-        undefined, // staffId
-        undefined, // externalId
-        undefined, // name
-        undefined, // underHierarchy
-        true, // paged
-        0, // offset
-        100, // limit
-        '', // orderBy
-        '' // sortOrder
-      )
-      const items = Array.from(
-        response.data?.pageItems ?? []
-      ) as ExtendedGroupsPageItem[]
-      setGroups(items)
-    } catch (err) {
-      console.error('Failed to fetch groups', err)
-      setError('Failed to load groups. Please try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchGroups()
-  }, [])
-
-  // Filtering logic: match search term + status filter
-  const filtered = groups.filter(group => {
-    const matchesSearch = (group.name?.toLowerCase() ?? '').includes(
-      searchTerm.toLowerCase()
-    )
-    // Optionally also check externalId, but commented out for now
-
-    const status = group.status?.id ?? ''
-    const showBasedOnStatus = checked
-      ? status === 300 || status === 100 // include pending
-      : status === 300 // only active
-
-    return matchesSearch && showBasedOnStatus
-  })
-
-  // Pagination logic
-  const totalPages = Math.ceil(filtered.length / itemsPerPage)
-  const paginated = filtered.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
+  const [showClosed, setShowClosed] = useState(false)
+  const [sort, setSort] = useState<SortState>(NO_SORT)
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, SEARCH_DEBOUNCE_MS)
+  const debouncedExternalIdTerm = useDebouncedValue(
+    externalIdTerm,
+    SEARCH_DEBOUNCE_MS
   )
 
+  useEffect(() => {
+    let cancelled = false
+
+    setLoading(true)
+    setError(false)
+    fetchGroupsPage({
+      name: debouncedSearchTerm.trim(),
+      externalId: debouncedExternalIdTerm.trim(),
+      page,
+      itemsPerPage,
+      sort,
+    })
+      .then(result => {
+        if (cancelled) return
+        setGroups(result.items)
+        setTotal(result.total)
+      })
+      .catch(err => {
+        console.error('Failed to fetch groups', err)
+        if (cancelled) return
+        setGroups([])
+        setTotal(0)
+        setError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [debouncedSearchTerm, debouncedExternalIdTerm, page, itemsPerPage, sort])
+
+  // Server has no status filter for groups, so closed ones are hidden here
+  const visibleGroups = showClosed
+    ? groups
+    : groups.filter(group => group.status?.id !== STATUS_CLOSED)
+
+  const totalPages = Math.max(1, Math.ceil(total / itemsPerPage))
+  // Wait for the search and the page to finish before moving between pages
+  const searchPending =
+    searchTerm !== debouncedSearchTerm ||
+    externalIdTerm !== debouncedExternalIdTerm
+  const pagingDisabled = loading || searchPending
+
   const handleItemsPerPageChange = (value: string) => {
-    setItemsPerPage(parseInt(value))
+    setItemsPerPage(parseInt(value, 10))
     setPage(1)
+  }
+
+  const handleSort = (column: SortColumn) => {
+    setSort(current => nextSort(current, column))
+    setPage(1)
+  }
+
+  const sortableHead = (column: SortColumn, label: string) => {
+    const active = sort.column === column
+    const Icon = !active
+      ? ArrowUpDown
+      : sort.order === 'asc'
+        ? ArrowUp
+        : ArrowDown
+    return (
+      <TableHead
+        className="px-6 py-4"
+        aria-sort={
+          !active ? 'none' : sort.order === 'asc' ? 'ascending' : 'descending'
+        }
+      >
+        <button
+          type="button"
+          onClick={() => handleSort(column)}
+          className="inline-flex items-center gap-1 cursor-pointer hover:text-zinc-900 dark:hover:text-white"
+        >
+          {label}
+          <Icon className={`h-4 w-4 ${active ? '' : 'opacity-40'}`} />
+        </button>
+      </TableHead>
+    )
   }
 
   return (
@@ -140,28 +238,47 @@ const Groups = () => {
 
       <RouteSuccessMessage className="mb-6" />
 
-      {/* Add Group Button */}
-      <div className="mb-6">
+      {/* Add Group and Import Group buttons */}
+      <div className="flex gap-4 mb-6">
         <Button
           className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
           onClick={() => navigate('/groups/create')}
         >
           <Plus className="mr-2" /> {t('addGroup')}
         </Button>
+
+        {/* opens the bulk import page for groups, like the Angular web app */}
+        <Button
+          className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer px-6 py-3 text-base text-white"
+          onClick={() => navigate('/organization/bulk-import/groups')}
+        >
+          <Upload className="mr-2" /> {t('importGroup')}
+        </Button>
       </div>
 
       {/* Search + Pagination Controls */}
       <div className="flex flex-wrap justify-between items-center gap-6 mb-6">
-        {/* Search input */}
-        <Input
-          placeholder={t('searchPlaceholder')}
-          value={searchTerm}
-          onChange={e => {
-            setSearchTerm(e.target.value)
-            setPage(1)
-          }}
-          className="max-w-sm h-11 text-base"
-        />
+        {/* Search inputs */}
+        <div className="flex flex-wrap gap-4">
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchTerm}
+            onChange={e => {
+              setSearchTerm(e.target.value)
+              setPage(1)
+            }}
+            className="w-72 h-11 text-base"
+          />
+          <Input
+            placeholder={t('searchExternalId')}
+            value={externalIdTerm}
+            onChange={e => {
+              setExternalIdTerm(e.target.value)
+              setPage(1)
+            }}
+            className="w-72 h-11 text-base"
+          />
+        </div>
 
         {/* Items per page + pagination */}
         <div className="flex items-center gap-2">
@@ -183,36 +300,36 @@ const Groups = () => {
           <Button
             variant="outline"
             size="sm"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
+            disabled={pagingDisabled || page === 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
           >
             {tc('actions.prev')}
           </Button>
           <Button
             variant="outline"
             size="sm"
-            disabled={page === totalPages}
-            onClick={() => setPage(page + 1)}
+            disabled={pagingDisabled || page >= totalPages}
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
           >
             {tc('actions.next')}
           </Button>
         </div>
       </div>
 
-      {/* Pending groups toggle */}
+      {/* Closed groups toggle */}
       <div className="flex items-center space-x-2 mb-4">
         <Checkbox
-          id="pending-groups"
-          checked={checked}
-          onCheckedChange={val => setChecked(!!val)}
+          id="closed-groups"
+          checked={showClosed}
+          onCheckedChange={val => setShowClosed(!!val)}
         />
-        <label htmlFor="pending-groups" className="text-base dark:text-white">
-          {t('showPending')}
+        <label htmlFor="closed-groups" className="text-base dark:text-white">
+          {t('showClosed')}
         </label>
       </div>
 
       {/* Groups Table */}
-      {loading && (
+      {loading && groups.length === 0 && (
         <p className="text-center py-8 text-zinc-500">
           {tc('actions.loading')}
         </p>
@@ -222,14 +339,19 @@ const Groups = () => {
         <p className="text-center py-8 text-red-500">{t('failedToLoad')}</p>
       )}
 
-      {!loading && !error && (
-        <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm">
+      {!error && !(loading && groups.length === 0) && (
+        <div
+          aria-busy={loading}
+          className={`bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm ${
+            loading ? 'opacity-60' : ''
+          }`}
+        >
           <Table>
             {/* Caption */}
             <TableCaption className="text-sm text-gray-500 dark:text-gray-400 pt-6 pb-2">
               {tc('pagination.showing', {
-                current: paginated.length,
-                total: filtered.length,
+                current: visibleGroups.length,
+                total,
                 page,
                 pages: totalPages,
               })}
@@ -238,7 +360,7 @@ const Groups = () => {
             {/* Table Header */}
             <TableHeader>
               <TableRow className="text-base">
-                <TableHead className="px-6 py-4">{t('table.name')}</TableHead>
+                {sortableHead('name', t('table.name'))}
                 <TableHead className="px-6 py-4">
                   {t('table.accountNo')}
                 </TableHead>
@@ -246,15 +368,13 @@ const Groups = () => {
                   {t('table.externalId')}
                 </TableHead>
                 <TableHead className="px-6 py-4">{t('table.status')}</TableHead>
-                <TableHead className="px-6 py-4">
-                  {t('table.officeName')}
-                </TableHead>
+                {sortableHead('officeName', t('table.officeName'))}
               </TableRow>
             </TableHeader>
 
             {/* Table Body */}
             <TableBody>
-              {paginated.map(group => (
+              {visibleGroups.map(group => (
                 <TableRow
                   key={group.id}
                   onClick={() => navigate(`/groups/${group.id}/general`)}
@@ -270,24 +390,28 @@ const Groups = () => {
                     {group.externalId ?? '—'}
                   </TableCell>
                   <TableCell className="px-6 py-4">
-                    {group.status?.id === 300 && (
-                      <FontAwesomeIcon
-                        icon={faCircle}
-                        className="text-green-500 w-4 h-4"
-                      />
-                    )}
-                    {group.status?.id === 100 && (
-                      <FontAwesomeIcon
-                        icon={faCircle}
-                        className="text-yellow-500 w-4 h-4"
-                      />
-                    )}
+                    <FontAwesomeIcon
+                      icon={faCircle}
+                      title={group.status?.value}
+                      className={`w-4 h-4 ${statusColour(group.status?.id)}`}
+                    />
                   </TableCell>
                   <TableCell className="px-6 py-4">
                     {group.officeName}
                   </TableCell>
                 </TableRow>
               ))}
+
+              {visibleGroups.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={5}
+                    className="px-6 py-6 text-center text-zinc-500"
+                  >
+                    {tc('status.noResults')}
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
