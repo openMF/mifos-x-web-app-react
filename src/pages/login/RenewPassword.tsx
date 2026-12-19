@@ -11,9 +11,14 @@ import { useTranslation } from 'react-i18next'
 
 import { useAppDispatch } from '@/app/hook'
 import fineract from '@/lib/axios'
-import { captureTarget, hasSession } from '@/lib/http-client'
+import {
+  captureTarget,
+  getStoredAuthSessionId,
+  hasSession,
+} from '@/lib/http-client'
 import {
   changeOwnPassword,
+  clearPendingRenewal,
   describeError,
   getFineractErrorMessage,
   getPendingRenewal,
@@ -43,17 +48,30 @@ const RenewPassword = () => {
     return <Navigate to={hasSession() ? '/home' : '/login'} replace />
   }
 
-  const isRenewalTarget = () => {
+  const isAttemptStillValid = () => {
+    if (getPendingRenewal() !== renewal) return false
+    if (renewal.reason === 'signIn') {
+      return (
+        renewal.sessionId === undefined ||
+        getStoredAuthSessionId() === renewal.sessionId
+      )
+    }
     const now = captureTarget()
-    return now.server === renewal.server && now.tenant === renewal.tenant
+    return (
+      (!renewal.sessionId || getStoredAuthSessionId() === renewal.sessionId) &&
+      now.server === renewal.server &&
+      now.tenant === renewal.tenant
+    )
   }
 
   const handleSubmit = async (password: string, repeatPassword: string) => {
-    // Requests go to the server and tenant last signed in to, in any tab.
-    // Never send this user's change anywhere else.
-    if (!isRenewalTarget()) {
+    // Never send this user's password change after logout or a newer session
+    // replaced the attempt.
+    if (!isAttemptStillValid()) {
       return t('renewPassword.tenantChanged', { tenant: renewal.tenant })
     }
+
+    const target = { server: renewal.server, tenant: renewal.tenant }
 
     try {
       await changeOwnPassword(
@@ -62,16 +80,15 @@ const RenewPassword = () => {
         password,
         repeatPassword,
         renewal.authKey,
-        { server: renewal.server, tenant: renewal.tenant }
+        target
       )
     } catch (err) {
       console.error('Failed to change the password', describeError(err))
       return getFineractErrorMessage(err, t('renewPassword.failed'))
     }
 
-    // The target is read again when signing in, and another tab may have
-    // changed it while the password was saved. Never sign in elsewhere.
-    if (!isRenewalTarget()) {
+    // Re-check after saving before completing sign-in with the attempt's target.
+    if (!isAttemptStillValid()) {
       return t('renewPassword.signInFailed')
     }
 
@@ -80,6 +97,7 @@ const RenewPassword = () => {
         username: renewal.username,
         password,
         rememberMe: renewal.rememberMe ?? false,
+        target,
       })
     )
     if (loginUser.fulfilled.match(result)) {
@@ -98,7 +116,14 @@ const RenewPassword = () => {
   }
 
   const backToSignIn = () => {
-    dispatch(logout())
+    if (renewal.reason === 'signIn') {
+      clearPendingRenewal(renewal)
+    } else if (
+      !renewal.sessionId ||
+      getStoredAuthSessionId() === renewal.sessionId
+    ) {
+      dispatch(logout(renewal.sessionId))
+    }
     navigate('/login', { replace: true })
   }
 

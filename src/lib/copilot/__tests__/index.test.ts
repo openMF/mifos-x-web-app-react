@@ -116,8 +116,15 @@ describe('createCopilotTransport', () => {
         FINERACT_PLATFORM_TENANT_IDENTIFIER: 'configured-tenant',
       },
       {
+        mifosAuthSessionV2: JSON.stringify({
+          id: 'session-1',
+          mode: 'basic',
+          credential: 'dXNlcjpwYXNz',
+          server: 'https://bank-a.example.org',
+          tenant: 'branch-a',
+        }),
         mifosTenant: 'branch-a',
-        mifosServer: 'https://bank-a.example.org',
+        mifosServer: 'https://stale-legacy.example.org',
         mifosToken: 'dXNlcjpwYXNz',
       }
     )

@@ -98,10 +98,10 @@ const getOidcSettings = (): UserManagerSettings => {
     post_logout_redirect_uri: `${frontendUrl}/login`,
     response_type: 'code',
     scope: OIDC_SCOPE,
-    // Renew in the background shortly before expiry so a working session is
-    // never interrupted. The 401 handler in lib/axios covers the cases this
-    // cannot catch: a token revoked or invalidated server-side.
-    automaticSilentRenew: true,
+    // Automatic renewal is driven in src/lib/oidc-session.ts via
+    // accessTokenExpiring so every renewal stays bound to the session id that
+    // started it. The 401 handler in lib/axios covers tokens revoked early.
+    automaticSilentRenew: false,
     // Persist the session across reloads, matching how the Basic-auth token
     // is stored today.
     userStore: new WebStorageStateStore({ store: window.localStorage }),

@@ -8,7 +8,15 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { clearTwoFactorToken, getAuthToken } from '@/lib/http-client'
+import {
+  clearTwoFactorToken,
+  getAuthToken,
+  getStoredAuthSession,
+  getStoredTwoFactorToken,
+  needsTwoFactorVerification,
+  notifyAuthSessionChange,
+  subscribeAuthSession,
+} from '@/lib/http-client'
 import {
   getPendingVerification,
   setPendingVerification,
@@ -28,10 +36,12 @@ export const useTwoFactorRequired = () => {
   useEffect(() => {
     const onRequired = (event: Event) => {
       const detail = (event as CustomEvent<TwoFactorRequiredDetail>).detail
+      const session = getStoredAuthSession()
       const token = getAuthToken()
-      // Sent with a credential that is no longer the stored one, such as a
-      // request from before a sign-in as someone else: nothing to verify.
-      if (!token || detail?.authorization !== `Basic ${token}`) return
+      // Sent with a credential or session that is no longer the active one.
+      if (!session || session.mode !== 'basic' || !token) return
+      if (detail?.sessionId && detail.sessionId !== session.id) return
+      if (detail?.authorization !== `Basic ${token}`) return
 
       // Several requests usually fail at once; the first one sets this up.
       if (getPendingVerification()?.reason !== 'expired') {
@@ -49,8 +59,39 @@ export const useTwoFactorRequired = () => {
       navigate('/two-factor', { replace: true, state: { from } })
     }
 
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined
+    let notifiedExpiredSession: string | null = null
+    const scheduleExpiry = () => {
+      clearTimeout(expiryTimer)
+      const session = getStoredAuthSession()
+      if (session?.mode !== 'basic') {
+        notifiedExpiredSession = null
+        return
+      }
+      const token = getStoredTwoFactorToken(session.id)
+      if (!token) {
+        if (
+          needsTwoFactorVerification() &&
+          notifiedExpiredSession !== session.id
+        ) {
+          notifiedExpiredSession = session.id
+          notifyAuthSessionChange()
+        }
+        return
+      }
+      notifiedExpiredSession = null
+      expiryTimer = setTimeout(
+        notifyAuthSessionChange,
+        Math.min(2_147_483_647, Math.max(1, token.validTo - Date.now()))
+      )
+    }
+    scheduleExpiry()
+    const unsubscribe = subscribeAuthSession(scheduleExpiry)
     window.addEventListener(TWO_FACTOR_REQUIRED_EVENT, onRequired)
-    return () =>
+    return () => {
+      unsubscribe()
+      clearTimeout(expiryTimer)
       window.removeEventListener(TWO_FACTOR_REQUIRED_EVENT, onRequired)
+    }
   }, [navigate])
 }

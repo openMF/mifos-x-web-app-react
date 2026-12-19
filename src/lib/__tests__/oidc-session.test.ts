@@ -6,539 +6,1423 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ErrorResponse, ErrorTimeout } from 'oidc-client-ts'
-import type { User, UserManager } from 'oidc-client-ts'
+import {
+  ErrorResponse,
+  ErrorTimeout,
+  User,
+  UserManager,
+  WebStorageStateStore,
+} from 'oidc-client-ts'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type UserLoadedHandler = (user: User) => void
-type SilentRenewErrorHandler = (error: Error) => void
+const makeUser = (
+  accessToken: string,
+  sub?: string,
+  iss = 'https://idp.example.org'
+): User =>
+  ({
+    access_token: accessToken,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    expired: false,
+    profile: sub ? { iss, sub } : {},
+  }) as User
 
-interface FakeManagerControl {
-  manager: UserManager | null
-  emitUserLoaded: (user: User) => void
-  emitSilentRenewError: (error: Error) => void
-  getUser: ReturnType<typeof vi.fn>
-  signinSilent: ReturnType<typeof vi.fn>
-  removeUser: ReturnType<typeof vi.fn>
-}
+function createFakeManager(initialUser: User | null = null) {
+  let onAccessTokenExpiring: (() => void) | null = null
+  let onUserLoaded: ((user: User) => void) | null = null
+  let onSilentRenewError: ((err: Error) => void) | null = null
+  let storedUser = initialUser
 
-function createFakeManager(options?: {
-  nullManager?: boolean
-  automaticSilentRenew?: boolean
-  expiringNotificationSeconds?: number
-  silentRequestTimeoutSeconds?: number
-}): FakeManagerControl {
-  const userLoadedHandlers = new Set<UserLoadedHandler>()
-  const silentRenewErrorHandlers = new Set<SilentRenewErrorHandler>()
-
-  const getUser = vi.fn<() => Promise<User | null>>().mockResolvedValue(null)
-  const signinSilent = vi
-    .fn<() => Promise<User | null>>()
-    .mockResolvedValue(null)
-  const removeUser = vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
-
-  if (options?.nullManager) {
-    return {
-      manager: null,
-      emitUserLoaded: () => {},
-      emitSilentRenewError: () => {},
-      getUser,
-      signinSilent,
-      removeUser,
-    }
-  }
-
-  const manager = {
+  return {
     settings: {
-      automaticSilentRenew: options?.automaticSilentRenew ?? true,
-      accessTokenExpiringNotificationTimeInSeconds:
-        options?.expiringNotificationSeconds ?? 60,
-      silentRequestTimeoutInSeconds: options?.silentRequestTimeoutSeconds ?? 10,
+      automaticSilentRenew: false,
+      accessTokenExpiringNotificationTimeInSeconds: 60,
+      silentRequestTimeoutInSeconds: 10,
     },
     events: {
-      addUserLoaded: (handler: UserLoadedHandler) => {
-        userLoadedHandlers.add(handler)
+      addAccessTokenExpiring: vi.fn((cb: () => void) => {
+        onAccessTokenExpiring = cb
         return () => {
-          userLoadedHandlers.delete(handler)
+          onAccessTokenExpiring = null
         }
-      },
-      addSilentRenewError: (handler: SilentRenewErrorHandler) => {
-        silentRenewErrorHandlers.add(handler)
+      }),
+      addUserLoaded: vi.fn((cb: (user: User) => void) => {
+        onUserLoaded = cb
         return () => {
-          silentRenewErrorHandlers.delete(handler)
+          onUserLoaded = null
         }
-      },
+      }),
+      addSilentRenewError: vi.fn((cb: (err: Error) => void) => {
+        onSilentRenewError = cb
+        return () => {
+          onSilentRenewError = null
+        }
+      }),
     },
-    getUser,
-    signinSilent,
-    removeUser,
-  } as unknown as UserManager
-
-  return {
-    manager,
-    emitUserLoaded: user => {
-      for (const handler of userLoadedHandlers) handler(user)
+    getUser: vi.fn(async () => storedUser),
+    setUser: (user: User | null) => {
+      storedUser = user
     },
-    emitSilentRenewError: error => {
-      for (const handler of silentRenewErrorHandlers) handler(error)
-    },
-    getUser,
-    signinSilent,
-    removeUser,
+    signinSilent: vi.fn(async () => storedUser),
+    removeUser: vi.fn(async () => {
+      storedUser = null
+    }),
+    emitAccessTokenExpiring: () => onAccessTokenExpiring?.(),
+    emitUserLoaded: (user: User) => onUserLoaded?.(user),
+    emitSilentRenewError: (err: Error) => onSilentRenewError?.(err),
   }
 }
 
-function makeUser(overrides: Partial<User> = {}): User {
-  return {
-    access_token: 'fresh-token',
-    expires_at: Math.floor(Date.now() / 1000) + 300,
-    expired: false,
-    expires_in: 300,
-    refresh_token: 'refresh-1',
-    ...overrides,
-  } as unknown as User
-}
-
-async function setup(options?: {
-  storedToken?: string | null
-  online?: boolean
-  nullManager?: boolean
-  automaticSilentRenew?: boolean
-  expiringNotificationSeconds?: number
-  silentRequestTimeoutSeconds?: number
-}) {
+function stubStorage(stored: Record<string, string>) {
   vi.resetModules()
-
-  let storedOidcToken: string | null = options?.storedToken ?? null
-  const setOidcToken = vi.fn((token: string) => {
-    storedOidcToken = token
+  vi.stubGlobal('window', {
+    __env: { FINERACT_API_URL: '' },
+    location: { origin: 'https://app.example.org', pathname: '/home' },
   })
-  const clearOidcToken = vi.fn(() => {
-    storedOidcToken = null
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored[key] ?? null,
+    setItem: (key: string, value: string) => {
+      stored[key] = value
+    },
+    removeItem: (key: string) => {
+      delete stored[key]
+    },
   })
-  const getOidcToken = vi.fn(() => storedOidcToken)
-
-  const control = createFakeManager(options)
-
-  vi.doMock('@/lib/http-client', () => ({
-    getOidcToken,
-    setOidcToken,
-    clearOidcToken,
-  }))
-  vi.doMock('@/lib/oidc-config', () => ({
-    getOidcUserManager: () => control.manager,
-  }))
-
-  vi.stubGlobal('navigator', { onLine: options?.online ?? true })
-
-  const session = await import('../oidc-session')
-
-  return {
-    session,
-    control,
-    setOidcToken,
-    clearOidcToken,
-    getOidcToken,
-  }
 }
+
+beforeEach(() => {
+  const queues = new Map<string, Promise<void>>()
+  vi.stubGlobal('navigator', {
+    onLine: true,
+    locks: {
+      async request<T>(
+        name: string,
+        options: { signal: AbortSignal },
+        callback: () => Promise<T>
+      ): Promise<T> {
+        const previous = queues.get(name) ?? Promise.resolve()
+        let release!: () => void
+        const current = new Promise<void>(resolve => (release = resolve))
+        const tail = previous.then(() => current)
+        queues.set(name, tail)
+        await previous
+        try {
+          if (options.signal.aborted)
+            throw new DOMException('Aborted', 'AbortError')
+          return await callback()
+        } finally {
+          release()
+          if (queues.get(name) === tail) queues.delete(name)
+        }
+      },
+    },
+  })
+})
 
 afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-  vi.doUnmock('@/lib/http-client')
   vi.doUnmock('@/lib/oidc-config')
+  vi.unstubAllGlobals()
 })
 
-describe('session establishment state', () => {
-  it('starts unestablished when no OIDC token is in storage', async () => {
-    const { session } = await setup({ storedToken: null })
-    expect(session.isOidcSessionEstablished()).toBe(false)
+describe('oidc-session ownership binding', () => {
+  it('renews the active session on accessTokenExpiring and ignores unattributed userLoaded events', async () => {
+    const stored: Record<string, string> = {}
+    stubStorage(stored)
+    const alice = makeUser('alice-1', 'alice-sub')
+    const manager = createFakeManager(alice)
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+
+    const alicePrincipal = oidc.getOidcPrincipal(alice)
+    const s1 = http.commitOidcSession({
+      accessToken: alice.access_token,
+      expiresAt: alice.expires_at,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+    })
+    oidc.markOidcSessionEstablished(s1.id, alicePrincipal)
+
+    // Authorized automatic renewal for the active session updates the token.
+    manager.signinSilent.mockResolvedValueOnce(makeUser('alice-2', 'alice-sub'))
+    manager.emitAccessTokenExpiring()
+    await vi.waitFor(() => expect(http.getOidcToken()).toBe('alice-2'))
+
+    // Unattributed userLoaded events carry no session id and are ignored even
+    // for the same principal while the session is established.
+    manager.emitUserLoaded(makeUser('alice-unattributed', 'alice-sub'))
+    expect(http.getOidcToken()).toBe('alice-2')
+
+    // Missing subject and different principal also fail closed.
+    manager.signinSilent.mockResolvedValueOnce(makeUser('no-sub-token'))
+    manager.emitAccessTokenExpiring()
+    await vi.waitFor(() =>
+      expect(manager.signinSilent).toHaveBeenCalledTimes(2)
+    )
+    expect(http.getOidcToken()).toBe('alice-2')
+
+    manager.signinSilent.mockResolvedValueOnce(makeUser('bob-1', 'bob-sub'))
+    manager.emitAccessTokenExpiring()
+    await vi.waitFor(() =>
+      expect(manager.signinSilent).toHaveBeenCalledTimes(3)
+    )
+    expect(http.getOidcToken()).toBe('alice-2')
   })
 
-  it('starts established when a stored OIDC token already exists on load', async () => {
-    const { session } = await setup({ storedToken: 'existing-token' })
-    expect(session.isOidcSessionEstablished()).toBe(true)
-  })
+  it('rejects a late automatic renewal started under a prior sign-in even after a same-principal replacement is established', async () => {
+    const stored: Record<string, string> = {}
+    stubStorage(stored)
+    const alice = makeUser('alice-s1', 'alice-sub')
+    const manager = createFakeManager(alice)
+    let resolveS1Renewal!: (user: User) => void
+    manager.signinSilent.mockImplementationOnce(
+      () => new Promise(resolve => (resolveS1Renewal = resolve))
+    )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-  it('marks session established when markOidcSessionEstablished is called', async () => {
-    const { session } = await setup({ storedToken: null })
-    session.markOidcSessionEstablished()
-    expect(session.isOidcSessionEstablished()).toBe(true)
-  })
-})
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
 
-describe('background renewal event subscriptions', () => {
-  it('mirrors renewed access tokens when the session is established', async () => {
-    const { session, control, setOidcToken } = await setup()
-    session.markOidcSessionEstablished()
+    const alicePrincipal = oidc.getOidcPrincipal(alice)
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-s1',
+      expiresAt: alice.expires_at,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+    })
+    oidc.markOidcSessionEstablished(s1.id, alicePrincipal)
 
-    control.emitUserLoaded(
-      makeUser({ access_token: 'bg-token', expires_at: 9999 })
+    // Automatic renewal begins under session 1.
+    manager.emitAccessTokenExpiring()
+    await vi.waitFor(() =>
+      expect(manager.signinSilent).toHaveBeenCalledTimes(1)
     )
 
-    expect(setOidcToken).toHaveBeenCalledWith('bg-token', 9999)
+    // User signs out and signs back in as the SAME principal, and session 2 is
+    // fully established before session 1's renewal resolves.
+    const s2 = http.commitOidcSession({
+      accessToken: 'alice-s2',
+      expiresAt: alice.expires_at,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+    })
+    expect(s2.id).not.toBe(s1.id)
+    oidc.markOidcSessionEstablished(s2.id, alicePrincipal)
+    expect(oidc.isOidcSessionEstablished()).toBe(true)
+
+    // Session 1's renewal resolves late (and an unattributed userLoaded fires).
+    manager.emitUserLoaded(makeUser('alice-stale-event', 'alice-sub'))
+    resolveS1Renewal(makeUser('alice-stale-s1', 'alice-sub'))
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(http.getOidcToken()).toBe('alice-s2')
+    expect(http.getStoredAuthSessionId()).toBe(s2.id)
+
+    // An automatic renewal initiated by session 2 itself still succeeds.
+    manager.setUser(makeUser('alice-s2', 'alice-sub'))
+    manager.signinSilent.mockResolvedValueOnce(
+      makeUser('alice-s2-renewed', 'alice-sub')
+    )
+    manager.emitAccessTokenExpiring()
+    await vi.waitFor(() => expect(http.getOidcToken()).toBe('alice-s2-renewed'))
   })
 
-  it('ignores userLoaded events before the session is established', async () => {
-    const { control, setOidcToken } = await setup({ storedToken: null })
+  it('seeds session and principal on reload, arms the expiring timer, and rejects other principals', async () => {
+    const stored: Record<string, string> = {
+      mifosOidcAccessToken: 'bob-initial',
+      mifosAuthSessionV2: JSON.stringify({
+        id: 'reloaded-oidc',
+        mode: 'oidc',
+        credential: 'bob-initial',
+        server: 'https://app.example.org',
+        tenant: 'default',
+        principal: JSON.stringify(['https://idp.example.org', 'bob-sub']),
+      }),
+    }
+    stubStorage(stored)
+    const manager = createFakeManager(makeUser('bob-initial', 'bob-sub'))
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    control.emitUserLoaded(makeUser({ access_token: 'unvalidated-token' }))
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
 
-    expect(setOidcToken).not.toHaveBeenCalled()
+    expect(oidc.isOidcSessionEstablished()).toBe(true)
+    expect(manager.getUser).toHaveBeenCalledTimes(1)
+
+    manager.emitUserLoaded(makeUser('alice-wrong', 'alice-sub'))
+    expect(http.getOidcToken()).toBe('bob-initial')
+
+    manager.signinSilent.mockResolvedValueOnce(
+      makeUser('bob-renewed', 'bob-sub')
+    )
+    manager.emitAccessTokenExpiring()
+    await vi.waitFor(() => expect(http.getOidcToken()).toBe('bob-renewed'))
   })
 
-  it('ignores userLoaded events without an access token', async () => {
-    const { session, control, setOidcToken } = await setup()
-    session.markOidcSessionEstablished()
+  it('does not remove a newer session or different principal during endOidcSession', async () => {
+    const stored: Record<string, string> = {}
+    stubStorage(stored)
+    const manager = createFakeManager(makeUser('bob-token', 'bob-sub'))
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    control.emitUserLoaded(makeUser({ access_token: '' }))
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
 
-    expect(setOidcToken).not.toHaveBeenCalled()
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-token',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
+    })
+    const s2 = http.commitOidcSession({
+      accessToken: 'bob-token',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: JSON.stringify(['https://idp.example.org', 'bob-sub']),
+    })
+
+    expect(await oidc.endOidcSession(s1.id)).toBe(false)
+    expect(http.getStoredAuthSessionId()).toBe(s2.id)
+    expect(manager.removeUser).not.toHaveBeenCalled()
+
+    // Matching session id with a different stored provider user clears local
+    // state without removing the other principal's provider record.
+    manager.setUser(makeUser('alice-token', 'alice-sub'))
+    expect(await oidc.endOidcSession(s2.id)).toBe(true)
+    expect(http.getStoredAuthSessionId()).toBeNull()
+    expect(manager.removeUser).not.toHaveBeenCalled()
   })
+
+  it('returns unavailable instead of invalid when a fatal renewal error lands after session replacement', async () => {
+    const stored: Record<string, string> = {}
+    stubStorage(stored)
+    const manager = createFakeManager(makeUser('alice-old', 'alice-sub'))
+    let rejectSilent!: (err: unknown) => void
+    manager.signinSilent.mockImplementation(
+      () => new Promise((_, reject) => (rejectSilent = reject))
+    )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-old',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
+    })
+    const pending = oidc.renewOidcSession('alice-old', s1.id)
+    await vi.waitFor(() =>
+      expect(manager.signinSilent).toHaveBeenCalledTimes(1)
+    )
+
+    http.commitOidcSession({
+      accessToken: 'bob-new',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: JSON.stringify(['https://idp.example.org', 'bob-sub']),
+    })
+
+    rejectSilent(
+      new ErrorResponse({
+        error: 'invalid_grant',
+        error_description: 'revoked',
+      })
+    )
+
+    expect(await pending).toEqual({ status: 'unavailable' })
+    expect(http.getOidcToken()).toBe('bob-new')
+  })
+
+  it('protects both app token store and real oidc-client-ts userStore when a stale renewal resolves after replacement', async () => {
+    const stored: Record<string, string> = {}
+    const storage = {
+      getItem: (key: string) => stored[key] ?? null,
+      setItem: (key: string, value: string) => {
+        stored[key] = value
+      },
+      removeItem: (key: string) => {
+        delete stored[key]
+      },
+      key: (index: number) => Object.keys(stored)[index] ?? null,
+      get length() {
+        return Object.keys(stored).length
+      },
+      clear: () => {
+        for (const k of Object.keys(stored)) delete stored[k]
+      },
+    }
+    vi.resetModules()
+    vi.stubGlobal('window', {
+      __env: { FINERACT_API_URL: '' },
+      location: { origin: 'https://app.example.org', pathname: '/home' },
+      localStorage: storage,
+    })
+    vi.stubGlobal('localStorage', storage)
+
+    const now = Math.floor(Date.now() / 1000)
+    const manager = new UserManager({
+      authority: 'https://idp.example.org',
+      client_id: 'mifos-web',
+      redirect_uri: 'https://app.example.org/callback',
+      metadata: {
+        issuer: 'https://idp.example.org',
+        authorization_endpoint: 'https://idp.example.org/auth',
+        token_endpoint: 'https://idp.example.org/token',
+      },
+      userStore: new WebStorageStateStore({ store: storage }),
+      stateStore: new WebStorageStateStore({ store: storage }),
+      automaticSilentRenew: false,
+    })
+
+    const fetchRequests: { body: string; resolve: (res: Response) => void }[] =
+      []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>(resolve => {
+            fetchRequests.push({
+              body: String(init?.body ?? ''),
+              resolve,
+            })
+          })
+      )
+    )
+
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+
+    const s1User = new User({
+      access_token: 'alice-s1',
+      refresh_token: 'rt-s1',
+      token_type: 'Bearer',
+      expires_at: now + 3600,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 3600,
+        iat: now,
+      },
+    })
+    const alicePrincipal = oidc.getOidcPrincipal(s1User)
+    await manager.storeUser(s1User)
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-s1',
+      expiresAt: now + 3600,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+      providerUser: s1User.toStorageString(),
+    })
+    oidc.markOidcSessionEstablished(s1.id, alicePrincipal)
+
+    // Start session 1 renewal inside the real oidc-client-ts UserManager.
+    const s1Renewal = oidc.renewOidcSession('alice-s1', s1.id)
+    await vi.waitFor(() => expect(fetchRequests).toHaveLength(1))
+    expect(fetchRequests[0].body).toContain('refresh_token=rt-s1')
+
+    // Replace session 1 with session 2 (SAME principal) in both stores before
+    // session 1's token response arrives.
+    const s2User = new User({
+      access_token: 'alice-s2',
+      refresh_token: 'rt-s2',
+      token_type: 'Bearer',
+      expires_at: now + 7200,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 7200,
+        iat: now,
+      },
+    })
+    await manager.storeUser(s2User)
+    const s2 = http.commitOidcSession({
+      accessToken: 'alice-s2',
+      expiresAt: now + 7200,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+      providerUser: s2User.toStorageString(),
+    })
+    oidc.markOidcSessionEstablished(s2.id, alicePrincipal)
+
+    // Resolve session 1's token response; oidc-client-ts calls storeUser()
+    // before returning from signinSilent(), which must NOT touch the shared
+    // provider store.
+    fetchRequests[0].resolve(
+      new Response(
+        JSON.stringify({
+          access_token: 'alice-stale-s1',
+          refresh_token: 'rt-stale-s1',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+
+    expect(await s1Renewal).toEqual({ status: 'unavailable' })
+    expect(http.getStoredAuthSessionId()).toBe(s2.id)
+    expect(http.getOidcToken()).toBe('alice-s2')
+    const afterStale = await manager.getUser()
+    expect(afterStale?.access_token).toBe('alice-s2')
+    expect(afterStale?.refresh_token).toBe('rt-s2')
+
+    // Subsequent renewal for session 2 reads session 2's refresh token and
+    // updates both stores on success.
+    const s2Renewal = oidc.renewOidcSession('alice-s2', s2.id)
+    await vi.waitFor(() => expect(fetchRequests).toHaveLength(2))
+    expect(fetchRequests[1].body).toContain('refresh_token=rt-s2')
+
+    fetchRequests[1].resolve(
+      new Response(
+        JSON.stringify({
+          access_token: 'alice-s2-renewed',
+          refresh_token: 'rt-s2-renewed',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+
+    expect(await s2Renewal).toEqual({
+      status: 'renewed',
+      token: 'alice-s2-renewed',
+    })
+    expect(http.getOidcToken()).toBe('alice-s2-renewed')
+    const afterS2Renew = await manager.getUser()
+    expect(afterS2Renew?.access_token).toBe('alice-s2-renewed')
+    expect(afterS2Renew?.refresh_token).toBe('rt-s2-renewed')
+
+    manager.events.unload()
+  })
+
+  it('never spends or overwrites an overlapping same-principal Callback user before it commits', async () => {
+    const stored: Record<string, string> = {}
+    const storage = {
+      getItem: (key: string) => stored[key] ?? null,
+      setItem: (key: string, value: string) => {
+        stored[key] = value
+      },
+      removeItem: (key: string) => {
+        delete stored[key]
+      },
+      key: (index: number) => Object.keys(stored)[index] ?? null,
+      get length() {
+        return Object.keys(stored).length
+      },
+      clear: () => {
+        for (const k of Object.keys(stored)) delete stored[k]
+      },
+    }
+    vi.resetModules()
+    vi.stubGlobal('window', {
+      __env: { FINERACT_API_URL: '' },
+      location: { origin: 'https://app.example.org', pathname: '/home' },
+      localStorage: storage,
+    })
+    vi.stubGlobal('localStorage', storage)
+
+    const now = Math.floor(Date.now() / 1000)
+    const manager = new UserManager({
+      authority: 'https://idp.example.org',
+      client_id: 'mifos-web',
+      redirect_uri: 'https://app.example.org/callback',
+      metadata: {
+        issuer: 'https://idp.example.org',
+        authorization_endpoint: 'https://idp.example.org/auth',
+        token_endpoint: 'https://idp.example.org/token',
+      },
+      userStore: new WebStorageStateStore({ store: storage }),
+      stateStore: new WebStorageStateStore({ store: storage }),
+      automaticSilentRenew: false,
+    })
+
+    const fetchRequests: { body: string; resolve: (res: Response) => void }[] =
+      []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>(resolve => {
+            fetchRequests.push({
+              body: String(init?.body ?? ''),
+              resolve,
+            })
+          })
+      )
+    )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+
+    const s1User = new User({
+      access_token: 'alice-s1',
+      refresh_token: 'rt-s1',
+      token_type: 'Bearer',
+      expires_at: now + 3600,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 3600,
+        iat: now,
+      },
+    })
+    const alicePrincipal = oidc.getOidcPrincipal(s1User)
+    await manager.storeUser(s1User)
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-s1',
+      expiresAt: now + 3600,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+      providerUser: s1User.toStorageString(),
+    })
+    oidc.markOidcSessionEstablished(s1.id, alicePrincipal)
+
+    // Overlapping sign-in for the same principal writes s2User to the shared
+    // provider slot while Callback is still waiting on Fineract /userdetails.
+    const s2User = new User({
+      access_token: 'alice-s2',
+      refresh_token: 'rt-s2',
+      token_type: 'Bearer',
+      expires_at: now + 7200,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 7200,
+        iat: now,
+      },
+    })
+    await manager.storeUser(s2User)
+
+    // Renewal for s1 MUST use rt-s1 from s1's own record, never rt-s2.
+    const s1Renewal = oidc.renewOidcSession('alice-s1', s1.id)
+    await vi.waitFor(() => expect(fetchRequests).toHaveLength(1))
+    expect(fetchRequests[0].body).toContain('refresh_token=rt-s1')
+    expect(fetchRequests[0].body).not.toContain('rt-s2')
+
+    // Even if s1 finishes before s2 commits, s1 must not overwrite s2User in
+    // the shared provider slot.
+    fetchRequests[0].resolve(
+      new Response(
+        JSON.stringify({
+          access_token: 'alice-s1-rotated',
+          refresh_token: 'rt-s1-rotated',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+    expect(await s1Renewal).toEqual({
+      status: 'renewed',
+      token: 'alice-s1-rotated',
+    })
+    expect((await manager.getUser())?.refresh_token).toBe('rt-s2')
+    expect(
+      User.fromStorageString(http.getSessionOidcUser(s1.id)!).refresh_token
+    ).toBe('rt-s1-rotated')
+
+    // Now s2 commits with its untouched rt-s2.
+    const s2 = http.commitOidcSession({
+      accessToken: 'alice-s2',
+      expiresAt: now + 7200,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: alicePrincipal,
+      providerUser: s2User.toStorageString(),
+    })
+    expect(
+      User.fromStorageString(http.getSessionOidcUser(s2.id)!).refresh_token
+    ).toBe('rt-s2')
+    expect((await manager.getUser())?.refresh_token).toBe('rt-s2')
+
+    manager.events.unload()
+  })
+
+  it('renews an already-expired OIDC session when seeded on reload and ends it if invalid', async () => {
+    const expiredAt = Math.floor(Date.now() / 1000) - 60
+    const stored: Record<string, string> = {
+      mifosAuthSessionV2: JSON.stringify({
+        id: 'expired-reloaded-oidc',
+        mode: 'oidc',
+        credential: 'expired-token',
+        expiresAt: expiredAt,
+        server: 'https://app.example.org',
+        tenant: 'default',
+        principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
+      }),
+    }
+    stubStorage(stored)
+    const manager = createFakeManager(makeUser('expired-token', 'alice-sub'))
+    manager.signinSilent.mockRejectedValueOnce(
+      new ErrorResponse({ error: 'invalid_grant' })
+    )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    await import('../oidc-session')
+
+    await vi.waitFor(() =>
+      expect(manager.signinSilent).toHaveBeenCalledTimes(1)
+    )
+    await vi.waitFor(() => expect(http.getStoredAuthSession()).toBeNull())
+    await vi.waitFor(() => expect(manager.removeUser).toHaveBeenCalledTimes(1))
+  })
+
+  it('bounds the caller wait while keeping the provider refresh exclusive', async () => {
+    vi.useFakeTimers()
+    try {
+      const stored: Record<string, string> = {}
+      stubStorage(stored)
+      let resolveStalled!: (user: User) => void
+      const manager = createFakeManager(makeUser('alice-1', 'alice-sub'))
+      manager.signinSilent
+        .mockImplementationOnce(
+          () => new Promise(resolve => (resolveStalled = resolve))
+        )
+        .mockResolvedValueOnce(makeUser('alice-fresh', 'alice-sub'))
+      vi.doMock('@/lib/oidc-config', () => ({
+        getOidcUserManager: () => manager,
+      }))
+
+      const http = await import('../http-client')
+      const oidc = await import('../oidc-session')
+      const s1 = http.commitOidcSession({
+        accessToken: 'alice-1',
+        target: { server: 'https://app.example.org', tenant: 'default' },
+        principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
+      })
+
+      const stalled = oidc.renewOidcSession('alice-1', s1.id)
+      await vi.advanceTimersByTimeAsync(12_000)
+      expect(await stalled).toEqual({ status: 'unavailable' })
+
+      const waiting = oidc.renewOidcSession('alice-1', s1.id)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(manager.signinSilent).toHaveBeenCalledTimes(1)
+
+      resolveStalled(makeUser('alice-late-renewal', 'alice-sub'))
+      expect(await waiting).toEqual({
+        status: 'renewed',
+        token: 'alice-late-renewal',
+      })
+      expect(manager.signinSilent).toHaveBeenCalledTimes(1)
+      expect(http.getOidcToken()).toBe('alice-late-renewal')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('skips removeUser when the shared provider user changes during endOidcSession', async () => {
+    const stored: Record<string, string> = {}
+    const storage = {
+      getItem: (key: string) => stored[key] ?? null,
+      setItem: (key: string, value: string) => {
+        stored[key] = value
+      },
+      removeItem: (key: string) => {
+        delete stored[key]
+      },
+      key: (index: number) => Object.keys(stored)[index] ?? null,
+      get length() {
+        return Object.keys(stored).length
+      },
+      clear: () => {
+        for (const k of Object.keys(stored)) delete stored[k]
+      },
+    }
+    vi.resetModules()
+    vi.stubGlobal('window', {
+      __env: { FINERACT_API_URL: '' },
+      location: { origin: 'https://app.example.org', pathname: '/home' },
+      localStorage: storage,
+    })
+    vi.stubGlobal('localStorage', storage)
+
+    const now = Math.floor(Date.now() / 1000)
+    const manager = new UserManager({
+      authority: 'https://idp.example.org',
+      client_id: 'mifos-web',
+      redirect_uri: 'https://app.example.org/callback',
+      userStore: new WebStorageStateStore({ store: storage }),
+      stateStore: new WebStorageStateStore({ store: storage }),
+      automaticSilentRenew: false,
+    })
+    const aliceUser = new User({
+      access_token: 'alice-token',
+      token_type: 'Bearer',
+      expires_at: now + 3600,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 3600,
+        iat: now,
+      },
+    })
+    const bobUser = new User({
+      access_token: 'bob-token',
+      token_type: 'Bearer',
+      expires_at: now + 3600,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'bob-sub',
+        aud: 'mifos-web',
+        exp: now + 3600,
+        iat: now,
+      },
+    })
+    await manager.storeUser(aliceUser)
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-token',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(aliceUser),
+      providerUser: aliceUser.toStorageString(),
+    })
+
+    const origGetUser = manager.getUser.bind(manager)
+    vi.spyOn(manager, 'getUser').mockImplementationOnce(async () => {
+      const result = await origGetUser()
+      await manager.storeUser(bobUser)
+      return result
+    })
+
+    expect(await oidc.endOidcSession(s1.id)).toBe(true)
+    expect((await origGetUser())?.access_token).toBe('bob-token')
+    manager.events.unload()
+  })
+
+  it('serializes concurrent renewals across two tabs via Web Locks so only one refresh token request is sent', async () => {
+    const stored: Record<string, string> = {}
+    const storage = {
+      getItem: (key: string) => stored[key] ?? null,
+      setItem: (key: string, value: string) => {
+        stored[key] = value
+      },
+      removeItem: (key: string) => {
+        delete stored[key]
+      },
+      key: (index: number) => Object.keys(stored)[index] ?? null,
+      get length() {
+        return Object.keys(stored).length
+      },
+      clear: () => {
+        for (const k of Object.keys(stored)) delete stored[k]
+      },
+    }
+
+    const queues = new Map<string, Promise<void>>()
+    const lockRequest = vi.fn(
+      async <T>(
+        name: string,
+        _options: { signal?: AbortSignal },
+        callback: () => Promise<T>
+      ): Promise<T> => {
+        const previous = queues.get(name) ?? Promise.resolve()
+        let release!: () => void
+        const current = new Promise<void>(resolve => (release = resolve))
+        queues.set(
+          name,
+          previous.then(() => current)
+        )
+        await previous
+        try {
+          return await callback()
+        } finally {
+          release()
+        }
+      }
+    )
+
+    vi.stubGlobal('window', {
+      __env: { FINERACT_API_URL: '' },
+      location: { origin: 'https://app.example.org', pathname: '/home' },
+      localStorage: storage,
+    })
+    vi.stubGlobal('localStorage', storage)
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      locks: { request: lockRequest },
+    })
+
+    const now = Math.floor(Date.now() / 1000)
+    const manager = new UserManager({
+      authority: 'https://idp.example.org',
+      client_id: 'mifos-web',
+      redirect_uri: 'https://app.example.org/callback',
+      metadata: {
+        issuer: 'https://idp.example.org',
+        authorization_endpoint: 'https://idp.example.org/auth',
+        token_endpoint: 'https://idp.example.org/token',
+      },
+      userStore: new WebStorageStateStore({ store: storage }),
+      stateStore: new WebStorageStateStore({ store: storage }),
+      automaticSilentRenew: false,
+    })
+
+    const fetchRequests: { body: string; resolve: (res: Response) => void }[] =
+      []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>(resolve => {
+            fetchRequests.push({
+              body: String(init?.body ?? ''),
+              resolve,
+            })
+          })
+      )
+    )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    vi.resetModules()
+    const httpTab1 = await import('../http-client')
+    const oidcTab1 = await import('../oidc-session')
+
+    vi.resetModules()
+    const oidcTab2 = await import('../oidc-session')
+
+    const s1User = new User({
+      access_token: 'alice-s1',
+      refresh_token: 'rt-s1',
+      token_type: 'Bearer',
+      expires_at: now + 3600,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 3600,
+        iat: now,
+      },
+    })
+    const principal = oidcTab1.getOidcPrincipal(s1User)
+    await manager.storeUser(s1User)
+    const s1 = httpTab1.commitOidcSession({
+      accessToken: 'alice-s1',
+      expiresAt: now + 3600,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal,
+      providerUser: s1User.toStorageString(),
+    })
+    oidcTab1.markOidcSessionEstablished(s1.id, principal)
+    oidcTab2.markOidcSessionEstablished(s1.id, principal)
+
+    const p1 = oidcTab1.renewOidcSession('alice-s1', s1.id)
+    const p2 = oidcTab2.renewOidcSession('alice-s1', s1.id)
+
+    await vi.waitFor(() => expect(fetchRequests).toHaveLength(1))
+    expect(lockRequest).toHaveBeenCalledTimes(2)
+
+    fetchRequests[0].resolve(
+      new Response(
+        JSON.stringify({
+          access_token: 'alice-s2',
+          refresh_token: 'rt-s2',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+
+    expect(await Promise.all([p1, p2])).toEqual([
+      { status: 'renewed', token: 'alice-s2' },
+      { status: 'renewed', token: 'alice-s2' },
+    ])
+    expect(fetchRequests).toHaveLength(1)
+    expect(httpTab1.getOidcToken()).toBe('alice-s2')
+    manager.events.unload()
+  })
+
+  it('requires an interactive sign-in when Web Locks are unavailable', async () => {
+    stubStorage({})
+    vi.stubGlobal('navigator', { onLine: true })
+    const manager = createFakeManager(makeUser('alice-initial', 'alice-sub'))
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'alice-initial',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
+    })
+
+    expect(await oidc.renewOidcSession('alice-initial', session.id)).toEqual({
+      status: 'invalid',
+    })
+    expect(manager.signinSilent).not.toHaveBeenCalled()
+    expect(http.getOidcToken()).toBe('alice-initial')
+  })
+
+  it('re-arms the expiry timer instead of renewing early for tokens longer than setTimeout max', async () => {
+    vi.useFakeTimers()
+    try {
+      const farExpiry = Math.floor(Date.now() / 1000) + 40 * 24 * 60 * 60
+      const stored: Record<string, string> = {
+        mifosAuthSessionV2: JSON.stringify({
+          id: 'far-expiry-oidc',
+          mode: 'oidc',
+          credential: 'alice-long-lived',
+          expiresAt: farExpiry,
+          server: 'https://app.example.org',
+          tenant: 'default',
+          principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
+        }),
+      }
+      stubStorage(stored)
+      const manager = createFakeManager(
+        makeUser('alice-long-lived', 'alice-sub')
+      )
+      vi.doMock('@/lib/oidc-config', () => ({
+        getOidcUserManager: () => manager,
+      }))
+
+      await import('../oidc-session')
+
+      await vi.advanceTimersByTimeAsync(2_147_483_647)
+      expect(manager.signinSilent).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('returns invalid for sign-in recovery when persisting a rotated renewal fails, and keeps renewal when only mirroring throws', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const stored: Record<string, string> = {}
+    let failCredentialWrite = false
+    let failSharedMirrorWrite = false
+    const storage = {
+      getItem: (key: string) => stored[key] ?? null,
+      setItem: (key: string, value: string) => {
+        if (failCredentialWrite && key.startsWith('mifosSessionCredential:')) {
+          throw new DOMException('Quota exceeded', 'QuotaExceededError')
+        }
+        if (failSharedMirrorWrite && key.startsWith('oidc.user:')) {
+          throw new DOMException('Quota exceeded', 'QuotaExceededError')
+        }
+        stored[key] = value
+      },
+      removeItem: (key: string) => {
+        delete stored[key]
+      },
+      key: (index: number) => Object.keys(stored)[index] ?? null,
+      get length() {
+        return Object.keys(stored).length
+      },
+      clear: () => {
+        for (const k of Object.keys(stored)) delete stored[k]
+      },
+    }
+    vi.resetModules()
+    vi.stubGlobal('window', {
+      __env: { FINERACT_API_URL: '' },
+      location: { origin: 'https://app.example.org', pathname: '/home' },
+      localStorage: storage,
+    })
+    vi.stubGlobal('localStorage', storage)
+
+    const now = Math.floor(Date.now() / 1000)
+    const manager = new UserManager({
+      authority: 'https://idp.example.org',
+      client_id: 'mifos-web',
+      redirect_uri: 'https://app.example.org/callback',
+      metadata: {
+        issuer: 'https://idp.example.org',
+        authorization_endpoint: 'https://idp.example.org/auth',
+        token_endpoint: 'https://idp.example.org/token',
+      },
+      userStore: new WebStorageStateStore({ store: storage }),
+      stateStore: new WebStorageStateStore({ store: storage }),
+      automaticSilentRenew: false,
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              access_token: 'alice-rotated',
+              refresh_token: 'rt-rotated',
+              token_type: 'Bearer',
+              expires_in: 3600,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+      )
+    )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+
+    const s1User = new User({
+      access_token: 'alice-s1',
+      refresh_token: 'rt-s1',
+      token_type: 'Bearer',
+      expires_at: now + 3600,
+      profile: {
+        iss: 'https://idp.example.org',
+        sub: 'alice-sub',
+        aud: 'mifos-web',
+        exp: now + 3600,
+        iat: now,
+      },
+    })
+    const principal = oidc.getOidcPrincipal(s1User)
+    await manager.storeUser(s1User)
+    const s1 = http.commitOidcSession({
+      accessToken: 'alice-s1',
+      expiresAt: now + 3600,
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal,
+      providerUser: s1User.toStorageString(),
+    })
+
+    // 1. Atomic session write fails after provider returned a rotated token.
+    failCredentialWrite = true
+    expect(await oidc.renewOidcSession('alice-s1', s1.id)).toEqual({
+      status: 'invalid',
+    })
+    expect(http.getOidcToken()).toBe('alice-s1')
+    expect(
+      User.fromStorageString(http.getSessionOidcUser(s1.id)!).refresh_token
+    ).toBe('rt-s1')
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Could not persist renewed OIDC session',
+      expect.any(Error)
+    )
+
+    // 2. Atomic session write succeeds; shared provider mirror failure does not
+    // fail the already-persisted renewal.
+    failCredentialWrite = false
+    failSharedMirrorWrite = true
+    expect(await oidc.renewOidcSession('alice-s1', s1.id)).toEqual({
+      status: 'renewed',
+      token: 'alice-rotated',
+    })
+    expect(http.getOidcToken()).toBe('alice-rotated')
+    expect(
+      User.fromStorageString(http.getSessionOidcUser(s1.id)!).refresh_token
+    ).toBe('rt-rotated')
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Could not mirror renewed OIDC user',
+      expect.any(Error)
+    )
+
+    manager.events.unload()
+  })
+})
+
+describe('oidc-session edge cases (ported from PR #361)', () => {
+  // Upstream tests that assume automaticSilentRenew: true or unattributed
+  // userLoaded mirroring are superseded by the session-ownership tests above.
 
   it('logs silentRenewError without throwing', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { control } = await setup()
+    stubStorage({})
+    const manager = createFakeManager(null)
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    control.emitSilentRenewError(new Error('silent failure'))
+    await import('../oidc-session')
+    manager.emitSilentRenewError(new Error('silent failure'))
 
     expect(errorSpy).toHaveBeenCalledWith(
       'OIDC silent renewal failed',
       expect.any(Error)
     )
   })
-})
 
-describe('endOidcSession', () => {
-  it('clears the established flag, mirrored token, and UserManager user', async () => {
-    const { session, control, clearOidcToken } = await setup({
-      storedToken: 'token-1',
+  it('handles a null UserManager safely during endOidcSession and renewOidcSession', async () => {
+    stubStorage({})
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => null,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'token-1',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: JSON.stringify(['https://idp.example.org', 'alice-sub']),
     })
+    oidc.markOidcSessionEstablished(session.id, session.principal!)
 
-    await session.endOidcSession()
-
-    expect(session.isOidcSessionEstablished()).toBe(false)
-    expect(clearOidcToken).toHaveBeenCalledTimes(1)
-    expect(control.removeUser).toHaveBeenCalledTimes(1)
-  })
-
-  it('handles a null UserManager safely', async () => {
-    const { session, clearOidcToken } = await setup({
-      storedToken: 'token-1',
-      nullManager: true,
-    })
-
-    await expect(session.endOidcSession()).resolves.toBeUndefined()
-    expect(session.isOidcSessionEstablished()).toBe(false)
-    expect(clearOidcToken).toHaveBeenCalledTimes(1)
+    await expect(oidc.renewOidcSession('token-1', session.id)).resolves.toEqual(
+      { status: 'unavailable' }
+    )
+    await expect(oidc.endOidcSession(session.id)).resolves.toBe(true)
+    expect(oidc.isOidcSessionEstablished()).toBe(false)
+    expect(http.getStoredAuthSession()).toBeNull()
   })
 
   it('logs and swallows errors thrown by removeUser', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control, clearOidcToken } = await setup({
-      storedToken: 'token-1',
+    stubStorage({})
+    const alice = makeUser('token-1', 'alice-sub')
+    const manager = createFakeManager(alice)
+    manager.removeUser.mockRejectedValueOnce(new Error('storage locked'))
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
+
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'token-1',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
     })
-    control.removeUser.mockRejectedValueOnce(new Error('storage locked'))
 
-    await expect(session.endOidcSession()).resolves.toBeUndefined()
-
-    expect(session.isOidcSessionEstablished()).toBe(false)
-    expect(clearOidcToken).toHaveBeenCalledTimes(1)
+    await expect(oidc.endOidcSession(session.id)).resolves.toBe(true)
+    expect(oidc.isOidcSessionEstablished()).toBe(false)
+    expect(http.getStoredAuthSession()).toBeNull()
     expect(errorSpy).toHaveBeenCalledWith(
       'Could not clear the stored OIDC user',
       expect.any(Error)
     )
   })
-})
-
-describe('renewOidcSession', () => {
-  it('returns unavailable when there is no UserManager', async () => {
-    const { session } = await setup({ nullManager: true })
-    await expect(session.renewOidcSession('stale')).resolves.toEqual({
-      status: 'unavailable',
-    })
-  })
-
-  it('adopts an already-renewed unexpired token from storage without calling signinSilent', async () => {
-    const { session, control, setOidcToken } = await setup()
-    control.getUser.mockResolvedValue(
-      makeUser({
-        access_token: 'newer-token',
-        expires_at: 5000,
-        expired: false,
-      })
-    )
-
-    const outcome = await session.renewOidcSession('stale-token')
-
-    expect(outcome).toEqual({ status: 'renewed', token: 'newer-token' })
-    expect(setOidcToken).toHaveBeenCalledWith('newer-token', 5000)
-    expect(control.signinSilent).not.toHaveBeenCalled()
-  })
-
-  it('ignores stored tokens that are expired or identical to staleToken', async () => {
-    const { session, control, setOidcToken } = await setup()
-    control.getUser
-      .mockResolvedValueOnce(
-        makeUser({ access_token: 'stale-token', expired: false })
-      )
-      .mockResolvedValueOnce(
-        makeUser({ access_token: 'expired-other-token', expired: true })
-      )
-    control.signinSilent.mockResolvedValueOnce(
-      makeUser({ access_token: 'brand-new', expires_at: 8000 })
-    )
-
-    const outcome = await session.renewOidcSession('stale-token')
-
-    expect(outcome).toEqual({ status: 'renewed', token: 'brand-new' })
-    expect(setOidcToken).toHaveBeenCalledTimes(1)
-    expect(setOidcToken).toHaveBeenCalledWith('brand-new', 8000)
-    expect(control.signinSilent).toHaveBeenCalledTimes(1)
-  })
-
-  it('ignores a stored token with a different value when it is expired', async () => {
-    const { session, control, setOidcToken } = await setup()
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'expired-different-token', expired: true })
-    )
-    control.signinSilent.mockResolvedValueOnce(
-      makeUser({ access_token: 'brand-new', expires_at: 8000 })
-    )
-
-    const outcome = await session.renewOidcSession('stale-token')
-
-    expect(outcome).toEqual({ status: 'renewed', token: 'brand-new' })
-    expect(setOidcToken).toHaveBeenCalledTimes(1)
-    expect(setOidcToken).toHaveBeenCalledWith('brand-new', 8000)
-    expect(control.signinSilent).toHaveBeenCalledTimes(1)
-  })
 
   it('returns unavailable when signinSilent resolves without an access token', async () => {
-    const { session, control } = await setup()
-    control.getUser.mockResolvedValue(makeUser({ access_token: 'stale' }))
-    control.signinSilent.mockResolvedValue(null)
+    stubStorage({})
+    const alice = makeUser('stale', 'alice-sub')
+    const manager = createFakeManager(alice)
+    manager.signinSilent.mockResolvedValueOnce(null)
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    await expect(session.renewOidcSession('stale')).resolves.toEqual({
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
+    })
+
+    await expect(oidc.renewOidcSession('stale', session.id)).resolves.toEqual({
       status: 'unavailable',
     })
   })
 
   it('shares a single in-flight renewal across concurrent callers and clears afterwards', async () => {
-    const { session, control } = await setup()
-    control.getUser.mockResolvedValue(makeUser({ access_token: 'stale' }))
-
+    stubStorage({})
+    const alice = makeUser('stale', 'alice-sub')
+    const manager = createFakeManager(alice)
     let resolveSilent!: (user: User) => void
-    control.signinSilent.mockImplementationOnce(
-      () =>
-        new Promise(resolve => {
-          resolveSilent = resolve
-        })
+    manager.signinSilent.mockImplementationOnce(
+      () => new Promise(resolve => (resolveSilent = resolve))
     )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    const first = session.renewOidcSession('stale')
-    const second = session.renewOidcSession('stale')
-
-    await vi.waitFor(() => {
-      expect(control.signinSilent).toHaveBeenCalledTimes(1)
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
     })
 
-    resolveSilent(makeUser({ access_token: 'shared-token' }))
+    const first = oidc.renewOidcSession('stale', session.id)
+    const second = oidc.renewOidcSession('stale', session.id)
+
+    await vi.waitFor(() =>
+      expect(manager.signinSilent).toHaveBeenCalledTimes(1)
+    )
+
+    resolveSilent(makeUser('shared-token', 'alice-sub'))
 
     await expect(Promise.all([first, second])).resolves.toEqual([
       { status: 'renewed', token: 'shared-token' },
       { status: 'renewed', token: 'shared-token' },
     ])
 
-    // Subsequent call starts a fresh signinSilent
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'shared-token' })
+    manager.setUser(makeUser('shared-token', 'alice-sub'))
+    manager.signinSilent.mockResolvedValueOnce(
+      makeUser('next-token', 'alice-sub')
     )
-    control.signinSilent.mockResolvedValueOnce(
-      makeUser({ access_token: 'next-token' })
-    )
-    await expect(session.renewOidcSession('shared-token')).resolves.toEqual({
+    await expect(
+      oidc.renewOidcSession('shared-token', session.id)
+    ).resolves.toEqual({
       status: 'renewed',
       token: 'next-token',
     })
-    expect(control.signinSilent).toHaveBeenCalledTimes(2)
-  })
-
-  it('returns invalid on fatal OAuth ErrorResponse outside the automatic renewal window', async () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup({
-      expiringNotificationSeconds: 60,
-    })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', expires_in: 300 })
-    )
-    control.signinSilent.mockRejectedValueOnce(
-      new ErrorResponse({ error: 'invalid_grant' })
-    )
-
-    const outcome = await session.renewOidcSession('stale')
-
-    expect(outcome).toEqual({ status: 'invalid' })
-    expect(errorSpy).toHaveBeenCalled()
+    expect(manager.signinSilent).toHaveBeenCalledTimes(2)
   })
 
   it('returns unavailable on non-fatal OAuth ErrorResponse', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup()
-    control.getUser.mockResolvedValue(makeUser({ access_token: 'stale' }))
-    control.signinSilent.mockRejectedValueOnce(
+    stubStorage({})
+    const alice = makeUser('stale', 'alice-sub')
+    const manager = createFakeManager(alice)
+    manager.signinSilent.mockRejectedValueOnce(
       new ErrorResponse({ error: 'temporarily_unavailable' })
     )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    const outcome = await session.renewOidcSession('stale')
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
+    })
 
-    expect(outcome).toEqual({ status: 'unavailable' })
+    await expect(oidc.renewOidcSession('stale', session.id)).resolves.toEqual({
+      status: 'unavailable',
+    })
     expect(errorSpy).toHaveBeenCalled()
-  })
-
-  it('waits for an in-progress automatic renewal on invalid_grant inside the expiring window', async () => {
-    const { session, control, setOidcToken } = await setup({
-      automaticSilentRenew: true,
-      expiringNotificationSeconds: 60,
-    })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', expires_in: 30 })
-    )
-    control.signinSilent.mockRejectedValueOnce(
-      new ErrorResponse({ error: 'invalid_grant' })
-    )
-
-    const promise = session.renewOidcSession('stale')
-    await vi.waitFor(() => {
-      expect(control.signinSilent).toHaveBeenCalledTimes(1)
-    })
-
-    control.emitUserLoaded(
-      makeUser({ access_token: 'auto-renewed', expires_at: 7777 })
-    )
-
-    await expect(promise).resolves.toEqual({
-      status: 'renewed',
-      token: 'auto-renewed',
-    })
-    expect(setOidcToken).toHaveBeenCalledWith('auto-renewed', 7777)
-  })
-
-  it('returns invalid if the competing automatic renewal emits silentRenewError with no new token', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup({
-      automaticSilentRenew: true,
-      expiringNotificationSeconds: 60,
-    })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', expires_in: 10 })
-    )
-    control.signinSilent.mockRejectedValueOnce(
-      new ErrorResponse({ error: 'login_required' })
-    )
-
-    const promise = session.renewOidcSession('stale')
-    await vi.waitFor(() => {
-      expect(control.signinSilent).toHaveBeenCalledTimes(1)
-    })
-
-    control.emitSilentRenewError(new Error('failed'))
-
-    await expect(promise).resolves.toEqual({ status: 'invalid' })
-  })
-
-  it('times out waiting for automatic renewal when neither event fires', async () => {
-    vi.useFakeTimers()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup({
-      automaticSilentRenew: true,
-      expiringNotificationSeconds: 60,
-      silentRequestTimeoutSeconds: 5,
-    })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', expires_in: 15 })
-    )
-    control.signinSilent.mockRejectedValueOnce(
-      new ErrorResponse({ error: 'invalid_grant' })
-    )
-
-    let settled = false
-    const promise = session.renewOidcSession('stale').finally(() => {
-      settled = true
-    })
-
-    await vi.advanceTimersByTimeAsync(5999)
-    expect(settled).toBe(false)
-
-    await vi.advanceTimersByTimeAsync(1)
-    expect(settled).toBe(true)
-
-    await expect(promise).resolves.toEqual({ status: 'invalid' })
   })
 
   it('returns invalid when iframe silent renewal times out while online', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup({ online: true })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', refresh_token: undefined })
-    )
-    control.signinSilent.mockRejectedValueOnce(
+    stubStorage({})
+    const alice = makeUser('stale', 'alice-sub')
+    const manager = createFakeManager(alice)
+    manager.signinSilent.mockRejectedValueOnce(
       new ErrorTimeout('frame timeout')
     )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    const outcome = await session.renewOidcSession('stale')
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
+    })
 
-    expect(outcome).toEqual({ status: 'invalid' })
+    await expect(oidc.renewOidcSession('stale', session.id)).resolves.toEqual({
+      status: 'invalid',
+    })
     expect(errorSpy).toHaveBeenCalled()
   })
 
   it('returns unavailable when iframe silent renewal times out while offline', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup({ online: false })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', refresh_token: undefined })
-    )
-    control.signinSilent.mockRejectedValueOnce(
+    stubStorage({})
+    const origLocks = navigator.locks
+    vi.stubGlobal('navigator', { onLine: false, locks: origLocks })
+    const alice = makeUser('stale', 'alice-sub')
+    const manager = createFakeManager(alice)
+    manager.signinSilent.mockRejectedValueOnce(
       new ErrorTimeout('frame timeout')
     )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    await expect(session.renewOidcSession('stale')).resolves.toEqual({
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
+    })
+
+    await expect(oidc.renewOidcSession('stale', session.id)).resolves.toEqual({
       status: 'unavailable',
     })
   })
 
   it('returns unavailable when refresh-token renewal times out even while online', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { session, control } = await setup({ online: true })
-    control.getUser.mockResolvedValue(
-      makeUser({ access_token: 'stale', refresh_token: 'rt-1' })
-    )
-    control.signinSilent.mockRejectedValueOnce(
+    stubStorage({})
+    const alice = {
+      ...makeUser('stale', 'alice-sub'),
+      refresh_token: 'rt-1',
+    } as User
+    const manager = createFakeManager(alice)
+    manager.signinSilent.mockRejectedValueOnce(
       new ErrorTimeout('network timeout')
     )
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    await expect(session.renewOidcSession('stale')).resolves.toEqual({
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
+    })
+
+    await expect(oidc.renewOidcSession('stale', session.id)).resolves.toEqual({
       status: 'unavailable',
     })
   })
 
-  it('returns renewed if another path updated the token while signinSilent failed', async () => {
-    const { session, control, setOidcToken } = await setup()
-    control.getUser
-      .mockResolvedValueOnce(makeUser({ access_token: 'stale' })) // initial tokenNewerThan
-      .mockResolvedValueOnce(makeUser({ access_token: 'stale' })) // requestRenewal current user
-      .mockResolvedValueOnce(
-        makeUser({ access_token: 'adopted-after-error', expires_at: 9000 })
-      ) // catch tokenNewerThan
-    control.signinSilent.mockRejectedValueOnce(new Error('race error'))
+  it('returns renewed if another path updated the session token while signinSilent failed', async () => {
+    stubStorage({})
+    const alice = makeUser('stale', 'alice-sub')
+    const manager = createFakeManager(alice)
+    vi.doMock('@/lib/oidc-config', () => ({
+      getOidcUserManager: () => manager,
+    }))
 
-    const outcome = await session.renewOidcSession('stale')
+    const http = await import('../http-client')
+    const oidc = await import('../oidc-session')
+    const session = http.commitOidcSession({
+      accessToken: 'stale',
+      target: { server: 'https://app.example.org', tenant: 'default' },
+      principal: oidc.getOidcPrincipal(alice),
+    })
 
-    expect(outcome).toEqual({
+    manager.signinSilent.mockImplementationOnce(async () => {
+      http.setOidcToken(
+        'adopted-after-error',
+        Math.floor(Date.now() / 1000) + 600,
+        session.id
+      )
+      throw new Error('race error')
+    })
+
+    await expect(oidc.renewOidcSession('stale', session.id)).resolves.toEqual({
       status: 'renewed',
       token: 'adopted-after-error',
     })
-    expect(setOidcToken).toHaveBeenCalledWith('adopted-after-error', 9000)
   })
 })

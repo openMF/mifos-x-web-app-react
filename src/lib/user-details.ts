@@ -30,8 +30,6 @@ export interface UserDetails {
   permissions: string[]
 }
 
-const USER_DETAILS_KEY = 'mifosUserDetails'
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -69,36 +67,5 @@ export const toUserDetails = (data: unknown): UserDetails | null => {
     permissions: data.permissions.filter(
       (permission): permission is string => typeof permission === 'string'
     ),
-  }
-}
-
-/** The stored details, or null when none are stored or they are unreadable. */
-export const getStoredUserDetails = (): UserDetails | null => {
-  try {
-    const raw = localStorage.getItem(USER_DETAILS_KEY)
-    return raw ? toUserDetails(JSON.parse(raw)) : null
-  } catch {
-    return null
-  }
-}
-
-/**
- * Stores the details for the next reload. Storage can be full or blocked;
- * the sign-in still succeeds, and the previous user's details are removed so
- * they are never applied to this user.
- */
-export const setStoredUserDetails = (details: UserDetails): void => {
-  try {
-    localStorage.setItem(USER_DETAILS_KEY, JSON.stringify(details))
-  } catch {
-    clearStoredUserDetails()
-  }
-}
-
-export const clearStoredUserDetails = (): void => {
-  try {
-    localStorage.removeItem(USER_DETAILS_KEY)
-  } catch {
-    // Nothing stored that could be read back either.
   }
 }

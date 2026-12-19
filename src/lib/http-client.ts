@@ -10,8 +10,18 @@ import { envConfig } from './env-config'
 import { isSecureUrl } from './secure-url'
 
 const TOKEN_KEY = 'mifosToken'
+/** Server origin chosen on the sign-in page (direct-server mode only). */
+const SERVER_KEY = 'mifosServer'
 /** Tenant chosen on the sign-in page. */
 const TENANT_KEY = 'mifosTenant'
+/**
+ * Committed authenticated session record. Stored as a single JSON entry so
+ * readers can bind the active credential, target server and tenant to one
+ * completed sign-in and reject partial or cross-session transitions.
+ *
+ * Only the public AuthSession fields are exposed to React and subscribers.
+ */
+export const AUTH_SESSION_KEY = 'mifosAuthSessionV2'
 /**
  * Access token from the OIDC flow. Kept in localStorage so the session
  * survives a reload, matching how oidc-client-ts persists the User object.
@@ -21,9 +31,274 @@ const TENANT_KEY = 'mifosTenant'
 const OIDC_TOKEN_KEY = 'mifosOidcAccessToken'
 /** Expiry of the OIDC token, epoch seconds, as reported by the provider. */
 const OIDC_EXPIRES_AT_KEY = 'mifosOidcExpiresAt'
+const USER_DETAILS_KEY = 'mifosUserDetails'
+const SESSION_CREDENTIAL_PREFIX = 'mifosSessionCredential:'
+const SESSION_TFA_REQUIRED_PREFIX = 'mifosSessionTfaRequired:'
+
+export interface AuthSession {
+  /** Unique non-secret identifier generated for each completed sign-in. */
+  id: string
+  /** Credential scheme that authenticated this session. */
+  mode: 'basic' | 'oidc'
+  /** Fineract server origin (trimmed, without trailing slashes). */
+  server: string
+  /** Fineract tenant identifier. */
+  tenant: string
+  /**
+   * Non-secret principal identifier for OIDC sessions (issuer + sub), used to
+   * bind provider renewal events and sign-out to the signed-in user.
+   */
+  principal?: string
+}
+
+interface StoredAuthSession extends AuthSession {
+  credential: string
+  expiresAt?: number
+  twoFactorRequired?: boolean
+  twoFactorRemembered?: boolean
+  user?: SignedInUser | null
+  details?: Record<string, unknown> | null
+}
+
+export const readSessionUserDetails = (): unknown =>
+  readStoredSession()?.details ?? null
+
+export interface AuthenticatedContext {
+  session: AuthSession
+  target: RequestTarget
+  headers: Record<string, string>
+}
+
+export const normalizeServerUrl = (raw: string): string =>
+  raw.trim().replace(/\/+$/, '')
+
+const generateSessionId = (): string => {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.randomUUID === 'function'
+  ) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
+const sessionListeners = new Set<() => void>()
+let storageListenerAttached = false
+let cachedRawSession: string | null = null
+let cachedParsedSession: StoredAuthSession | null = null
+let cachedActiveKey: string | null = null
+let cachedActiveSession: AuthSession | null = null
+
+const isSessionStorageKey = (key: string | null): boolean =>
+  key === null ||
+  key === AUTH_SESSION_KEY ||
+  key === TOKEN_KEY ||
+  key === OIDC_TOKEN_KEY ||
+  key === OIDC_EXPIRES_AT_KEY ||
+  key === TFA_TOKEN_KEY ||
+  key.startsWith(`${TFA_TOKEN_KEY}:`) ||
+  key.startsWith(SESSION_CREDENTIAL_PREFIX) ||
+  key.startsWith(SESSION_TFA_REQUIRED_PREFIX) ||
+  key === TFA_REQUIRED_KEY ||
+  key === USER_DETAILS_KEY
+
+const handleStorageEvent = (event: StorageEvent): void => {
+  if (isSessionStorageKey(event.key)) {
+    notifyAuthSessionChange()
+  }
+}
+
+const ensureStorageListener = (): void => {
+  if (
+    storageListenerAttached ||
+    typeof window === 'undefined' ||
+    typeof window.addEventListener !== 'function'
+  ) {
+    return
+  }
+  storageListenerAttached = true
+  window.addEventListener('storage', handleStorageEvent)
+}
+
+/**
+ * Notifies same-tab subscribers that the committed session or its usability
+ * changed. Safe to call from storage listeners as well.
+ */
+export const notifyAuthSessionChange = (): void => {
+  // Force a fresh storage read without breaking reference stability of the
+  // non-secret session identity across same-session credential refreshes.
+  cachedRawSession = null
+  cachedParsedSession = null
+  sessionListeners.forEach(listener => listener())
+}
+
+/** Subscribes to same-tab and cross-tab auth session changes. */
+export const subscribeAuthSession = (listener: () => void): (() => void) => {
+  ensureStorageListener()
+  sessionListeners.add(listener)
+  return () => {
+    sessionListeners.delete(listener)
+  }
+}
+
+/**
+ * Reads the committed session record from storage without checking whether
+ * its credential or second factor is currently usable. Used internally by
+ * verification and renewal flows.
+ */
+const readStoredSession = (): StoredAuthSession | null => {
+  const raw = localStorage.getItem(AUTH_SESSION_KEY)
+  if (!raw) {
+    cachedRawSession = null
+    cachedParsedSession = null
+    return null
+  }
+  if (raw === cachedRawSession) {
+    return cachedParsedSession
+  }
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredAuthSession>
+    if (
+      typeof parsed?.id !== 'string' ||
+      !parsed.id ||
+      typeof parsed.credential !== 'string' ||
+      !parsed.credential ||
+      (parsed.mode !== 'basic' && parsed.mode !== 'oidc') ||
+      typeof parsed.server !== 'string' ||
+      !parsed.server.trim() ||
+      typeof parsed.tenant !== 'string' ||
+      !parsed.tenant.trim()
+    ) {
+      return null
+    }
+    const server = normalizeServerUrl(parsed.server)
+    // Behind the reverse-proxy, requests always go to this page's origin.
+    if (
+      !envConfig.apiUrl &&
+      typeof window !== 'undefined' &&
+      window.location?.origin &&
+      server !== normalizeServerUrl(window.location.origin)
+    ) {
+      return null
+    }
+    const session: StoredAuthSession = {
+      credential: parsed.credential,
+      expiresAt: parsed.expiresAt,
+      twoFactorRequired: parsed.twoFactorRequired,
+      twoFactorRemembered: parsed.twoFactorRemembered,
+      user: parsed.user,
+      details: parsed.details,
+      id: parsed.id,
+      mode: parsed.mode,
+      server,
+      tenant: parsed.tenant,
+      ...(typeof parsed.principal === 'string' && parsed.principal
+        ? { principal: parsed.principal }
+        : {}),
+    }
+    cachedRawSession = raw
+    cachedParsedSession = session
+    return session
+  } catch {
+    return null
+  }
+}
+
+const publicSession = (session: StoredAuthSession): AuthSession => ({
+  id: session.id,
+  mode: session.mode,
+  server: session.server,
+  tenant: session.tenant,
+  ...(session.principal ? { principal: session.principal } : {}),
+})
+
+export const getStoredAuthSession = (): AuthSession | null => {
+  const session = readStoredSession()
+  return session ? publicSession(session) : null
+}
+
+const publishSession = (session: StoredAuthSession): void => {
+  const previous = getStoredAuthSessionId()
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session))
+  if (previous !== session.id) clearSessionArtifacts(previous)
+  localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(OIDC_TOKEN_KEY)
+  localStorage.removeItem(OIDC_EXPIRES_AT_KEY)
+  localStorage.removeItem(TFA_REQUIRED_KEY)
+  for (const store of tokenStores()) store.removeItem(TFA_TOKEN_KEY)
+  notifyAuthSessionChange()
+}
+
+/** The id of the committed session record, or null if none exists. */
+export const getStoredAuthSessionId = (): string | null =>
+  getStoredAuthSession()?.id ?? null
+
+const removeStoredAuthSession = (expectedMode?: AuthSession['mode']): void => {
+  if (expectedMode) {
+    const current = getStoredAuthSession()
+    if (current && current.mode !== expectedMode) return
+  }
+  const sessionId = getStoredAuthSessionId()
+  localStorage.removeItem(AUTH_SESSION_KEY)
+  clearSessionArtifacts(sessionId)
+  notifyAuthSessionChange()
+}
+
+const sessionCredential = (
+  session: StoredAuthSession
+): { credential: string; expiresAt?: number; providerUser?: string } => {
+  const raw = localStorage.getItem(SESSION_CREDENTIAL_PREFIX + session.id)
+  if (raw) {
+    try {
+      const value = JSON.parse(raw) as {
+        credential?: string
+        expiresAt?: number
+        providerUser?: string
+      }
+      if (value.credential) {
+        return {
+          credential: value.credential,
+          expiresAt: value.expiresAt,
+          ...(typeof value.providerUser === 'string' && value.providerUser
+            ? { providerUser: value.providerUser }
+            : {}),
+        }
+      }
+    } catch {
+      // An invalid override cannot replace the committed credential.
+    }
+  }
+  return { credential: session.credential, expiresAt: session.expiresAt }
+}
+
+const writeSessionCredential = (
+  session: StoredAuthSession,
+  credential: string,
+  expiresAt?: number
+): void => {
+  localStorage.setItem(
+    SESSION_CREDENTIAL_PREFIX + session.id,
+    JSON.stringify({ credential, expiresAt })
+  )
+  notifyAuthSessionChange()
+}
+
+const sessionNeedsTwoFactor = (session: StoredAuthSession): boolean =>
+  !!session.twoFactorRequired ||
+  !!localStorage.getItem(SESSION_TFA_REQUIRED_PREFIX + session.id)
+
+const clearSessionArtifacts = (id: string | null): void => {
+  if (!id) return
+  localStorage.removeItem(SESSION_CREDENTIAL_PREFIX + id)
+  localStorage.removeItem(SESSION_TFA_REQUIRED_PREFIX + id)
+  clearTwoFactorToken(id, false)
+}
 
 export const getAuthToken = (): string | null => {
-  return localStorage.getItem(TOKEN_KEY)
+  const session = readStoredSession()
+  return session?.mode === 'basic'
+    ? sessionCredential(session).credential
+    : null
 }
 
 /**
@@ -47,6 +322,8 @@ export const getTenantOptions = (): string[] => {
  * same one. A request that sent another tenant would be refused with a 401.
  */
 export const getTenantId = (): string => {
+  const session = getStoredAuthSession()
+  if (session) return session.tenant
   return localStorage.getItem(TENANT_KEY) || getTenantOptions()[0]
 }
 
@@ -54,41 +331,75 @@ export const setTenantId = (tenant: string): void => {
   localStorage.setItem(TENANT_KEY, tenant)
 }
 
-/**
- * The stored OIDC access token, or null once it has expired.
- *
- * Renewal normally replaces the token before this matters. This remains the
- * backstop for when it does not — a renewal that failed, or a tab restored
- * long after the session lapsed — because an expired token left in storage
- * would keep both the route guard and the request interceptor believing the
- * session is live, turning every screen into a wall of 401s. Dropping it here
- * sends the user back to sign-in instead.
- */
+export const getOidcRenewalToken = (): string | null => {
+  const session = readStoredSession()
+  return session?.mode === 'oidc' ? sessionCredential(session).credential : null
+}
+
+/** Passive expiry does not end the session or cancel ongoing renewal. */
 export const getOidcToken = (): string | null => {
-  const token = localStorage.getItem(OIDC_TOKEN_KEY)
-  if (!token) return null
-
-  const expiresAt = Number(localStorage.getItem(OIDC_EXPIRES_AT_KEY))
-  if (expiresAt && expiresAt * 1000 <= Date.now()) {
-    clearOidcToken()
-    return null
-  }
-
-  return token
+  const session = readStoredSession()
+  if (session?.mode !== 'oidc') return null
+  const { credential, expiresAt } = sessionCredential(session)
+  if (expiresAt && expiresAt * 1000 <= Date.now()) return null
+  return credential
 }
 
-export const setOidcToken = (token: string, expiresAt?: number): void => {
-  localStorage.setItem(OIDC_TOKEN_KEY, token)
-  if (expiresAt) {
-    localStorage.setItem(OIDC_EXPIRES_AT_KEY, String(expiresAt))
-  } else {
-    localStorage.removeItem(OIDC_EXPIRES_AT_KEY)
+export const getOidcExpiresAt = (
+  expectedSessionId: string | undefined = getStoredAuthSessionId() ?? undefined
+): number | undefined => {
+  const session = readStoredSession()
+  if (
+    !session ||
+    session.mode !== 'oidc' ||
+    (expectedSessionId && session.id !== expectedSessionId)
+  ) {
+    return undefined
   }
+  return sessionCredential(session).expiresAt
 }
+
+export const getSessionOidcUser = (sessionId: string): string | null => {
+  const session = readStoredSession()
+  if (session?.mode !== 'oidc' || session.id !== sessionId) return null
+  return sessionCredential(session).providerUser ?? null
+}
+
+export const updateOidcSessionRenewal = (
+  expectedSessionId: string,
+  token: string,
+  expiresAt: number | undefined,
+  providerUser?: string
+): boolean => {
+  const session = readStoredSession()
+  if (session?.mode !== 'oidc' || session.id !== expectedSessionId) return false
+  const nextProviderUser =
+    providerUser ?? sessionCredential(session).providerUser
+  // Publish access token, expiry, and provider snapshot in one write so a
+  // storage failure never leaves them out of sync or rolls back a rotated token.
+  localStorage.setItem(
+    SESSION_CREDENTIAL_PREFIX + session.id,
+    JSON.stringify({
+      credential: token,
+      expiresAt,
+      ...(nextProviderUser ? { providerUser: nextProviderUser } : {}),
+    })
+  )
+  notifyAuthSessionChange()
+  return true
+}
+
+export const setOidcToken = (
+  token: string,
+  expiresAt: number | undefined,
+  expectedSessionId: string
+): boolean => updateOidcSessionRenewal(expectedSessionId, token, expiresAt)
 
 export const clearOidcToken = (): void => {
+  removeStoredAuthSession('oidc')
   localStorage.removeItem(OIDC_TOKEN_KEY)
   localStorage.removeItem(OIDC_EXPIRES_AT_KEY)
+  notifyAuthSessionChange()
 }
 
 /**
@@ -125,7 +436,10 @@ export const setBasicCredentials = (username: string, password: string) => {
 
 /** Stores an already encoded Basic credential (base64 of username:password). */
 export const setBasicToken = (token: string): void => {
-  localStorage.setItem(TOKEN_KEY, token)
+  const session = readStoredSession()
+  if (session?.mode === 'basic') {
+    writeSessionCredential(session, token)
+  }
 }
 
 /** The username a Basic credential (base64 of username:password) is for. */
@@ -140,9 +454,132 @@ export const usernameFromBasicToken = (token: string): string | null => {
 }
 
 export const clearAuthToken = (): void => {
+  clearTwoFactorToken(getStoredAuthSessionId(), false)
+  removeStoredAuthSession('basic')
   localStorage.removeItem(TOKEN_KEY)
   clearSignedInUser()
   clearTwoFactorState()
+  notifyAuthSessionChange()
+}
+
+/** Clears the committed session and all stored auth artifacts. */
+export const clearAuthSession = (): void => {
+  const sessionId = getStoredAuthSessionId()
+  // Remove the committed session record first so concurrent readers stop
+  // treating any remaining credential as active immediately.
+  localStorage.removeItem(AUTH_SESSION_KEY)
+  localStorage.removeItem(TOKEN_KEY)
+  clearSignedInUser()
+  clearSessionArtifacts(sessionId)
+  clearTwoFactorState(false)
+  localStorage.removeItem(OIDC_TOKEN_KEY)
+  localStorage.removeItem(OIDC_EXPIRES_AT_KEY)
+  localStorage.removeItem(USER_DETAILS_KEY)
+  notifyAuthSessionChange()
+}
+
+const normalizeSessionServer = (target: RequestTarget): string =>
+  envConfig.apiUrl
+    ? normalizeServerUrl(target.server)
+    : normalizeServerUrl(
+        (typeof window !== 'undefined' && window.location?.origin) ||
+          target.server
+      )
+
+export interface CommitPasswordSessionInput {
+  authKey: string
+  target: RequestTarget
+  user?: SignedInUser | null
+  details?: Record<string, unknown> | null
+  twoFactor?: {
+    token: string
+    validTo: number
+    rememberMe: boolean
+  }
+}
+
+/** Publish the identity, server and credential in one storage write. */
+export const commitPasswordSession = ({
+  authKey,
+  target,
+  user,
+  details = null,
+  twoFactor,
+}: CommitPasswordSessionInput): AuthSession => {
+  const session: StoredAuthSession = {
+    id: generateSessionId(),
+    mode: 'basic',
+    server: normalizeSessionServer(target),
+    tenant: target.tenant,
+    credential: authKey,
+    user,
+    details,
+    twoFactorRequired: !!twoFactor,
+    twoFactorRemembered: twoFactor?.rememberMe,
+  }
+  if (twoFactor) {
+    writeTwoFactorToken(
+      twoFactor.token,
+      twoFactor.validTo,
+      twoFactor.rememberMe,
+      session.id
+    )
+  }
+  try {
+    publishSession(session)
+  } catch (error) {
+    if (getStoredAuthSessionId() !== session.id)
+      clearSessionArtifacts(session.id)
+    throw error
+  }
+  return publicSession(session)
+}
+
+export interface CommitOidcSessionInput {
+  accessToken: string
+  expiresAt?: number
+  target: RequestTarget
+  principal?: string | null
+  details?: Record<string, unknown> | null
+  providerUser?: string
+}
+
+/**
+ * Publishes a completed OIDC sign-in as a single logical transition, replacing
+ * any previous Basic or OIDC session.
+ */
+export const commitOidcSession = ({
+  accessToken,
+  expiresAt,
+  target,
+  principal,
+  details = null,
+  providerUser,
+}: CommitOidcSessionInput): AuthSession => {
+  const session: StoredAuthSession = {
+    id: generateSessionId(),
+    mode: 'oidc',
+    server: normalizeSessionServer(target),
+    tenant: target.tenant,
+    credential: accessToken,
+    expiresAt,
+    details,
+    ...(principal ? { principal } : {}),
+  }
+  if (providerUser) {
+    localStorage.setItem(
+      SESSION_CREDENTIAL_PREFIX + session.id,
+      JSON.stringify({ credential: accessToken, expiresAt, providerUser })
+    )
+  }
+  try {
+    publishSession(session)
+  } catch (error) {
+    if (getStoredAuthSessionId() !== session.id)
+      clearSessionArtifacts(session.id)
+    throw error
+  }
+  return publicSession(session)
 }
 
 /**
@@ -165,6 +602,8 @@ export interface StoredTwoFactorToken {
   token: string
   /** Epoch milliseconds, as Fineract reports it. */
   validTo: number
+  /** The authenticated session this token was issued for. */
+  sessionId?: string
 }
 
 /**
@@ -179,8 +618,14 @@ const tokenStores = (): Storage[] =>
     ? [localStorage]
     : [sessionStorage, localStorage]
 
-const readToken = (store: Storage): StoredTwoFactorToken | null => {
-  const raw = store.getItem(TFA_TOKEN_KEY)
+const twoFactorKey = (sessionId?: string): string =>
+  sessionId ? `${TFA_TOKEN_KEY}:${sessionId}` : TFA_TOKEN_KEY
+
+const readToken = (
+  store: Storage,
+  expectedSessionId?: string
+): StoredTwoFactorToken | null => {
+  const raw = store.getItem(twoFactorKey(expectedSessionId))
   if (!raw) return null
   try {
     const stored = JSON.parse(raw) as StoredTwoFactorToken
@@ -190,67 +635,112 @@ const readToken = (store: Storage): StoredTwoFactorToken | null => {
       typeof stored.validTo === 'number' &&
       stored.validTo > Date.now()
     ) {
-      return { token: stored.token, validTo: stored.validTo }
+      if (expectedSessionId && stored.sessionId !== expectedSessionId) {
+        return null
+      }
+      return {
+        token: stored.token,
+        validTo: stored.validTo,
+        ...(typeof stored.sessionId === 'string'
+          ? { sessionId: stored.sessionId }
+          : {}),
+      }
     }
   } catch {
     // Unreadable: treated like an expired token.
   }
-  store.removeItem(TFA_TOKEN_KEY)
   return null
 }
 
 /** The stored two-factor access token and its expiry, or null. */
-export const getStoredTwoFactorToken = (): StoredTwoFactorToken | null => {
+export const getStoredTwoFactorToken = (
+  expectedSessionId: string | undefined = getStoredAuthSessionId() ?? undefined
+): StoredTwoFactorToken | null => {
   for (const store of tokenStores()) {
-    const stored = readToken(store)
+    const stored = readToken(store, expectedSessionId)
     if (stored) return stored
   }
   return null
 }
 
 /** The stored two-factor access token, or null once it has expired. */
-export const getTwoFactorToken = (): string | null =>
-  getStoredTwoFactorToken()?.token ?? null
+export const getTwoFactorToken = (
+  expectedSessionId: string | undefined = getStoredAuthSessionId() ?? undefined
+): string | null => getStoredTwoFactorToken(expectedSessionId)?.token ?? null
 
-export const setTwoFactorToken = (
+const writeTwoFactorToken = (
   token: string,
   validTo: number,
-  remember = false
+  remember: boolean,
+  sessionId: string
 ): void => {
-  const stored: StoredTwoFactorToken = { token, validTo }
-  clearTwoFactorToken()
   const store =
     remember || typeof sessionStorage === 'undefined'
       ? localStorage
       : sessionStorage
-  store.setItem(TFA_TOKEN_KEY, JSON.stringify(stored))
-  localStorage.setItem(TFA_REQUIRED_KEY, remember ? 'remembered' : 'true')
+  store.setItem(
+    twoFactorKey(sessionId),
+    JSON.stringify({ token, validTo, sessionId })
+  )
 }
 
-/** True when the session was verified with "Remember me". */
-export const isTwoFactorRemembered = (): boolean =>
-  localStorage.getItem(TFA_REQUIRED_KEY) === 'remembered'
+export const setTwoFactorToken = (
+  token: string,
+  validTo: number,
+  remember = false,
+  sessionId: string | undefined = getStoredAuthSessionId() ?? undefined
+): boolean => {
+  const session = readStoredSession()
+  if (!session || session.mode !== 'basic' || session.id !== sessionId)
+    return false
+  clearTwoFactorToken(sessionId, false)
+  writeTwoFactorToken(token, validTo, remember, session.id)
+  localStorage.setItem(
+    SESSION_TFA_REQUIRED_PREFIX + session.id,
+    remember ? 'remembered' : 'required'
+  )
+  notifyAuthSessionChange()
+  return true
+}
 
-/** Drops the access token but remembers that this session needs one. */
-export const clearTwoFactorToken = (): void => {
+export const isTwoFactorRemembered = (): boolean => {
+  const session = readStoredSession()
+  if (!session) return false
+  const setting = localStorage.getItem(SESSION_TFA_REQUIRED_PREFIX + session.id)
+  return setting ? setting === 'remembered' : !!session.twoFactorRemembered
+}
+
+export const clearTwoFactorToken = (
+  sessionId: string | null = getStoredAuthSessionId(),
+  notify = true
+): void => {
+  if (sessionId) {
+    for (const store of tokenStores()) store.removeItem(twoFactorKey(sessionId))
+  }
+  if (notify) notifyAuthSessionChange()
+}
+
+export const clearTwoFactorState = (notify = true): void => {
+  clearTwoFactorToken(getStoredAuthSessionId(), false)
   for (const store of tokenStores()) store.removeItem(TFA_TOKEN_KEY)
-}
-
-/** Drops everything two-factor: for sign-out and for a new sign-in. */
-export const clearTwoFactorState = (): void => {
-  clearTwoFactorToken()
   localStorage.removeItem(TFA_REQUIRED_KEY)
+  if (notify) notifyAuthSessionChange()
 }
 
 /**
  * True when the stored password session needs a new two-factor code before
  * Fineract accepts anything: it was verified once, and that token is gone.
  */
-export const needsTwoFactorVerification = (): boolean =>
-  !getOidcToken() &&
-  !!getAuthToken() &&
-  !!localStorage.getItem(TFA_REQUIRED_KEY) &&
-  !getTwoFactorToken()
+export const needsTwoFactorVerification = (): boolean => {
+  const session = readStoredSession()
+  return (
+    !!session &&
+    session.mode === 'basic' &&
+    !!getAuthToken() &&
+    sessionNeedsTwoFactor(session) &&
+    !getTwoFactorToken(session.id)
+  )
+}
 
 /**
  * Who signed in with a password, from Fineract's /authentication response.
@@ -271,61 +761,84 @@ export const setSignedInUser = (user: SignedInUser): void => {
 }
 
 export const getSignedInUser = (): SignedInUser | null => {
-  const raw = localStorage.getItem(USER_KEY)
-  if (!raw) return null
-  try {
-    const user = JSON.parse(raw) as SignedInUser
-    return typeof user?.userId === 'number' && user.username ? user : null
-  } catch {
-    return null
-  }
+  const session = readStoredSession()
+  return session?.mode === 'basic' ? (session.user ?? null) : null
 }
 
 export const clearSignedInUser = (): void => {
   localStorage.removeItem(USER_KEY)
 }
 
-/** True when either sign-in flow has produced a credential for Fineract. */
-export const hasSession = (): boolean => {
-  return !!(getOidcToken() || getAuthToken())
+const targetApiBaseUrl = (server: string): string =>
+  `${envConfig.apiUrl ? normalizeServerUrl(server) : ''}${envConfig.apiProvider}${envConfig.apiVersion}`
+
+/**
+ * Reads the active, complete authenticated context as a single consistent
+ * snapshot, or null when signed out, mid-transition, incomplete (including
+ * legacy sessions without a committed session record or basic sessions missing
+ * a required two-factor token), or expired.
+ */
+export const getAuthenticatedContext = (): AuthenticatedContext | null => {
+  const stored = readStoredSession()
+  if (!stored) return null
+  const session = publicSession(stored)
+  const target = { server: stored.server, tenant: stored.tenant }
+  const headers: Record<string, string> = {
+    'Fineract-Platform-TenantId': stored.tenant,
+  }
+  const { credential, expiresAt } = sessionCredential(stored)
+  if (stored.mode === 'oidc') {
+    if (expiresAt && expiresAt * 1000 <= Date.now()) return null
+    if (!isSecureUrl(targetApiBaseUrl(stored.server))) return null
+    headers.Authorization = `Bearer ${credential}`
+  } else {
+    const twoFactorToken = getTwoFactorToken(stored.id)
+    if (sessionNeedsTwoFactor(stored) && !twoFactorToken) return null
+    headers.Authorization = `Basic ${credential}`
+    if (twoFactorToken) headers[TWO_FACTOR_HEADER] = twoFactorToken
+  }
+  return readStoredSession()?.id === stored.id
+    ? { session, target, headers }
+    : null
 }
 
+/**
+ * The non-secret identity of the active, complete authenticated session, or
+ * null. Cached by session record and usability so useSyncExternalStore gets a
+ * stable object reference between session changes.
+ */
+export const getAuthSession = (): AuthSession | null => {
+  const ctx = getAuthenticatedContext()
+  const stored = getStoredAuthSession()
+  const active =
+    ctx?.session ??
+    (stored?.mode === 'oidc' && stored.principal && !getOidcToken()
+      ? stored
+      : null)
+  if (!active) {
+    cachedActiveKey = null
+    cachedActiveSession = null
+    return null
+  }
+  const key = `${active.id}|${active.mode}|${active.server}|${active.tenant}|${active.principal ?? ''}`
+  if (key === cachedActiveKey && cachedActiveSession) {
+    return cachedActiveSession
+  }
+  cachedActiveKey = key
+  cachedActiveSession = active
+  return cachedActiveSession
+}
+
+/** True when a complete authenticated session is active. */
+export const hasSession = (): boolean => getAuthSession() !== null
+
 export const getAuthHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
+  const ctx = getAuthenticatedContext()
+  if (ctx) return { ...ctx.headers }
+
+  return {
     'Fineract-Platform-TenantId': getTenantId(),
   }
-
-  // The two credentials are kept mutually exclusive at sign-in, so at most
-  // one is present; OIDC still wins here as a belt-and-braces guard against
-  // ever authenticating as a previous user.
-  const oidcToken = getOidcToken()
-  if (oidcToken) {
-    // Fail closed rather than put a reusable bearer credential on the wire in
-    // cleartext. This lives here, not only in the Axios interceptor, because
-    // the generated clients take these headers directly via getAllHeaders().
-    if (!isSecureUrl(getApiBaseUrl())) {
-      console.error(
-        'Refusing to attach the OIDC bearer token: the Fineract API URL is not https.'
-      )
-      return headers
-    }
-    headers.Authorization = `Bearer ${oidcToken}`
-    return headers
-  }
-
-  const token = getAuthToken()
-  if (token) {
-    headers.Authorization = `Basic ${token}`
-    // Only with the password credential it was issued for. It travels with
-    // the same requests as that password, so it needs no stricter transport
-    // rule than the password itself.
-    const twoFactorToken = getTwoFactorToken()
-    if (twoFactorToken) {
-      headers[TWO_FACTOR_HEADER] = twoFactorToken
-    }
-  }
-
-  return headers
 }
 
 export const getDefaultHeaders = (): Record<string, string> => {
@@ -383,8 +896,10 @@ export const getApiBaseUrl = (): string => {
  */
 export const getServerUrl = (): string => {
   if (!envConfig.apiUrl) return window.location.origin
-  const rawServer = localStorage.getItem('mifosServer') || envConfig.apiUrl
-  return rawServer.trim().replace(/\/+$/, '')
+  const session = getStoredAuthSession()
+  if (session) return session.server
+  const rawServer = localStorage.getItem(SERVER_KEY) || envConfig.apiUrl
+  return normalizeServerUrl(rawServer)
 }
 
 /**
@@ -413,7 +928,7 @@ export const requestTo = (
   path: string
 ): { url: string; headers: Record<string, string> } => ({
   url: envConfig.apiUrl
-    ? `${target.server}${envConfig.apiProvider}${envConfig.apiVersion}/${path.replace(/^\/+/, '')}`
+    ? `${normalizeServerUrl(target.server)}${envConfig.apiProvider}${envConfig.apiVersion}/${path.replace(/^\/+/, '')}`
     : path,
   headers: { 'Fineract-Platform-TenantId': target.tenant },
 })

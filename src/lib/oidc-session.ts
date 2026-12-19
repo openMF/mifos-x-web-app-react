@@ -5,32 +5,109 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { ErrorResponse, ErrorTimeout } from 'oidc-client-ts'
-import type { User, UserManager } from 'oidc-client-ts'
+import { ErrorResponse, ErrorTimeout, User, UserManager } from 'oidc-client-ts'
+import type { StateStore, UserManagerSettings } from 'oidc-client-ts'
 
-import { clearOidcToken, getOidcToken, setOidcToken } from '@/lib/http-client'
+import {
+  clearOidcToken,
+  getOidcExpiresAt,
+  getOidcToken,
+  getOidcRenewalToken,
+  getSessionOidcUser,
+  subscribeAuthSession,
+  getStoredAuthSession,
+  setOidcToken,
+  updateOidcSessionRenewal,
+  type AuthSession,
+} from '@/lib/http-client'
 import { getOidcUserManager } from '@/lib/oidc-config'
 
 /**
- * Whether a validated OIDC session exists.
- *
- * The callback route deliberately withholds the access token from storage
- * until Fineract has accepted it, so that an unvalidated token can never
- * survive into a reload. The userLoaded subscription below has to respect
- * that: it refreshes a session that is already established, and stays out of
- * the way while one is still being established.
- *
- * Seeded from storage so a reload mid-session is recognised as established.
+ * Collision-free non-secret identifier for the OIDC user (issuer + subject).
+ * Returns null when the user carries no subject claim.
  */
-let sessionEstablished = getOidcToken() !== null
-
-/** Called by the callback route once Fineract has accepted the token. */
-export const markOidcSessionEstablished = (): void => {
-  sessionEstablished = true
+export const getOidcPrincipal = (
+  user: Pick<User, 'profile'> | null | undefined
+): string | null => {
+  const sub = user?.profile?.sub
+  if (typeof sub !== 'string' || !sub) return null
+  const iss = typeof user?.profile?.iss === 'string' ? user.profile.iss : ''
+  return JSON.stringify([iss, sub])
 }
 
 /**
- * Whether there is a session to renew at all.
+ * True when an oidc-client-ts user belongs to the given committed OIDC
+ * session. Fails closed when the session or user lacks a principal.
+ */
+export const doesOidcUserMatchSession = (
+  user: Pick<User, 'profile'> | null | undefined,
+  session: Pick<AuthSession, 'id' | 'mode' | 'principal'> | null | undefined
+): boolean => {
+  if (!session || session.mode !== 'oidc') return false
+  const expectedPrincipal = session.principal
+  const userPrincipal = getOidcPrincipal(user)
+  return (
+    !!expectedPrincipal &&
+    !!userPrincipal &&
+    userPrincipal === expectedPrincipal
+  )
+}
+
+interface EstablishedOidcSession {
+  sessionId: string
+  principal: string | null
+}
+
+const seedEstablishedSession = (): EstablishedOidcSession | null => {
+  const current = getStoredAuthSession()
+  if (current?.mode !== 'oidc' || !current.principal) return null
+  return {
+    sessionId: current.id,
+    principal: current.principal ?? null,
+  }
+}
+
+/**
+ * The validated OIDC session this tab recognizes.
+ *
+ * The callback route deliberately withholds the access token from storage
+ * until Fineract has accepted it, so that an unvalidated token can never
+ * survive into a reload. Binding this record to both session id and principal
+ * keeps renewal events from writing a retired or other user's token into the
+ * active session.
+ *
+ * Seeded from storage so a reload mid-session is recognised as established.
+ */
+let establishedSession: EstablishedOidcSession | null = seedEstablishedSession()
+
+/** Called by the callback route once Fineract has accepted the token. */
+export const markOidcSessionEstablished = (
+  sessionId?: string,
+  principal?: string | null
+): void => {
+  const current = getStoredAuthSession()
+  if (!current || current.mode !== 'oidc') return
+  if (sessionId && current.id !== sessionId) return
+  establishedSession = {
+    sessionId: current.id,
+    principal: principal ?? current.principal ?? null,
+  }
+}
+
+/** Clears this tab's established OIDC session marker if it matches. */
+export const clearOidcSessionState = (expectedSessionId?: string): void => {
+  if (
+    expectedSessionId &&
+    establishedSession &&
+    establishedSession.sessionId !== expectedSessionId
+  ) {
+    return
+  }
+  establishedSession = null
+}
+
+/**
+ * Whether there is an established OIDC session matching the active record.
  *
  * Guards the 401 handler as well as the subscription below. The token the
  * callback route sends to /userdetails is a bearer credential that Fineract
@@ -38,35 +115,102 @@ export const markOidcSessionEstablished = (): void => {
  * that a session lapsed — renewing in response would store exactly the token
  * the validation just refused.
  */
-export const isOidcSessionEstablished = (): boolean => sessionEstablished
+export const isOidcSessionEstablished = (): boolean => {
+  if (!establishedSession) return false
+  const current = getStoredAuthSession()
+  return current?.mode === 'oidc' && current.id === establishedSession.sessionId
+}
+
+const getUserStoreKey = (manager: UserManager): string =>
+  `user:${manager.settings.authority}:${manager.settings.client_id}`
+
+const readSharedUserRaw = async (
+  manager: UserManager
+): Promise<string | null> => {
+  if (!(manager instanceof UserManager)) return null
+  return manager.settings.userStore
+    .get(getUserStoreKey(manager))
+    .catch(() => null)
+}
 
 /**
  * Forgets the session locally.
  *
- * Clearing the mirrored token is not enough: oidc-client-ts keeps its own
- * copy, including the refresh token, and a full page navigation would rebuild
- * the provider from it. Signing out at the provider is separate again, and
- * belongs to the sign-out flow rather than to a failed renewal.
+ * Returns true when this call cleared the matching session, or false when a
+ * different session already replaced it.
  */
-export const endOidcSession = async (): Promise<void> => {
-  sessionEstablished = false
+export const endOidcSession = async (
+  expectedSessionId?: string
+): Promise<boolean> => {
+  const current = getStoredAuthSession()
+  if (expectedSessionId && current?.id !== expectedSessionId) {
+    return false
+  }
+  establishedSession = null
   clearOidcToken()
 
   try {
-    await getOidcUserManager()?.removeUser()
+    const manager = getOidcUserManager()
+    if (manager) {
+      const storedRaw = await readSharedUserRaw(manager)
+      const storedUser = await manager.getUser().catch(() => null)
+      if (
+        getStoredAuthSession() === null &&
+        (!current?.principal ||
+          !storedUser ||
+          doesOidcUserMatchSession(storedUser, current))
+      ) {
+        // Re-read immediately before removal to narrow the cross-tab race
+        // with a replacement sign-in writing to the shared provider store.
+        const latestRaw = await readSharedUserRaw(manager)
+        if (
+          getStoredAuthSession() === null &&
+          (!(manager instanceof UserManager) || latestRaw === storedRaw)
+        ) {
+          await manager.removeUser()
+        }
+      }
+    }
   } catch (error) {
     console.error('Could not clear the stored OIDC user', error)
   }
+  return true
+}
+
+const canAdoptOidcUser = (
+  user: User | null | undefined,
+  expectedSessionId?: string,
+  requireEstablished = false
+): boolean => {
+  if (!user?.access_token) return false
+  const current = getStoredAuthSession()
+  if (!current || current.mode !== 'oidc') return false
+  if (expectedSessionId && current.id !== expectedSessionId) return false
+  if (
+    requireEstablished &&
+    (!establishedSession || establishedSession.sessionId !== current.id)
+  ) {
+    return false
+  }
+  const expectedPrincipal =
+    current.principal ??
+    (establishedSession?.sessionId === current.id
+      ? establishedSession.principal
+      : null)
+  const userPrincipal = getOidcPrincipal(user)
+  return (
+    !!expectedPrincipal &&
+    !!userPrincipal &&
+    userPrincipal === expectedPrincipal
+  )
 }
 
 let subscribed = false
 
 /**
- * Mirrors renewed tokens into the store that getAuthHeaders() reads.
- *
- * oidc-client-ts renews on its own schedule and writes only to its own store,
- * so without this the app would keep sending the superseded token until it
- * expired.
+ * Starts silent renewals bound to the session that was active when expiry
+ * approached. Unattributed `userLoaded` events are intentionally not mirrored
+ * into storage because they do not identify which sign-in initiated them.
  */
 const subscribeToRenewals = (): void => {
   const manager = getOidcUserManager()
@@ -74,10 +218,89 @@ const subscribeToRenewals = (): void => {
 
   subscribed = true
 
-  manager.events.addUserLoaded(user => {
-    if (!sessionEstablished) return
-    if (!user.access_token) return
-    setOidcToken(user.access_token, user.expires_at)
+  let retryTimer: ReturnType<typeof setTimeout> | undefined
+  let expiryTimer: ReturnType<typeof setTimeout> | undefined
+
+  const MAX_TIMEOUT_MS = 2_147_483_647
+  const scheduleSessionExpiry = (sessionId: string) => {
+    clearTimeout(expiryTimer)
+    const expiresAt = getOidcExpiresAt(sessionId)
+    if (!expiresAt) return
+    const leadMs =
+      (manager.settings.accessTokenExpiringNotificationTimeInSeconds ?? 60) *
+      1000
+    const delayMs = expiresAt * 1000 - leadMs - Date.now()
+    if (delayMs <= 0) return
+    if (delayMs > MAX_TIMEOUT_MS) {
+      // Re-arm instead of renewing early for tokens longer than setTimeout's cap.
+      expiryTimer = setTimeout(() => {
+        const session = getStoredAuthSession()
+        if (
+          session?.mode === 'oidc' &&
+          session.id === sessionId &&
+          establishedSession?.sessionId === sessionId
+        ) {
+          scheduleSessionExpiry(sessionId)
+        }
+      }, MAX_TIMEOUT_MS)
+      return
+    }
+    expiryTimer = setTimeout(() => {
+      const session = getStoredAuthSession()
+      if (
+        session?.mode === 'oidc' &&
+        session.id === sessionId &&
+        establishedSession?.sessionId === sessionId
+      ) {
+        void renewBeforeExpiry(sessionId, 2)
+      }
+    }, delayMs)
+  }
+
+  const renewBeforeExpiry = async (
+    sessionId: string,
+    remainingRetries: number
+  ) => {
+    if (getStoredAuthSession()?.id !== sessionId) return
+    const staleToken = getOidcRenewalToken()
+    if (!staleToken) return
+    const outcome = await renewOidcSession(staleToken, sessionId)
+    if (getStoredAuthSession()?.id !== sessionId) return
+    if (outcome.status === 'invalid' && !getOidcToken()) {
+      await endOidcSession(sessionId)
+    } else if (outcome.status === 'renewed') {
+      scheduleSessionExpiry(sessionId)
+    } else if (outcome.status === 'unavailable' && remainingRetries > 0) {
+      clearTimeout(retryTimer)
+      retryTimer = setTimeout(
+        () => void renewBeforeExpiry(sessionId, remainingRetries - 1),
+        2000
+      )
+    }
+  }
+
+  const seedSessionTimers = (sessionId: string) => {
+    if (!getOidcToken() && getOidcRenewalToken()) {
+      // oidc-client-ts cancels the expiring timer for already-expired tokens,
+      // so recover immediately on reload or session switch.
+      void renewBeforeExpiry(sessionId, 2)
+      return
+    }
+    scheduleSessionExpiry(sessionId)
+    void manager.getUser().catch(() => null)
+  }
+
+  manager.events.addAccessTokenExpiring(() => {
+    const session = getStoredAuthSession()
+    if (
+      !session ||
+      session.mode !== 'oidc' ||
+      !establishedSession ||
+      establishedSession.sessionId !== session.id
+    ) {
+      return
+    }
+    void renewBeforeExpiry(session.id, 2)
   })
 
   manager.events.addSilentRenewError(error => {
@@ -85,9 +308,25 @@ const subscribeToRenewals = (): void => {
     // request that outlives it recovers through the 401 handler in lib/axios.
     console.error('OIDC silent renewal failed', error)
   })
-}
 
-subscribeToRenewals()
+  // A shared record is committed only after Fineract accepts the token.
+  subscribeAuthSession(() => {
+    const next = seedEstablishedSession()
+    if (next?.sessionId === establishedSession?.sessionId) {
+      if (next) scheduleSessionExpiry(next.sessionId)
+      return
+    }
+    clearTimeout(retryTimer)
+    clearTimeout(expiryTimer)
+    establishedSession = next
+    if (next) seedSessionTimers(next.sessionId)
+  })
+
+  // Seed renewal or the expiring timer after a reload.
+  if (establishedSession) {
+    seedSessionTimers(establishedSession.sessionId)
+  }
+}
 
 /**
  * Why a renewal did not produce a usable token.
@@ -124,10 +363,13 @@ const isFatal = (error: unknown): boolean => {
   )
 }
 
-/** Stores a renewed user and returns its access token. */
-const adopt = (user: User): string => {
-  setOidcToken(user.access_token, user.expires_at)
-  return user.access_token
+/** Stores a renewed user and returns its access token when still in the same OIDC session and principal. */
+const adopt = (user: User, expectedSessionId?: string): string | null => {
+  if (!canAdoptOidcUser(user, expectedSessionId)) return null
+  return expectedSessionId &&
+    setOidcToken(user.access_token, user.expires_at, expectedSessionId)
+    ? user.access_token
+    : null
 }
 
 /**
@@ -139,16 +381,30 @@ const adopt = (user: User): string => {
  * spending a second refresh token to learn the same thing, which under
  * refresh-token rotation is what invalidates the other path's renewal.
  */
-const tokenNewerThan = async (staleToken: string): Promise<string | null> => {
+const tokenNewerThan = async (
+  staleToken: string,
+  expectedSessionId?: string
+): Promise<string | null> => {
+  const current = getStoredAuthSession()
+  if (
+    current?.mode === 'oidc' &&
+    (!expectedSessionId || current.id === expectedSessionId)
+  ) {
+    const storedToken = getOidcToken()
+    if (storedToken && storedToken !== staleToken) {
+      return storedToken
+    }
+  }
+
   const manager = getOidcUserManager()
-  if (!manager) return null
+  if (!manager || !manager.settings.automaticSilentRenew) return null
 
   try {
     const user = await manager.getUser()
     if (!user?.access_token || user.expired) return null
     if (user.access_token === staleToken) return null
 
-    return adopt(user)
+    return adopt(user, expectedSessionId)
   } catch {
     return null
   }
@@ -187,7 +443,8 @@ const automaticRenewalMayBeRunning = (
  */
 const renewalSettledElsewhere = (
   manager: UserManager,
-  staleToken: string
+  staleToken: string,
+  expectedSessionId?: string
 ): Promise<string | null> => {
   return new Promise(resolve => {
     let settled = false
@@ -207,27 +464,80 @@ const renewalSettledElsewhere = (
     // is seen by one or the other rather than falling through the gap.
     stopLoaded = manager.events.addUserLoaded(user => {
       if (user.access_token && user.access_token !== staleToken) {
-        finish(adopt(user))
+        finish(adopt(user, expectedSessionId))
       }
     })
     stopError = manager.events.addSilentRenewError(() => {
-      void tokenNewerThan(staleToken).then(finish)
+      void tokenNewerThan(staleToken, expectedSessionId).then(finish)
     })
 
     const limitMs = (manager.settings.silentRequestTimeoutInSeconds + 1) * 1000
     // Read only by finish(), which cannot run before this line: every path
     // into it is an event or a promise callback.
     const timer = setTimeout(() => {
-      void tokenNewerThan(staleToken).then(finish)
+      void tokenNewerThan(staleToken, expectedSessionId).then(finish)
     }, limitMs)
 
-    void tokenNewerThan(staleToken).then(token => {
+    void tokenNewerThan(staleToken, expectedSessionId).then(token => {
       if (token) finish(token)
     })
   })
 }
 
-const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
+const createIsolatedUserStore = (
+  key: string,
+  user: User | null
+): StateStore => {
+  const entries = new Map<string, string>()
+  if (user) {
+    entries.set(key, user.toStorageString())
+  }
+  return {
+    set: async (k, v) => {
+      entries.set(k, v)
+    },
+    get: async k => entries.get(k) ?? null,
+    remove: async k => {
+      const prev = entries.get(k) ?? null
+      entries.delete(k)
+      return prev
+    },
+    getAllKeys: async () => [...entries.keys()],
+  }
+}
+
+/**
+ * Runs oidc-client-ts silent renewal against a per-renewal in-memory userStore
+ * so the library's write-before-return (`storeUser` inside `_useRefreshToken`
+ * and `_signin`) cannot overwrite a replacement session in the shared store.
+ */
+const runSilentRenew = async (
+  manager: UserManager,
+  currentUser: User | null
+): Promise<{ user: User | null; isolated: boolean }> => {
+  if (!(manager instanceof UserManager)) {
+    const stub = manager as Pick<UserManager, 'signinSilent'>
+    return { user: await stub.signinSilent(), isolated: false }
+  }
+
+  const key = getUserStoreKey(manager)
+  const renewalManager = new UserManager({
+    ...(manager.settings as unknown as UserManagerSettings),
+    userStore: createIsolatedUserStore(key, currentUser),
+    automaticSilentRenew: false,
+    monitorSession: false,
+  })
+  try {
+    return { user: await renewalManager.signinSilent(), isolated: true }
+  } finally {
+    renewalManager.events.unload()
+  }
+}
+
+const requestRenewal = async (
+  staleToken: string,
+  expectedSessionId: string
+): Promise<RenewalOutcome> => {
   const manager = getOidcUserManager()
   if (!manager) return { status: 'unavailable' }
 
@@ -238,18 +548,116 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
   let current: User | null = null
 
   try {
+    const initiatingSession = getStoredAuthSession()
+    if (
+      !initiatingSession ||
+      initiatingSession.mode !== 'oidc' ||
+      (expectedSessionId && initiatingSession.id !== expectedSessionId)
+    ) {
+      return { status: 'unavailable' }
+    }
+
+    const isRealManager = manager instanceof UserManager
+    let rawSessionUser: string | null = null
+    if (isRealManager) {
+      // Read the credential bound to this app session id, never the shared
+      // provider-user slot that an overlapping Callback sign-in may already
+      // have replaced before committing its app session.
+      rawSessionUser = getSessionOidcUser(initiatingSession.id)
+      if (!rawSessionUser) return { status: 'unavailable' }
+      try {
+        current = User.fromStorageString(rawSessionUser)
+      } catch {
+        return { status: 'unavailable' }
+      }
+    } else {
+      const stub = manager as Pick<UserManager, 'getUser'>
+      current = await stub.getUser()
+    }
+
     // With a refresh token, signinSilent() calls the token endpoint. Without
     // one it renews through a hidden iframe on /callback, which Callback
     // completes as a silent handshake; that still succeeds wherever the
     // provider allows framing and keeps its own session, so it is attempted
     // rather than refused.
-    current = await manager.getUser()
     viaIframe = !current?.refresh_token
 
-    const user = await manager.signinSilent()
+    if (current && !doesOidcUserMatchSession(current, initiatingSession)) {
+      return { status: 'unavailable' }
+    }
+
+    const { user, isolated } = await runSilentRenew(manager, current)
     if (!user?.access_token) return { status: 'unavailable' }
 
-    return { status: 'renewed', token: adopt(user) }
+    if (!canAdoptOidcUser(user, expectedSessionId)) {
+      return { status: 'unavailable' }
+    }
+
+    if (
+      isolated &&
+      expectedSessionId &&
+      getSessionOidcUser(expectedSessionId) !== rawSessionUser
+    ) {
+      return { status: 'unavailable' }
+    }
+
+    const nextProviderUser = isolated ? user.toStorageString() : undefined
+    let adopted: string | null = null
+    try {
+      adopted = isolated
+        ? expectedSessionId &&
+          updateOidcSessionRenewal(
+            expectedSessionId,
+            user.access_token,
+            user.expires_at,
+            nextProviderUser
+          )
+          ? user.access_token
+          : null
+        : adopt(user, expectedSessionId)
+    } catch (error) {
+      if (isolated && expectedSessionId && nextProviderUser) {
+        if (!canAdoptOidcUser(user, expectedSessionId)) {
+          return { status: 'unavailable' }
+        }
+        // If storage already persisted the rotated snapshot and only a session
+        // subscriber threw, keep the renewal. Otherwise the IdP may have
+        // rotated away the previous refresh token, so recover via sign-in.
+        if (getSessionOidcUser(expectedSessionId) === nextProviderUser) {
+          console.error('OIDC renewal subscriber failed after persist', error)
+          adopted = user.access_token
+        } else {
+          console.error('Could not persist renewed OIDC session', error)
+          return { status: 'invalid' }
+        }
+      } else {
+        throw error
+      }
+    }
+    if (!adopted) return { status: 'unavailable' }
+
+    // Mirror into the shared provider store only if the initiating session is
+    // still active and the shared slot still holds this session's own prior
+    // provider user (so a concurrent Callback write is preserved).
+    if (
+      isolated &&
+      rawSessionUser !== null &&
+      canAdoptOidcUser(user, expectedSessionId)
+    ) {
+      try {
+        const sharedNow = await readSharedUserRaw(manager)
+        if (
+          sharedNow === rawSessionUser &&
+          canAdoptOidcUser(user, expectedSessionId)
+        ) {
+          await manager.storeUser(user)
+        }
+      } catch (error) {
+        console.error('Could not mirror renewed OIDC user', error)
+      }
+    }
+
+    return { status: 'renewed', token: adopted }
   } catch (error) {
     // A renewal racing the automaticSilentRenew timer can lose the refresh
     // token to it and fail with invalid_grant even though the session is
@@ -259,11 +667,15 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
     const fatal = isFatal(error)
     const renewedElsewhere =
       fatal && automaticRenewalMayBeRunning(manager, current)
-        ? await renewalSettledElsewhere(manager, staleToken)
-        : await tokenNewerThan(staleToken)
+        ? await renewalSettledElsewhere(manager, staleToken, expectedSessionId)
+        : await tokenNewerThan(staleToken, expectedSessionId)
 
     if (renewedElsewhere) {
       return { status: 'renewed', token: renewedElsewhere }
+    }
+
+    if (expectedSessionId && getStoredAuthSession()?.id !== expectedSessionId) {
+      return { status: 'unavailable' }
     }
 
     if (fatal) {
@@ -294,7 +706,19 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
  * In-flight renewal, shared so that a burst of concurrent 401s produces one
  * request to the provider rather than one per failed call.
  */
-let renewal: Promise<RenewalOutcome> | null = null
+let renewal: { sessionId?: string; promise: Promise<RenewalOutcome> } | null =
+  null
+
+const DEFAULT_RENEWAL_TIMEOUT_MS = 15_000
+
+const getRenewalDeadlineMs = (): number => {
+  const manager = getOidcUserManager()
+  const configured = manager?.settings?.silentRequestTimeoutInSeconds
+  if (typeof configured === 'number' && configured > 0) {
+    return Math.min(DEFAULT_RENEWAL_TIMEOUT_MS, (configured + 2) * 1000)
+  }
+  return DEFAULT_RENEWAL_TIMEOUT_MS
+}
 
 /**
  * Renews the access token that `staleToken` superseded.
@@ -303,16 +727,64 @@ let renewal: Promise<RenewalOutcome> | null = null
  * merely unreachable for the moment.
  */
 export const renewOidcSession = async (
-  staleToken: string
+  staleToken: string,
+  expectedSessionId: string | undefined = getStoredAuthSession()?.id
 ): Promise<RenewalOutcome> => {
-  const alreadyRenewed = await tokenNewerThan(staleToken)
+  if (!expectedSessionId) return { status: 'unavailable' }
+  const alreadyRenewed = await tokenNewerThan(staleToken, expectedSessionId)
   if (alreadyRenewed) return { status: 'renewed', token: alreadyRenewed }
 
-  if (renewal) return renewal
+  if (renewal && renewal.sessionId === expectedSessionId) {
+    return renewal.promise
+  }
 
-  renewal = requestRenewal(staleToken).finally(() => {
-    renewal = null
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+  if (!locks) {
+    // Without cross-tab mutual exclusion, require interactive sign-in instead
+    // of letting several tabs spend the same provider refresh credential.
+    return { status: 'invalid' }
+  }
+
+  const waitForLock = new AbortController()
+  const attempt = locks
+    .request(
+      `mifos-oidc-renew:${expectedSessionId}`,
+      { signal: waitForLock.signal },
+      async (): Promise<RenewalOutcome> => {
+        if (
+          waitForLock.signal.aborted ||
+          getStoredAuthSession()?.id !== expectedSessionId
+        ) {
+          return { status: 'unavailable' }
+        }
+
+        const refreshed = await tokenNewerThan(staleToken, expectedSessionId)
+        if (refreshed) return { status: 'renewed', token: refreshed }
+        if (waitForLock.signal.aborted) return { status: 'unavailable' }
+
+        // Keep the lock until the provider settles, even after the caller's
+        // deadline. A late response can still publish for its owning session.
+        return requestRenewal(staleToken, expectedSessionId)
+      }
+    )
+    .catch((): RenewalOutcome => ({ status: 'unavailable' }))
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<RenewalOutcome>(resolve => {
+    timer = setTimeout(() => {
+      // Web Locks only aborts waiting requests. An acquired lock remains held
+      // until its callback finishes.
+      waitForLock.abort()
+      resolve({ status: 'unavailable' })
+    }, getRenewalDeadlineMs())
   })
+  const bounded = Promise.race([attempt, deadline]).finally(() => {
+    clearTimeout(timer)
+    if (renewal?.promise === bounded) renewal = null
+  })
+  renewal = { sessionId: expectedSessionId, promise: bounded }
 
-  return renewal
+  return bounded
 }
+
+subscribeToRenewals()

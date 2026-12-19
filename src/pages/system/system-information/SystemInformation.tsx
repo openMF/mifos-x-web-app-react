@@ -15,8 +15,7 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import fineract, { getServerUrl } from '@/lib/axios'
 import { currentBusinessDate } from '@/lib/business-date'
 import { formatDate } from '@/lib/date-utils'
-import { envConfig } from '@/lib/env-config'
-import { getAuthToken, getOidcToken } from '@/lib/http-client'
+import { getAuthToken, getOidcToken, getTenantId } from '@/lib/http-client'
 import type { UserDetails } from '@/lib/user-details'
 
 type Version = { version: string; hash: string }
@@ -131,10 +130,7 @@ const SystemInformation = () => {
   }, [login])
 
   const rows: [string, ReactNode][] = [
-    [
-      t('systemInformation.fields.tenant'),
-      localStorage.getItem('mifosTenant') || envConfig.tenantId,
-    ],
+    [t('systemInformation.fields.tenant'), getTenantId()],
     [
       t('systemInformation.fields.webApp'),
       <>
