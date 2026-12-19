@@ -35,4 +35,7 @@
 
   // Sign out after this many ms without activity (0 = off)
   window.__env.MIFOS_SESSION_IDLE_TIMEOUT = '${MIFOS_SESSION_IDLE_TIMEOUT}'
+
+  // Shortest password the sign-in page accepts (default 8)
+  window.__env.MIFOS_MIN_PASSWORD_LENGTH = '${MIFOS_MIN_PASSWORD_LENGTH}'
 })(this)

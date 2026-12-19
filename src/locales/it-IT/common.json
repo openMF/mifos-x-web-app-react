@@ -291,9 +291,7 @@
   },
   "info": {
     "appName": "Mifos X",
-    "fineract": "Apache Fineract",
-    "loggedInAs": "Accesso effettuato come",
-    "mifos": "Mifos"
+    "loggedInAs": "Accesso effettuato come"
   },
   "languages": {
     "en-US": "Inglese",

@@ -39,9 +39,15 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation, Trans } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/custom/language-switcher/LanguageSwitcher'
 import { envConfig } from '@/lib/env-config'
-import { getTenantId, getTenantOptions, setTenantId } from '@/lib/http-client'
+import {
+  getServerUrl,
+  getTenantId,
+  getTenantOptions,
+  setTenantId,
+} from '@/lib/http-client'
 import { isOidcUsable } from '@/lib/oidc-config'
 import OidcLoginButton from '@/pages/login/OidcLoginButton'
+import ConnectionDetails from '@/pages/login/ConnectionDetails'
 import { useTheme } from '@/hooks/use-theme'
 
 const Login = () => {
@@ -80,16 +86,47 @@ const Login = () => {
     const stored = getTenantId()
     return tenantOptions.includes(stored) ? stored : tenantOptions[0]
   })
+  // Where a sign-in would go right now: behind the Docker/nginx or Vite proxy
+  // that is this page's own origin, otherwise the server chosen above.
+  const connectionServer = isDockerProxy
+    ? window.location.origin
+    : server.trim().replace(/\/+$/, '')
   const [showPassword, setShowPassword] = useState(false)
   // Asks Fineract for its longer-lived two-factor token.
   const [rememberMe, setRememberMe] = useState(false)
+
+  // A field only complains once the user has been in it, as in the Angular
+  // web app, so the page does not open showing two errors.
+  const [touched, setTouched] = useState({ username: false, password: false })
+
+  const minPasswordLength = envConfig.minPasswordLength
+  const usernameProblem = form.username.trim()
+    ? null
+    : t('auth:login.usernameRequired')
+  const passwordProblem = !form.password
+    ? t('auth:login.passwordRequired')
+    : form.password.length < minPasswordLength
+      ? t('auth:login.passwordTooShort', { min: minPasswordLength })
+      : null
+  const canSubmit = !usernameProblem && !passwordProblem
+  const usernameError = touched.username ? usernameProblem : null
+  const passwordError = touched.password ? passwordProblem : null
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setTouched({ ...touched, [e.target.name]: true })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    // The button is disabled, but Enter in a field can still submit.
+    if (!canSubmit) {
+      setTouched({ username: true, password: true })
+      return
+    }
     if (!isDockerProxy) {
       localStorage.setItem('mifosServer', server)
     }
@@ -222,43 +259,73 @@ const Login = () => {
               onSubmit={handleSubmit}
               className="w-full max-w-xs flex flex-col items-center mt-6"
             >
-              <Input
-                name="username"
-                value={form.username}
-                onChange={handleChange}
-                type="text"
-                placeholder={t('auth:login.username')}
-                className="dark:bg-zinc-800 dark:text-white mb-4"
-              />
-
-              <div className="relative w-full mb-4">
+              <div className="w-full mb-4">
                 <Input
-                  name="password"
-                  value={form.password}
+                  name="username"
+                  value={form.username}
                   onChange={handleChange}
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder={t('auth:login.password')}
-                  className="dark:bg-zinc-800 dark:text-white pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                  onMouseDown={e => e.preventDefault()}
-                  aria-label={
-                    showPassword
-                      ? t('auth:login.hidePassword')
-                      : t('auth:login.showPassword')
+                  onBlur={handleBlur}
+                  type="text"
+                  placeholder={t('auth:login.username')}
+                  aria-invalid={usernameError ? true : undefined}
+                  aria-describedby={
+                    usernameError ? 'login-username-error' : undefined
                   }
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4 text-zinc-500" />
-                  ) : (
-                    <Eye className="h-4 w-4 text-zinc-500" />
-                  )}
-                </Button>
+                  className="dark:bg-zinc-800 dark:text-white"
+                />
+                {usernameError && (
+                  <p
+                    id="login-username-error"
+                    className="mt-2 text-sm text-red-600"
+                  >
+                    {usernameError}
+                  </p>
+                )}
+              </div>
+
+              <div className="w-full mb-4">
+                <div className="relative w-full">
+                  <Input
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder={t('auth:login.password')}
+                    aria-invalid={passwordError ? true : undefined}
+                    aria-describedby={
+                      passwordError ? 'login-password-error' : undefined
+                    }
+                    className="dark:bg-zinc-800 dark:text-white pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                    onMouseDown={e => e.preventDefault()}
+                    aria-label={
+                      showPassword
+                        ? t('auth:login.hidePassword')
+                        : t('auth:login.showPassword')
+                    }
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-zinc-500" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-zinc-500" />
+                    )}
+                  </Button>
+                </div>
+                {passwordError && (
+                  <p
+                    id="login-password-error"
+                    className="mt-2 text-sm text-red-600"
+                  >
+                    {passwordError}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center space-x-2 mb-4">
@@ -279,7 +346,7 @@ const Login = () => {
               <Button
                 type="submit"
                 className="w-full text-base bg-sky-600 hover:bg-sky-700 cursor-pointer"
-                disabled={loading}
+                disabled={loading || !canSubmit}
               >
                 {loading ? t('auth:login.submitting') : t('auth:login.submit')}
               </Button>
@@ -292,14 +359,7 @@ const Login = () => {
             </div>
           )}
 
-          {/* Password recovery belongs to the identity provider in OIDC mode. */}
-          {!oidcOnly && (
-            <Button variant="ghost" className="m-6 text-base cursor-pointer">
-              {t('auth:login.forgotPassword')}
-            </Button>
-          )}
-
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3 mt-4">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="cursor-pointer">
@@ -384,16 +444,13 @@ const Login = () => {
           </div>
         </div>
 
-        <div className="lg:h-[10%] flex flex-col justify-center items-center mt-10 text-zinc-700 dark:text-zinc-300 text-sm">
-          <p>
-            <span className="font-semibold">{t('common:info.mifos')}</span>{' '}
-            250518 - cf693b0f
-          </p>
-          <p>
-            <span className="font-semibold">{t('common:info.fineract')}</span>{' '}
-            https://localhost:8443
-          </p>
-        </div>
+        {/* Single sign-on does not save the choices above: the callback
+            signs in to the stored or configured server and tenant, so the
+            card shows those. */}
+        <ConnectionDetails
+          server={oidcOnly ? getServerUrl() : connectionServer}
+          tenant={oidcOnly ? getTenantId() : tenant}
+        />
       </div>
     </div>
   )
