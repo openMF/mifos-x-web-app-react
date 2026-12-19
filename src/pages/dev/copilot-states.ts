@@ -7,7 +7,12 @@
  */
 
 import type { LauncherStatus } from '@/components/copilot/copilot-ui'
-import { initialThread, type CopilotThread } from '@/lib/copilot'
+import {
+  copilotReducer,
+  initialThread,
+  type CopilotThread,
+} from '@/lib/copilot'
+import type { Verification } from '@/lib/copilot/verify-outcome'
 import {
   approved,
   confirmationExpired,
@@ -40,6 +45,26 @@ function until(
 }
 
 const summary = loanSummary()
+
+/** An approval whose answer never came: the connection dropped. */
+function lostDecision(): CopilotThread {
+  const sent = replay(
+    [
+      { ask: REPAY, frames: card },
+      { decide: 'approve', frames: [] },
+    ],
+    { last: 0, sentAt: ASKED_AT }
+  )
+  return copilotReducer(sent, {
+    type: 'event',
+    event: {
+      type: 'RunError',
+      code: 'INTERNAL',
+      retryable: false,
+      outcomeUnknown: true,
+    },
+  })
+}
 const card = writeCard('repayment', 'card-1', new Date(ASKED_AT))
 
 export interface CopilotState {
@@ -48,6 +73,9 @@ export interface CopilotState {
   /** What to look for in this state. */
   note: string
   thread: CopilotThread
+  /** What the Fineract check finds, for a state that shows one. */
+  verification?: Verification
+  newMessage?: string
 }
 
 /**
@@ -130,7 +158,50 @@ export const COPILOT_STATES: CopilotState[] = [
   {
     id: 'approval',
     title: 'Waiting for a confirmation',
-    note: 'A write paused for the officer. Confirming from the panel comes later.',
+    note: 'Every value the write will send, the amount marked; with a five-minute countdown.',
+    thread: replay([
+      { ask: REPAY, frames: writeCard('repayment', 'card-live', new Date()) },
+    ]),
+  },
+  {
+    id: 'discard-approval',
+    title: 'Warning before a new message cancels the card',
+    note: 'Send the draft to preview the warning.',
+    newMessage: 'Show the repayment schedule',
+    thread: replay([
+      {
+        ask: REPAY,
+        frames: writeCard('repayment', 'card-discard', new Date()),
+      },
+    ]),
+  },
+  {
+    id: 'record-details',
+    title: 'Structured record',
+    note: 'Client fields from a JSON response, with expandable nested details.',
+    thread: replay(
+      [
+        {
+          ask: 'Show client 12',
+          frames: [
+            {
+              event: 'token',
+              data: {
+                delta:
+                  'Here is the client record.\n\n```json\n{"displayName":"Asha Copilot Test","accountNo":"000000012","status":{"active":true,"value":"Active"}}\n```',
+              },
+            },
+            { event: 'done', data: { conversation_id: 'client-preview' } },
+          ],
+        },
+      ],
+      { sentAt: ASKED_AT }
+    ),
+  },
+  {
+    id: 'card-expired',
+    title: 'Card expired before a decision',
+    note: 'Not decided in time: it can no longer be confirmed, and asking again raises a fresh card.',
     thread: replay([{ ask: REPAY, frames: card }], { sentAt: ASKED_AT }),
   },
   {
@@ -168,6 +239,20 @@ export const COPILOT_STATES: CopilotState[] = [
       ],
       { sentAt: ASKED_AT }
     ),
+  },
+  {
+    id: 'checked-ran',
+    title: 'No answer, found in Fineract',
+    note: 'The answer was lost; the panel read Fineract and found the repayment, so it must not be asked again.',
+    thread: lostDecision(),
+    verification: { status: 'ran', clientId: 12, detail: '1043' },
+  },
+  {
+    id: 'checked-not-run',
+    title: 'No answer, not in Fineract',
+    note: 'Fineract has no matching change yet. The officer can check again or open the account.',
+    thread: lostDecision(),
+    verification: { status: 'notRun', clientId: 12 },
   },
   {
     id: 'expired',

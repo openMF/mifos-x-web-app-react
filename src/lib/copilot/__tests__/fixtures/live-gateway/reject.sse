@@ -1,0 +1,111 @@
+event:token
+data:{"delta":"Here "}
+
+event:token
+data:{"delta":"is "}
+
+event:token
+data:{"delta":"what "}
+
+event:token
+data:{"delta":"Mifos "}
+
+event:token
+data:{"delta":"X "}
+
+event:token
+data:{"delta":"returned "}
+
+event:token
+data:{"delta":"(mock-model "}
+
+event:token
+data:{"delta":"mode, "}
+
+event:token
+data:{"delta":"a "}
+
+event:token
+data:{"delta":"real "}
+
+event:token
+data:{"delta":"model "}
+
+event:token
+data:{"delta":"would "}
+
+event:token
+data:{"delta":"summarize "}
+
+event:token
+data:{"delta":"this):\n"}
+
+event:token
+data:{"delta":"\n"}
+
+event:token
+data:{"delta":"```json\n"}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"status\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"cancelled\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"detail\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"The "}
+
+event:token
+data:{"delta":"officer "}
+
+event:token
+data:{"delta":"rejected "}
+
+event:token
+data:{"delta":"this "}
+
+event:token
+data:{"delta":"action. "}
+
+event:token
+data:{"delta":"Nothing "}
+
+event:token
+data:{"delta":"was "}
+
+event:token
+data:{"delta":"executed.\"\n"}
+
+event:token
+data:{"delta":"}\n"}
+
+event:token
+data:{"delta":"```"}
+
+event:done
+data:{"conversation_id":"conv-e215a5c5-9374-40c4-ada7-949721347ed8"}
+
