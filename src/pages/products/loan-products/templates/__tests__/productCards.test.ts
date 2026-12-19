@@ -86,13 +86,20 @@ describe('loan product template cards', () => {
       expect(hasActiveTemplate([card('upcoming'), card('active')])).toBe(true)
     })
 
-    it('matches the shipped cards: Personal and Two Wheeler are ported', () => {
+    it('matches the shipped cards: the six ported templates are active', () => {
       expect(hasActiveTemplate()).toBe(true)
       expect(
         PRODUCT_CARDS.filter(card => card.status === 'active').map(
           card => card.id
         )
-      ).toEqual(['personal', 'twoWheeler'])
+      ).toEqual([
+        'personal',
+        'twoWheeler',
+        'education',
+        'agriculture',
+        'auto',
+        'consumerDurable',
+      ])
     })
   })
 })

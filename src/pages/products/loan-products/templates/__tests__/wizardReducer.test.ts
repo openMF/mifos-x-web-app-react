@@ -24,6 +24,12 @@ import wizardDefaults from './fixtures/personal-wizard-defaults.json'
 import twoWheelerDefaults from './fixtures/two-wheeler-wizard-defaults.json'
 import twoWheelerEdited from './fixtures/two-wheeler-edited.json'
 import twoWheelerSemiMonthly from './fixtures/two-wheeler-semi-monthly.json'
+import autoCumulative from './fixtures/auto-cumulative.json'
+import autoDownPaymentOff from './fixtures/auto-down-payment-off.json'
+import autoActualDays from './fixtures/auto-actual-days.json'
+import autoEdited from './fixtures/auto-edited.json'
+import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
+import recalculationOptions from './fixtures/interestRecalculationOptions.json'
 import { visibleFields } from '../wizard/selectors'
 
 const template = {
@@ -66,7 +72,7 @@ describe('wizardReducer', () => {
       })
     })
 
-    it('leaves hidden fields and the advanced strategy alone', () => {
+    it('keeps the forced strategy, while hidden fields take the template’s', () => {
       const { form } = run({
         type: 'templateLoaded',
         template: {
@@ -76,7 +82,8 @@ describe('wizardReducer', () => {
         } as WizardTemplate,
       })
 
-      expect(form.daysInYearType).toBe(INITIAL_FORM_STATE.daysInYearType)
+      // As Angular's syncTemplateDefaults; the hidden default wins in the request
+      expect(form.daysInYearType).toBe(1)
       expect(form.transactionProcessingStrategyCode).toBe(ADVANCED)
     })
 
@@ -167,6 +174,15 @@ describe('wizardReducer', () => {
     ['twoWheeler', 'the wizard defaults', twoWheelerDefaults],
     ['twoWheeler', 'an edited down payment and bucket', twoWheelerEdited],
     ['twoWheeler', 'a semi-monthly frequency', twoWheelerSemiMonthly],
+    ['auto', 'a Cumulative schedule', autoCumulative],
+    ['auto', 'down payment off', autoDownPaymentOff],
+    ['auto', 'actual days with a custom strategy', autoActualDays],
+    ['auto', 'edited schedule choices', autoEdited],
+    [
+      'consumerDurable',
+      'top-up on, down payment off, daily interest',
+      consumerDurableEdited,
+    ],
   ] as const)(
     'builds Angular’s %s payload for %s typed into the wizard',
     (profile, _case, golden) => {
@@ -217,5 +233,241 @@ describe('wizardReducer for Two Wheeler', () => {
     ['None without one', {}, ''],
   ])('starts the bucket on %s', (_case, extra, bucket) => {
     expect(loaded(extra).delinquencyBucketId).toBe(bucket)
+  })
+})
+
+describe('wizardReducer for Education and Agriculture', () => {
+  const loaded = (
+    profile: 'education' | 'agriculture',
+    extra: Partial<WizardTemplate> = {}
+  ) =>
+    wizardReducer(initialWizardState({ profile, step: 'details' }), {
+      type: 'templateLoaded',
+      template: { ...template, ...extra },
+    }).form
+
+  it.each([
+    ['education', 'mifos-standard-strategy'],
+    ['agriculture', 'principal-interest-penalties-fees-order-strategy'],
+  ] as const)(
+    'keeps %s on the Cumulative schedule with %s once the template loads',
+    (profile, strategy) => {
+      expect(
+        loaded(profile, {
+          loanScheduleType: { value: 'Progressive' },
+          transactionProcessingStrategyCode: ADVANCED,
+        })
+      ).toMatchObject({
+        loanScheduleType: 'Cumulative',
+        transactionProcessingStrategyCode: strategy,
+      })
+    }
+  )
+
+  it('takes the template’s tranche count and NPA days, but a template’s own values win', () => {
+    const fromTemplate = { maxTrancheCount: 5, overdueDaysForNPA: 60 }
+
+    expect(loaded('education', fromTemplate)).toMatchObject({
+      maxTrancheCount: 8,
+      overdueDaysForNPA: 60,
+    })
+    expect(loaded('agriculture', fromTemplate)).toMatchObject({
+      maxTrancheCount: 5,
+      overdueDaysForNPA: 180,
+    })
+  })
+
+  it('keeps Education’s multi-disburse on, as its request sends it, whatever the template says', () => {
+    expect(loaded('education').multiDisburseLoan).toBe(true)
+    expect(
+      loaded('education', { multiDisburseLoan: false }).multiDisburseLoan
+    ).toBe(true)
+  })
+
+  it('shows the tranche count the request sends when the template says no multi-disburse', () => {
+    const form = loaded('education', { multiDisburseLoan: false })
+    const settings = TEMPLATE_STEPS.find(step => step.id === 'settings')!
+
+    expect(
+      visibleFields(settings, form, 'education').map(field => field.key)
+    ).toContain('maxTrancheCount')
+    expect(buildPayload(form, 'education')).toMatchObject({
+      multiDisburseLoan: true,
+      maxTrancheCount: 8,
+    })
+  })
+})
+
+describe('wizardReducer for a template that chooses its schedule', () => {
+  const STANDARD = 'mifos-standard-strategy'
+  const loaded = () =>
+    wizardReducer(initialWizardState({ profile: 'auto', step: 'details' }), {
+      type: 'templateLoaded',
+      template: {
+        ...template,
+        transactionProcessingStrategyOptions: [
+          { code: 'creocore-strategy' },
+          { code: STANDARD },
+          { code: ADVANCED },
+        ],
+      } as unknown as WizardTemplate,
+    })
+  const after = (...actions: WizardAction[]) =>
+    actions.reduce(wizardReducer, loaded()).form
+
+  it('keeps the template’s strategies to offer', () => {
+    expect(loaded().strategies).toEqual([
+      'creocore-strategy',
+      STANDARD,
+      ADVANCED,
+    ])
+  })
+
+  it('starts Progressive on the advanced strategy', () => {
+    expect(loaded().form).toMatchObject({
+      loanScheduleType: 'Progressive',
+      transactionProcessingStrategyCode: ADVANCED,
+    })
+  })
+
+  it('moves to the first strategy Cumulative offers, and back for Progressive', () => {
+    expect(
+      after(set('loanScheduleType', 'Cumulative'))
+        .transactionProcessingStrategyCode
+    ).toBe('creocore-strategy')
+    expect(
+      after(
+        set('loanScheduleType', 'Cumulative'),
+        set('loanScheduleType', 'Progressive')
+      ).transactionProcessingStrategyCode
+    ).toBe(ADVANCED)
+  })
+
+  it('keeps a strategy the new schedule type still offers', () => {
+    expect(
+      after(
+        set('loanScheduleType', 'Cumulative'),
+        set('transactionProcessingStrategyCode', STANDARD),
+        set('loanScheduleType', 'Cumulative')
+      ).transactionProcessingStrategyCode
+    ).toBe(STANDARD)
+  })
+
+  it('moves the strategy only when the schedule type changes', () => {
+    expect(
+      after(set('transactionProcessingStrategyCode', STANDARD))
+        .transactionProcessingStrategyCode
+    ).toBe(STANDARD)
+  })
+
+  it('turns partial period interest off when leaving "Same as repayment period"', () => {
+    const form = after(
+      set('allowPartialPeriodInterestCalculation', true),
+      set('interestCalculationPeriodType', 0)
+    )
+
+    expect(form.allowPartialPeriodInterestCalculation).toBe(false)
+    expect(
+      after(
+        set('interestCalculationPeriodType', 0),
+        set('interestCalculationPeriodType', 1)
+      ).allowPartialPeriodInterestCalculation
+    ).toBe(false)
+  })
+
+  it('seeds the schedule choices from the template', () => {
+    const { form } = wizardReducer(
+      initialWizardState({ profile: 'consumerDurable', step: 'details' }),
+      {
+        type: 'templateLoaded',
+        template: {
+          ...template,
+          isEqualAmortization: true,
+          canUseForTopup: true,
+          principalThresholdForLastInstallment: 12,
+          loanScheduleProcessingType: { value: 'Vertical' },
+          daysInYearCustomStrategy: { id: 'FEB_29_PERIOD_ONLY' },
+        } as WizardTemplate,
+      }
+    )
+
+    expect(form).toMatchObject({
+      isEqualAmortization: true,
+      canUseForTopup: true,
+      principalThresholdForLastInstallment: 12,
+      daysInYearCustomStrategy: 'FEB_29_PERIOD_ONLY',
+      // Consumer Durable's own starting values win over the template's
+      loanScheduleProcessingType: 'Horizontal',
+      daysInYearType: 360,
+    })
+  })
+})
+
+describe('wizardReducer with interest recalculation', () => {
+  const autoStart = () =>
+    initialWizardState({ profile: 'auto', step: 'settings' })
+  const loaded = (extra: object = {}) =>
+    wizardReducer(autoStart(), {
+      type: 'templateLoaded',
+      template: {
+        ...template,
+        ...recalculationOptions,
+        ...extra,
+      } as unknown as WizardTemplate,
+    })
+
+  it('keeps the template’s recalculation options', () => {
+    const { recalculationOptions: kept } = loaded()
+
+    expect(kept.rescheduleStrategyTypeOptions.map(option => option.id)).toEqual(
+      [3, 2, 1, 4]
+    )
+    expect(kept.interestRecalculationDayOfWeekTypeOptions).toHaveLength(7)
+  })
+
+  it('starts a template that has recalculation on with a complete setup', () => {
+    const { form } = loaded({ isInterestRecalculationEnabled: true })
+
+    expect(form).toMatchObject({
+      isInterestRecalculationEnabled: true,
+      preClosureInterestCalculationStrategy: 1,
+      rescheduleStrategyMethod: 4,
+      interestRecalculationCompoundingMethod: 0,
+      recalculationRestFrequencyType: 1,
+    })
+  })
+
+  it('moves a Progressive reschedule strategy when recalculation comes back on Cumulative', () => {
+    const { form } = [
+      set('isInterestRecalculationEnabled', true),
+      set('isInterestRecalculationEnabled', false),
+      set('loanScheduleType', 'Cumulative'),
+      set('isInterestRecalculationEnabled', true),
+    ].reduce(wizardReducer, loaded())
+
+    expect(form.rescheduleStrategyMethod).toBe(3)
+  })
+
+  it('keeps a reschedule strategy the schedule type takes', () => {
+    const { form } = [
+      set('isInterestRecalculationEnabled', true),
+      set('loanScheduleType', 'Cumulative'),
+      set('rescheduleStrategyMethod', 1),
+      set('isInterestRecalculationEnabled', false),
+      set('isInterestRecalculationEnabled', true),
+    ].reduce(wizardReducer, loaded())
+
+    expect(form.rescheduleStrategyMethod).toBe(1)
+  })
+
+  it('fills nothing it has no options for', () => {
+    const { form } = wizardReducer(autoStart(), {
+      type: 'templateLoaded',
+      template: { ...template, isInterestRecalculationEnabled: true },
+    } as WizardAction)
+
+    expect(form.isInterestRecalculationEnabled).toBe(true)
+    expect(form.preClosureInterestCalculationStrategy).toBe('')
+    expect(form.rescheduleStrategyMethod).toBe('')
   })
 })
