@@ -130,9 +130,11 @@ const ClientIdentities = ({ id }: { id?: string }) => {
     } catch (e) {
       if (requestId !== loadIdRef.current) return
       console.error('Failed to load client identifiers', e)
-      setIdentifiers([])
       // Distinguished from an empty list: claiming the client has no identifiers when
-      // the request simply failed would be misleading.
+      // the request simply failed would be misleading. When a reload after a change
+      // fails, the sections already on screen stay, so a document draft or an
+      // upload in progress under them is not lost; their Edit and Delete wait for
+      // a successful Retry.
       setFailed(true)
     } finally {
       if (requestId === loadIdRef.current) setLoading(false)
@@ -172,13 +174,18 @@ const ClientIdentities = ({ id }: { id?: string }) => {
 
   const confirmDelete = async () => {
     if (!id || !pendingDelete?.id) return
+    const deletedId = pendingDelete.id
     setDeleting(true)
     setDeleteError(null)
     try {
-      await identifierApi().deleteClientIdentifier(Number(id), pendingDelete.id)
+      await identifierApi().deleteClientIdentifier(Number(id), deletedId)
       // The Delete button goes with the identifier; focus Add instead.
       openerRef.current = null
       setPendingDelete(null)
+      // Take the deleted identifier off the screen at once, with its
+      // documents, so nothing can be added to it while the list reloads.
+      // The other sections, and any drafts in them, stay as they are.
+      setIdentifiers(current => current.filter(i => i.id !== deletedId))
       load()
     } catch (e) {
       console.error('Failed to delete client identifier', e)
@@ -244,14 +251,25 @@ const ClientIdentities = ({ id }: { id?: string }) => {
         </p>
       )}
 
-      {loading && (
+      {loading && identifiers.length === 0 && (
         <p className="px-4 text-sm text-zinc-500">{tc('documents.loading')}</p>
       )}
 
       {!loading && failed && (
-        <p className="px-4 text-sm text-red-600">
-          {tc('documents.identifiersLoadFailed')}
-        </p>
+        <div
+          role="alert"
+          className="flex items-center gap-3 px-4 text-sm text-red-600"
+        >
+          <span>{tc('documents.identifiersLoadFailed')}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => load()}
+          >
+            {t('identities.retry')}
+          </Button>
+        </div>
       )}
 
       {!loading && !failed && identifiers.length === 0 && (
@@ -260,75 +278,80 @@ const ClientIdentities = ({ id }: { id?: string }) => {
         </p>
       )}
 
-      {/* Each identifier owns its own set of scanned documents. */}
-      {!loading &&
-        identifiers.map(identifier => (
-          <section
-            key={identifier.id}
-            className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700"
-          >
-            <header className="mb-3 flex items-start justify-between gap-4">
-              <div>
-                <h4 className="font-medium text-black dark:text-white">
-                  {identifier.documentType?.name || tc('documents.identifier')}
-                </h4>
-                {identifier.documentKey && (
-                  <p className="text-sm text-zinc-500">
-                    {identifier.documentKey}
-                  </p>
-                )}
-                {statusLabel(identifier.status) && (
-                  <p className="text-xs text-zinc-500">
-                    {statusLabel(identifier.status)}
-                  </p>
-                )}
-                {identifier.description && (
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    {identifier.description}
-                  </p>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!ready}
-                  aria-label={t('identities.editIdentifier', {
-                    name: identifier.documentType?.name ?? '',
-                  })}
-                  onClick={e => {
-                    openerRef.current = e.currentTarget
-                    setDialogTarget({ identifier })
-                  }}
-                >
-                  <Pencil /> {t('identities.edit')}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  className="bg-red-600 hover:bg-red-700 text-white"
-                  aria-label={t('identities.deleteIdentifier', {
-                    name: identifier.documentType?.name ?? '',
-                  })}
-                  onClick={e => {
-                    openerRef.current = e.currentTarget
-                    setDeleteError(null)
-                    setPendingDelete(identifier)
-                  }}
-                >
-                  <Trash2 /> {t('identities.delete')}
-                </Button>
-              </div>
-            </header>
+      {/* Each identifier owns its own set of scanned documents. The sections
+          stay on screen while the list reloads after a change, so a document
+          the officer is filling in under another identifier is not lost. */}
+      {identifiers.map(identifier => (
+        <section
+          key={identifier.id}
+          className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700"
+        >
+          <header className="mb-3 flex items-start justify-between gap-4">
+            <div>
+              <h4 className="font-medium text-black dark:text-white">
+                {identifier.documentType?.name || tc('documents.identifier')}
+              </h4>
+              {identifier.documentKey && (
+                <p className="text-sm text-zinc-500">
+                  {identifier.documentKey}
+                </p>
+              )}
+              {statusLabel(identifier.status) && (
+                <p className="text-xs text-zinc-500">
+                  {statusLabel(identifier.status)}
+                </p>
+              )}
+              {identifier.description && (
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  {identifier.description}
+                </p>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                // During a reload, or after one failed, the row may show an
+                // identifier as it was before a change, so it waits for the
+                // new list.
+                disabled={!ready || loading || failed}
+                aria-label={t('identities.editIdentifier', {
+                  name: identifier.documentType?.name ?? '',
+                })}
+                onClick={e => {
+                  openerRef.current = e.currentTarget
+                  setDialogTarget({ identifier })
+                }}
+              >
+                <Pencil /> {t('identities.edit')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={loading || failed}
+                className="bg-red-600 hover:bg-red-700 text-white"
+                aria-label={t('identities.deleteIdentifier', {
+                  name: identifier.documentType?.name ?? '',
+                })}
+                onClick={e => {
+                  openerRef.current = e.currentTarget
+                  setDeleteError(null)
+                  setPendingDelete(identifier)
+                }}
+              >
+                <Trash2 /> {t('identities.delete')}
+              </Button>
+            </div>
+          </header>
 
-            <EntityDocumentsTab
-              entityType="client_identifiers"
-              entityId={identifier.id}
-              heading={tc('documents.heading')}
-            />
-          </section>
-        ))}
+          <EntityDocumentsTab
+            entityType="client_identifiers"
+            entityId={identifier.id}
+            heading={tc('documents.heading')}
+          />
+        </section>
+      ))}
 
       {id && ready && (
         <IdentifierDialog
