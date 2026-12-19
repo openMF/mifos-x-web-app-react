@@ -64,6 +64,7 @@
       "dateRequired": "Veuillez entrer une date de fermeture.",
       "dateInFuture": "La date de fermeture ne peut pas être dans le futur.",
       "dateBeforeActivated": "La date de fermeture ne peut pas être antérieure à la date d'activation.",
+      "dateBeforeSubmitted": "La date de fermeture ne peut pas être antérieure à la date de soumission.",
       "reasonRequired": "Veuillez sélectionner un motif de fermeture.",
       "failedFetchReasons": "Échec de la récupération des motifs de fermeture."
     }

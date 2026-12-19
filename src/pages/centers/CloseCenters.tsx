@@ -35,7 +35,7 @@ import {
 const centersApi = new CentersApi(getConfiguration())
 
 /**
- * Closes an active center (POST /centers/{id}?command=close),
+ * Closes a center (POST /centers/{id}?command=close),
  * matching the "Close" action in Mifos X.
  */
 const CloseCenters = () => {
@@ -68,17 +68,15 @@ const CloseCenters = () => {
     }
   }, [id, t])
 
-  // Guard: only active centers can be closed. Redirect if center is not active or already closed.
+  // Guard: already-closed centers cannot be closed again.
   useEffect(() => {
     if (center) {
-      const isActive =
-        Boolean(center.active) ||
-        center.status?.code === 'groupingStatusType.active' ||
-        center.status?.description === 'Active'
       const isClosed =
         center.status?.code === 'groupingStatusType.closed' ||
-        center.status?.description === 'Closed'
-      if (!isActive || isClosed) {
+        center.status?.description === 'Closed' ||
+        (center.status as { value?: string } | undefined)?.value === 'Closed' ||
+        center.status?.id === 600
+      if (isClosed) {
         navigate(`/centers/${id}/general`, { replace: true })
       }
     }
@@ -120,7 +118,9 @@ const CloseCenters = () => {
     if (!closureDate) return t('close.errors.dateRequired')
     if (closureDate > today) return t('close.errors.dateInFuture')
     if (minDate && closureDate < minDate) {
-      return t('close.errors.dateBeforeActivated')
+      return activatedOnDate
+        ? t('close.errors.dateBeforeActivated')
+        : t('close.errors.dateBeforeSubmitted')
     }
     if (!closureReasonId) {
       return t('close.errors.reasonRequired')
