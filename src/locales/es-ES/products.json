@@ -719,7 +719,25 @@
         "daysInMonthType": "Días en el mes",
         "principalThresholdForLastInstallment": "Umbral de capital (%) para la última cuota",
         "canUseForTopup": "Permitir préstamos complementarios",
+        "isInterestRecalculationEnabled": "Recalcular el interés",
+        "preClosureInterestCalculationStrategy": "Regla de cálculo de intereses previo al cierre",
+        "rescheduleStrategyMethod": "Tipo de ajuste de pagos anticipados",
+        "interestRecalculationCompoundingMethod": "Capitalización del recálculo de intereses sobre",
+        "recalculationCompoundingFrequencyType": "Frecuencia de capitalización",
+        "recalculationCompoundingFrequencyInterval": "Intervalo de frecuencia de capitalización",
+        "recalculationCompoundingFrequencyNthDayType": "Capitalización en el día n",
+        "recalculationCompoundingFrequencyDayOfWeekType": "Capitalización en día de la semana",
+        "recalculationCompoundingFrequencyOnDayType": "Capitalización en el día",
+        "recalculationRestFrequencyType": "Frecuencia para recalcular el capital pendiente",
+        "recalculationRestFrequencyInterval": "Intervalo de frecuencia para recálculo",
+        "recalculationRestFrequencyNthDayType": "Recalcular en el día n",
+        "recalculationRestFrequencyDayOfWeekType": "Recalcular en día de la semana",
+        "recalculationRestFrequencyOnDayType": "Recalcular en el día",
+        "isArrearsBasedOnOriginalSchedule": "Reconocimiento de atrasos basado en el calendario original",
+        "disallowInterestCalculationOnPastDue": "No calcular intereses sobre saldos de capital vencidos",
         "delinquencyBucketId": "Cubo de morosidad",
+        "maxTrancheCount": "Número máximo de tramos",
+        "overdueDaysForNPA": "Días de mora antes de NPA",
         "enableDownPayment": "Habilitar pago inicial",
         "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial",
         "enableAutoRepaymentForDownPayment": "Habilitar el pago automático para el pago inicial"
@@ -770,6 +788,47 @@
           "30": "30 días"
         }
       },
+      "recalculationOptions": {
+        "preClosureInterestCalculationStrategyOptions": {
+          "1": "Hasta la fecha de cierre previo",
+          "2": "Hasta la fecha de la frecuencia de recálculo"
+        },
+        "rescheduleStrategyTypeOptions": {
+          "1": "Reprogramar próximos pagos",
+          "2": "Reducir el número de cuotas",
+          "3": "Reducir el monto de la cuota",
+          "4": "Ajustar el último período no pagado"
+        },
+        "interestRecalculationCompoundingTypeOptions": {
+          "0": "Ninguno",
+          "1": "Interés",
+          "2": "Comisión",
+          "3": "Comisión e interés"
+        },
+        "interestRecalculationFrequencyTypeOptions": {
+          "1": "Igual al período de reembolso",
+          "2": "Diario",
+          "3": "Semanal",
+          "4": "Mensual"
+        },
+        "interestRecalculationNthDayTypeOptions": {
+          "1": "Primero",
+          "2": "Segundo",
+          "3": "Tercero",
+          "4": "Cuarto",
+          "-1": "Último",
+          "-2": "En el día"
+        },
+        "interestRecalculationDayOfWeekTypeOptions": {
+          "1": "Lunes",
+          "2": "Martes",
+          "3": "Miércoles",
+          "4": "Jueves",
+          "5": "Viernes",
+          "6": "Sábado",
+          "7": "Domingo"
+        }
+      },
       "hints": {
         "shortName": "Hasta 4 caracteres",
         "periodUnit": "Contado en períodos de pago ({{unit}})",
@@ -780,7 +839,11 @@
         "downPayment": "Parte del importe desembolsado que el prestatario paga por adelantado",
         "scheduleProgressive": "Los intereses se calculan sobre el capital pendiente en cada período. Usa la estrategia de asignación de pagos avanzada.",
         "scheduleCumulative": "Los intereses se calculan para todo el calendario al desembolsar. Usa una estrategia de reembolso estándar.",
-        "principalThreshold": "Si el capital de la última cuota queda por debajo de este porcentaje de una cuota normal, se suma a la anterior"
+        "principalThreshold": "Si el capital de la última cuota queda por debajo de este porcentaje de una cuota normal, se suma a la anterior",
+        "recalculationInterval": "Contado en la unidad de la frecuencia ({{unit}})",
+        "compoundingInterval": "Contado en la unidad de la frecuencia ({{unit}}), como múltiplo de Pago cada ({{every}})",
+        "maxTrancheCount": "En cuántos desembolsos separados se puede pagar un préstamo",
+        "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo"
       },
       "errors": {
         "min": "Debe ser al menos {{min}}",
@@ -788,7 +851,11 @@
         "decimals": "Hasta {{places}} decimales",
         "belowRepayments": "Debe ser menor que el número de reembolsos ({{repayments}})",
         "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})",
-        "max": "Debe ser como máximo {{max}}"
+        "max": "Debe ser como máximo {{max}}",
+        "recalculationWithEqualAmortization": "Fineract no permite el recálculo de intereses con amortizaciones iguales",
+        "recalculationPeriod": "El recálculo de intereses requiere intereses diarios o intereses por días exactos en un período parcial",
+        "compoundingFrequency": "Debe ser igual a la frecuencia de reembolso ({{frequency}})",
+        "compoundingInterval": "Debe ser múltiplo de Pago cada ({{every}})"
       },
       "review": {
         "empty": "—",

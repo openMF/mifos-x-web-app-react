@@ -233,6 +233,11 @@ describe('fieldError', () => {
     // Fineract reads these as whole numbers
     ['repaymentEvery', 1.5, 'decimals'],
     ['graceOnPrincipalPayment', 1.5, 'decimals'],
+    // Fineract stores these in a SMALLINT column
+    ['numberOfRepayments', 32_767, null],
+    ['numberOfRepayments', 32_768, 'max'],
+    ['repaymentEvery', 32_767, null],
+    ['repaymentEvery', 32_768, 'max'],
     // The form has 12 repayments: grace must be shorter, the interest free
     // period at most as long
     ['graceOnPrincipalPayment', 11, null],
@@ -244,6 +249,24 @@ describe('fieldError', () => {
     expect(fieldError(field(key), filled({ [key]: value }))).toBe(error)
   })
 })
+
+it.each<[FormKey, number, string | null]>([
+  ['graceOnPrincipalPayment', 32_766, null],
+  ['graceOnPrincipalPayment', 32_767, 'repayments'],
+  ['graceOnInterestPayment', 32_767, 'repayments'],
+  ['interestFreePeriod', 32_767, null],
+  ['interestFreePeriod', 32_768, 'repayments'],
+])(
+  'keeps %s = %s within the most repayments Fineract stores: %s',
+  (key, value, error) => {
+    expect(
+      fieldError(
+        field(key),
+        filled({ numberOfRepayments: 32_767, [key]: value })
+      )
+    ).toBe(error)
+  }
+)
 
 it('checks no repayments limit until the number of repayments is set', () => {
   expect(
@@ -257,6 +280,15 @@ it('checks no repayments limit until the number of repayments is set', () => {
 describe('submitBlockers', () => {
   it('lets a filled form through', () => {
     expect(submitBlockers(TEMPLATE_STEPS, values())).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['repayments', { numberOfRepayments: 32_768 }],
+    ['repayment periods', { repaymentEvery: 32_768 }],
+  ])('blocks Terms with more %s than Fineract stores', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, values({ form: filled(changes) }))
+    ).toEqual(['terms'])
   })
 
   it('lists the steps with problems, in order', () => {
@@ -381,6 +413,194 @@ describe('submitBlockers', () => {
   })
 })
 
+describe('submitBlockers with interest recalculation', () => {
+  /** Auto with recalculation on as it starts, which Fineract takes. */
+  const recalculating = (changes: Partial<FormState> = {}): WizardValues =>
+    values({
+      profile: 'auto',
+      form: {
+        ...filled(),
+        ...initialStateFor('auto'),
+        name: 'Auto Loan',
+        shortName: 'AL1',
+        currencyCode: 'USD',
+        principal: 500000,
+        interestRatePerPeriod: 10,
+        interestCalculationPeriodType: 0,
+        isInterestRecalculationEnabled: true,
+        preClosureInterestCalculationStrategy: 1,
+        rescheduleStrategyMethod: 4,
+        interestRecalculationCompoundingMethod: 0,
+        recalculationRestFrequencyType: 1,
+        ...changes,
+      },
+    })
+  const compounding = {
+    interestRecalculationCompoundingMethod: 1,
+    recalculationCompoundingFrequencyType: 4,
+    recalculationCompoundingFrequencyInterval: 1,
+  }
+
+  it('lets the starting setup through', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating())).toEqual([])
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating(compounding))).toEqual(
+      []
+    )
+  })
+
+  it('takes intervals up to 32,767, the most Fineract stores', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        recalculating({
+          ...compounding,
+          recalculationCompoundingFrequencyInterval: 32_767,
+          recalculationRestFrequencyType: 2,
+          recalculationRestFrequencyInterval: 32_767,
+        })
+      )
+    ).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['equal amortization', { isEqualAmortization: true }],
+    [
+      'interest calculated monthly without partial periods',
+      {
+        interestCalculationPeriodType: 1,
+        allowPartialPeriodInterestCalculation: false,
+      },
+    ],
+    [
+      'compounding that is not the repayment frequency',
+      { ...compounding, recalculationCompoundingFrequencyType: 3 },
+    ],
+    [
+      'a compounding interval that is not a multiple of "repaid every"',
+      { ...compounding, repaymentEvery: 2 },
+    ],
+    [
+      'a shown interval left blank',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: '',
+      },
+    ],
+    [
+      'an interval past what Fineract stores',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: 32_768,
+      },
+    ],
+    [
+      'a compounding interval past what Fineract stores',
+      { ...compounding, recalculationCompoundingFrequencyInterval: 32_768 },
+    ],
+    [
+      'a shown interval of 0',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: 0,
+      },
+    ],
+  ])('blocks Settings for %s', (_name, changes) => {
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating(changes))).toEqual([
+      'settings',
+    ])
+  })
+
+  it('ignores the hidden recalculation fields', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        recalculating({
+          recalculationRestFrequencyInterval: '',
+          recalculationCompoundingFrequencyInterval: 3,
+          isInterestRecalculationEnabled: false,
+          rescheduleStrategyMethod: '',
+        })
+      )
+    ).toEqual([])
+  })
+})
+
+describe('Education and Agriculture fields', () => {
+  /** A template's form with every required field filled. */
+  const pinned = (
+    profile: 'education' | 'agriculture',
+    changes: Partial<FormState> = {}
+  ): WizardValues =>
+    values({
+      profile,
+      form: {
+        ...initialStateFor(profile),
+        name: 'Pinned',
+        shortName: 'PIN',
+        currencyCode: 'USD',
+        ...changes,
+      },
+    })
+  const settingsKeys = (
+    profile: 'education' | 'agriculture',
+    changes: Partial<FormState> = {}
+  ) =>
+    visibleFields(step('settings'), pinned(profile, changes).form, profile).map(
+      ({ key }) => key
+    )
+
+  it('shows the tranche count only while multi-disburse is on', () => {
+    expect(settingsKeys('education')).toContain('maxTrancheCount')
+    expect(
+      settingsKeys('education', { multiDisburseLoan: false })
+    ).not.toContain('maxTrancheCount')
+  })
+
+  it('lets both templates through as they start', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, pinned('education'))).toEqual([])
+    expect(submitBlockers(TEMPLATE_STEPS, pinned('agriculture'))).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['1 tranche', { maxTrancheCount: 1 }],
+    ['a blank tranche count', { maxTrancheCount: '' }],
+    ['a part tranche', { maxTrancheCount: 2.5 }],
+    ['more tranches than Fineract stores', { maxTrancheCount: 2_147_483_648 }],
+  ])('blocks Education’s Settings for %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, pinned('education', changes))
+    ).toEqual(['settings'])
+  })
+
+  it('takes 2 tranches', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        pinned('education', { maxTrancheCount: 2 })
+      )
+    ).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['blank days overdue before NPA', { overdueDaysForNPA: '' }],
+    ['negative days', { overdueDaysForNPA: -1 }],
+    ['more days than Fineract stores', { overdueDaysForNPA: 32_768 }],
+  ])('blocks Agriculture’s Settings for %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, pinned('agriculture', changes))
+    ).toEqual(['settings'])
+  })
+
+  it.each([0, 32_767])('takes %i days overdue before NPA', days => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        pinned('agriculture', { overdueDaysForNPA: days })
+      )
+    ).toEqual([])
+  })
+})
+
 describe('stepStatus', () => {
   const state = (changes: Partial<WizardState>): WizardState => ({
     ...initialWizardState({ profile: 'personal', step: 'terms' }),
@@ -456,6 +676,7 @@ describe('shownStep', () => {
 
 describe('fieldOptions', () => {
   const template = {
+    rescheduleStrategyTypeOptions: [1, 2, 3, 4].map(id => ({ id })),
     currencyOptions: [{ code: 'USD' }, { code: 'INR' }],
     transactionProcessingStrategyOptions: [
       { code: 'mifos-standard-strategy' },
@@ -529,5 +750,18 @@ describe('fieldOptions', () => {
         template
       )
     ).toEqual([28, 29, 30, 31])
+  })
+
+  it('offers the reschedule strategies the schedule type takes', () => {
+    const reschedule = field('rescheduleStrategyMethod')
+
+    expect(fieldOptions(reschedule, filled(), template)).toEqual([4])
+    expect(
+      fieldOptions(
+        reschedule,
+        filled({ loanScheduleType: 'Cumulative' }),
+        template
+      )
+    ).toEqual([1, 2, 3])
   })
 })

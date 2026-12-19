@@ -719,7 +719,25 @@
         "daysInMonthType": "Days in month",
         "principalThresholdForLastInstallment": "Principal threshold (%) for last installment",
         "canUseForTopup": "Allow top-up loans",
+        "isInterestRecalculationEnabled": "Recalculate interest",
+        "preClosureInterestCalculationStrategy": "Pre-closure interest calculation rule",
+        "rescheduleStrategyMethod": "Advance payments adjustment type",
+        "interestRecalculationCompoundingMethod": "Interest recalculation compounding on",
+        "recalculationCompoundingFrequencyType": "Frequency for compounding",
+        "recalculationCompoundingFrequencyInterval": "Frequency interval for compounding",
+        "recalculationCompoundingFrequencyNthDayType": "Compounding on nth day",
+        "recalculationCompoundingFrequencyDayOfWeekType": "Compounding on day of week",
+        "recalculationCompoundingFrequencyOnDayType": "Compounding on day",
+        "recalculationRestFrequencyType": "Frequency for recalculating outstanding principal",
+        "recalculationRestFrequencyInterval": "Frequency interval for recalculation",
+        "recalculationRestFrequencyNthDayType": "Recalculate on nth day",
+        "recalculationRestFrequencyDayOfWeekType": "Recalculate on day of week",
+        "recalculationRestFrequencyOnDayType": "Recalculate on day",
+        "isArrearsBasedOnOriginalSchedule": "Arrears recognition based on original schedule",
+        "disallowInterestCalculationOnPastDue": "Do not calculate interest on past due principal balances",
         "delinquencyBucketId": "Delinquency bucket",
+        "maxTrancheCount": "Maximum number of tranches",
+        "overdueDaysForNPA": "Days overdue before NPA",
         "enableDownPayment": "Enable down payment",
         "disbursedAmountPercentageForDownPayment": "Disbursed amount percentage for down payment",
         "enableAutoRepaymentForDownPayment": "Enable auto repayment for down payment"
@@ -770,6 +788,47 @@
           "30": "30 days"
         }
       },
+      "recalculationOptions": {
+        "preClosureInterestCalculationStrategyOptions": {
+          "1": "Till pre-close date",
+          "2": "Till rest frequency date"
+        },
+        "rescheduleStrategyTypeOptions": {
+          "1": "Reschedule next repayments",
+          "2": "Reduce number of installments",
+          "3": "Reduce EMI amount",
+          "4": "Adjust last, unpaid period"
+        },
+        "interestRecalculationCompoundingTypeOptions": {
+          "0": "None",
+          "1": "Interest",
+          "2": "Fee",
+          "3": "Fee and interest"
+        },
+        "interestRecalculationFrequencyTypeOptions": {
+          "1": "Same as repayment period",
+          "2": "Daily",
+          "3": "Weekly",
+          "4": "Monthly"
+        },
+        "interestRecalculationNthDayTypeOptions": {
+          "1": "First",
+          "2": "Second",
+          "3": "Third",
+          "4": "Fourth",
+          "-1": "Last",
+          "-2": "On day"
+        },
+        "interestRecalculationDayOfWeekTypeOptions": {
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday",
+          "7": "Sunday"
+        }
+      },
       "hints": {
         "shortName": "Up to 4 characters",
         "periodUnit": "Counted in repayment periods ({{unit}})",
@@ -780,7 +839,11 @@
         "downPayment": "Share of the disbursed amount the borrower pays upfront",
         "scheduleProgressive": "Interest is worked out on the outstanding principal each period. Uses the advanced payment allocation strategy.",
         "scheduleCumulative": "Interest is worked out for the whole schedule at disbursement. Uses a standard repayment strategy.",
-        "principalThreshold": "If the last installment's principal falls below this share of a regular installment, it joins the one before it"
+        "principalThreshold": "If the last installment's principal falls below this share of a regular installment, it joins the one before it",
+        "recalculationInterval": "Counted in the frequency's unit ({{unit}})",
+        "compoundingInterval": "Counted in the frequency's unit ({{unit}}), as a multiple of Repaid every ({{every}})",
+        "maxTrancheCount": "How many separate disbursements one loan can be paid out in",
+        "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing"
       },
       "errors": {
         "min": "Must be at least {{min}}",
@@ -788,7 +851,11 @@
         "decimals": "Up to {{places}} decimal places",
         "belowRepayments": "Must be less than the number of repayments ({{repayments}})",
         "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})",
-        "max": "Must be at most {{max}}"
+        "max": "Must be at most {{max}}",
+        "recalculationWithEqualAmortization": "Fineract doesn't allow interest recalculation with equal amortization",
+        "recalculationPeriod": "Interest recalculation needs daily interest, or interest for exact days in a partial period",
+        "compoundingFrequency": "Must be the same as the repayment frequency ({{frequency}})",
+        "compoundingInterval": "Must be a multiple of Repaid every ({{every}})"
       },
       "review": {
         "empty": "—",

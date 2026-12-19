@@ -13,7 +13,14 @@ import {
   type FormValue,
 } from '../config/formState'
 import {
+  recalculationOptions,
+  withAllowedRescheduleStrategy,
+  withRecalculationDefaults,
+  type RecalculationOptions,
+} from '../config/interestRecalculation'
+import {
   forcesProgressiveStack,
+  hiddenDefaultsFor,
   initialOverridesFor,
   initialStateFor,
   type TemplateProfile,
@@ -41,6 +48,8 @@ export interface WizardState {
   submitAttempted: boolean
   /** The Fineract template's repayment strategy codes. */
   strategies: readonly string[]
+  /** The Fineract template's interest recalculation options. */
+  recalculationOptions: RecalculationOptions
 }
 
 /**
@@ -64,6 +73,9 @@ export type WizardTemplate = GetLoanProductsTemplateResponse & {
   graceOnPrincipalPayment?: number | null
   graceOnInterestPayment?: number | null
   interestFreePeriod?: number | null
+  multiDisburseLoan?: boolean | null
+  maxTrancheCount?: number | null
+  overdueDaysForNPA?: number | null
   /** The bucket the template assigns; an id of 0 or less means none. */
   delinquencyBucket?: { id?: number } | null
   delinquencyBucketId?: number | null
@@ -89,6 +101,7 @@ export const initialWizardState = ({
   visited: [],
   submitAttempted: false,
   strategies: [],
+  recalculationOptions: recalculationOptions({}),
 })
 
 /**
@@ -124,6 +137,22 @@ const seededSchedule = (
           template.transactionProcessingStrategyCode ??
           INITIAL_FORM_STATE.transactionProcessingStrategyCode,
       }
+
+/**
+ * Multi-disburse as the request sends it. A template that fixes it in its
+ * hidden defaults keeps that value in the form, so the tranche count shows
+ * whenever the request carries it. Angular takes the Fineract template's
+ * value instead, which can hide a tranche count Education still sends.
+ */
+const seededMultiDisburse = (
+  template: WizardTemplate,
+  profile: TemplateProfile
+): FormValue => {
+  const pinned = hiddenDefaultsFor(profile).multiDisburseLoan
+  return typeof pinned === 'boolean'
+    ? pinned
+    : (template.multiDisburseLoan ?? INITIAL_FORM_STATE.multiDisburseLoan)
+}
 
 /**
  * The fields a template can show, filled from the Fineract template as the
@@ -179,7 +208,15 @@ const seededFields = (
     template.principalThresholdForLastInstallment ??
     INITIAL_FORM_STATE.principalThresholdForLastInstallment,
   canUseForTopup: template.canUseForTopup ?? INITIAL_FORM_STATE.canUseForTopup,
+  isInterestRecalculationEnabled:
+    template.isInterestRecalculationEnabled ??
+    INITIAL_FORM_STATE.isInterestRecalculationEnabled,
   delinquencyBucketId: templateBucket(template),
+  multiDisburseLoan: seededMultiDisburse(template, profile),
+  maxTrancheCount:
+    template.maxTrancheCount ?? INITIAL_FORM_STATE.maxTrancheCount,
+  overdueDaysForNPA:
+    template.overdueDaysForNPA ?? INITIAL_FORM_STATE.overdueDaysForNPA,
 })
 
 /** The Fineract template's strategy codes. */
@@ -188,19 +225,26 @@ const templateStrategies = (template: WizardTemplate) =>
     option => (option.code ? [option.code] : [])
   )
 
+/** What the Fineract template offers the rules below. */
+type TemplateChoices = Pick<WizardState, 'strategies' | 'recalculationOptions'>
+
 /**
  * The settings kept consistent as the Angular wizard's `syncDependentResets`
  * keeps them. A schedule type change moves a strategy it no longer offers to
  * the first one it does; only a real change does, so a strategy seeded with
- * the form is left alone. Leaving "Same as repayment period" turns off the
- * partial period flag, which Fineract takes for no other period type.
+ * the form is left alone. The reschedule strategy is always kept to one the
+ * schedule type takes, which Angular checks only on a type change. Leaving
+ * "Same as repayment period" turns off the partial period flag, which
+ * Fineract takes for no other period type. Then each interest recalculation
+ * select that shows and is empty starts on its first option
+ * (`seedInterestRecalculationDefaults`).
  */
 const withScheduleRules = (
   previous: FormState,
   next: FormState,
-  strategies: readonly string[]
+  { strategies, recalculationOptions }: TemplateChoices
 ): FormState => {
-  const form = { ...next }
+  let form = { ...next }
   if (
     isProgressive(previous.loanScheduleType) !==
     isProgressive(form.loanScheduleType)
@@ -219,7 +263,11 @@ const withScheduleRules = (
   ) {
     form.allowPartialPeriodInterestCalculation = false
   }
-  return form
+  // A reschedule strategy the schedule type doesn't take is moved, also when
+  // recalculation comes back on after the type changed while it was off
+  form = withAllowedRescheduleStrategy(form, recalculationOptions)
+  // Last, so a select the rules above show starts on its first option
+  return withRecalculationDefaults(form, recalculationOptions)
 }
 
 /**
@@ -259,11 +307,15 @@ export const wizardReducer = (
         // A template's own starting values win, as Angular spreads them last
         ...initialOverridesFor(state.profile),
       })
+      const choices: TemplateChoices = {
+        strategies: templateStrategies(action.template),
+        recalculationOptions: recalculationOptions(action.template),
+      }
       return {
         ...state,
+        ...choices,
         // Loading is no schedule type change: nothing moves the strategy
-        form: withScheduleRules(form, form, []),
-        strategies: templateStrategies(action.template),
+        form: withScheduleRules(form, form, choices),
       }
     }
     case 'setField': {
@@ -273,7 +325,7 @@ export const wizardReducer = (
         form: withScheduleRules(
           state.form,
           withSemiMonthlyRules(state.form, next),
-          state.strategies
+          state
         ),
       }
     }
