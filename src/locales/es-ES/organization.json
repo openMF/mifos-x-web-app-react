@@ -112,6 +112,25 @@
       "downloadFile": "Error al descargar el archivo de importación."
     }
   },
+  "bulkLoan": {
+    "office": "Oficina*",
+    "selectOffice": "Seleccionar oficina",
+    "assignmentDate": "Fecha de asignación*",
+    "fromLoanOfficer": "De oficial de crédito*",
+    "toLoanOfficer": "A oficial de crédito*",
+    "selectLoanOfficer": "Seleccionar oficial de crédito",
+    "clients": "Clientes",
+    "groups": "Grupos",
+    "noClientLoans": "No hay préstamos de clientes disponibles para reasignar.",
+    "noGroupLoans": "No hay préstamos de grupos disponibles para reasignar.",
+    "errors": {
+      "loadOffices": "Error al cargar las oficinas.",
+      "loadLoanOfficers": "Error al cargar los oficiales de crédito.",
+      "loadTemplate": "Error al cargar la plantilla de reasignación.",
+      "reassign": "Error al reasignar los préstamos.",
+      "sameOfficer": "El oficial de origen y destino deben ser diferentes."
+    }
+  },
   "bulkLoanReassignment": "Reasignación masiva de préstamos",
   "cashiers": {
     "breadcrumbs": {
