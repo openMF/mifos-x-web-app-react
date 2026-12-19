@@ -440,6 +440,21 @@
   "nav": {
     "funds": "Fondi"
   },
+  "officePicker": {
+    "cascadeNote": "Selezionando un ufficio si selezionano anche i suoi sotto-uffici.",
+    "clear": "Cancella",
+    "headOffice": "Sede centrale",
+    "loading": "Caricamento degli uffici…",
+    "noMatches": "Nessun ufficio corrisponde a \"{{query}}\".",
+    "required": "Seleziona almeno un ufficio.",
+    "searchLabel": "Cerca uffici",
+    "searchPlaceholder": "Cerca per nome dell'ufficio o ID esterno",
+    "selectAll": "Seleziona tutto",
+    "selectedCount": "{{selected}} di {{total}} uffici selezionati",
+    "subOffices_one": "{{count}} sotto-ufficio",
+    "subOffices_other": "{{count}} sotto-uffici",
+    "title": "Seleziona gli uffici interessati"
+  },
   "offices": {
     "collapseAll": "Comprimi tutto",
     "collapseOffice": "Comprimi {{name}}",

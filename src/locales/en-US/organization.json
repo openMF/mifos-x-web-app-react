@@ -440,6 +440,21 @@
   "nav": {
     "funds": "Funds"
   },
+  "officePicker": {
+    "cascadeNote": "Selecting an office also selects its sub-offices.",
+    "clear": "Clear",
+    "headOffice": "Head office",
+    "loading": "Loading offices…",
+    "noMatches": "No offices match \"{{query}}\".",
+    "required": "Select at least one office.",
+    "searchLabel": "Search offices",
+    "searchPlaceholder": "Search by office name or external ID",
+    "selectAll": "Select All",
+    "selectedCount": "{{selected}} of {{total}} offices selected",
+    "subOffices_one": "{{count}} sub-office",
+    "subOffices_other": "{{count}} sub-offices",
+    "title": "Select applicable offices"
+  },
   "offices": {
     "collapseAll": "Collapse All",
     "collapseOffice": "Collapse {{name}}",
