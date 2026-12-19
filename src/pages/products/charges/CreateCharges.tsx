@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Input } from '@/components/ui/input'
@@ -19,6 +20,7 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 const chargesApi = new ChargesApi(getConfiguration())
 
 const CreateCharges = () => {
+  const { t } = useTranslation(['products', 'common'])
   const navigate = useNavigate()
 
   //inital template state for dropdowns
@@ -113,11 +115,12 @@ const CreateCharges = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        title={t('createCharge')}
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Products', href: '/products' },
-          { label: 'Charges', href: '/products/charges' },
-          { label: 'Create', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/products' },
+          { label: t('charges'), href: '/products/charges' },
+          { label: t('common:actions.create'), current: true },
         ]}
       />
 

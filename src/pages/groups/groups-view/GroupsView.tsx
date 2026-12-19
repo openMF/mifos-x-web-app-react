@@ -274,12 +274,15 @@ const GroupsView = () => {
   return (
     <div className="px-6 py-8 max-w-7xl mx-auto">
       <AppBreadCrumbs
+        title={group?.name || t('title')}
+        titleLiteral={Boolean(group?.name)}
         items={[
           { label: tc('nav.home'), href: '/home' },
           { label: t('title'), href: '/groups' },
           {
             label: `${group?.name ?? ''}`,
             href: `/groups/${id}/general`,
+            literal: true,
           },
           ...(activeTabLabel ? [{ label: activeTabLabel }] : []),
         ]}

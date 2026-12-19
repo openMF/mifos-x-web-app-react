@@ -316,6 +316,7 @@ const LoansView = () => {
       'deferred-income'
     ),
     ...tab(loan?.enableBuyDownFee, 'Buy Down Fees', 'buy-down-fees'),
+    ...tab(loan?.status?.active, 'Delinquency Tags', 'delinquency-tags'),
     { label: 'Loan Collateral Details', href: `${base}/loan-collateral` },
     { label: 'Guarantors', href: `${base}/guarantors` },
     ...tab(
@@ -344,7 +345,11 @@ const LoansView = () => {
   return (
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* breadcrumbs */}
-      <AppBreadCrumbs items={breadcrumbs} />
+      <AppBreadCrumbs
+        items={breadcrumbs}
+        title={breadcrumbs[3]?.label}
+        titleLiteral
+      />
 
       <RouteSuccessMessage className="mt-6" />
 
@@ -393,6 +398,7 @@ const LoansView = () => {
           context={{
             loan,
             canDetachOriginator: can('DETACH_LOAN_ORIGINATOR'),
+            canCreateDelinquencyAction: can('CREATE_DELINQUENCY_ACTION'),
             reload,
           }}
         />

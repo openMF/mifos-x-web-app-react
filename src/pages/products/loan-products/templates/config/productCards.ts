@@ -100,7 +100,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'twoWheeler',
     icon: Bike,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'two-wheeler-loan',
   },
@@ -114,7 +114,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'education',
     icon: GraduationCap,
-    status: 'upcoming',
+    status: 'active',
     category: 'retail',
     route: 'education-loan',
   },
@@ -135,14 +135,14 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'agriculture',
     icon: Wheat,
-    status: 'upcoming',
+    status: 'active',
     category: 'groupAgri',
     route: 'agriculture-loan',
   },
   {
     id: 'auto',
     icon: Car,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'auto-loan',
   },
@@ -156,7 +156,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'consumerDurable',
     icon: MonitorSmartphone,
-    status: 'upcoming',
+    status: 'active',
     category: 'vehicle',
     route: 'consumer-durable-loan',
   },

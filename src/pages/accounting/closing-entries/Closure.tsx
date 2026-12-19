@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
@@ -37,6 +38,7 @@ import { AccountingClosureApi, type GetGlClosureResponse } from '@/fineract-api'
 const closureApi = new AccountingClosureApi(getConfiguration())
 
 const Closure = () => {
+  const { t } = useTranslation(['accounting', 'common'])
   const navigate = useNavigate()
 
   // Data + UI state
@@ -80,10 +82,11 @@ const Closure = () => {
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Accounting', href: '/accounting' },
-          { label: 'Closing Entries', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/accounting' },
+          { label: t('closingEntries'), current: true },
         ]}
       />
 

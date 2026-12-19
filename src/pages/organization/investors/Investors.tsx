@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -15,6 +16,7 @@ import { Search, Info } from 'lucide-react'
 type InvestorRow = Record<string, unknown>
 
 const Investors = () => {
+  const { t } = useTranslation(['organization', 'common'])
   const [filters, setFilters] = useState({
     q: '',
     effectiveFrom: '',
@@ -44,10 +46,11 @@ const Investors = () => {
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       <AppBreadCrumbs
+        showTitle
         items={[
-          { label: 'Home', href: '/home' },
-          { label: 'Organization', href: '/organization' },
-          { label: 'Investors', current: true },
+          { label: t('common:nav.home'), href: '/home' },
+          { label: t('title'), href: '/organization' },
+          { label: t('investors'), current: true },
         ]}
       />
 

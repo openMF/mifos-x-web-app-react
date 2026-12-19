@@ -14,18 +14,36 @@ import {
   missingAccounts,
 } from '../../loanProductAccounting'
 import {
-  HORIZONTAL_PROCESSING,
-  PROGRESSIVE_SCHEDULE,
-  strategyOptionsFor,
-} from '../../loanScheduleRules'
-import {
   allocationProblems,
   type AllocationState,
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
+import {
+  isRecalculationField,
+  recalculationChoices,
+  recalculationError,
+  recalculationFieldShows,
+  recalculationOptions,
+  type RecalculationError,
+} from '../config/interestRecalculation'
+import {
+  extraVisibleFieldsFor,
+  hiddenFieldKeys,
+  type TemplateProfile,
+} from '../config/profiles'
+import {
+  processingTypeCode,
+  strategyChoices,
+  usesAdvancedStrategy,
+} from '../config/scheduleType'
 import { isSemiMonthly, secondRepaymentDayOptions } from '../config/semiMonthly'
-import type { StepId, TemplateField, TemplateStep } from '../config/steps'
-import type { WizardState } from './wizardReducer'
+import {
+  CUSTOM_ONLY_FIELDS,
+  type StepId,
+  type TemplateField,
+  type TemplateStep,
+} from '../config/steps'
+import type { WizardState, WizardTemplate } from './wizardReducer'
 
 /**
  * What the wizard shows, derived from its state: which fields are visible,
@@ -35,6 +53,7 @@ import type { WizardState } from './wizardReducer'
 
 /** Everything a step can be checked against. */
 export interface WizardValues {
+  profile: TemplateProfile
   form: FormState
   allocations: AllocationState
   /** The Charges and Accounting steps' values. */
@@ -46,12 +65,78 @@ const SEMI_MONTHLY_DAYS: readonly FormKey[] = [
   'secondRepaymentDayOfMonth',
 ]
 
-/** The step's fields to show: the due days only on the semi-monthly frequency. */
-export const visibleFields = (step: TemplateStep, form: FormState) =>
-  step.fields.filter(
-    field =>
-      !SEMI_MONTHLY_DAYS.includes(field.key) ||
-      isSemiMonthly(form.repaymentFrequencyType)
+/** Shown only while down payment is on, as in Classic's Settings step. */
+const DOWN_PAYMENT_DEPENDENTS: readonly FormKey[] = [
+  'disbursedAmountPercentageForDownPayment',
+  'enableAutoRepaymentForDownPayment',
+]
+
+/** Interest calculation period id of "Same as repayment period". */
+const SAME_AS_REPAYMENT_PERIOD = 1
+/** Days in year id of "Actual". */
+const ACTUAL_DAYS_IN_YEAR = 1
+
+/**
+ * Whether a field's own condition lets it show, as the Angular wizard's
+ * `visibleFields` and `isProfileOrStrategyDeterminedField` decide.
+ */
+const conditionHolds = (key: FormKey, form: FormState) => {
+  if (isRecalculationField(key)) return recalculationFieldShows(key, form)
+  if (DOWN_PAYMENT_DEPENDENTS.includes(key)) return !!form.enableDownPayment
+  if (SEMI_MONTHLY_DAYS.includes(key)) {
+    return isSemiMonthly(form.repaymentFrequencyType)
+  }
+  switch (key) {
+    // Classic shows the tranche count only for a multi-disburse product
+    case 'maxTrancheCount':
+      return !!form.multiDisburseLoan
+    // Fineract takes the flag only for "Same as repayment period"
+    case 'allowPartialPeriodInterestCalculation':
+      return (
+        Number(form.interestCalculationPeriodType) === SAME_AS_REPAYMENT_PERIOD
+      )
+    // Without the advanced strategy the processing type is no choice
+    case 'loanScheduleProcessingType':
+      return usesAdvancedStrategy(form)
+    // Fineract takes it only with the advanced strategy and actual days
+    case 'daysInYearCustomStrategy':
+      return (
+        usesAdvancedStrategy(form) &&
+        Number(form.daysInYearType) === ACTUAL_DAYS_IN_YEAR
+      )
+    default:
+      return true
+  }
+}
+
+/**
+ * The step's fields a template shows, decided as the Angular wizard's
+ * `visibleFields` decides: not a hidden default and not a Custom/Advanced
+ * field, unless the template lists it among its extra visible fields; then
+ * only while the values it depends on allow it.
+ */
+export const visibleFields = (
+  step: TemplateStep,
+  form: FormState,
+  profile: TemplateProfile
+) => {
+  const hidden = hiddenFieldKeys(profile)
+  const extra = extraVisibleFieldsFor(profile)
+  return step.fields.filter(
+    ({ key }) =>
+      (extra.includes(key) ||
+        !(hidden.has(key) || CUSTOM_ONLY_FIELDS.has(key))) &&
+      conditionHolds(key, form)
+  )
+}
+
+/**
+ * The steps the wizard shows, as Angular's `computeVisibleSteps` decides:
+ * Payment Allocation only with the advanced payment allocation strategy.
+ */
+export const visibleSteps = (steps: readonly TemplateStep[], form: FormState) =>
+  steps.filter(
+    step => step.kind !== 'paymentAllocation' || usesAdvancedStrategy(form)
   )
 
 /** Shown but not editable: semi-monthly always repays every 1. */
@@ -61,9 +146,11 @@ export const isLocked = (field: TemplateField, form: FormState) =>
 export type FieldError =
   | 'required'
   | 'min'
+  | 'max'
   | 'decimals'
   | 'maxLength'
   | 'repayments'
+  | RecalculationError
 
 /** Classic's decimal pattern: digits, then up to `decimals` places. */
 const decimalPattern = (decimals: number) =>
@@ -95,8 +182,8 @@ const exceedsRepayments = (
 }
 
 /**
- * The first rule a value breaks, in Angular's order (required, min, pattern,
- * maxlength), then the repayments limit, or `null`. Visibility is the
+ * The first rule a value breaks, in Angular's order (required, min, max,
+ * pattern, maxlength), then the repayments limit, or `null`. Visibility is the
  * caller's: a hidden field is never checked.
  */
 export const fieldError = (
@@ -108,6 +195,7 @@ export const fieldError = (
     return field.required ? 'required' : null
   }
   if (field.min !== undefined && Number(value) < field.min) return 'min'
+  if (field.max !== undefined && Number(value) > field.max) return 'max'
   if (
     field.decimals !== undefined &&
     !decimalPattern(field.decimals).test(String(value))
@@ -118,22 +206,23 @@ export const fieldError = (
     return 'maxLength'
   }
   if (exceedsRepayments(field, Number(value), form)) return 'repayments'
-  return null
+  return recalculationError(field.key, form)
 }
 
 /** Whether nothing on the step would stop Create. */
 export const stepIsValid = (
   step: TemplateStep,
-  { form, allocations, shared }: WizardValues
+  { profile, form, allocations, shared }: WizardValues
 ): boolean => {
   switch (step.kind) {
     case 'fields':
-      return visibleFields(step, form).every(
+      return visibleFields(step, form, profile).every(
         field => fieldError(field, form) === null
       )
     case 'paymentAllocation':
-      // Every guided template processes horizontally (a hidden default)
-      return allocationProblems(allocations, HORIZONTAL_PROCESSING).length === 0
+      return (
+        allocationProblems(allocations, processingTypeCode(form)).length === 0
+      )
     case 'accounting': {
       const values = shared as Record<string, unknown>
       return (
@@ -176,15 +265,28 @@ export const submitBlockers = (
 ): StepId[] =>
   steps.filter(step => !stepIsValid(step, values)).map(step => step.id)
 
-/** The step `?step=` names, or the first step for anything else. */
-export const stepFromUrl = (
-  param: string | null,
-  steps: readonly TemplateStep[]
-): StepId => steps.find(step => step.id === param)?.id ?? steps[0].id
+/**
+ * The step to open for a step id: the id's own step while it shows, or else
+ * the nearest shown step before it, as Angular's `nearestEarlierStepIndex`
+ * falls back (moving on would skip what the user has not seen). An id no step
+ * has opens the first step.
+ */
+export const shownStep = (
+  id: string | null,
+  steps: readonly TemplateStep[],
+  shown: readonly TemplateStep[]
+): StepId => {
+  const position = steps.findIndex(step => step.id === id)
+  const earlier = steps
+    .slice(0, position + 1)
+    .reverse()
+    .find(step => shown.includes(step))
+  return (position < 0 ? undefined : earlier)?.id ?? shown[0].id
+}
 
 /**
- * A select's option values. Template lists give codes: the currencies, and
- * the strategies a Progressive schedule allows (only the advanced one).
+ * A select's option values. Template lists give codes: the currencies, the
+ * custom days in year strategies, and the strategies the schedule type allows.
  */
 export const fieldOptions = (
   field: TemplateField,
@@ -199,11 +301,32 @@ export const fieldOptions = (
       return Array.from(template.currencyOptions ?? []).flatMap(option =>
         option.code ? [option.code] : []
       )
+    case 'delinquencyBucketOptions':
+      // "None" first, as in Classic
+      return [
+        '',
+        ...Array.from(
+          (template as WizardTemplate).delinquencyBucketOptions ?? []
+        ).flatMap(option => (option.id === undefined ? [] : [option.id])),
+      ]
     case 'transactionProcessingStrategyOptions':
-      return strategyOptionsFor(
-        PROGRESSIVE_SCHEDULE,
-        template.transactionProcessingStrategyOptions
-      ).flatMap(option => (option.code ? [option.code] : []))
+      return strategyChoices(
+        form.loanScheduleType,
+        Array.from(template.transactionProcessingStrategyOptions ?? []).flatMap(
+          option => (option.code ? [option.code] : [])
+        )
+      )
+    case 'daysInYearCustomStrategyOptions':
+      return Array.from(
+        (template as WizardTemplate).daysInYearCustomStrategyOptions ?? []
+      ).flatMap(option => (option.id ? [option.id] : []))
+    case 'preClosureInterestCalculationStrategyOptions':
+    case 'rescheduleStrategyTypeOptions':
+    case 'interestRecalculationCompoundingTypeOptions':
+    case 'interestRecalculationFrequencyTypeOptions':
+    case 'interestRecalculationNthDayTypeOptions':
+    case 'interestRecalculationDayOfWeekTypeOptions':
+      return recalculationChoices(field, form, recalculationOptions(template))
     default:
       return field.options ?? []
   }

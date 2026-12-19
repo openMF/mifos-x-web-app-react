@@ -670,6 +670,17 @@
     "savingsAccount": "Cuenta de ahorros",
     "sharesAccount": "Cuenta de acciones",
     "recurringDepositAccount": "Cuenta de depósito recurrente",
+    "editOffice": "Editar oficina",
+    "createPaymentType": "Crear tipo de pago",
+    "editCollateral": "Editar garantía",
+    "createCode": "Crear código",
+    "createGlAccount": "Crear cuenta contable",
+    "editGlAccount": "Editar cuenta contable",
+    "createSavingsAccount": "Crear cuenta de ahorros",
+    "createSharesAccount": "Crear cuenta de acciones",
+    "manageCurrencies": "Gestionar monedas",
+    "migrateOpeningBalances": "Migrar saldos de apertura",
+    "executePeriodicAccrualAccounting": "Ejecutar contabilidad de devengos periódicos",
     "tabs": {
       "general": "General",
       "accountDetails": "Detalles de cuenta",
@@ -679,7 +690,8 @@
       "notes": "Notas",
       "dashboard": "Panel",
       "interestRateChart": "Tabla de tasas de interés",
-      "standingInstructions": "Instrucciones permanentes"
+      "standingInstructions": "Instrucciones permanentes",
+      "delinquencyTags": "Etiquetas de morosidad"
     }
   }
 }

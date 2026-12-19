@@ -42,13 +42,14 @@ import {
   type GetClientsChargesPageItems,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { enumLabel } from '@/lib/enum-label'
 import { formatDate } from '@/lib/date-utils'
 import { canDeleteCharge, canPayCharge, canWaiveCharge } from './charge-actions'
 
 type ChargeTransaction = {
   id?: number
   officeName?: string
-  type?: { value?: string }
+  type?: { code?: string; value?: string }
   date?: number[]
   amount?: number
   reversed?: boolean
@@ -303,13 +304,15 @@ const ViewCharge = () => {
               </tr>
               <tr>
                 <td className="p-3">{t('charge.labelChargeTimeType')}</td>
-                <td className="p-3">{charge?.chargeTimeType?.code}</td>
+                <td className="p-3">{enumLabel(charge?.chargeTimeType)}</td>
               </tr>
               <tr>
                 <td className="p-3">
                   {t('charge.labelChargeCalculationType')}
                 </td>
-                <td className="p-3">{charge?.chargeCalculationType?.code}</td>
+                <td className="p-3">
+                  {enumLabel(charge?.chargeCalculationType)}
+                </td>
               </tr>
               <tr>
                 <td className="p-3">{t('charge.labelDueAsOf')}</td>
@@ -366,7 +369,10 @@ const ViewCharge = () => {
                       {tx.officeName}
                     </TableCell>
                     <TableCell className={strike(tx.reversed)}>
-                      {tx.type?.value}
+                      {t(
+                        `charge.transactionTypes.${tx.type?.code?.split('.').pop()}`,
+                        { defaultValue: tx.type?.value ?? '' }
+                      )}
                     </TableCell>
                     <TableCell className={strike(tx.reversed)}>
                       {formatDate(tx.date, i18n.language)}
@@ -383,7 +389,7 @@ const ViewCharge = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => navigate('../../general')}
+                onClick={() => navigate(`/clients/${clientId}/general`)}
               >
                 {tc('actions.back')}
               </Button>

@@ -232,10 +232,16 @@ const CentersView = () => {
     <div className="px-6 py-8 max-w-7xl mx-auto">
       {/* Breadcrumbs */}
       <AppBreadCrumbs
+        title={String(center.name)}
+        titleLiteral
         items={[
           { label: tc('nav.home'), href: '/home' },
           { label: t('title'), href: '/centers' },
-          { label: String(center.name), href: `/centers/${id}/general` },
+          {
+            label: String(center.name),
+            href: `/centers/${id}/general`,
+            literal: true,
+          },
           ...(activeTabLabel ? [{ label: activeTabLabel }] : []),
         ]}
       />
