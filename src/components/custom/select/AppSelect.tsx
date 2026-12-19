@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { Ref } from 'react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,6 +28,10 @@ interface SelectProps {
   selectClassname?: string
   selectEmptyMessage?: string
   disabled?: boolean
+  triggerRef?: Ref<HTMLButtonElement>
+  ariaInvalid?: boolean
+  ariaRequired?: boolean
+  ariaDescribedBy?: string
 }
 
 const AppSelect = ({
@@ -38,6 +43,10 @@ const AppSelect = ({
   selectClassname = 'w-full md:w-[48%] space-y-2',
   selectEmptyMessage,
   disabled = false,
+  triggerRef,
+  ariaInvalid,
+  ariaRequired,
+  ariaDescribedBy,
 }: SelectProps) => {
   const { t } = useTranslation('common')
   const selectId = useId()
@@ -50,7 +59,14 @@ const AppSelect = ({
         onValueChange={selectOnChange}
         disabled={disabled}
       >
-        <SelectTrigger id={selectId} className="w-full">
+        <SelectTrigger
+          id={selectId}
+          ref={triggerRef}
+          aria-invalid={ariaInvalid}
+          aria-required={ariaRequired}
+          aria-describedby={ariaDescribedBy}
+          className="w-full"
+        >
           <SelectValue placeholder={selectPlaceholder} />
         </SelectTrigger>
         <SelectContent>

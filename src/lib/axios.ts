@@ -11,6 +11,7 @@ import {
   getApiBaseUrl,
   getAuthHeaders,
   getDefaultHeaders,
+  getOidcToken,
   getServerUrl,
   TWO_FACTOR_HEADER,
 } from '@/lib/http-client'
@@ -67,7 +68,9 @@ fineract.interceptors.request.use(config => {
   const authorization = String(
     suppliedAuth ?? authHeaders['Authorization'] ?? ''
   )
-  const usingBearer = authorization.startsWith('Bearer ')
+  const usingBearer =
+    authorization.startsWith('Bearer ') ||
+    (!suppliedAuth && getOidcToken() !== null)
 
   // Only override baseURL from localStorage when NOT running behind the
   // Docker/nginx reverse-proxy.  In Docker, envConfig.apiUrl is empty and

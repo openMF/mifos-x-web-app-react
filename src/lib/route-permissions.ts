@@ -127,7 +127,39 @@ const actionRules = (
 /** The account pages hang off both a client and a group. */
 const OWNERS = ['/clients/:ownerId', '/groups/:ownerId']
 
+/**
+ * Fineract's GET /permissions does not define READ_CONFIG_WIZARD; matching
+ * Angular's toolbar guard, ALL_FUNCTIONS and ALL_FUNCTIONS_READ satisfy it.
+ */
+export const CONFIG_WIZARD_PERMISSION = 'READ_CONFIG_WIZARD'
+
 const ROUTE_RULES: RouteRule[] = [
+  { pattern: '/configuration-wizard', permission: CONFIG_WIZARD_PERMISSION },
+  {
+    pattern: '/configuration-wizard/offices',
+    permission: CONFIG_WIZARD_PERMISSION,
+  },
+  {
+    pattern: '/configuration-wizard/currencies',
+    permission: CONFIG_WIZARD_PERMISSION,
+  },
+  {
+    pattern: '/configuration-wizard/holidays',
+    permission: CONFIG_WIZARD_PERMISSION,
+  },
+  {
+    pattern: '/configuration-wizard/employees',
+    permission: CONFIG_WIZARD_PERMISSION,
+  },
+  {
+    pattern: '/configuration-wizard/working-days',
+    permission: CONFIG_WIZARD_PERMISSION,
+  },
+  {
+    pattern: '/configuration-wizard/summary',
+    permission: CONFIG_WIZARD_PERMISSION,
+  },
+
   { pattern: '/clients/create', permission: 'CREATE_CLIENT' },
   { pattern: '/clients/:id/edit', permission: 'UPDATE_CLIENT' },
   ...actionRules('/clients/:id', CLIENT_ACTION_PERMISSIONS),
