@@ -25,6 +25,11 @@ const frequency: TemplateFieldConfig = {
   options: [0, 1, 6, 2],
 }
 
+const downPayment: TemplateFieldConfig = {
+  key: 'enableDownPayment',
+  type: 'checkbox',
+}
+
 describe('TemplateField', () => {
   afterEach(() => {
     cleanup()
@@ -73,6 +78,66 @@ describe('TemplateField', () => {
     expect(onChange).toHaveBeenCalledWith(6)
   })
 
+  it('offers an empty option ("None") and keeps it as ""', async () => {
+    const onChange = vi.fn()
+    const bucket: TemplateFieldConfig = {
+      key: 'delinquencyBucketId',
+      type: 'select',
+      optionsFrom: 'delinquencyBucketOptions',
+    }
+    render(
+      <TemplateField
+        field={bucket}
+        value={3}
+        onChange={onChange}
+        label="Bucket"
+        options={['', 3]}
+        optionLabel={value => (value === '' ? 'None' : `Bucket ${value}`)}
+      />
+    )
+    const select = screen.getByRole('combobox', { name: 'Bucket' })
+    expect(select.textContent).toBe('Bucket 3')
+
+    fireEvent.pointerDown(select, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(await screen.findByRole('option', { name: 'None' }))
+
+    expect(onChange).toHaveBeenCalledWith('')
+  })
+
+  it('shows an unset value as the empty option', () => {
+    render(
+      <TemplateField
+        field={{ key: 'delinquencyBucketId', type: 'select' }}
+        value={null}
+        onChange={vi.fn()}
+        label="Bucket"
+        options={['', 3]}
+        optionLabel={value => (value === '' ? 'None' : `Bucket ${value}`)}
+      />
+    )
+
+    expect(screen.getByRole('combobox', { name: 'Bucket' }).textContent).toBe(
+      'None'
+    )
+  })
+
+  it.each<[string, TemplateFieldConfig, string]>([
+    ['a field with no decimal limit', principal, 'any'],
+    ['a field with decimal places', { ...principal, decimals: 6 }, 'any'],
+    ['a whole-number field', { ...principal, decimals: 0 }, '1'],
+  ])('gives %s its step', (_case, field, step) => {
+    render(
+      <TemplateField
+        field={field}
+        value={20.5}
+        onChange={vi.fn()}
+        label="Value"
+      />
+    )
+
+    expect(screen.getByRole('spinbutton').getAttribute('step')).toBe(step)
+  })
+
   it('marks a required field, keeping the mark out of its name', () => {
     render(
       <TemplateField
@@ -106,5 +171,37 @@ describe('TemplateField', () => {
     expect(input.getAttribute('aria-describedby')).toBe(
       screen.getByText('Always every 1').id
     )
+  })
+
+  it('keeps a checkbox as true or false, named by its label', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <TemplateField
+        field={downPayment}
+        value={false}
+        onChange={onChange}
+        label="Enable down payment"
+        hint="Paid upfront"
+      />
+    )
+    const box = screen.getByRole('checkbox', { name: 'Enable down payment' })
+
+    expect(box.getAttribute('aria-checked')).toBe('false')
+    expect(box.getAttribute('aria-describedby')).toBe(
+      screen.getByText('Paid upfront').id
+    )
+    fireEvent.click(box)
+    rerender(
+      <TemplateField
+        field={downPayment}
+        value
+        onChange={onChange}
+        label="Enable down payment"
+      />
+    )
+    expect(box.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByText('Enable down payment'))
+
+    expect(onChange.mock.calls).toEqual([[true], [false]])
   })
 })

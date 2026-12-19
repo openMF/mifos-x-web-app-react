@@ -8,13 +8,21 @@
 import {
   ADVANCED_PAYMENT_ALLOCATION_STRATEGY,
   PROGRESSIVE_SCHEDULE,
+  isAdvancedStrategy,
 } from '../../loanScheduleRules'
 import {
   GUARANTEE_FUNDS_FIELDS,
   INTEREST_RECALCULATION_FIELDS,
   type FormState,
 } from './formState'
-import { hiddenDefaultsFor, type TemplateProfile } from './profiles'
+import {
+  forcesProgressiveStack,
+  hiddenDefaultsFor,
+  sendsMultiDisburseFields,
+  type TemplateProfile,
+} from './profiles'
+import { recalculationFieldShows } from './interestRecalculation'
+import { isProgressive } from './scheduleType'
 import { withRepaymentDays } from './semiMonthly'
 
 /**
@@ -47,27 +55,43 @@ const TEMPLATE_DEFAULT_FIELDS = [
   'chargeOffBehaviour',
 ] as const
 
-/** Fields a template without tranches or a balance cap never sends. */
-const SINGLE_DISBURSEMENT_DROPS = [
+/** Sent only by a template that disburses in tranches. */
+const MULTI_DISBURSE_FIELDS = [
   'multiDisburseLoan',
   'maxTrancheCount',
   'allowFullTermForTranche',
   'disallowExpectedDisbursements',
+] as const
+
+/**
+ * Fields no template sends: the form's balance cap of 100000 is no cap any
+ * template wants, and no template offers variable installments.
+ */
+const NEVER_SENT = [
   'outstandingLoanBalance',
   'allowVariableInstallments',
 ] as const
 
 /**
- * Fields the template pins and Fineract would take wrongly: the custom days in
- * year strategy only applies to ACTUAL days in year, and the partial period
- * flag would change how a pinned product calculates interest.
+ * Fields a template that pins them never sends, as Angular's `buildPayload`
+ * drops them: the custom days in year strategy only applies to ACTUAL days in
+ * year, and the partial period flag would change how a pinned product
+ * calculates interest. A template that shows them sends them by the rules
+ * below.
  */
-const PINNED_DROPS = [
+const DROPPED_WHEN_PINNED = [
   'daysInYearCustomStrategy',
   'allowPartialPeriodInterestCalculation',
-  // UI only: the due and overdue day values are sent instead
-  'useGlobalConfigForRepaymentEvent',
 ] as const
+
+/** Sent only while down payment is on; Fineract refuses them otherwise. */
+const DOWN_PAYMENT_DEPENDENTS = [
+  'disbursedAmountPercentageForDownPayment',
+  'enableAutoRepaymentForDownPayment',
+] as const
+
+/** Days in year id of "Actual". */
+const ACTUAL_DAYS_IN_YEAR = 1
 
 /** Form names Fineract knows by another name. */
 const RENAMES = {
@@ -77,6 +101,10 @@ const RENAMES = {
 
 /** Display values Fineract only takes as codes. */
 const ENUM_CODES: Record<string, Record<string, string>> = {
+  loanScheduleType: {
+    Progressive: 'PROGRESSIVE',
+    Cumulative: 'CUMULATIVE',
+  },
   loanScheduleProcessingType: {
     Horizontal: 'HORIZONTAL',
     Vertical: 'VERTICAL',
@@ -86,9 +114,19 @@ const ENUM_CODES: Record<string, Record<string, string>> = {
     'Zero interest after charge-off': 'ZERO_INTEREST',
     'Accelerate maturity to charge-off date': 'ACCELERATE_MATURITY',
   },
+  daysInYearCustomStrategy: {
+    'Full Leap Year': 'FULL_LEAP_YEAR',
+    'Feb 29 Period Only': 'FEB_29_PERIOD_ONLY',
+  },
 }
 
 const ATTRIBUTE_OVERRIDE_PREFIX = 'allowAttributeOverrides.'
+
+/** The refund types a template takes from the Fineract template. */
+const REFUND_TYPE_FIELDS = [
+  'supportedInterestRefundTypes',
+  'supportedFeeRefundTypes',
+] as const
 
 const isBlank = (value: unknown) =>
   value === undefined || value === null || value === ''
@@ -153,13 +191,25 @@ export const buildPayload = (
     ...hiddenDefaultsFor(profile),
   }
 
-  // Fineract refuses a Progressive schedule with any strategy but the advanced
-  // payment allocation one (LoanProductDataValidator.validateLoanScheduleType).
-  // Angular keeps a non-empty form strategy here; this port does not, so a
-  // stale strategy can't turn into a refused request.
-  payload.transactionProcessingStrategyCode =
-    ADVANCED_PAYMENT_ALLOCATION_STRATEGY
-  payload.loanScheduleType = PROGRESSIVE_SCHEDULE
+  // The delinquency bucket's "None" option, sent as no bucket
+  if (payload.delinquencyBucketId === '') payload.delinquencyBucketId = null
+
+  if (forcesProgressiveStack(profile)) {
+    // Fineract refuses a Progressive schedule with any strategy but the
+    // advanced payment allocation one (LoanProductDataValidator
+    // .validateLoanScheduleType). Angular keeps a non-empty form strategy
+    // here; this port does not, so a stale strategy can't turn into a refused
+    // request.
+    payload.transactionProcessingStrategyCode =
+      ADVANCED_PAYMENT_ALLOCATION_STRATEGY
+    payload.loanScheduleType = PROGRESSIVE_SCHEDULE
+  }
+  const strategy = payload.transactionProcessingStrategyCode
+  const advanced = typeof strategy === 'string' && isAdvancedStrategy(strategy)
+  // What only a Progressive schedule with the advanced strategy takes: the
+  // refund types and the charge-off behaviour
+  const progressiveFeatures =
+    advanced && isProgressive(payload.loanScheduleType)
 
   for (const [formName, fineractName] of Object.entries(RENAMES)) {
     if (!(formName in payload)) continue
@@ -169,21 +219,44 @@ export const buildPayload = (
 
   payload.charges = chargeReferences(chargeIds)
 
-  // The template's interest refund types, as the codes Fineract reads
+  // The template's interest and fee refund types, as the codes Fineract reads
   // (LoanProductAssembler takes each entry as a string)
-  const refundTypes = refundTypeCodes(
-    templateValue(template, 'supportedInterestRefundTypes')
-  )
-  if (refundTypes.length > 0) {
-    payload.supportedInterestRefundTypes = refundTypes
-  } else {
-    delete payload.supportedInterestRefundTypes
+  for (const field of REFUND_TYPE_FIELDS) {
+    const refundTypes = refundTypeCodes(templateValue(template, field))
+    if (progressiveFeatures && refundTypes.length > 0) {
+      payload[field] = refundTypes
+    } else {
+      delete payload[field]
+    }
   }
-  payload.chargeOffBehaviour = payload.loanChargeOffBehaviour
+  if (progressiveFeatures) {
+    payload.chargeOffBehaviour = payload.loanChargeOffBehaviour
+  } else {
+    delete payload.chargeOffBehaviour
+  }
   delete payload.loanChargeOffBehaviour
 
-  for (const field of [...SINGLE_DISBURSEMENT_DROPS, ...PINNED_DROPS]) {
-    delete payload[field]
+  if (!sendsMultiDisburseFields(profile)) {
+    for (const field of MULTI_DISBURSE_FIELDS) delete payload[field]
+  }
+  for (const field of NEVER_SENT) delete payload[field]
+  // UI only: the due and overdue day values are sent instead
+  delete payload.useGlobalConfigForRepaymentEvent
+
+  const pinned = hiddenDefaultsFor(profile)
+  for (const field of DROPPED_WHEN_PINNED) {
+    if (pinned[field] !== undefined) delete payload[field]
+  }
+  if (!advanced || Number(payload.daysInYearType) !== ACTUAL_DAYS_IN_YEAR) {
+    delete payload.daysInYearCustomStrategy
+  }
+  if (!payload.enableDownPayment) {
+    for (const field of DOWN_PAYMENT_DEPENDENTS) delete payload[field]
+  }
+  // A cleared threshold is left to Fineract, which then applies its default
+  // (LoanProductAssembler); 0 is a value of its own
+  if (isBlank(payload.principalThresholdForLastInstallment)) {
+    delete payload.principalThresholdForLastInstallment
   }
 
   for (const grace of ['graceOnPrincipalPayment', 'graceOnInterestPayment']) {
@@ -196,8 +269,16 @@ export const buildPayload = (
   if (!payload.holdGuaranteeFunds) {
     for (const field of GUARANTEE_FUNDS_FIELDS) delete payload[field]
   }
-  if (!payload.isInterestRecalculationEnabled) {
-    for (const field of INTEREST_RECALCULATION_FIELDS) delete payload[field]
+  // With recalculation on, only the fields that show and hold a value: Angular
+  // drops the blank ones, and this port the hidden ones too, so a value left
+  // behind by another frequency isn't sent
+  for (const field of INTEREST_RECALCULATION_FIELDS) {
+    if (
+      isBlank(payload[field]) ||
+      !recalculationFieldShows(field, payload as FormState)
+    ) {
+      delete payload[field]
+    }
   }
 
   for (const [field, codes] of Object.entries(ENUM_CODES)) {

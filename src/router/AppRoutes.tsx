@@ -126,6 +126,7 @@ import LoanProductTemplateLanding from '@/pages/products/loan-products/templates
 import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
+import EditSavingsProducts from '@/pages/products/savings-products/edit-saving-products/EditSavingsProducts'
 import ViewSavingsProducts from '@/pages/products/savings-products/ViewSavingsProducts'
 import ShareProducts from '@/pages/products/share-products/ShareProducts'
 import CreateShareProduct from '@/pages/products/share-products/create-share-product/CreateShareProduct'
@@ -304,6 +305,7 @@ import ClientUnassignStaff from '@/pages/clients/clients-view/client-actions/Cli
 import TransferClient from '@/pages/clients/clients-view/client-actions/TransferClient'
 import CloseClient from '@/pages/clients/clients-view/client-actions/CloseClient'
 import ClientStandingInstructions from '@/pages/clients/clients-view/standing-instructions/ClientStandingInstructions'
+import CreateClientCollateral from '@/pages/clients/clients-view/client-actions/create-collateral/CreateClientCollateral'
 import ClientsGeneralTab from '@/pages/clients/clients-view/general-tab/ClientsGeneralTab'
 import ClientNotesTab from '@/pages/clients/clients-view/notes-tab/ClientsNotesTab'
 import ClientsFamilyMembersAddTab from '@/pages/clients/clients-view/family-members-tab/ClientsFamilyMembersAddTab'
@@ -815,6 +817,10 @@ const AppRoutes = () => {
             path="/products/saving-products/:id/general"
             element={<ViewSavingsProducts />}
           />
+          <Route
+            path="/products/saving-products/:id/edit"
+            element={<EditSavingsProducts />}
+          />
 
           {/* Share Products */}
           <Route path="/products/share-products" element={<ShareProducts />} />
@@ -1129,6 +1135,10 @@ const AppRoutes = () => {
           <Route
             path="/clients/:id/standing-instructions"
             element={<ClientStandingInstructions />}
+          />
+          <Route
+            path="/clients/:id/actions/create-collateral"
+            element={<CreateClientCollateral />}
           />
           <Route path="/clients/:id" element={<ClientsView />}>
             <Route path="general" element={<ClientsGeneralTab />} />

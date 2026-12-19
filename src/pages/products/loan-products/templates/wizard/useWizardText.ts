@@ -9,12 +9,29 @@ import { useTranslation } from 'react-i18next'
 
 import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import type { FormState } from '../config/formState'
+import {
+  isRecalculationSource,
+  recalculationOptions,
+} from '../config/interestRecalculation'
+import { isProgressive } from '../config/scheduleType'
 import { isSemiMonthly } from '../config/semiMonthly'
 import type { TemplateField } from '../config/steps'
 import { repaymentCount, type FieldError } from './selectors'
-import { fieldLabelKey, optionLabelKey } from './wizardText'
+import type { WizardTemplate } from './wizardReducer'
+import {
+  fieldLabelKey,
+  optionLabelKey,
+  recalculationOptionKey,
+} from './wizardText'
 
 const LAST_DAY_OF_MONTH = 31
+
+/** The repayment frequency id whose unit a recalculation frequency counts in. */
+const UNIT_OF_RECALCULATION_FREQUENCY: Readonly<Record<number, number>> = {
+  2: 0,
+  3: 1,
+  4: 2,
+}
 
 /**
  * The words the wizard shows for its fields: labels, option names, hints and
@@ -26,6 +43,16 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
   const { t: tc } = useTranslation('common')
 
   const optionLabel = (field: TemplateField, value: string | number) => {
+    const source = field.optionsFrom
+    if (isRecalculationSource(source)) {
+      // An option Fineract adds later reads as the template names it
+      return t(recalculationOptionKey(source, value), {
+        defaultValue:
+          recalculationOptions(template)[source].find(
+            option => option.id === value
+          )?.name ?? String(value),
+      })
+    }
     switch (field.key) {
       case 'currencyCode': {
         const currency = Array.from(template.currencyOptions ?? []).find(
@@ -39,7 +66,23 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
             option => option.code === value
           )?.name ?? String(value)
         )
+      case 'delinquencyBucketId':
+        return value === ''
+          ? t('loanProductTemplates.wizard.noneOption')
+          : (Array.from(
+              (template as WizardTemplate).delinquencyBucketOptions ?? []
+            ).find(option => option.id === value)?.name ?? String(value))
+      case 'daysInYearCustomStrategy':
+        // A strategy Fineract adds later reads as the template names it
+        return t(optionLabelKey(field.key, value), {
+          defaultValue:
+            (template as WizardTemplate).daysInYearCustomStrategyOptions?.find(
+              option => option.id === value
+            )?.value ?? String(value),
+        })
       case 'firstRepaymentDayOfMonth':
+      case 'recalculationCompoundingFrequencyOnDayType':
+      case 'recalculationRestFrequencyOnDayType':
         return String(value)
       case 'secondRepaymentDayOfMonth':
         return value === LAST_DAY_OF_MONTH
@@ -66,6 +109,14 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
         })
   }
 
+  /** A recalculation frequency's unit, named as the repayment unit is. */
+  const recalculationUnit = (frequency: FormState[keyof FormState]) => {
+    const unit = UNIT_OF_RECALCULATION_FREQUENCY[Number(frequency)]
+    return unit === undefined
+      ? null
+      : t(optionLabelKey('repaymentFrequencyType', unit))
+  }
+
   const hint = (field: TemplateField, form: FormState): string | null => {
     if (field.countsRepaymentPeriods) {
       const frequency = form.repaymentFrequencyType
@@ -80,12 +131,43 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
     switch (field.key) {
       case 'shortName':
         return t('loanProductTemplates.wizard.hints.shortName')
+      case 'disbursedAmountPercentageForDownPayment':
+        return t('loanProductTemplates.wizard.hints.downPayment')
+      case 'loanScheduleType':
+        return isProgressive(form.loanScheduleType)
+          ? t('loanProductTemplates.wizard.hints.scheduleProgressive')
+          : t('loanProductTemplates.wizard.hints.scheduleCumulative')
+      case 'principalThresholdForLastInstallment':
+        return t('loanProductTemplates.wizard.hints.principalThreshold')
+      case 'recalculationRestFrequencyInterval': {
+        const unit = recalculationUnit(form.recalculationRestFrequencyType)
+        return unit
+          ? t('loanProductTemplates.wizard.hints.recalculationInterval', {
+              unit,
+            })
+          : null
+      }
+      case 'recalculationCompoundingFrequencyInterval': {
+        const unit = recalculationUnit(
+          form.recalculationCompoundingFrequencyType
+        )
+        return unit
+          ? t('loanProductTemplates.wizard.hints.compoundingInterval', {
+              unit,
+              every: form.repaymentEvery,
+            })
+          : null
+      }
       case 'repaymentEvery':
         return isSemiMonthly(form.repaymentFrequencyType)
           ? t('loanProductTemplates.wizard.hints.repaymentEveryLocked')
           : null
       case 'secondRepaymentDayOfMonth':
         return repaymentDaysHint(form)
+      case 'maxTrancheCount':
+        return t('loanProductTemplates.wizard.hints.maxTrancheCount')
+      case 'overdueDaysForNPA':
+        return t('loanProductTemplates.wizard.hints.overdueDaysForNPA')
       default:
         return null
     }
@@ -103,6 +185,8 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
         return tc('errors.maxLength', { max: field.maxLength })
       case 'min':
         return t('loanProductTemplates.wizard.errors.min', { min: field.min })
+      case 'max':
+        return t('loanProductTemplates.wizard.errors.max', { max: field.max })
       case 'repayments':
         return field.repaymentsLimit === 'below'
           ? t('loanProductTemplates.wizard.errors.belowRepayments', {
@@ -111,6 +195,25 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
           : t('loanProductTemplates.wizard.errors.atMostRepayments', {
               repayments: repaymentCount(form),
             })
+      case 'recalculationWithEqualAmortization':
+        return t(
+          'loanProductTemplates.wizard.errors.recalculationWithEqualAmortization'
+        )
+      case 'recalculationPeriod':
+        return t('loanProductTemplates.wizard.errors.recalculationPeriod')
+      case 'compoundingFrequency':
+        return t('loanProductTemplates.wizard.errors.compoundingFrequency', {
+          frequency: t(
+            optionLabelKey(
+              'repaymentFrequencyType',
+              Number(form.repaymentFrequencyType)
+            )
+          ),
+        })
+      case 'compoundingInterval':
+        return t('loanProductTemplates.wizard.errors.compoundingInterval', {
+          every: form.repaymentEvery,
+        })
       case 'decimals':
         return field.decimals
           ? t('loanProductTemplates.wizard.errors.decimals', {

@@ -7,9 +7,13 @@
  */
 import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
-import { INITIAL_FORM_STATE, type FormState } from '../config/formState'
+import {
+  INITIAL_FORM_STATE,
+  INTEREST_RECALCULATION_FIELDS,
+  type FormState,
+} from '../config/formState'
 import { buildPayload } from '../config/payload'
-import { initialStateFor } from '../config/profiles'
+import { initialStateFor, initialOverridesFor } from '../config/profiles'
 // The default fields of a real Fineract loan product template
 import template from './fixtures/loanProductTemplateDefaults.json'
 // What the Angular web app's buildPayload returns for each `state`. The states
@@ -18,6 +22,25 @@ import template from './fixtures/loanProductTemplateDefaults.json'
 import wizardDefaults from './fixtures/personal-wizard-defaults.json'
 import semiMonthly from './fixtures/personal-semi-monthly.json'
 import edgeValues from './fixtures/personal-edge-values.json'
+import twoWheelerDefaults from './fixtures/two-wheeler-wizard-defaults.json'
+import twoWheelerEdited from './fixtures/two-wheeler-edited.json'
+import twoWheelerSemiMonthly from './fixtures/two-wheeler-semi-monthly.json'
+import autoDefaults from './fixtures/auto-wizard-defaults.json'
+import autoCumulative from './fixtures/auto-cumulative.json'
+import autoDownPaymentOff from './fixtures/auto-down-payment-off.json'
+import autoActualDays from './fixtures/auto-actual-days.json'
+import autoCumulativeActualDays from './fixtures/auto-cumulative-actual-days.json'
+import autoEdited from './fixtures/auto-edited.json'
+import consumerDurableDefaults from './fixtures/consumer-durable-wizard-defaults.json'
+import consumerDurableCumulative from './fixtures/consumer-durable-cumulative.json'
+import consumerDurableEdited from './fixtures/consumer-durable-edited.json'
+import autoRecalculationDefaults from './fixtures/auto-recalculation-defaults.json'
+import autoRecalculationMonthlyOnDay from './fixtures/auto-recalculation-monthly-on-day.json'
+import consumerDurableRecalculationCumulative from './fixtures/consumer-durable-recalculation-cumulative.json'
+import educationDefaults from './fixtures/education-wizard-defaults.json'
+import educationEdited from './fixtures/education-edited.json'
+import agricultureDefaults from './fixtures/agriculture-wizard-defaults.json'
+import agricultureEdited from './fixtures/agriculture-edited.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -193,30 +216,37 @@ describe('buildPayload for Personal Loan', () => {
     expect(payload.currencyCode).toBe('INR')
   })
 
-  it('sends the template’s interest refund types as codes', () => {
-    const payload = buildPayload(personal(), 'personal', {
-      ...ANGULAR_SPEC_TEMPLATE,
-      supportedInterestRefundTypes: [
-        { id: 'MERCHANT_ISSUED_REFUND', value: 'Merchant issued refund' },
+  // Fineract takes both lists as codes (LoanProductAssembler reads strings)
+  it.each(['supportedInterestRefundTypes', 'supportedFeeRefundTypes'])(
+    'sends the template’s %s as codes',
+    field => {
+      const payload = buildPayload(personal(), 'personal', {
+        ...ANGULAR_SPEC_TEMPLATE,
+        [field]: [
+          { id: 'MERCHANT_ISSUED_REFUND', value: 'Merchant issued refund' },
+          'PAYOUT_REFUND',
+        ],
+      })
+
+      expect(payload[field]).toEqual([
+        'MERCHANT_ISSUED_REFUND',
         'PAYOUT_REFUND',
-      ],
-    })
+      ])
+      expect(payload.chargeOffBehaviour).toBe('REGULAR')
+    }
+  )
 
-    expect(payload.supportedInterestRefundTypes).toEqual([
-      'MERCHANT_ISSUED_REFUND',
-      'PAYOUT_REFUND',
-    ])
-    expect(payload.chargeOffBehaviour).toBe('REGULAR')
-  })
+  it.each(['supportedInterestRefundTypes', 'supportedFeeRefundTypes'])(
+    'sends no %s when the template has none',
+    field => {
+      const payload = buildPayload(personal(), 'personal', {
+        ...ANGULAR_SPEC_TEMPLATE,
+        [field]: [],
+      })
 
-  it('sends no interest refund types when the template has none', () => {
-    const payload = buildPayload(personal(), 'personal', {
-      ...ANGULAR_SPEC_TEMPLATE,
-      supportedInterestRefundTypes: [],
-    })
-
-    expect(payload).not.toHaveProperty('supportedInterestRefundTypes')
-  })
+      expect(payload).not.toHaveProperty(field)
+    }
+  )
 
   it.each(['', 'mifos-standard-strategy'])(
     'sends the advanced strategy, which Progressive needs, for a form strategy of %j',
@@ -362,5 +392,472 @@ describe('buildPayload with a semi-monthly frequency', () => {
 
     expect(payload).not.toHaveProperty('firstRepaymentDayOfMonth')
     expect(payload).not.toHaveProperty('secondRepaymentDayOfMonth')
+  })
+})
+
+describe('buildPayload for Two Wheeler Loan, against the Angular web app', () => {
+  it.each([
+    ['the wizard defaults', twoWheelerDefaults],
+    ['an edited down payment and bucket', twoWheelerEdited],
+    ['a semi-monthly frequency', twoWheelerSemiMonthly],
+  ])('matches Angular for %s', (_case, golden) => {
+    expect(
+      buildPayload(golden.state as FormState, 'twoWheeler', template)
+    ).toEqual(golden.payload)
+  })
+
+  // Angular's own golden test for Two Wheeler, input and expected object
+  // unchanged: its form already holds the advanced strategy
+  it('matches Angular’s golden payload for an untouched form', () => {
+    const state: FormState = {
+      ...INITIAL_FORM_STATE,
+      ...initialOverridesFor('twoWheeler'),
+      name: 'Two Wheeler Loan – Standard',
+      shortName: 'TWL',
+      currencyCode: 'INR',
+      transactionProcessingStrategyCode: ADVANCED,
+    }
+
+    expect(buildPayload(state, 'twoWheeler')).toEqual({
+      name: 'Two Wheeler Loan – Standard',
+      shortName: 'TWL',
+      externalId: '',
+      description: 'Two Wheeler Loan Product',
+      startDate: '',
+      closeDate: '',
+      includeInBorrowerCycle: true,
+      currencyCode: 'INR',
+      digitsAfterDecimal: 2,
+      inMultiplesOf: 1,
+      installmentAmountInMultiplesOf: 1,
+      useBorrowerCycle: false,
+      principal: 80000,
+      numberOfRepayments: 36,
+      interestRatePerPeriod: 14,
+      interestRateFrequencyType: 3,
+      repaymentEvery: 1,
+      repaymentFrequencyType: 2,
+      isLinkedToFloatingInterestRates: false,
+      allowApprovedDisbursedAmountsOverApplied: false,
+      overAppliedCalculationType: null,
+      overAppliedNumber: null,
+      minimumDaysBetweenDisbursalAndFirstRepayment: 5,
+      interestRecognitionOnDisbursementDate: false,
+      repaymentStartDateType: 1,
+      amortizationType: 1,
+      interestType: 0,
+      isEqualAmortization: false,
+      interestCalculationPeriodType: 1,
+      loanScheduleType: 'PROGRESSIVE',
+      transactionProcessingStrategyCode: ADVANCED,
+      loanScheduleProcessingType: 'HORIZONTAL',
+      graceOnPrincipalPayment: 0,
+      graceOnInterestPayment: 0,
+      graceOnInterestCharged: 0,
+      daysInYearType: 360,
+      daysInMonthType: 30,
+      principalThresholdForLastInstallment: 5,
+      canUseForTopup: false,
+      isInterestRecalculationEnabled: false,
+      delinquencyBucketId: null,
+      canDefineInstallmentAmount: true,
+      inArrearsTolerance: 50,
+      graceOnArrearsAgeing: 5,
+      overdueDaysForNPA: 90,
+      accountMovesOutOfNPAOnlyOnArrearsCompletion: true,
+      holdGuaranteeFunds: false,
+      enableDownPayment: true,
+      disbursedAmountPercentageForDownPayment: 20,
+      enableAutoRepaymentForDownPayment: true,
+      chargeOffBehaviour: 'REGULAR',
+      enableInstallmentLevelDelinquency: false,
+      dueDaysForRepaymentEvent: 1,
+      overDueDaysForRepaymentEvent: 1,
+      enableIncomeCapitalization: false,
+      enableBuyDownFee: false,
+      accountingRule: 2,
+      principalVariationsForBorrowerCycle: [],
+      numberOfRepaymentVariationsForBorrowerCycle: [],
+      interestRateVariationsForBorrowerCycle: [],
+      charges: [],
+      allowAttributeOverrides: {
+        amortizationType: true,
+        interestType: true,
+        transactionProcessingStrategyCode: true,
+        interestCalculationPeriodType: true,
+        inArrearsTolerance: true,
+        repaymentEvery: true,
+        graceOnPrincipalAndInterestPayment: true,
+        graceOnArrearsAgeing: true,
+      },
+    })
+  })
+})
+
+describe('buildPayload for Two Wheeler Loan', () => {
+  const twoWheeler = (changes: Partial<FormState> = {}): FormState => ({
+    ...initialStateFor('twoWheeler'),
+    name: 'Two Wheeler Loan',
+    shortName: 'TWL',
+    currencyCode: 'INR',
+    ...changes,
+  })
+
+  it('sends the user’s down payment percentage', () => {
+    const payload = buildPayload(
+      twoWheeler({ disbursedAmountPercentageForDownPayment: 25 }),
+      'twoWheeler'
+    )
+
+    expect(payload.disbursedAmountPercentageForDownPayment).toBe(25)
+    expect(payload.enableAutoRepaymentForDownPayment).toBe(true)
+  })
+
+  it('keeps down payment on even if the form says off', () => {
+    const payload = buildPayload(
+      twoWheeler({ enableDownPayment: false }),
+      'twoWheeler'
+    )
+
+    expect(payload.enableDownPayment).toBe(true)
+    expect(payload.disbursedAmountPercentageForDownPayment).toBe(20)
+  })
+
+  it.each<[FormState['delinquencyBucketId'], number | null]>([
+    [3, 3],
+    ['', null],
+    [null, null],
+  ])('sends the bucket %j as %j', (bucket, sent) => {
+    expect(
+      buildPayload(twoWheeler({ delinquencyBucketId: bucket }), 'twoWheeler')
+        .delinquencyBucketId
+    ).toBe(sent)
+  })
+
+  it('sends none of the multi-disbursement fields, as for Personal', () => {
+    const payload = buildPayload(twoWheeler(), 'twoWheeler')
+
+    for (const field of [
+      'multiDisburseLoan',
+      'maxTrancheCount',
+      'allowFullTermForTranche',
+      'outstandingLoanBalance',
+      'disallowExpectedDisbursements',
+      'allowVariableInstallments',
+    ]) {
+      expect(payload, field).not.toHaveProperty(field)
+    }
+  })
+})
+
+describe('buildPayload for Auto and Consumer Durable, against the Angular web app', () => {
+  it.each([
+    ['Auto', 'the wizard defaults', 'auto', autoDefaults],
+    ['Auto', 'a Cumulative schedule', 'auto', autoCumulative],
+    ['Auto', 'down payment off', 'auto', autoDownPaymentOff],
+    ['Auto', 'actual days with a custom strategy', 'auto', autoActualDays],
+    ['Auto', 'Cumulative with actual days', 'auto', autoCumulativeActualDays],
+    ['Auto', 'edited schedule choices', 'auto', autoEdited],
+    [
+      'Consumer Durable',
+      'the wizard defaults',
+      'consumerDurable',
+      consumerDurableDefaults,
+    ],
+    [
+      'Consumer Durable',
+      'a Cumulative schedule',
+      'consumerDurable',
+      consumerDurableCumulative,
+    ],
+    [
+      'Consumer Durable',
+      'top-up on, down payment off, daily interest',
+      'consumerDurable',
+      consumerDurableEdited,
+    ],
+    [
+      'Auto',
+      'interest recalculation as it starts',
+      'auto',
+      autoRecalculationDefaults,
+    ],
+    [
+      'Auto',
+      'a monthly rest on day 15 and monthly compounding',
+      'auto',
+      autoRecalculationMonthlyOnDay,
+    ],
+    [
+      'Consumer Durable',
+      'interest recalculation on a Cumulative schedule',
+      'consumerDurable',
+      consumerDurableRecalculationCumulative,
+    ],
+  ] as const)(
+    'matches Angular for %s with %s',
+    (_name, _case, profile, golden) => {
+      expect(
+        buildPayload(golden.state as FormState, profile, template)
+      ).toEqual(golden.payload)
+    }
+  )
+})
+
+describe('buildPayload for a template that chooses its schedule', () => {
+  const auto = (changes: Partial<FormState> = {}): FormState => ({
+    ...initialStateFor('auto'),
+    name: 'Auto Loan',
+    shortName: 'AL1',
+    currencyCode: 'USD',
+    principal: 500000,
+    interestRatePerPeriod: 10,
+    ...changes,
+  })
+  const cumulative = {
+    loanScheduleType: 'Cumulative',
+    transactionProcessingStrategyCode: 'mifos-standard-strategy',
+  }
+  const refundTemplate = {
+    supportedInterestRefundTypes: ['MERCHANT_ISSUED_REFUND'],
+  }
+
+  it('sends the chosen schedule and strategy, not a forced pair', () => {
+    const payload = buildPayload(auto(cumulative), 'auto')
+
+    expect(payload.loanScheduleType).toBe('CUMULATIVE')
+    expect(payload.transactionProcessingStrategyCode).toBe(
+      'mifos-standard-strategy'
+    )
+  })
+
+  it('sends refund types and the charge-off behaviour only with Progressive', () => {
+    const progressive = buildPayload(auto(), 'auto', refundTemplate)
+    const notProgressive = buildPayload(
+      auto(cumulative),
+      'auto',
+      refundTemplate
+    )
+
+    expect(progressive.supportedInterestRefundTypes).toEqual([
+      'MERCHANT_ISSUED_REFUND',
+    ])
+    expect(progressive.chargeOffBehaviour).toBe('REGULAR')
+    expect(notProgressive).not.toHaveProperty('supportedInterestRefundTypes')
+    expect(notProgressive).not.toHaveProperty('chargeOffBehaviour')
+  })
+
+  it('sends the custom days in year strategy only with the advanced strategy and actual days', () => {
+    const custom = {
+      daysInYearType: 1,
+      daysInYearCustomStrategy: 'FEB_29_PERIOD_ONLY',
+    }
+
+    expect(buildPayload(auto(custom), 'auto').daysInYearCustomStrategy).toBe(
+      'FEB_29_PERIOD_ONLY'
+    )
+    expect(
+      buildPayload(auto({ ...custom, ...cumulative }), 'auto')
+    ).not.toHaveProperty('daysInYearCustomStrategy')
+    expect(
+      buildPayload(
+        auto({ daysInYearCustomStrategy: 'FEB_29_PERIOD_ONLY' }),
+        'auto'
+      )
+    ).not.toHaveProperty('daysInYearCustomStrategy')
+  })
+
+  it('leaves a cleared last installment threshold to Fineract, but sends 0', () => {
+    expect(
+      buildPayload(auto({ principalThresholdForLastInstallment: '' }), 'auto')
+    ).not.toHaveProperty('principalThresholdForLastInstallment')
+    expect(
+      buildPayload(auto({ principalThresholdForLastInstallment: 0 }), 'auto')
+        .principalThresholdForLastInstallment
+    ).toBe(0)
+  })
+
+  it('drops the down payment details while down payment is off', () => {
+    const payload = buildPayload(auto({ enableDownPayment: false }), 'auto')
+
+    expect(payload.enableDownPayment).toBe(false)
+    expect(payload).not.toHaveProperty(
+      'disbursedAmountPercentageForDownPayment'
+    )
+    expect(payload).not.toHaveProperty('enableAutoRepaymentForDownPayment')
+  })
+})
+
+describe('buildPayload with interest recalculation', () => {
+  const recalculating = (changes: Partial<FormState> = {}): FormState => ({
+    ...(autoRecalculationDefaults.state as FormState),
+    ...changes,
+  })
+
+  it('sends none of the family while recalculation is off, whatever it holds', () => {
+    const payload = buildPayload(
+      recalculating({
+        isInterestRecalculationEnabled: false,
+        isArrearsBasedOnOriginalSchedule: true,
+        disallowInterestCalculationOnPastDue: true,
+      }),
+      'auto'
+    )
+
+    expect(payload.isInterestRecalculationEnabled).toBe(false)
+    for (const field of INTEREST_RECALCULATION_FIELDS) {
+      expect(payload).not.toHaveProperty(field)
+    }
+  })
+
+  // Angular sends these; Fineract reads them only for the frequency chosen
+  it('drops a value left behind by another frequency', () => {
+    const payload = buildPayload(
+      recalculating({
+        recalculationRestFrequencyType: 4,
+        recalculationRestFrequencyInterval: 1,
+        recalculationRestFrequencyNthDayType: -2,
+        recalculationRestFrequencyOnDayType: 10,
+        recalculationRestFrequencyDayOfWeekType: 7,
+        recalculationCompoundingFrequencyType: 4,
+      }),
+      'auto'
+    )
+
+    expect(payload.recalculationRestFrequencyNthDayType).toBe(-2)
+    expect(payload.recalculationRestFrequencyOnDayType).toBe(10)
+    expect(payload).not.toHaveProperty(
+      'recalculationRestFrequencyDayOfWeekType'
+    )
+    // Compounding is off (0), so its frequency is hidden too
+    expect(payload).not.toHaveProperty('recalculationCompoundingFrequencyType')
+  })
+
+  it('drops a blank interval', () => {
+    const payload = buildPayload(
+      recalculating({
+        recalculationRestFrequencyType: 3,
+        recalculationRestFrequencyInterval: '',
+        recalculationRestFrequencyDayOfWeekType: 1,
+      }),
+      'auto'
+    )
+
+    expect(payload).not.toHaveProperty('recalculationRestFrequencyInterval')
+    expect(payload.recalculationRestFrequencyDayOfWeekType).toBe(1)
+  })
+
+  it('sends the past due rule for Progressive only', () => {
+    const disallow = { disallowInterestCalculationOnPastDue: true }
+
+    expect(
+      buildPayload(recalculating(disallow), 'auto')
+        .disallowInterestCalculationOnPastDue
+    ).toBe(true)
+    expect(
+      buildPayload(
+        recalculating({
+          ...disallow,
+          loanScheduleType: 'Cumulative',
+          transactionProcessingStrategyCode: 'mifos-standard-strategy',
+          rescheduleStrategyMethod: 3,
+        }),
+        'auto'
+      )
+    ).not.toHaveProperty('disallowInterestCalculationOnPastDue')
+  })
+})
+
+describe('buildPayload for Education and Agriculture, against the Angular web app', () => {
+  it.each([
+    ['Education', 'the wizard defaults', 'education', educationDefaults],
+    [
+      'Education',
+      '3 tranches and a shorter moratorium',
+      'education',
+      educationEdited,
+    ],
+    ['Agriculture', 'the wizard defaults', 'agriculture', agricultureDefaults],
+    [
+      'Agriculture',
+      'two 6-month repayments and a longer NPA period',
+      'agriculture',
+      agricultureEdited,
+    ],
+  ] as const)(
+    'matches Angular for %s with %s',
+    (_name, _case, profile, golden) => {
+      expect(
+        buildPayload(golden.state as FormState, profile, template)
+      ).toEqual(golden.payload)
+    }
+  )
+})
+
+describe('buildPayload for a template on the pinned Cumulative schedule', () => {
+  const form = (profile: 'education' | 'agriculture') => ({
+    ...initialStateFor(profile),
+    name: 'Pinned',
+    shortName: 'PIN',
+    currencyCode: 'USD',
+  })
+  const MULTI_DISBURSE = {
+    multiDisburseLoan: true,
+    maxTrancheCount: 8,
+    allowFullTermForTranche: false,
+    disallowExpectedDisbursements: true,
+  }
+
+  it('sends the multi-disburse fields for Education only', () => {
+    expect(buildPayload(form('education'), 'education')).toMatchObject(
+      MULTI_DISBURSE
+    )
+
+    const agriculture = buildPayload(form('agriculture'), 'agriculture')
+    for (const field of Object.keys(MULTI_DISBURSE)) {
+      expect(agriculture, field).not.toHaveProperty(field)
+    }
+  })
+
+  it.each(['education', 'agriculture'] as const)(
+    'never sends a balance cap or variable installments for %s',
+    profile => {
+      const payload = buildPayload(form(profile), profile)
+
+      expect(payload).not.toHaveProperty('outstandingLoanBalance')
+      expect(payload).not.toHaveProperty('allowVariableInstallments')
+    }
+  )
+
+  it.each([
+    ['education', 'mifos-standard-strategy'],
+    ['agriculture', 'principal-interest-penalties-fees-order-strategy'],
+  ] as const)(
+    'sends %s on the Cumulative schedule with %s, whatever the form holds',
+    (profile, strategy) => {
+      const payload = buildPayload(
+        {
+          ...form(profile),
+          loanScheduleType: 'Progressive',
+          transactionProcessingStrategyCode: ADVANCED,
+        },
+        profile
+      )
+
+      expect(payload).toMatchObject({
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode: strategy,
+      })
+      expect(payload).not.toHaveProperty('chargeOffBehaviour')
+    }
+  )
+
+  it('sends Agriculture’s days overdue before NPA from the form', () => {
+    expect(
+      buildPayload(
+        { ...form('agriculture'), overdueDaysForNPA: 360 },
+        'agriculture'
+      ).overdueDaysForNPA
+    ).toBe(360)
   })
 })
