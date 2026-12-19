@@ -288,6 +288,22 @@
       "failedAssign": "No se pudo asignar el oficial de crédito. Inténtelo de nuevo."
     }
   },
+  "screenReports": {
+    "selectLabel": "Informes de pantalla de préstamo",
+    "selectPlaceholder": "Seleccionar un informe de pantalla",
+    "noTemplates": "No hay informes de pantalla de préstamo disponibles.",
+    "generateReport": "Generar informe",
+    "generating": "Generando...",
+    "outputTitle": "Resultado del informe",
+    "print": "Imprimir",
+    "emptyOutput": "Por favor, seleccione un informe de pantalla.",
+    "errors": {
+      "failedLoad": "No se pudieron cargar los informes de pantalla de préstamo. Inténtelo de nuevo.",
+      "failedGenerate": "No se pudo generar el informe de pantalla de préstamo. Inténtelo de nuevo.",
+      "emptyResponse": "El informe de pantalla seleccionado no devolvió contenido.",
+      "popupBlocked": "No se pudo abrir la ventana de impresión. Permita las ventanas emergentes e inténtelo de nuevo."
+    }
+  },
   "dashboard": {
     "title": "Panel del préstamo",
     "loading": "Cargando...",

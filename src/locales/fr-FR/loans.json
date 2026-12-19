@@ -288,6 +288,22 @@
       "failedAssign": "Impossible d'affecter le chargé de prêt. Veuillez réessayer."
     }
   },
+  "screenReports": {
+    "selectLabel": "Rapports d'écran de prêt",
+    "selectPlaceholder": "Sélectionner un rapport d'écran",
+    "noTemplates": "Aucun rapport d'écran de prêt disponible.",
+    "generateReport": "Générer le rapport",
+    "generating": "Génération...",
+    "outputTitle": "Résultat du rapport",
+    "print": "Imprimer",
+    "emptyOutput": "Veuillez sélectionner un rapport d'écran.",
+    "errors": {
+      "failedLoad": "Impossible de charger les rapports d'écran de prêt. Veuillez réessayer.",
+      "failedGenerate": "Impossible de générer le rapport d'écran de prêt. Veuillez réessayer.",
+      "emptyResponse": "Le rapport d'écran sélectionné n'a renvoyé aucun contenu.",
+      "popupBlocked": "Impossible d'ouvrir la fenêtre d'impression. Veuillez autoriser les fenêtres contextuelles et réessayer."
+    }
+  },
   "dashboard": {
     "title": "Tableau de bord du prêt",
     "loading": "Chargement...",
