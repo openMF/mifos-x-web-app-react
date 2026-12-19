@@ -59,6 +59,7 @@ describe('buildSavingsMenu', () => {
       label
     )
     expect(segments(menu)).toEqual([
+      'ModifyApplication',
       'Approve',
       'Reject',
       'WithdrawnByClient',
@@ -131,6 +132,21 @@ describe('buildSavingsMenu', () => {
       segments(buildSavingsMenu({ active: true }, {}, base, label, canTransfer))
     expect(items(true)).toContain('TransferFunds')
     expect(items(false)).not.toContain('TransferFunds')
+  })
+
+  it('offers Link to payment system only when it is allowed', () => {
+    const items = (canLink: boolean) =>
+      segments(
+        buildSavingsMenu({ active: true }, {}, base, label, true, canLink)
+      )
+    expect(items(true)).toContain('LinkPaymentSystem')
+    expect(items(false)).not.toContain('LinkPaymentSystem')
+    // only an active account offers it
+    expect(
+      segments(
+        buildSavingsMenu({ pendingApproval: true }, {}, base, label, true, true)
+      )
+    ).not.toContain('LinkPaymentSystem')
   })
 
   it('labels items with their translation key', () => {

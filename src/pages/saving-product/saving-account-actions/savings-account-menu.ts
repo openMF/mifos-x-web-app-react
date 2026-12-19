@@ -12,6 +12,7 @@
  * mapped to its key in the `savings` translations (menu.<key>).
  */
 export const SAVINGS_ACTIONS = {
+  ModifyApplication: 'modifyApplication',
   Approve: 'approve',
   Reject: 'reject',
   WithdrawnByClient: 'withdrawnByClient',
@@ -34,6 +35,7 @@ export const SAVINGS_ACTIONS = {
   PostInterestAsOn: 'postInterestAsOn',
   Close: 'close',
   TransferFunds: 'transferFunds',
+  LinkPaymentSystem: 'linkPaymentSystem',
 } as const
 
 export type SavingsAction = keyof typeof SAVINGS_ACTIONS
@@ -82,14 +84,17 @@ export function savingsOwnerPath(pathname: string): string | null {
  * same actions as the Angular web app. Each path points to
  * `<basePath>/actions/<segment>`. Transfer Funds is offered only when
  * `canTransferFunds` is set: like the Angular web app, only a client's account
- * can transfer funds.
+ * can transfer funds. Link to payment system is offered only when
+ * `canLinkPaymentSystem` is set: a client's account, unless the interbank
+ * transfers connector is switched off.
  */
 export function buildSavingsMenu(
   status: SavingsAccountStatus,
   subStatus: SavingsAccountSubStatus,
   basePath: string,
   label: (key: SavingsActionKey | 'more') => string,
-  canTransferFunds = false
+  canTransferFunds = false,
+  canLinkPaymentSystem = false
 ): SavingsMenuItem[] {
   const value = String(status.value ?? '').toLowerCase()
   const isPending = Boolean(
@@ -113,6 +118,7 @@ export function buildSavingsMenu(
 
   if (isPending) {
     return [
+      item('ModifyApplication'),
       item('Approve'),
       more('Reject', 'WithdrawnByClient', 'AddCharge', 'Delete', 'AssignStaff'),
     ]
@@ -142,7 +148,8 @@ export function buildSavingsMenu(
         'AddCharge',
         'Close',
         'AssignStaff',
-        ...(canTransferFunds ? (['TransferFunds'] as const) : [])
+        ...(canTransferFunds ? (['TransferFunds'] as const) : []),
+        ...(canLinkPaymentSystem ? (['LinkPaymentSystem'] as const) : [])
       ),
     ]
   }
