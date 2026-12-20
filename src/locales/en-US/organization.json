@@ -179,6 +179,53 @@
       "range": "{{start}} - {{end}}"
     },
     "title": "Cashiers",
+    "vault": {
+      "allocateAria": "Allocate cash to {{name}}",
+      "allocateCash": "Allocate Cash",
+      "amount": "Amount",
+      "assignmentPeriod": "Assignment Period",
+      "branch": "Branch",
+      "columns": {
+        "allocation": "Allocation",
+        "cashIn": "Cash In",
+        "cashOut": "Cash Out",
+        "date": "Date",
+        "settlement": "Settlement",
+        "transactions": "Transactions"
+      },
+      "currency": "Currency",
+      "errors": {
+        "allocate": "Failed to allocate cash to the cashier.",
+        "loadCurrencies": "Failed to load currencies.",
+        "loadTemplate": "Failed to load cashier transaction template.",
+        "loadTransactions": "Failed to load cashier transactions.",
+        "settle": "Failed to settle cash from the cashier."
+      },
+      "filterPlaceholder": "Filter this page by type, note, date, or amount",
+      "itemsPerPage": "Items per page",
+      "netCash": "Net Cash",
+      "noCurrencies": "No currencies available",
+      "noMatchingTransactionsOnPage": "No transactions on this page match your filter.",
+      "noTransactions": "No transactions found for this currency.",
+      "notes": "Notes/Comments",
+      "office": "Office",
+      "pageInfo": "Page {{page}} of {{totalPages}} ({{total}} total)",
+      "selectCurrency": "Select currency",
+      "selectCurrencyPrompt": "Select a currency to view transactions.",
+      "settleAria": "Settle cash from {{name}}",
+      "settleCash": "Settle Cash",
+      "showTransactions": "Show Transactions",
+      "tellerName": "Teller Name",
+      "transactions": "Cashier Transactions",
+      "transactionsAria": "Show transactions for {{name}}",
+      "txnDate": "Date",
+      "validation": {
+        "amountPositive": "Enter an amount greater than 0.",
+        "currencyRequired": "Select a currency.",
+        "dateRequired": "Enter a transaction date.",
+        "noteRequired": "Enter a transaction note."
+      }
+    },
     "validation": {
       "datesRequired": "Enter the start and end dates.",
       "endDateBeforeStart": "The end date cannot be before the start date.",

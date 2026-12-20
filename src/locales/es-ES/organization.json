@@ -179,6 +179,53 @@
       "range": "{{start}} - {{end}}"
     },
     "title": "Cajeros",
+    "vault": {
+      "allocateAria": "Asignar efectivo a {{name}}",
+      "allocateCash": "Asignar efectivo",
+      "amount": "Monto",
+      "assignmentPeriod": "Período de asignación",
+      "branch": "Sucursal",
+      "columns": {
+        "allocation": "Asignación",
+        "cashIn": "Entrada de efectivo",
+        "cashOut": "Salida de efectivo",
+        "date": "Fecha",
+        "settlement": "Liquidación",
+        "transactions": "Transacciones"
+      },
+      "currency": "Moneda",
+      "errors": {
+        "allocate": "No se pudo asignar efectivo al cajero.",
+        "loadCurrencies": "No se pudieron cargar las monedas.",
+        "loadTemplate": "No se pudo cargar la plantilla de transacción del cajero.",
+        "loadTransactions": "No se pudieron cargar las transacciones del cajero.",
+        "settle": "No se pudo liquidar el efectivo del cajero."
+      },
+      "filterPlaceholder": "Filtrar esta página por tipo, nota, fecha o monto",
+      "itemsPerPage": "Elementos por página",
+      "netCash": "Efectivo neto",
+      "noCurrencies": "No hay monedas disponibles",
+      "noMatchingTransactionsOnPage": "No hay transacciones en esta página que coincidan con el filtro.",
+      "noTransactions": "No se encontraron transacciones para esta moneda.",
+      "notes": "Notas/Comentarios",
+      "office": "Oficina",
+      "pageInfo": "Página {{page}} de {{totalPages}} ({{total}} en total)",
+      "selectCurrency": "Seleccionar moneda",
+      "selectCurrencyPrompt": "Seleccione una moneda para ver las transacciones.",
+      "settleAria": "Liquidar efectivo de {{name}}",
+      "settleCash": "Liquidar efectivo",
+      "showTransactions": "Ver transacciones",
+      "tellerName": "Nombre de caja",
+      "transactions": "Transacciones del cajero",
+      "transactionsAria": "Ver transacciones de {{name}}",
+      "txnDate": "Fecha",
+      "validation": {
+        "amountPositive": "Introduzca un monto mayor que 0.",
+        "currencyRequired": "Seleccione una moneda.",
+        "dateRequired": "Introduzca una fecha de transacción.",
+        "noteRequired": "Introduzca una nota de transacción."
+      }
+    },
     "validation": {
       "datesRequired": "Introduzca las fechas de inicio y de fin.",
       "endDateBeforeStart": "La fecha de fin no puede ser anterior a la fecha de inicio.",

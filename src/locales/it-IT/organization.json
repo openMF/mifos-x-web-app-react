@@ -179,6 +179,53 @@
       "range": "{{start}} - {{end}}"
     },
     "title": "Cassieri",
+    "vault": {
+      "allocateAria": "Assegna contanti a {{name}}",
+      "allocateCash": "Assegna contanti",
+      "amount": "Importo",
+      "assignmentPeriod": "Periodo di assegnazione",
+      "branch": "Filiale",
+      "columns": {
+        "allocation": "Assegnazione",
+        "cashIn": "Contanti in entrata",
+        "cashOut": "Contanti in uscita",
+        "date": "Data",
+        "settlement": "Regolamento",
+        "transactions": "Transazioni"
+      },
+      "currency": "Valuta",
+      "errors": {
+        "allocate": "Impossibile assegnare contanti al cassiere.",
+        "loadCurrencies": "Impossibile caricare le valute.",
+        "loadTemplate": "Impossibile caricare il modello di transazione del cassiere.",
+        "loadTransactions": "Impossibile caricare le transazioni del cassiere.",
+        "settle": "Impossibile regolare i contanti del cassiere."
+      },
+      "filterPlaceholder": "Filtra questa pagina per tipo, nota, data o importo",
+      "itemsPerPage": "Elementi per pagina",
+      "netCash": "Contante netto",
+      "noCurrencies": "Nessuna valuta disponibile",
+      "noMatchingTransactionsOnPage": "Nessuna transazione in questa pagina corrisponde al filtro.",
+      "noTransactions": "Nessuna transazione trovata per questa valuta.",
+      "notes": "Note/Commenti",
+      "office": "Ufficio",
+      "pageInfo": "Pagina {{page}} di {{totalPages}} ({{total}} totali)",
+      "selectCurrency": "Seleziona valuta",
+      "selectCurrencyPrompt": "Seleziona una valuta per visualizzare le transazioni.",
+      "settleAria": "Regola contanti da {{name}}",
+      "settleCash": "Regola contanti",
+      "showTransactions": "Mostra transazioni",
+      "tellerName": "Nome sportello",
+      "transactions": "Transazioni del cassiere",
+      "transactionsAria": "Mostra transazioni per {{name}}",
+      "txnDate": "Data",
+      "validation": {
+        "amountPositive": "Inserisci un importo maggiore di 0.",
+        "currencyRequired": "Seleziona una valuta.",
+        "dateRequired": "Inserisci una data di transazione.",
+        "noteRequired": "Inserisci una nota di transazione."
+      }
+    },
     "validation": {
       "datesRequired": "Inserisci le date di inizio e di fine.",
       "endDateBeforeStart": "La data di fine non può essere precedente alla data di inizio.",
