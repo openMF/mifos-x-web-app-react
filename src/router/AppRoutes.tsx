@@ -111,6 +111,9 @@ import Cashiers from '@/pages/organization/tellers/cashiers/Cashiers'
 import CreateCashier from '@/pages/organization/tellers/cashiers/CreateCashier'
 import ViewCashier from '@/pages/organization/tellers/cashiers/ViewCashier'
 import EditCashier from '@/pages/organization/tellers/cashiers/EditCashier'
+import AllocateCash from '@/pages/organization/tellers/cashiers/AllocateCash'
+import SettleCash from '@/pages/organization/tellers/cashiers/SettleCash'
+import CashierTransactions from '@/pages/organization/tellers/cashiers/CashierTransactions'
 import Investors from '@/pages/organization/investors/Investors'
 import WorkingDays from '@/pages/organization/working-days/WorkingDays'
 import InstructionsHistory from '@/pages/organization/instructions-history/InstructionsHistory'
@@ -754,6 +757,18 @@ const AppRoutes = () => {
           <Route
             path="/organization/tellers/:id/cashiers/:cashierId/edit"
             element={<EditCashier />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers/:cashierId/allocate"
+            element={<AllocateCash />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers/:cashierId/settle"
+            element={<SettleCash />}
+          />
+          <Route
+            path="/organization/tellers/:id/cashiers/:cashierId/transactions"
+            element={<CashierTransactions />}
           />
 
           {/* Investors */}

@@ -32,11 +32,18 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TellerCashManagementApi } from '@/fineract-api'
+import { usePermissions } from '@/hooks/use-permissions'
 import { formatDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowDown,
+  faArrowUp,
+  faEye,
+  faPen,
+  faTrash,
+} from '@fortawesome/free-solid-svg-icons'
 
 import {
   apiErrorMessage,
@@ -52,6 +59,7 @@ const Cashiers = () => {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation(['organization', 'common'])
   const navigate = useNavigate()
+  const { can } = usePermissions()
   const [data, setData] = useState<CashiersOfTeller | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Cashier | null>(null)
@@ -131,7 +139,7 @@ const Cashiers = () => {
         </div>
       )}
 
-      <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm">
+      <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm overflow-x-auto">
         <Table>
           <TableCaption className="text-sm text-gray-500 dark:text-gray-400 pt-6 pb-2">
             {cashiers.length
@@ -140,22 +148,22 @@ const Cashiers = () => {
           </TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead className="px-6 py-4">
+              <TableHead className="px-3 py-3">
                 {t('cashiers.fields.cashier')}
               </TableHead>
-              <TableHead className="px-6 py-4">
+              <TableHead className="px-3 py-3">
                 {t('cashiers.fields.description')}
               </TableHead>
-              <TableHead className="px-6 py-4">
+              <TableHead className="px-3 py-3">
                 {t('cashiers.fields.from')}
               </TableHead>
-              <TableHead className="px-6 py-4">
+              <TableHead className="px-3 py-3">
                 {t('cashiers.fields.to')}
               </TableHead>
-              <TableHead className="px-6 py-4">
+              <TableHead className="px-3 py-3">
                 {t('cashiers.fields.shift')}
               </TableHead>
-              <TableHead className="px-6 py-4">
+              <TableHead className="px-3 py-3">
                 {t('cashiers.fields.actions')}
               </TableHead>
             </TableRow>
@@ -164,12 +172,12 @@ const Cashiers = () => {
             {cashiers.map(c => (
               <TableRow
                 key={c.id}
-                className="text-base hover:bg-muted cursor-pointer"
+                className="text-sm hover:bg-muted cursor-pointer"
                 onClick={() =>
                   navigate(`/organization/tellers/${id}/cashiers/${c.id}`)
                 }
               >
-                <TableCell className="px-6 py-4">
+                <TableCell className="px-3 py-3">
                   {/* A link too, so the cashier opens from the keyboard */}
                   <Link
                     to={`/organization/tellers/${id}/cashiers/${c.id}`}
@@ -179,21 +187,89 @@ const Cashiers = () => {
                     {c.staffName}
                   </Link>
                 </TableCell>
-                <TableCell className="px-6 py-4">
+                <TableCell className="px-3 py-3">
                   {c.description || '—'}
                 </TableCell>
-                <TableCell className="px-6 py-4">
+                <TableCell className="px-3 py-3 whitespace-nowrap">
                   {formatDate(c.startDate)}
                 </TableCell>
-                <TableCell className="px-6 py-4">
+                <TableCell className="px-3 py-3 whitespace-nowrap">
                   {formatDate(c.endDate)}
                 </TableCell>
-                <TableCell className="px-6 py-4">{shiftLabel(c, t)}</TableCell>
-                <TableCell className="px-6 py-4">
-                  <div className="flex gap-1">
+                <TableCell className="px-3 py-3 whitespace-nowrap">
+                  {shiftLabel(c, t)}
+                </TableCell>
+                <TableCell className="px-3 py-3">
+                  <div className="flex items-center gap-0.5">
+                    {can('ALLOCATECASHTOCASHIER_TELLER') && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        title={t('cashiers.vault.allocateCash')}
+                        aria-label={t('cashiers.vault.allocateAria', {
+                          name: c.staffName ?? '',
+                        })}
+                        onClick={e => {
+                          e.stopPropagation()
+                          navigate(
+                            `/organization/tellers/${id}/cashiers/${c.id}/allocate`
+                          )
+                        }}
+                      >
+                        <FontAwesomeIcon
+                          icon={faArrowUp}
+                          className="text-emerald-600"
+                        />
+                      </Button>
+                    )}
+                    {can('SETTLECASHFROMCASHIER_TELLER') && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        title={t('cashiers.vault.settleCash')}
+                        aria-label={t('cashiers.vault.settleAria', {
+                          name: c.staffName ?? '',
+                        })}
+                        onClick={e => {
+                          e.stopPropagation()
+                          navigate(
+                            `/organization/tellers/${id}/cashiers/${c.id}/settle`
+                          )
+                        }}
+                      >
+                        <FontAwesomeIcon
+                          icon={faArrowDown}
+                          className="text-amber-600"
+                        />
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon"
+                      className="h-8 w-8"
+                      title={t('cashiers.vault.showTransactions')}
+                      aria-label={t('cashiers.vault.transactionsAria', {
+                        name: c.staffName ?? '',
+                      })}
+                      onClick={e => {
+                        e.stopPropagation()
+                        navigate(
+                          `/organization/tellers/${id}/cashiers/${c.id}/transactions`
+                        )
+                      }}
+                    >
+                      <FontAwesomeIcon
+                        icon={faEye}
+                        className="text-[#1074b9]"
+                      />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      title={t('common:actions.edit')}
                       aria-label={t('cashiers.editAria', {
                         name: c.staffName ?? '',
                       })}
@@ -208,7 +284,9 @@ const Cashiers = () => {
                     </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon"
+                      className="h-8 w-8"
+                      title={t('common:actions.delete')}
                       aria-label={t('cashiers.deleteAria', {
                         name: c.staffName ?? '',
                       })}

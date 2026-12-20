@@ -179,6 +179,53 @@
       "range": "{{start}} - {{end}}"
     },
     "title": "Caissiers",
+    "vault": {
+      "allocateAria": "Allouer des espèces à {{name}}",
+      "allocateCash": "Allouer des espèces",
+      "amount": "Montant",
+      "assignmentPeriod": "Période d'affectation",
+      "branch": "Agence",
+      "columns": {
+        "allocation": "Allocation",
+        "cashIn": "Entrée d'espèces",
+        "cashOut": "Sortie d'espèces",
+        "date": "Date",
+        "settlement": "Règlement",
+        "transactions": "Transactions"
+      },
+      "currency": "Devise",
+      "errors": {
+        "allocate": "Impossible d'allouer des espèces au caissier.",
+        "loadCurrencies": "Impossible de charger les devises.",
+        "loadTemplate": "Impossible de charger le modèle de transaction du caissier.",
+        "loadTransactions": "Impossible de charger les transactions du caissier.",
+        "settle": "Impossible de régler les espèces du caissier."
+      },
+      "filterPlaceholder": "Filtrer cette page par type, note, date ou montant",
+      "itemsPerPage": "Éléments par page",
+      "netCash": "Espèces nettes",
+      "noCurrencies": "Aucune devise disponible",
+      "noMatchingTransactionsOnPage": "Aucune transaction sur cette page ne correspond à votre filtre.",
+      "noTransactions": "Aucune transaction trouvée pour cette devise.",
+      "notes": "Notes/Commentaires",
+      "office": "Agence",
+      "pageInfo": "Page {{page}} sur {{totalPages}} ({{total}} au total)",
+      "selectCurrency": "Sélectionner une devise",
+      "selectCurrencyPrompt": "Sélectionnez une devise pour voir les transactions.",
+      "settleAria": "Régler les espèces de {{name}}",
+      "settleCash": "Régler les espèces",
+      "showTransactions": "Voir les transactions",
+      "tellerName": "Nom du guichet",
+      "transactions": "Transactions du caissier",
+      "transactionsAria": "Voir les transactions de {{name}}",
+      "txnDate": "Date",
+      "validation": {
+        "amountPositive": "Saisissez un montant supérieur à 0.",
+        "currencyRequired": "Sélectionnez une devise.",
+        "dateRequired": "Saisissez une date de transaction.",
+        "noteRequired": "Saisissez une note de transaction."
+      }
+    },
     "validation": {
       "datesRequired": "Saisissez les dates de début et de fin.",
       "endDateBeforeStart": "La date de fin ne peut pas être antérieure à la date de début.",
