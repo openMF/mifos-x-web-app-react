@@ -112,6 +112,25 @@
       "downloadFile": "Failed to download the import file."
     }
   },
+  "bulkLoan": {
+    "office": "Office*",
+    "selectOffice": "Select Office",
+    "assignmentDate": "Assignment Date*",
+    "fromLoanOfficer": "From loan officer*",
+    "toLoanOfficer": "To loan officer*",
+    "selectLoanOfficer": "Select loan officer",
+    "clients": "Clients",
+    "groups": "Groups",
+    "noClientLoans": "No client loans available to reassign.",
+    "noGroupLoans": "No group loans available to reassign.",
+    "errors": {
+      "loadOffices": "Failed to load offices.",
+      "loadLoanOfficers": "Failed to load loan officers.",
+      "loadTemplate": "Failed to load reassignment template.",
+      "reassign": "Failed to reassign loans.",
+      "sameOfficer": "From and To loan officers must be different."
+    }
+  },
   "bulkLoanReassignment": "Bulk Loan Reassignment",
   "cashiers": {
     "breadcrumbs": {

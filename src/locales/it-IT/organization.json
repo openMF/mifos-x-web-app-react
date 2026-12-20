@@ -112,6 +112,25 @@
       "downloadFile": "Impossibile scaricare il file di importazione."
     }
   },
+  "bulkLoan": {
+    "office": "Ufficio*",
+    "selectOffice": "Seleziona ufficio",
+    "assignmentDate": "Data di assegnazione*",
+    "fromLoanOfficer": "Da responsabile prestiti*",
+    "toLoanOfficer": "A responsabile prestiti*",
+    "selectLoanOfficer": "Seleziona responsabile prestiti",
+    "clients": "Clienti",
+    "groups": "Gruppi",
+    "noClientLoans": "Nessun prestito cliente disponibile per la riassegnazione.",
+    "noGroupLoans": "Nessun prestito di gruppo disponibile per la riassegnazione.",
+    "errors": {
+      "loadOffices": "Impossibile caricare gli uffici.",
+      "loadLoanOfficers": "Impossibile caricare i responsabili prestiti.",
+      "loadTemplate": "Impossibile caricare il modello di riassegnazione.",
+      "reassign": "Impossibile riassegnare i prestiti.",
+      "sameOfficer": "Il responsabile prestiti di origine e destinazione devono essere diversi."
+    }
+  },
   "bulkLoanReassignment": "Riassegnazione massiva dei prestiti",
   "cashiers": {
     "breadcrumbs": {
