@@ -31,6 +31,8 @@ import {
 import productsLocale from '@/locales/en-US/products.json'
 // The fields a Fineract sandbox sends with the loan product template
 import sandboxTemplate from '../../__tests__/fixtures/loanProductTemplate.json'
+// tenant2's interest recalculation options
+import recalculationOptions from './fixtures/interestRecalculationOptions.json'
 
 const { retrieveTemplateMock, createLoanProductMock } = vi.hoisted(() => ({
   retrieveTemplateMock: vi.fn(),
@@ -53,6 +55,7 @@ const PAGE_TIMEOUT = 30_000
 
 const template = {
   ...sandboxTemplate,
+  ...recalculationOptions,
   currencyOptions: [
     { code: 'USD', name: 'US Dollar', displayLabel: 'US Dollar ($)' },
   ],
@@ -705,6 +708,209 @@ describe(
       await renderWizard(`${AUTO}?step=settings`)
 
       expect(screen.queryByText('Allow top-up loans')).toBeNull()
+    })
+
+    it('starts interest recalculation complete, and sends a monthly rest on a day', async () => {
+      await renderWizard(AUTO)
+      fillIn()
+      goTo(/^Settings/)
+      expect(screen.queryByText(/^Advance payments adjustment type/)).toBeNull()
+
+      fireEvent.click(checkbox('Recalculate interest'))
+
+      const combobox = (name: RegExp) =>
+        within(openStep()).getByRole('combobox', { name })
+      expect(combobox(/^Advance payments adjustment type/).textContent).toBe(
+        'Adjust last, unpaid period'
+      )
+      expect(
+        combobox(/^Pre-closure interest calculation rule/).textContent
+      ).toBe('Till pre-close date')
+      expect(screen.queryByText(/^Frequency for compounding/)).toBeNull()
+      await choose(
+        'Frequency for recalculating outstanding principal',
+        'Monthly'
+      )
+      type('Frequency interval for recalculation', '2')
+      expect(combobox(/^Recalculate on nth day/).textContent).toBe('First')
+      await choose('Recalculate on nth day', 'On day')
+      await choose('Recalculate on day', '15')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        isInterestRecalculationEnabled: true,
+        preClosureInterestCalculationStrategy: 1,
+        rescheduleStrategyMethod: 4,
+        interestRecalculationCompoundingMethod: 0,
+        recalculationRestFrequencyType: 4,
+        recalculationRestFrequencyInterval: 2,
+        recalculationRestFrequencyNthDayType: -2,
+        recalculationRestFrequencyOnDayType: 15,
+        isArrearsBasedOnOriginalSchedule: false,
+        disallowInterestCalculationOnPastDue: false,
+      })
+      // Left behind by the nth weekday, which "on day" hides
+      expect(request).not.toHaveProperty(
+        'recalculationRestFrequencyDayOfWeekType'
+      )
+    })
+
+    it('says why Fineract would refuse recalculation, and does not send it', async () => {
+      await renderWizard(AUTO)
+      fillIn()
+      goTo(/^Settings/)
+      fireEvent.click(checkbox('Recalculate interest'))
+
+      fireEvent.click(
+        checkbox('Calculate interest for exact days in partial period')
+      )
+
+      const recalculate = checkbox('Recalculate interest')
+      fireEvent.blur(recalculate)
+      const error = within(openStep()).getByText(
+        'Interest recalculation needs daily interest, or interest for exact days in a partial period'
+      )
+      expect(recalculate.getAttribute('aria-describedby')).toContain(error.id)
+      goTo(/^Review/)
+      create()
+
+      const alert = await screen.findByRole('alert')
+      expect(alert.textContent).toContain('Go to Settings')
+      expect(createLoanProductMock).not.toHaveBeenCalled()
+    })
+
+    it('offers a Cumulative Consumer Durable product the other reschedule strategies', async () => {
+      await renderWizard(CONSUMER_DURABLE)
+      fillIn()
+      goTo(/^Settings/)
+      await choose('Loan schedule type', 'Cumulative')
+      fireEvent.click(checkbox('Recalculate interest'))
+
+      expect(
+        screen.queryByText(
+          'Do not calculate interest on past due principal balances'
+        )
+      ).toBeNull()
+      fireEvent.pointerDown(
+        within(openStep()).getByRole('combobox', {
+          name: /^Advance payments adjustment type/,
+        }),
+        { button: 0, pointerType: 'mouse' }
+      )
+      expect(
+        (await screen.findAllByRole('option')).map(option => option.textContent)
+      ).toEqual([
+        'Reduce EMI amount',
+        'Reduce number of installments',
+        'Reschedule next repayments',
+      ])
+    })
+  }
+)
+
+describe(
+  'LoanProductTemplateWizard for Education and Agriculture Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const EDUCATION = '/products/loan-products/create/education-loan'
+    const AGRICULTURE = '/products/loan-products/create/agriculture-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const name = (shortName: string) => {
+      type('Loan product name', `${shortName} – React`)
+      type('Short name', shortName)
+    }
+
+    it('runs Education without Payment Allocation, and sends its tranches', async () => {
+      await renderWizard(EDUCATION)
+      name('EDU')
+      expect(
+        screen.getByRole('heading', { name: 'Create Education Loan product' })
+      ).toBeTruthy()
+      expect(
+        screen.queryByRole('button', { name: /^Payment Allocation/ })
+      ).toBeNull()
+      goTo(/^Settings/)
+      expect(input('Maximum number of tranches').value).toBe('8')
+      expect(input('Grace on principal payment').value).toBe('24')
+      expect(screen.queryByText('Loan schedule type')).toBeNull()
+
+      const tranches = input('Maximum number of tranches')
+      fireEvent.change(tranches, { target: { value: '1' } })
+      fireEvent.blur(tranches)
+      expect(screen.getByText('Must be at least 2')).toBeTruthy()
+      type('Maximum number of tranches', '3')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Education Loan Product',
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode: 'mifos-standard-strategy',
+        interestCalculationPeriodType: 0,
+        multiDisburseLoan: true,
+        maxTrancheCount: 3,
+        graceOnPrincipalPayment: 24,
+      })
+      expect(request).not.toHaveProperty('paymentAllocation')
+    })
+
+    it('runs Agriculture as one repayment after 12 months, and sends its NPA days', async () => {
+      await renderWizard(AGRICULTURE)
+      name('AGRI')
+      goTo(/^Terms/)
+      expect(input('Number of repayments').value).toBe('1')
+      expect(input('Repaid every – value').value).toBe('12')
+      goTo(/^Settings/)
+      expect(input('Days overdue before NPA').value).toBe('180')
+      expect(screen.queryByText('Grace on principal payment')).toBeNull()
+      type('Days overdue before NPA', '360')
+      goTo(/^Review/)
+
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Agriculture Loan Product',
+        loanScheduleType: 'CUMULATIVE',
+        transactionProcessingStrategyCode:
+          'principal-interest-penalties-fees-order-strategy',
+        interestType: 1,
+        numberOfRepayments: 1,
+        repaymentEvery: 12,
+        overdueDaysForNPA: 360,
+      })
+      expect(request).not.toHaveProperty('multiDisburseLoan')
     })
   }
 )

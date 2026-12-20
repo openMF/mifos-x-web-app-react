@@ -112,6 +112,25 @@
       "downloadFile": "Échec du téléchargement du fichier d'importation."
     }
   },
+  "bulkLoan": {
+    "office": "Agence*",
+    "selectOffice": "Sélectionner une agence",
+    "assignmentDate": "Date d'affectation*",
+    "fromLoanOfficer": "Agent de crédit d'origine*",
+    "toLoanOfficer": "Agent de crédit de destination*",
+    "selectLoanOfficer": "Sélectionner un agent de crédit",
+    "clients": "Clients",
+    "groups": "Groupes",
+    "noClientLoans": "Aucun prêt client disponible à réaffecter.",
+    "noGroupLoans": "Aucun prêt de groupe disponible à réaffecter.",
+    "errors": {
+      "loadOffices": "Échec du chargement des agences.",
+      "loadLoanOfficers": "Échec du chargement des agents de crédit.",
+      "loadTemplate": "Échec du chargement du modèle de réaffectation.",
+      "reassign": "Échec de la réaffectation des prêts.",
+      "sameOfficer": "Les agents de crédit d'origine et de destination doivent être différents."
+    }
+  },
   "bulkLoanReassignment": "Réaffectation massive des prêts",
   "cashiers": {
     "breadcrumbs": {

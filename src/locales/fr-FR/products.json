@@ -719,7 +719,25 @@
         "daysInMonthType": "Jours dans le mois",
         "principalThresholdForLastInstallment": "Seuil de capital (%) pour la dernière échéance",
         "canUseForTopup": "Autoriser les prêts complémentaires",
+        "isInterestRecalculationEnabled": "Recalculer les intérêts",
+        "preClosureInterestCalculationStrategy": "Règle de calcul des intérêts avant clôture",
+        "rescheduleStrategyMethod": "Type d'ajustement des paiements anticipés",
+        "interestRecalculationCompoundingMethod": "Capitalisation du recalcul des intérêts sur",
+        "recalculationCompoundingFrequencyType": "Fréquence de capitalisation",
+        "recalculationCompoundingFrequencyInterval": "Intervalle de fréquence de capitalisation",
+        "recalculationCompoundingFrequencyNthDayType": "Capitalisation le n-ième jour",
+        "recalculationCompoundingFrequencyDayOfWeekType": "Capitalisation le jour de la semaine",
+        "recalculationCompoundingFrequencyOnDayType": "Capitalisation le jour",
+        "recalculationRestFrequencyType": "Fréquence de recalcul du capital restant dû",
+        "recalculationRestFrequencyInterval": "Intervalle de fréquence du recalcul",
+        "recalculationRestFrequencyNthDayType": "Recalcul le n-ième jour",
+        "recalculationRestFrequencyDayOfWeekType": "Recalcul le jour de la semaine",
+        "recalculationRestFrequencyOnDayType": "Recalcul le jour",
+        "isArrearsBasedOnOriginalSchedule": "Reconnaissance des arriérés basée sur l'échéancier initial",
+        "disallowInterestCalculationOnPastDue": "Ne pas calculer d'intérêts sur le capital échu impayé",
         "delinquencyBucketId": "Catégorie de retard",
+        "maxTrancheCount": "Nombre maximal de tranches",
+        "overdueDaysForNPA": "Jours de retard avant NPA",
         "enableDownPayment": "Activer l'apport initial",
         "disbursedAmountPercentageForDownPayment": "Pourcentage du montant décaissé pour l'apport initial",
         "enableAutoRepaymentForDownPayment": "Activer le remboursement automatique de l'apport initial"
@@ -770,6 +788,47 @@
           "30": "30 jours"
         }
       },
+      "recalculationOptions": {
+        "preClosureInterestCalculationStrategyOptions": {
+          "1": "Jusqu'à la date de pré-clôture",
+          "2": "Jusqu'à la date de la fréquence de recalcul"
+        },
+        "rescheduleStrategyTypeOptions": {
+          "1": "Reprogrammer les prochains remboursements",
+          "2": "Réduire le nombre d'échéances",
+          "3": "Réduire le montant de l'échéance",
+          "4": "Ajuster la dernière période impayée"
+        },
+        "interestRecalculationCompoundingTypeOptions": {
+          "0": "Aucune",
+          "1": "Intérêts",
+          "2": "Frais",
+          "3": "Frais et intérêts"
+        },
+        "interestRecalculationFrequencyTypeOptions": {
+          "1": "Identique à la période de remboursement",
+          "2": "Quotidienne",
+          "3": "Hebdomadaire",
+          "4": "Mensuelle"
+        },
+        "interestRecalculationNthDayTypeOptions": {
+          "1": "Premier",
+          "2": "Deuxième",
+          "3": "Troisième",
+          "4": "Quatrième",
+          "-1": "Dernier",
+          "-2": "Le jour"
+        },
+        "interestRecalculationDayOfWeekTypeOptions": {
+          "1": "Lundi",
+          "2": "Mardi",
+          "3": "Mercredi",
+          "4": "Jeudi",
+          "5": "Vendredi",
+          "6": "Samedi",
+          "7": "Dimanche"
+        }
+      },
       "hints": {
         "shortName": "Jusqu'à 4 caractères",
         "periodUnit": "Compté en périodes de remboursement ({{unit}})",
@@ -780,7 +839,11 @@
         "downPayment": "Part du montant décaissé que l'emprunteur paie d'avance",
         "scheduleProgressive": "Les intérêts sont calculés sur le capital restant dû à chaque période. Utilise la stratégie d'allocation avancée des paiements.",
         "scheduleCumulative": "Les intérêts sont calculés pour tout le calendrier au décaissement. Utilise une stratégie de remboursement standard.",
-        "principalThreshold": "Si le capital de la dernière échéance est inférieur à ce pourcentage d'une échéance normale, il est ajouté à la précédente"
+        "principalThreshold": "Si le capital de la dernière échéance est inférieur à ce pourcentage d'une échéance normale, il est ajouté à la précédente",
+        "recalculationInterval": "Compté dans l'unité de la fréquence ({{unit}})",
+        "compoundingInterval": "Compté dans l'unité de la fréquence ({{unit}}), en multiple de Remboursement tous les ({{every}})",
+        "maxTrancheCount": "En combien de décaissements distincts un prêt peut être versé",
+        "overdueDaysForNPA": "Jours pendant lesquels une échéance peut rester impayée avant que le prêt soit considéré comme non performant"
       },
       "errors": {
         "min": "Doit être au moins {{min}}",
@@ -788,7 +851,11 @@
         "decimals": "Jusqu'à {{places}} décimales",
         "belowRepayments": "Doit être inférieur au nombre de remboursements ({{repayments}})",
         "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})",
-        "max": "Doit être au plus {{max}}"
+        "max": "Doit être au plus {{max}}",
+        "recalculationWithEqualAmortization": "Fineract n'autorise pas le recalcul des intérêts avec un amortissement égal",
+        "recalculationPeriod": "Le recalcul des intérêts nécessite des intérêts quotidiens ou des intérêts sur les jours exacts d'une période partielle",
+        "compoundingFrequency": "Doit être identique à la fréquence de remboursement ({{frequency}})",
+        "compoundingInterval": "Doit être un multiple de Remboursement tous les ({{every}})"
       },
       "review": {
         "empty": "—",

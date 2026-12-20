@@ -19,6 +19,14 @@ import {
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
 import {
+  isRecalculationField,
+  recalculationChoices,
+  recalculationError,
+  recalculationFieldShows,
+  recalculationOptions,
+  type RecalculationError,
+} from '../config/interestRecalculation'
+import {
   extraVisibleFieldsFor,
   hiddenFieldKeys,
   type TemplateProfile,
@@ -73,11 +81,15 @@ const ACTUAL_DAYS_IN_YEAR = 1
  * `visibleFields` and `isProfileOrStrategyDeterminedField` decide.
  */
 const conditionHolds = (key: FormKey, form: FormState) => {
+  if (isRecalculationField(key)) return recalculationFieldShows(key, form)
   if (DOWN_PAYMENT_DEPENDENTS.includes(key)) return !!form.enableDownPayment
   if (SEMI_MONTHLY_DAYS.includes(key)) {
     return isSemiMonthly(form.repaymentFrequencyType)
   }
   switch (key) {
+    // Classic shows the tranche count only for a multi-disburse product
+    case 'maxTrancheCount':
+      return !!form.multiDisburseLoan
     // Fineract takes the flag only for "Same as repayment period"
     case 'allowPartialPeriodInterestCalculation':
       return (
@@ -138,6 +150,7 @@ export type FieldError =
   | 'decimals'
   | 'maxLength'
   | 'repayments'
+  | RecalculationError
 
 /** Classic's decimal pattern: digits, then up to `decimals` places. */
 const decimalPattern = (decimals: number) =>
@@ -193,7 +206,7 @@ export const fieldError = (
     return 'maxLength'
   }
   if (exceedsRepayments(field, Number(value), form)) return 'repayments'
-  return null
+  return recalculationError(field.key, form)
 }
 
 /** Whether nothing on the step would stop Create. */
@@ -307,6 +320,13 @@ export const fieldOptions = (
       return Array.from(
         (template as WizardTemplate).daysInYearCustomStrategyOptions ?? []
       ).flatMap(option => (option.id ? [option.id] : []))
+    case 'preClosureInterestCalculationStrategyOptions':
+    case 'rescheduleStrategyTypeOptions':
+    case 'interestRecalculationCompoundingTypeOptions':
+    case 'interestRecalculationFrequencyTypeOptions':
+    case 'interestRecalculationNthDayTypeOptions':
+    case 'interestRecalculationDayOfWeekTypeOptions':
+      return recalculationChoices(field, form, recalculationOptions(template))
     default:
       return field.options ?? []
   }

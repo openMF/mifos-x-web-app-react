@@ -7,6 +7,7 @@
  */
 import type products from '@/locales/en-US/products.json'
 import type { FormKey } from '../config/formState'
+import type { RecalculationOptionSource } from '../config/interestRecalculation'
 import type { StepId } from '../config/steps'
 
 /**
@@ -29,6 +30,12 @@ export type OptionLabelKey = {
   [Field in keyof Options]: `${typeof PREFIX}.options.${Field}.${keyof Options[Field] & string}`
 }[keyof Options]
 
+type RecalculationOptions = WizardCatalogue['recalculationOptions']
+
+export type RecalculationOptionKey = {
+  [Source in keyof RecalculationOptions]: `${typeof PREFIX}.recalculationOptions.${Source}.${keyof RecalculationOptions[Source] & string}`
+}[keyof RecalculationOptions]
+
 export const stepTitleKey = (step: StepId): StepTitleKey =>
   `${PREFIX}.steps.${step}`
 
@@ -37,3 +44,8 @@ export const fieldLabelKey = (key: FormKey) =>
 
 export const optionLabelKey = (key: FormKey, value: string | number) =>
   `${PREFIX}.options.${key}.${value}` as OptionLabelKey
+
+export const recalculationOptionKey = (
+  source: RecalculationOptionSource,
+  id: string | number
+) => `${PREFIX}.recalculationOptions.${source}.${id}` as RecalculationOptionKey

@@ -1,0 +1,144 @@
+{
+  "preClosureInterestCalculationStrategyOptions": [
+    {
+      "id": 1,
+      "code": "loanPreClosureInterestCalculationStrategy.tillPreClosureDate",
+      "value": "Till Pre-Close Date"
+    },
+    {
+      "id": 2,
+      "code": "loanPreClosureInterestCalculationStrategy.tillRestFrequencyDate",
+      "value": "Till Rest Frequency Date"
+    }
+  ],
+  "rescheduleStrategyTypeOptions": [
+    {
+      "id": 3,
+      "code": "loanRescheduleStrategyMethod.reduce.emi.amount",
+      "value": "Reduce EMI amount"
+    },
+    {
+      "id": 2,
+      "code": "loanRescheduleStrategyMethod.reduce.number.of.installments",
+      "value": "Reduce number of installments"
+    },
+    {
+      "id": 1,
+      "code": "loanRescheduleStrategyMethod.reschedule.next.repayments",
+      "value": "Reschedule next repayments"
+    },
+    {
+      "id": 4,
+      "code": "loanRescheduleStrategyMethod.adjust.last.unpaid.period",
+      "value": "Adjust last, unpaid period"
+    }
+  ],
+  "interestRecalculationCompoundingTypeOptions": [
+    {
+      "id": 0,
+      "code": "interestRecalculationCompoundingMethod.none",
+      "value": "None"
+    },
+    {
+      "id": 2,
+      "code": "interestRecalculationCompoundingMethod.fee",
+      "value": "Fee"
+    },
+    {
+      "id": 1,
+      "code": "interestRecalculationCompoundingMethod.interest",
+      "value": "Interest"
+    },
+    {
+      "id": 3,
+      "code": "interestRecalculationCompoundingMethod.interest.and.fee",
+      "value": "Fee and Interest"
+    }
+  ],
+  "interestRecalculationFrequencyTypeOptions": [
+    {
+      "id": 1,
+      "code": "interestRecalculationFrequencyType.same.as.repayment.period",
+      "value": "Same as repayment period"
+    },
+    {
+      "id": 2,
+      "code": "interestRecalculationFrequencyType.daily",
+      "value": "Daily"
+    },
+    {
+      "id": 3,
+      "code": "interestRecalculationFrequencyType.weekly",
+      "value": "Weekly"
+    },
+    {
+      "id": 4,
+      "code": "interestRecalculationFrequencyType.monthly",
+      "value": "Monthly"
+    }
+  ],
+  "interestRecalculationNthDayTypeOptions": [
+    {
+      "id": 1,
+      "code": "interestRecalculationCompounding.nthDayType.one",
+      "value": "first"
+    },
+    {
+      "id": 2,
+      "code": "interestRecalculationCompounding.nthDayType.two",
+      "value": "second"
+    },
+    {
+      "id": 3,
+      "code": "interestRecalculationCompounding.nthDayType.three",
+      "value": "third"
+    },
+    {
+      "id": 4,
+      "code": "interestRecalculationCompounding.nthDayType.four",
+      "value": "fourth"
+    },
+    {
+      "id": -1,
+      "code": "interestRecalculationCompounding.nthDayType.last",
+      "value": "last"
+    }
+  ],
+  "interestRecalculationDayOfWeekTypeOptions": [
+    {
+      "id": 7,
+      "code": "interestRecalculationCompounding.weekDayType.sunday",
+      "value": "SUNDAY"
+    },
+    {
+      "id": 1,
+      "code": "interestRecalculationCompounding.weekDayType.monday",
+      "value": "MONDAY"
+    },
+    {
+      "id": 2,
+      "code": "interestRecalculationCompounding.weekDayType.tuesday",
+      "value": "TUESDAY"
+    },
+    {
+      "id": 3,
+      "code": "interestRecalculationCompounding.weekDayType.wednesday",
+      "value": "WEDNESDAY"
+    },
+    {
+      "id": 4,
+      "code": "interestRecalculationCompounding.weekDayType.thursday",
+      "value": "THURSDAY"
+    },
+    {
+      "id": 5,
+      "code": "interestRecalculationCompounding.weekDayType.friday",
+      "value": "FRIDAY"
+    },
+    {
+      "id": 6,
+      "code": "interestRecalculationCompounding.weekDayType.saturday",
+      "value": "SATURDAY"
+    }
+  ]
+}

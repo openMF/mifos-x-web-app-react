@@ -719,7 +719,25 @@
         "daysInMonthType": "Giorni nel mese",
         "principalThresholdForLastInstallment": "Soglia di capitale (%) per l'ultima rata",
         "canUseForTopup": "Consenti prestiti integrativi",
+        "isInterestRecalculationEnabled": "Ricalcola gli interessi",
+        "preClosureInterestCalculationStrategy": "Regola di calcolo degli interessi di pre-chiusura",
+        "rescheduleStrategyMethod": "Tipo di aggiustamento dei pagamenti anticipati",
+        "interestRecalculationCompoundingMethod": "Capitalizzazione del ricalcolo degli interessi su",
+        "recalculationCompoundingFrequencyType": "Frequenza di capitalizzazione",
+        "recalculationCompoundingFrequencyInterval": "Intervallo di frequenza di capitalizzazione",
+        "recalculationCompoundingFrequencyNthDayType": "Capitalizzazione all'n-esimo giorno",
+        "recalculationCompoundingFrequencyDayOfWeekType": "Capitalizzazione nel giorno della settimana",
+        "recalculationCompoundingFrequencyOnDayType": "Capitalizzazione nel giorno",
+        "recalculationRestFrequencyType": "Frequenza di ricalcolo del capitale residuo",
+        "recalculationRestFrequencyInterval": "Intervallo di frequenza del ricalcolo",
+        "recalculationRestFrequencyNthDayType": "Ricalcolo all'n-esimo giorno",
+        "recalculationRestFrequencyDayOfWeekType": "Ricalcolo nel giorno della settimana",
+        "recalculationRestFrequencyOnDayType": "Ricalcolo nel giorno",
+        "isArrearsBasedOnOriginalSchedule": "Rilevazione degli arretrati basata sul piano originale",
+        "disallowInterestCalculationOnPastDue": "Non calcolare interessi sul capitale scaduto",
         "delinquencyBucketId": "Bucket di morosità",
+        "maxTrancheCount": "Numero massimo di tranche",
+        "overdueDaysForNPA": "Giorni di ritardo prima di NPA",
         "enableDownPayment": "Abilita l'anticipo",
         "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo",
         "enableAutoRepaymentForDownPayment": "Abilita il rimborso automatico dell'anticipo"
@@ -770,6 +788,47 @@
           "30": "30 giorni"
         }
       },
+      "recalculationOptions": {
+        "preClosureInterestCalculationStrategyOptions": {
+          "1": "Fino alla data di pre-chiusura",
+          "2": "Fino alla data della frequenza di ricalcolo"
+        },
+        "rescheduleStrategyTypeOptions": {
+          "1": "Riprogramma i prossimi rimborsi",
+          "2": "Riduci il numero di rate",
+          "3": "Riduci l'importo della rata",
+          "4": "Adegua l'ultimo periodo non pagato"
+        },
+        "interestRecalculationCompoundingTypeOptions": {
+          "0": "Nessuna",
+          "1": "Interessi",
+          "2": "Commissioni",
+          "3": "Commissioni e interessi"
+        },
+        "interestRecalculationFrequencyTypeOptions": {
+          "1": "Uguale al periodo di rimborso",
+          "2": "Giornaliera",
+          "3": "Settimanale",
+          "4": "Mensile"
+        },
+        "interestRecalculationNthDayTypeOptions": {
+          "1": "Primo",
+          "2": "Secondo",
+          "3": "Terzo",
+          "4": "Quarto",
+          "-1": "Ultimo",
+          "-2": "Nel giorno"
+        },
+        "interestRecalculationDayOfWeekTypeOptions": {
+          "1": "Lunedì",
+          "2": "Martedì",
+          "3": "Mercoledì",
+          "4": "Giovedì",
+          "5": "Venerdì",
+          "6": "Sabato",
+          "7": "Domenica"
+        }
+      },
       "hints": {
         "shortName": "Fino a 4 caratteri",
         "periodUnit": "Conteggiato in periodi di rimborso ({{unit}})",
@@ -780,7 +839,11 @@
         "downPayment": "Quota dell'importo erogato che il mutuatario paga in anticipo",
         "scheduleProgressive": "Gli interessi sono calcolati sul capitale residuo a ogni periodo. Usa la strategia di allocazione avanzata dei pagamenti.",
         "scheduleCumulative": "Gli interessi sono calcolati per l'intero piano all'erogazione. Usa una strategia di rimborso standard.",
-        "principalThreshold": "Se il capitale dell'ultima rata è inferiore a questa percentuale di una rata normale, viene aggiunto a quella precedente"
+        "principalThreshold": "Se il capitale dell'ultima rata è inferiore a questa percentuale di una rata normale, viene aggiunto a quella precedente",
+        "recalculationInterval": "Contato nell'unità della frequenza ({{unit}})",
+        "compoundingInterval": "Contato nell'unità della frequenza ({{unit}}), come multiplo di Rimborso ogni ({{every}})",
+        "maxTrancheCount": "In quante erogazioni separate può essere versato un prestito",
+        "overdueDaysForNPA": "Giorni in cui una rata può restare scaduta prima che il prestito sia considerato deteriorato"
       },
       "errors": {
         "min": "Deve essere almeno {{min}}",
@@ -788,7 +851,11 @@
         "decimals": "Fino a {{places}} decimali",
         "belowRepayments": "Deve essere inferiore al numero di rimborsi ({{repayments}})",
         "atMostRepayments": "Non può superare il numero di rimborsi ({{repayments}})",
-        "max": "Deve essere al massimo {{max}}"
+        "max": "Deve essere al massimo {{max}}",
+        "recalculationWithEqualAmortization": "Fineract non consente il ricalcolo degli interessi con l'ammortamento a rate costanti",
+        "recalculationPeriod": "Il ricalcolo degli interessi richiede interessi giornalieri o interessi sui giorni esatti di un periodo parziale",
+        "compoundingFrequency": "Deve corrispondere alla frequenza di rimborso ({{frequency}})",
+        "compoundingInterval": "Deve essere un multiplo di Rimborso ogni ({{every}})"
       },
       "review": {
         "empty": "—",
