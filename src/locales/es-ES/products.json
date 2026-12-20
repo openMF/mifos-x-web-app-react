@@ -248,6 +248,7 @@
       "periodIncomplete": "Selecciona un tipo para cada período que indiques.",
       "penalRequired": "Ingrese el interés penal y elija sobre qué se aplica.",
       "taxGroupRequired": "Seleccione un grupo de impuestos.",
+      "chartNameRequired": "Introduzca un nombre para la tabla.",
       "fromDateRequired": "Seleccione la fecha desde la que la tabla es válida.",
       "endDateBeforeFromDate": "La fecha de finalización no puede ser anterior a la fecha de inicio.",
       "slabRequired": "Agregue al menos un tramo de tasa de interés.",
@@ -269,6 +270,14 @@
       "slabGroupPeriodStart": "Dentro de cada rango de monto, los períodos deben empezar en 0 o 1.",
       "glMappingsRequired": "Seleccione una cuenta contable para cada asignación."
     }
+  },
+  "editRecurringDepositProduct": {
+    "heading": "Editar producto de depósito recurrente",
+    "breadcrumb": "Editar",
+    "updated": "Producto de depósito recurrente actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el producto de depósito recurrente.",
+    "loadFailed": "No se pudo cargar el producto de depósito recurrente. Actualice la página.",
+    "depositLimitsCannotBeCleared": "Los importes mínimo y máximo de depósito se pueden cambiar, pero no borrar una vez definidos."
   },
   "createShareProduct": {
     "heading": "Crear producto de acciones",
@@ -366,6 +375,17 @@
       "lockinPeriodIncomplete": "Ingrese la frecuencia y el tipo del período de bloqueo, o deje ambos vacíos.",
       "lockinPeriodInvalid": "La frecuencia del período de bloqueo debe ser un número entero mayor que cero.",
       "glMappingsRequired": "Seleccione una cuenta contable para cada asignación obligatoria."
+    }
+  },
+  "editShareProduct": {
+    "heading": "Editar producto de acciones",
+    "breadcrumb": "Editar",
+    "updated": "Producto de acciones actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el producto de acciones.",
+    "loadFailed": "No se pudo cargar el producto de acciones.",
+    "validation": {
+      "sharesIssuedRequired": "Las acciones emitidas no se pueden quitar una vez definidas; introduzca un valor.",
+      "sharesPerClientRequired": "El mínimo y el máximo de acciones por cliente no se pueden quitar una vez definidos; introduzca un valor."
     }
   },
   "delinquencyBucket": "Cubo de morosidad",

@@ -630,7 +630,11 @@
     "filterByEngine": "Filtra per motore",
     "matchCount": "{{shown}} / {{total}}",
     "other": "Altro",
-    "run": "Esegui"
+    "run": "Esegui",
+    "pinned": "Fissati",
+    "pin": "Fissa {{name}}",
+    "pinLimit": "Puoi fissare fino a {{limit}} report. Sbloccane prima uno.",
+    "pinnedCount": "{{count}} / {{limit}}"
   },
   "session": {
     "timeoutTitle": "Sessione scaduta",
@@ -690,7 +694,8 @@
       "notes": "Note",
       "dashboard": "Cruscotto",
       "interestRateChart": "Tabella dei tassi di interesse",
-      "standingInstructions": "Ordini permanenti"
+      "standingInstructions": "Ordini permanenti",
+      "delinquencyTags": "Etichette di morosità"
     }
   }
 }

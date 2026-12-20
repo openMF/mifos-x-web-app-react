@@ -112,6 +112,25 @@
       "downloadFile": "Failed to download the import file."
     }
   },
+  "bulkLoan": {
+    "office": "Office*",
+    "selectOffice": "Select Office",
+    "assignmentDate": "Assignment Date*",
+    "fromLoanOfficer": "From loan officer*",
+    "toLoanOfficer": "To loan officer*",
+    "selectLoanOfficer": "Select loan officer",
+    "clients": "Clients",
+    "groups": "Groups",
+    "noClientLoans": "No client loans available to reassign.",
+    "noGroupLoans": "No group loans available to reassign.",
+    "errors": {
+      "loadOffices": "Failed to load offices.",
+      "loadLoanOfficers": "Failed to load loan officers.",
+      "loadTemplate": "Failed to load reassignment template.",
+      "reassign": "Failed to reassign loans.",
+      "sameOfficer": "From and To loan officers must be different."
+    }
+  },
   "bulkLoanReassignment": "Bulk Loan Reassignment",
   "cashiers": {
     "breadcrumbs": {
@@ -234,6 +253,33 @@
       "updated": "Fund updated successfully"
     },
     "title": "Manage Funds"
+  },
+  "instructionsHistory": {
+    "clientName": "Client Name",
+    "clientId": "Client Id",
+    "transferType": "Transfer Type",
+    "accountTransfer": "Account Transfer",
+    "loanRepayment": "Loan Repayment",
+    "accountType": "Account Type",
+    "savingsAccount": "Savings Account",
+    "loanAccount": "Loan Account",
+    "fromAccountId": "From Account ID",
+    "idTooLarge": "{{field}} is too large to be an id.",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "search": "Search Instructions",
+    "columns": {
+      "fromClient": "From Client",
+      "fromAccount": "From Account",
+      "toClient": "To Client",
+      "toAccount": "To Account",
+      "executionTime": "Execution Time",
+      "amount": "Amount",
+      "status": "Status",
+      "errorLog": "Error Log"
+    },
+    "empty": "No standing instruction runs match this search.",
+    "searchFailed": "Failed to search the standing instructions history."
   },
   "investors": "Investors",
   "jobs": {

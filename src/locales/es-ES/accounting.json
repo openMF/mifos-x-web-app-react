@@ -11,5 +11,26 @@
   "fundMapping": "Mapeo de fondos",
   "migrateOpeningBalances": "Migrar saldos de apertura (por oficina)",
   "searchAccounts": "Buscar cuentas",
-  "title": "Contabilidad"
+  "title": "Contabilidad",
+  "messages": {
+    "requiredFields": "Complete todos los campos obligatorios.",
+    "glAccountCreated": "Cuenta contable creada.",
+    "glAccountCreateFailed": "No se pudo crear la cuenta contable.",
+    "glAccountUpdated": "Cuenta contable actualizada.",
+    "glAccountUpdateFailed": "No se pudo actualizar la cuenta contable.",
+    "closureCreated": "Cierre creado.",
+    "closureCreateFailed": "No se pudo crear el cierre.",
+    "closureUpdated": "Cierre actualizado.",
+    "closureUpdateFailed": "No se pudo actualizar el cierre.",
+    "journalEntryCreated": "Asiento contable creado.",
+    "journalEntryCreateFailed": "No se pudo crear el asiento contable.",
+    "selectBothFields": "Seleccione ambos campos.",
+    "mappingCreated": "Asignación creada.",
+    "mappingCreateFailed": "No se pudo crear la asignación.",
+    "frequentPostingCreated": "Asiento frecuente creado.",
+    "selectDate": "Seleccione una fecha.",
+    "noProvisioningCriteria": "No se encontraron definiciones de criterios de provisión.",
+    "provisioningEntryCreated": "Entrada de provisión creada.",
+    "provisioningEntryCreateFailed": "No se pudo crear la entrada de provisión."
+  }
 }
