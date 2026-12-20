@@ -630,7 +630,11 @@
     "filterByEngine": "Filter by engine",
     "matchCount": "{{shown}} / {{total}}",
     "other": "Other",
-    "run": "Run"
+    "run": "Run",
+    "pinned": "Pinned",
+    "pin": "Pin {{name}}",
+    "pinLimit": "You can pin up to {{limit}} reports. Unpin one first.",
+    "pinnedCount": "{{count}} / {{limit}}"
   },
   "session": {
     "timeoutTitle": "Session timeout",
@@ -690,7 +694,8 @@
       "notes": "Notes",
       "dashboard": "Dashboard",
       "interestRateChart": "Interest Rate Chart",
-      "standingInstructions": "Standing Instructions"
+      "standingInstructions": "Standing Instructions",
+      "delinquencyTags": "Delinquency Tags"
     }
   }
 }

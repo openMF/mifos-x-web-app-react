@@ -172,8 +172,10 @@ import CreateCode from '@/pages/system/codes/CreateCode'
 import ManageReports from '@/pages/system/manage-reports/ManageReports'
 import ViewReports from '@/pages/system/manage-reports/ViewReports'
 import EditReports from '@/pages/system/manage-reports/EditReports'
+import CreateReports from '@/pages/system/manage-reports/CreateReports'
 import RolesAndPermissions from '@/pages/system/roles-and-permissions/RolesAndPermissions'
 import CreateRolesAndPermissions from '@/pages/system/roles-and-permissions/CreateRolesAndPermissions'
+import ViewRolesAndPermissions from '@/pages/system/roles-and-permissions/ViewRolesAndPermissions'
 import EditRolesAndPermissions from '@/pages/system/roles-and-permissions/EditRolesAndPermissions'
 import AccountNumberPreferences from '@/pages/system/account-number-preferences/AccountNumberPreferences'
 import CreateAccountNumberPreferences from '@/pages/system/account-number-preferences/CreateAccountNumberPreferences'
@@ -260,6 +262,7 @@ import LoansDeferredIncomeTab from '@/pages/loans/loans-view/deferred-income-tab
 import LoansBuyDownFeesTab from '@/pages/loans/loans-view/buy-down-fees-tab/LoansBuyDownFeesTab'
 import LoansStandingInstructionsTab from '@/pages/loans/loans-view/standing-instructions-tab/LoansStandingInstructionsTab'
 import LoansDashboardTab from '@/pages/loans/loans-view/dashboard-tab/LoansDashboardTab'
+import LoansDelinquencyTagsTab from '@/pages/loans/loans-view/loan-delinquency-tags-tab/LoansDelinquencyTagsTab'
 import SavingsAccountView from '@/pages/saving-product/saving-product-view/SavingProductView'
 import SavingProductGeneralTab from '@/pages/saving-product/saving-product-view/general-tab/SavingProductGeneralTab'
 import SavingProductTransactionTab from '@/pages/saving-product/saving-product-view/transaction-tab/SavingProductTransactionTab'
@@ -999,6 +1002,7 @@ const AppRoutes = () => {
 
           {/* Manage Reports*/}
           <Route path="/system/reports" element={<ManageReports />} />
+          <Route path="/system/reports/create" element={<CreateReports />} />
           <Route path="/system/reports/:id" element={<ViewReports />} />
           <Route path="/system/reports/:id/edit" element={<EditReports />} />
 
@@ -1010,6 +1014,10 @@ const AppRoutes = () => {
           <Route
             path="/system/roles-and-permissions/add"
             element={<CreateRolesAndPermissions />}
+          />
+          <Route
+            path="/system/roles-and-permissions/:id"
+            element={<ViewRolesAndPermissions />}
           />
           <Route
             path="/system/roles-and-permissions/:id/edit"
@@ -1795,6 +1803,10 @@ const AppRoutes = () => {
               element={<LoansDeferredIncomeTab />}
             />
             <Route path="buy-down-fees" element={<LoansBuyDownFeesTab />} />
+            <Route
+              path="delinquency-tags"
+              element={<LoansDelinquencyTagsTab />}
+            />
             <Route
               path="standing-instructions"
               element={<LoansStandingInstructionsTab />}

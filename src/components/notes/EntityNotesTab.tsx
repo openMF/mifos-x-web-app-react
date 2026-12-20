@@ -25,7 +25,7 @@ import type { EntityNotesTabProps } from './types'
 const notesApi = () => new NotesApi(getConfiguration())
 
 /**
- * Shared notes tab component for Fineract entities (Clients, Groups, Centers, Loans).
+ * Shared notes tab component for Fineract entities (Clients, Groups, Centers, Loans, Savings).
  * Provides listing, adding, inline editing, and deletion of notes.
  */
 const EntityNotesTab = ({ entityType, entityId }: EntityNotesTabProps) => {

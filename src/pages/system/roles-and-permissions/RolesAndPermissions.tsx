@@ -7,7 +7,7 @@
  */
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Plus, PenSquare } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -171,9 +171,30 @@ const RolesAndPermissions = () => {
             {paginated.map(role => (
               <TableRow
                 key={role.id}
-                className="text-base hover:bg-muted cursor-pointer"
+                className={
+                  role.id != null
+                    ? 'text-base hover:bg-muted cursor-pointer'
+                    : 'text-base hover:bg-muted'
+                }
+                onClick={() => {
+                  if (role.id != null) {
+                    navigate(`/system/roles-and-permissions/${role.id}`)
+                  }
+                }}
               >
-                <TableCell className="px-6 py-4">{role.name}</TableCell>
+                <TableCell className="px-6 py-4">
+                  {role.id != null ? (
+                    <Link
+                      to={`/system/roles-and-permissions/${role.id}`}
+                      onClick={e => e.stopPropagation()}
+                      className="font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1074b9] rounded-sm"
+                    >
+                      {role.name || '—'}
+                    </Link>
+                  ) : (
+                    role.name || '—'
+                  )}
+                </TableCell>
                 <TableCell className="px-6 py-4">
                   {role.description || '—'}
                 </TableCell>
@@ -185,12 +206,18 @@ const RolesAndPermissions = () => {
                     type="button"
                     variant="ghost"
                     size="sm"
+                    disabled={role.id == null}
                     aria-label={
                       role.name ? `Edit role ${role.name}` : 'Edit role'
                     }
-                    onClick={() =>
-                      navigate(`/system/roles-and-permissions/${role.id}/edit`)
-                    }
+                    onClick={e => {
+                      e.stopPropagation()
+                      if (role.id != null) {
+                        navigate(
+                          `/system/roles-and-permissions/${role.id}/edit`
+                        )
+                      }
+                    }}
                   >
                     <PenSquare className="text-blue-600 hover:text-blue-800" />
                   </Button>
