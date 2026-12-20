@@ -377,6 +377,17 @@
       "glMappingsRequired": "Seleziona un conto di contabilità generale per ogni associazione obbligatoria."
     }
   },
+  "editShareProduct": {
+    "heading": "Modifica prodotto azionario",
+    "breadcrumb": "Modifica",
+    "updated": "Prodotto azionario aggiornato correttamente.",
+    "updateFailed": "Impossibile aggiornare il prodotto azionario.",
+    "loadFailed": "Impossibile caricare il prodotto azionario.",
+    "validation": {
+      "sharesIssuedRequired": "Le azioni emesse non possono essere rimosse una volta impostate; inserisci un valore.",
+      "sharesPerClientRequired": "Il minimo e il massimo di azioni per cliente non possono essere rimossi una volta impostati; inserisci un valore."
+    }
+  },
   "delinquencyBucket": "Bucket di morosità",
   "fixedDepositProducts": "Prodotti deposito a termine",
   "floatingRate": {

@@ -254,6 +254,33 @@
     },
     "title": "Gestisci fondi"
   },
+  "instructionsHistory": {
+    "clientName": "Nome cliente",
+    "clientId": "ID cliente",
+    "transferType": "Tipo di trasferimento",
+    "accountTransfer": "Trasferimento tra conti",
+    "loanRepayment": "Rimborso prestito",
+    "accountType": "Tipo di conto",
+    "savingsAccount": "Conto di risparmio",
+    "loanAccount": "Conto prestito",
+    "fromAccountId": "ID conto di origine",
+    "idTooLarge": "{{field}} è troppo grande per essere un ID.",
+    "fromDate": "Dalla data",
+    "toDate": "Alla data",
+    "search": "Cerca istruzioni",
+    "columns": {
+      "fromClient": "Cliente di origine",
+      "fromAccount": "Conto di Origine",
+      "toClient": "Cliente di destinazione",
+      "toAccount": "Conto di Destinazione",
+      "executionTime": "Data di esecuzione",
+      "amount": "Importo",
+      "status": "Stato",
+      "errorLog": "Registro degli errori"
+    },
+    "empty": "Nessuna esecuzione di istruzione permanente corrisponde a questa ricerca.",
+    "searchFailed": "Impossibile cercare lo storico delle istruzioni permanenti."
+  },
   "investors": "Investitori",
   "jobs": {
     "edit": {
