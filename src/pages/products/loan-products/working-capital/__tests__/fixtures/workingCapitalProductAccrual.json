@@ -1,0 +1,154 @@
+{
+  "id": 1,
+  "name": "WC demo accrual product",
+  "shortName": "WCDA",
+  "description": "Working capital product with accrual accounting (WEB-1682 check)",
+  "status": "loanProduct.active",
+  "currency": {
+    "code": "USD",
+    "decimalPlaces": 2,
+    "inMultiplesOf": 1,
+    "displayLabel": "[USD]"
+  },
+  "amortizationType": {
+    "id": "EIR",
+    "code": "EIR",
+    "value": "Effective Interest Rate"
+  },
+  "npvDayCount": 360,
+  "paymentAllocation": [
+    {
+      "transactionType": "DEFAULT",
+      "paymentAllocationOrder": [
+        {
+          "paymentAllocationRule": "DUE_PENALTY",
+          "order": 1
+        },
+        {
+          "paymentAllocationRule": "DUE_FEE",
+          "order": 2
+        },
+        {
+          "paymentAllocationRule": "DUE_PRINCIPAL",
+          "order": 3
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_PENALTY",
+          "order": 4
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_FEE",
+          "order": 5
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_PRINCIPAL",
+          "order": 6
+        }
+      ]
+    }
+  ],
+  "minPrincipal": 100.0,
+  "principal": 1000.0,
+  "maxPrincipal": 100000.0,
+  "periodPaymentRate": 1.0,
+  "repaymentEvery": 1,
+  "repaymentFrequencyType": {
+    "id": "DAYS",
+    "code": "DAYS",
+    "value": "Days"
+  },
+  "paymentAmountCalculationStrategy": {
+    "id": "TPV",
+    "code": "TPV",
+    "value": "Total Payment Volume"
+  },
+  "allowAttributeOverrides": {
+    "delinquencyBucketClassification": false,
+    "breach": false,
+    "discountDefault": false,
+    "periodPaymentFrequency": false,
+    "periodPaymentFrequencyType": false
+  },
+  "accountingRule": {
+    "id": "ACC_DEF_REV_AM",
+    "code": "wcAccountingRuleType.accrual.def.rev.am",
+    "value": "Accrual with deferred revenue amortization"
+  },
+  "accountingMappings": {
+    "fundSourceAccount": {
+      "id": 1,
+      "name": "WC demo - Fund source",
+      "glCode": "WCD01"
+    },
+    "loanPortfolioAccount": {
+      "id": 2,
+      "name": "WC demo - Loan portfolio",
+      "glCode": "WCD02"
+    },
+    "transfersInSuspenseAccount": {
+      "id": 3,
+      "name": "WC demo - Transfers in suspense",
+      "glCode": "WCD03"
+    },
+    "receivableFeeAccount": {
+      "id": 4,
+      "name": "WC demo - Fees receivable",
+      "glCode": "WCD04"
+    },
+    "receivablePenaltyAccount": {
+      "id": 5,
+      "name": "WC demo - Penalties receivable",
+      "glCode": "WCD05"
+    },
+    "incomeFromDiscountFeeAccount": {
+      "id": 6,
+      "name": "WC demo - Discount fee income",
+      "glCode": "WCD06"
+    },
+    "incomeFromFeeAccount": {
+      "id": 7,
+      "name": "WC demo - Fee income",
+      "glCode": "WCD07"
+    },
+    "incomeFromPenaltyAccount": {
+      "id": 8,
+      "name": "WC demo - Penalty income",
+      "glCode": "WCD08"
+    },
+    "incomeFromRecoveryAccount": {
+      "id": 9,
+      "name": "WC demo - Recovery income",
+      "glCode": "WCD09"
+    },
+    "incomeFromGoodwillCreditFeesAccount": {
+      "id": 10,
+      "name": "WC demo - Goodwill credit fee income",
+      "glCode": "WCD10"
+    },
+    "incomeFromGoodwillCreditPenaltyAccount": {
+      "id": 11,
+      "name": "WC demo - Goodwill credit penalty income",
+      "glCode": "WCD11"
+    },
+    "writeOffAccount": {
+      "id": 12,
+      "name": "WC demo - Losses written off",
+      "glCode": "WCD12"
+    },
+    "goodwillCreditAccount": {
+      "id": 13,
+      "name": "WC demo - Goodwill credit expense",
+      "glCode": "WCD13"
+    },
+    "overpaymentLiabilityAccount": {
+      "id": 14,
+      "name": "WC demo - Overpayment liability",
+      "glCode": "WCD14"
+    },
+    "deferredIncomeLiabilityAccount": {
+      "id": 15,
+      "name": "WC demo - Deferred income",
+      "glCode": "WCD15"
+    }
+  }
+}
