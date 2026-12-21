@@ -40,6 +40,7 @@
   "searchByNameOrExternalId": "Rechercher par nom ou identifiant externe...",
   "success": {
     "clientCreated": "Client créé avec succès.",
+    "clientSentForApproval": "Client envoyé pour approbation (commande {{commandId}}). Il sera créé dès qu'un vérificateur l'aura approuvé.",
     "clientUpdated": "Client mis à jour avec succès.",
     "clientActivated": "Client activé avec succès.",
     "clientClosed": "Client fermé avec succès.",
