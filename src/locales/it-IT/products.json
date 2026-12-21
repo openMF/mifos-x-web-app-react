@@ -1088,6 +1088,186 @@
         "PERCENTAGE": "Percentuale",
         "FLAT": "Fisso"
       }
+    },
+    "form": {
+      "prefix": "Prodotto di capitale circolante",
+      "saveFailed": "Impossibile salvare il prodotto di capitale circolante.",
+      "loadFailed": "Impossibile caricare il prodotto di capitale circolante.",
+      "fixErrors": "Correggi i campi evidenziati per continuare.",
+      "heading": {
+        "create": "Crea prodotto di capitale circolante",
+        "edit": "Modifica prodotto di capitale circolante",
+        "clone": "Clona prodotto di capitale circolante"
+      },
+      "crumb": {
+        "create": "Crea",
+        "edit": "Modifica",
+        "clone": "Clona"
+      },
+      "steps": {
+        "details": "Dettagli",
+        "currency": "Valuta",
+        "settings": "Impostazioni",
+        "paymentAllocation": "Allocazione dei pagamenti",
+        "terms": "Termini",
+        "accounting": "Contabilità",
+        "preview": "Anteprima"
+      },
+      "errors": {
+        "required": "Questo campo è obbligatorio.",
+        "min": "Il valore è inferiore al minimo consentito.",
+        "greaterThanZero": "Il valore deve essere maggiore di 0.",
+        "withinBounds": "Il valore deve essere compreso tra il minimo e il massimo.",
+        "maxDecimals": "Sono consentiti al massimo 6 decimali.",
+        "tooLarge": "Il valore è troppo grande.",
+        "notANumber": "Inserisci un numero valido."
+      },
+      "details": {
+        "name": "Nome",
+        "shortName": "Nome breve",
+        "externalId": "ID esterno",
+        "description": "Descrizione",
+        "startDate": "Data di inizio",
+        "closeDate": "Data di chiusura",
+        "fund": "Fondo",
+        "fundPlaceholder": "Seleziona un fondo",
+        "noFund": "Nessun fondo"
+      },
+      "currency": {
+        "currency": "Valuta",
+        "currencyPlaceholder": "Seleziona una valuta",
+        "digitsAfterDecimal": "Decimali",
+        "inMultiplesOf": "Valuta in multipli di"
+      },
+      "terms": {
+        "minPrincipal": "Capitale minimo",
+        "principal": "Capitale",
+        "maxPrincipal": "Capitale massimo",
+        "paymentAmountCalculationStrategy": "Strategia di calcolo dell’importo del pagamento",
+        "strategyPlaceholder": "Seleziona una strategia",
+        "minPeriodPaymentRate": "Tasso di pagamento per periodo minimo",
+        "periodPaymentRate": "Tasso di pagamento per periodo",
+        "maxPeriodPaymentRate": "Tasso di pagamento per periodo massimo",
+        "minAnnualEir": "TEG annuo minimo",
+        "annualEir": "TEG annuo",
+        "maxAnnualEir": "TEG annuo massimo",
+        "minPaymentAmount": "Importo di pagamento minimo",
+        "paymentAmount": "Importo del pagamento",
+        "maxPaymentAmount": "Importo di pagamento massimo",
+        "discount": "Sconto",
+        "repaymentEvery": "Rimborso ogni",
+        "repaymentFrequencyType": "Frequenza di rimborso",
+        "frequencyPlaceholder": "Seleziona una frequenza"
+      },
+      "settings": {
+        "amortizationType": "Tipo di ammortamento",
+        "amortizationPlaceholder": "Seleziona un tipo di ammortamento",
+        "npvDayCount": "Conteggio giorni VAN",
+        "overridesTitle": "Termini che un conto prestito può modificare",
+        "allowAttributeConfiguration": "Consenti la modifica dei termini del prodotto sul conto prestito",
+        "overrides": {
+          "delinquencyBucketClassification": "Classificazione del gruppo di morosità",
+          "discountDefault": "Sconto predefinito",
+          "periodPaymentFrequency": "Frequenza di pagamento per periodo",
+          "periodPaymentFrequencyType": "Tipo di frequenza di pagamento per periodo",
+          "breach": "Violazione"
+        },
+        "delinquencyBucket": "Gruppo di morosità",
+        "bucketPlaceholder": "Seleziona un gruppo di morosità",
+        "none": "Nessuno",
+        "delinquencyGraceDays": "Giorni di tolleranza della morosità",
+        "delinquencyStartType": "Inizio della morosità",
+        "startTypePlaceholder": "Seleziona un tipo di inizio",
+        "breach": "Violazione",
+        "breachPlaceholder": "Seleziona una violazione",
+        "nearBreach": "Prossimo alla violazione",
+        "nearBreachPlaceholder": "Seleziona un prossimo alla violazione",
+        "breachGraceDays": "Giorni di tolleranza della violazione",
+        "breachStartType": "Inizio della violazione"
+      },
+      "allocation": {
+        "hint": "Per ogni tipo di transazione, imposta l’ordine in cui un pagamento copre penali, commissioni e capitale.",
+        "remove": "Rimuovi {{type}}",
+        "moveUp": "Sposta su {{rule}}",
+        "moveDown": "Sposta giù {{rule}}",
+        "addType": "Aggiungi un tipo di transazione",
+        "typePlaceholder": "Seleziona un tipo di transazione",
+        "add": "Aggiungi"
+      },
+      "accounting": {
+        "rule": "Regola contabile",
+        "rules": {
+          "NONE": "Nessuna",
+          "ACC_DEF_REV_AM": "Ricavo differito, ammortizzato"
+        },
+        "sections": {
+          "assets": "Attività",
+          "income": "Ricavi",
+          "expenses": "Spese",
+          "liabilities": "Passività"
+        },
+        "accountPlaceholder": "Seleziona un conto",
+        "missingAccounts": "Scegli i conti obbligatori: {{accounts}}.",
+        "incompleteRows": "Completa o rimuovi le righe incomplete in: {{tables}}.",
+        "advanced": "Regole contabili avanzate",
+        "tables": {
+          "paymentChannelToFundSourceMappings": "Associa i canali di pagamento alle fonti di fondi",
+          "chargeOffReasonToExpenseAccountMappings": "Associa i motivi di storno ai conti di spesa",
+          "writeOffReasonsToExpenseMappings": "Associa i motivi di cancellazione ai conti di spesa"
+        },
+        "tableColumns": {
+          "paymentChannelToFundSourceMappings": "Tipo di pagamento",
+          "chargeOffReasonToExpenseAccountMappings": "Motivo di storno",
+          "writeOffReasonsToExpenseMappings": "Motivo di cancellazione"
+        },
+        "account": "Conto",
+        "valuePlaceholder": "Seleziona",
+        "addRow": "Aggiungi riga",
+        "removeRow": "Rimuovi riga",
+        "fields": {
+          "fundSourceAccountId": "Fonte dei fondi",
+          "loanPortfolioAccountId": "Portafoglio prestiti",
+          "transfersInSuspenseAccountId": "Trasferimenti in sospeso",
+          "receivableFeeAccountId": "Commissioni da incassare",
+          "receivablePenaltyAccountId": "Penali da incassare",
+          "incomeFromDiscountFeeAccountId": "Ricavo dalla commissione di sconto",
+          "incomeFromFeeAccountId": "Ricavo dalle commissioni",
+          "incomeFromPenaltyAccountId": "Ricavo dalle penali",
+          "incomeFromRecoveryAccountId": "Ricavo dai recuperi",
+          "incomeFromChargeOffFeesAccountId": "Ricavo dalle commissioni stornate",
+          "incomeFromChargeOffPenaltyAccountId": "Ricavo dalle penali stornate",
+          "incomeFromGoodwillCreditFeesAccountId": "Ricavo dalle commissioni di credito di cortesia",
+          "incomeFromGoodwillCreditPenaltyAccountId": "Ricavo dalle penali di credito di cortesia",
+          "writeOffAccountId": "Cancellazione",
+          "goodwillCreditAccountId": "Credito di cortesia",
+          "chargeOffExpenseAccountId": "Spesa per storno",
+          "chargeOffFraudExpenseAccountId": "Spesa per storno da frode",
+          "overpaymentLiabilityAccountId": "Passività per pagamento in eccesso",
+          "deferredIncomeLiabilityAccountId": "Passività per ricavo differito"
+        },
+        "noAccount": "Nessun conto"
+      },
+      "preview": {
+        "name": "Nome",
+        "shortName": "Nome breve",
+        "fund": "Fondo",
+        "currency": "Valuta",
+        "principal": "Capitale (min / predef. / max)",
+        "strategy": "Calcolo dell’importo del pagamento",
+        "pricing": "Prezzo (min / predef. / max)",
+        "discount": "Sconto",
+        "repayment": "Rimborso ogni",
+        "amortization": "Tipo di ammortamento",
+        "delinquencyBucket": "Gruppo di morosità",
+        "breach": "Violazione",
+        "allocation": "Allocazione per",
+        "accounting": "Contabilità"
+      }
+    },
+    "actions": {
+      "create": "Crea prodotto di capitale circolante",
+      "edit": "Modifica",
+      "clone": "Clona"
     }
   }
 }

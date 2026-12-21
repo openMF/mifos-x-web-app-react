@@ -133,3 +133,72 @@ export const getWorkingCapitalProduct = async (
   signal?: AbortSignal
 ) =>
   (await fineract.get<WorkingCapitalProduct>(`${PATH}/${id}`, { signal })).data
+
+// ---- Create, edit and clone (MXWAR-431) ----
+
+export type TemplateOption = { id: number | string; name: string }
+
+export type TemplateAccount = { id: number; name: string; glCode?: string }
+
+export type WorkingCapitalDelinquencyBucketOption = { id: number; name: string }
+
+/** GET /working-capital-loan-products/template */
+export type WorkingCapitalProductTemplate = {
+  fundOptions?: TemplateOption[]
+  paymentTypeOptions?: TemplateOption[]
+  currencyOptions?: {
+    code: string
+    name: string
+    decimalPlaces?: number
+    displaySymbol?: string
+    displayLabel?: string
+  }[]
+  amortizationTypeOptions?: StringEnumOption[]
+  paymentAmountCalculationStrategyOptions?: StringEnumOption[]
+  periodFrequencyTypeOptions?: StringEnumOption[]
+  advancedPaymentAllocationTypes?: StringEnumOption[]
+  advancedPaymentAllocationTransactionTypes?: StringEnumOption[]
+  delinquencyStartTypeOptions?: StringEnumOption[]
+  breachStartTypeOptions?: StringEnumOption[]
+  delinquencyBucketOptions?: WorkingCapitalDelinquencyBucketOption[]
+  breachOptions?: { id: number; name: string }[]
+  nearBreachOptions?: { id: number; name: string }[]
+  accountingRuleOptions?: StringEnumOption[]
+  chargeOffReasonOptions?: TemplateOption[]
+  writeOffReasonOptions?: TemplateOption[]
+  accountingMappingOptions?: {
+    assetAccountOptions?: TemplateAccount[]
+    liabilityAccountOptions?: TemplateAccount[]
+    incomeAccountOptions?: TemplateAccount[]
+    expenseAccountOptions?: TemplateAccount[]
+    assetAndLiabilityAccountOptions?: TemplateAccount[]
+  }
+}
+
+export const getWorkingCapitalTemplate = async (signal?: AbortSignal) =>
+  (
+    await fineract.get<WorkingCapitalProductTemplate>(`${PATH}/template`, {
+      signal,
+    })
+  ).data
+
+/** The product with the template, the way Angular loads it to edit or clone */
+export const getWorkingCapitalProductWithTemplate = async (
+  id: number,
+  signal?: AbortSignal
+) => {
+  const { data } = await fineract.get<
+    WorkingCapitalProduct & WorkingCapitalProductTemplate
+  >(`${PATH}/${id}`, { params: { template: true }, signal })
+  return data
+}
+
+export const createWorkingCapitalProduct = async (
+  payload: Record<string, unknown>
+) => (await fineract.post<{ resourceId?: number }>(PATH, payload)).data
+
+export const updateWorkingCapitalProduct = async (
+  id: number,
+  payload: Record<string, unknown>
+) =>
+  (await fineract.put<{ resourceId?: number }>(`${PATH}/${id}`, payload)).data

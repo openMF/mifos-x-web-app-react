@@ -121,7 +121,7 @@ import ViewSmsCampaign from '@/pages/organization/sms-campaigns/ViewSmsCampaign'
 import EditSmsCampaign from '@/pages/organization/sms-campaigns/EditSmsCampaign'
 import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
-import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
+import LoanProductFormRoute from '@/pages/products/loan-products/LoanProductFormRoute'
 import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
 import LoanProductViewRoute from '@/pages/products/loan-products/LoanProductViewRoute'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
@@ -795,7 +795,7 @@ const AppRoutes = () => {
           />
           <Route
             path="/products/loan-products/create/classic"
-            element={<CreateLoanProducts />}
+            element={<LoanProductFormRoute mode="create" />}
           />
           <Route
             path="/products/loan-products/create/:template"
@@ -813,6 +813,14 @@ const AppRoutes = () => {
           <Route
             path="/products/loan-products/:id/datatables/:datatableName"
             element={<LoanProductViewRoute />}
+          />
+          <Route
+            path="/products/loan-products/:id/edit"
+            element={<LoanProductFormRoute mode="edit" />}
+          />
+          <Route
+            path="/products/loan-products/:id/clone"
+            element={<LoanProductFormRoute mode="clone" />}
           />
 
           {/* Savings Products */}
