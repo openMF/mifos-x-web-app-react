@@ -265,9 +265,12 @@ export const buildPayload = (
     }
   }
 
-  // Fineract refuses these while their switch is off
-  if (!payload.holdGuaranteeFunds) {
-    for (const field of GUARANTEE_FUNDS_FIELDS) delete payload[field]
+  // Fineract refuses these while their switch is off; while it is on, a blank
+  // one is no number, so only the ones with a value are sent
+  for (const field of GUARANTEE_FUNDS_FIELDS) {
+    if (!payload.holdGuaranteeFunds || isBlank(payload[field])) {
+      delete payload[field]
+    }
   }
   // With recalculation on, only the fields that show and hold a value: Angular
   // drops the blank ones, and this port the hidden ones too, so a value left

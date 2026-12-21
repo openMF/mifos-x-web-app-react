@@ -760,6 +760,11 @@
         "delinquencyBucketId": "Cubo de morosidad",
         "maxTrancheCount": "Número máximo de tramos",
         "overdueDaysForNPA": "Días de mora antes de NPA",
+        "inArrearsTolerance": "Tolerancia de mora",
+        "holdGuaranteeFunds": "Retener fondos de garantía",
+        "mandatoryGuarantee": "Garantía obligatoria (%)",
+        "minimumGuaranteeFromOwnFunds": "Garantía mínima de fondos propios (%)",
+        "minimumGuaranteeFromGuarantor": "Garantía mínima del garante (%)",
         "enableDownPayment": "Habilitar pago inicial",
         "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial",
         "enableAutoRepaymentForDownPayment": "Habilitar el pago automático para el pago inicial"
@@ -865,7 +870,9 @@
         "recalculationInterval": "Contado en la unidad de la frecuencia ({{unit}})",
         "compoundingInterval": "Contado en la unidad de la frecuencia ({{unit}}), como múltiplo de Pago cada ({{every}})",
         "maxTrancheCount": "En cuántos desembolsos separados se puede pagar un préstamo",
-        "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo"
+        "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo",
+        "inArrearsTolerance": "Importe que un préstamo puede atrasarse antes de considerarse en mora",
+        "mandatoryGuarantee": "Parte del préstamo que debe cubrir la garantía, al menos la suma de los dos mínimos"
       },
       "errors": {
         "min": "Debe ser al menos {{min}}",
@@ -874,6 +881,7 @@
         "belowRepayments": "Debe ser menor que el número de reembolsos ({{repayments}})",
         "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})",
         "max": "Debe ser como máximo {{max}}",
+        "guaranteeSum": "Debe ser al menos la suma de las dos garantías mínimas",
         "recalculationWithEqualAmortization": "Fineract no permite el recálculo de intereses con amortizaciones iguales",
         "recalculationPeriod": "El recálculo de intereses requiere intereses diarios o intereses por días exactos en un período parcial",
         "compoundingFrequency": "Debe ser igual a la frecuencia de reembolso ({{frequency}})",
