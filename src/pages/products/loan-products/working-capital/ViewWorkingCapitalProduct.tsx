@@ -6,7 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { Copy, Pencil } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -81,6 +83,26 @@ const ViewWorkingCapitalProduct = () => {
         <h1 className="text-xl font-semibold mb-4">
           {t('workingCapitalProducts.view.heading', { name: product.name })}
         </h1>
+      )}
+
+      {/* Same buttons and permissions as the Angular General tab */}
+      {product && !datatableName && (
+        <div className="mb-4 flex justify-end gap-3">
+          {can('UPDATE_LOANPRODUCT') && (
+            <Button asChild>
+              <Link to={`/products/loan-products/${id}/edit${QUERY}`}>
+                <Pencil /> {t('workingCapitalProducts.actions.edit')}
+              </Link>
+            </Button>
+          )}
+          {can('CREATE_LOANPRODUCT') && (
+            <Button asChild>
+              <Link to={`/products/loan-products/${id}/clone${QUERY}`}>
+                <Copy /> {t('workingCapitalProducts.actions.clone')}
+              </Link>
+            </Button>
+          )}
+        </div>
       )}
 
       <AppTabs

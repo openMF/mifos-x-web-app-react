@@ -1096,6 +1096,186 @@
         "PERCENTAGE": "Pourcentage",
         "FLAT": "Fixe"
       }
+    },
+    "form": {
+      "prefix": "Produit de fonds de roulement",
+      "saveFailed": "Le produit de fonds de roulement n’a pas pu être enregistré.",
+      "loadFailed": "Le produit de fonds de roulement n’a pas pu être chargé.",
+      "fixErrors": "Corrigez les champs signalés pour continuer.",
+      "heading": {
+        "create": "Créer un produit de fonds de roulement",
+        "edit": "Modifier le produit de fonds de roulement",
+        "clone": "Cloner le produit de fonds de roulement"
+      },
+      "crumb": {
+        "create": "Créer",
+        "edit": "Modifier",
+        "clone": "Cloner"
+      },
+      "steps": {
+        "details": "Détails",
+        "currency": "Devise",
+        "settings": "Paramètres",
+        "paymentAllocation": "Affectation des paiements",
+        "terms": "Conditions",
+        "accounting": "Comptabilité",
+        "preview": "Aperçu"
+      },
+      "errors": {
+        "required": "Ce champ est obligatoire.",
+        "min": "La valeur est inférieure au minimum autorisé.",
+        "greaterThanZero": "La valeur doit être supérieure à 0.",
+        "withinBounds": "La valeur doit être comprise entre le minimum et le maximum.",
+        "maxDecimals": "6 décimales au maximum sont autorisées.",
+        "tooLarge": "La valeur est trop grande.",
+        "notANumber": "Saisissez un nombre valide."
+      },
+      "details": {
+        "name": "Nom",
+        "shortName": "Nom court",
+        "externalId": "ID externe",
+        "description": "Description",
+        "startDate": "Date de début",
+        "closeDate": "Date de clôture",
+        "fund": "Fonds",
+        "fundPlaceholder": "Sélectionnez un fonds",
+        "noFund": "Aucun fonds"
+      },
+      "currency": {
+        "currency": "Devise",
+        "currencyPlaceholder": "Sélectionnez une devise",
+        "digitsAfterDecimal": "Décimales",
+        "inMultiplesOf": "Devise en multiples de"
+      },
+      "terms": {
+        "minPrincipal": "Capital minimum",
+        "principal": "Capital",
+        "maxPrincipal": "Capital maximum",
+        "paymentAmountCalculationStrategy": "Stratégie de calcul du montant du paiement",
+        "strategyPlaceholder": "Sélectionnez une stratégie",
+        "minPeriodPaymentRate": "Taux de paiement par période minimum",
+        "periodPaymentRate": "Taux de paiement par période",
+        "maxPeriodPaymentRate": "Taux de paiement par période maximum",
+        "minAnnualEir": "TEG annuel minimum",
+        "annualEir": "TEG annuel",
+        "maxAnnualEir": "TEG annuel maximum",
+        "minPaymentAmount": "Montant de paiement minimum",
+        "paymentAmount": "Montant du paiement",
+        "maxPaymentAmount": "Montant de paiement maximum",
+        "discount": "Remise",
+        "repaymentEvery": "Remboursement tous les",
+        "repaymentFrequencyType": "Fréquence de remboursement",
+        "frequencyPlaceholder": "Sélectionnez une fréquence"
+      },
+      "settings": {
+        "amortizationType": "Type d’amortissement",
+        "amortizationPlaceholder": "Sélectionnez un type d’amortissement",
+        "npvDayCount": "Nombre de jours VAN",
+        "overridesTitle": "Conditions qu’un compte de prêt peut modifier",
+        "allowAttributeConfiguration": "Autoriser la modification des conditions du produit sur le compte de prêt",
+        "overrides": {
+          "delinquencyBucketClassification": "Classification du groupe d’impayés",
+          "discountDefault": "Remise par défaut",
+          "periodPaymentFrequency": "Fréquence de paiement par période",
+          "periodPaymentFrequencyType": "Type de fréquence de paiement par période",
+          "breach": "Manquement"
+        },
+        "delinquencyBucket": "Groupe d’impayés",
+        "bucketPlaceholder": "Sélectionnez un groupe d’impayés",
+        "none": "Aucun",
+        "delinquencyGraceDays": "Jours de grâce d’impayé",
+        "delinquencyStartType": "Début de l’impayé",
+        "startTypePlaceholder": "Sélectionnez un type de début",
+        "breach": "Manquement",
+        "breachPlaceholder": "Sélectionnez un manquement",
+        "nearBreach": "Proche du manquement",
+        "nearBreachPlaceholder": "Sélectionnez un proche du manquement",
+        "breachGraceDays": "Jours de grâce du manquement",
+        "breachStartType": "Début du manquement"
+      },
+      "allocation": {
+        "hint": "Pour chaque type de transaction, définissez l’ordre dans lequel un paiement couvre pénalités, frais et capital.",
+        "remove": "Supprimer {{type}}",
+        "moveUp": "Monter {{rule}}",
+        "moveDown": "Descendre {{rule}}",
+        "addType": "Ajouter un type de transaction",
+        "typePlaceholder": "Sélectionnez un type de transaction",
+        "add": "Ajouter"
+      },
+      "accounting": {
+        "rule": "Règle comptable",
+        "rules": {
+          "NONE": "Aucune",
+          "ACC_DEF_REV_AM": "Revenu différé, amorti"
+        },
+        "sections": {
+          "assets": "Actifs",
+          "income": "Revenus",
+          "expenses": "Charges",
+          "liabilities": "Passifs"
+        },
+        "accountPlaceholder": "Sélectionnez un compte",
+        "missingAccounts": "Choisissez les comptes obligatoires : {{accounts}}.",
+        "incompleteRows": "Terminez ou supprimez les lignes incomplètes dans : {{tables}}.",
+        "advanced": "Règles comptables avancées",
+        "tables": {
+          "paymentChannelToFundSourceMappings": "Associer les canaux de paiement aux sources de fonds",
+          "chargeOffReasonToExpenseAccountMappings": "Associer les motifs de passage en perte aux comptes de charge",
+          "writeOffReasonsToExpenseMappings": "Associer les motifs d’annulation aux comptes de charge"
+        },
+        "tableColumns": {
+          "paymentChannelToFundSourceMappings": "Type de paiement",
+          "chargeOffReasonToExpenseAccountMappings": "Motif de passage en perte",
+          "writeOffReasonsToExpenseMappings": "Motif d’annulation"
+        },
+        "account": "Compte",
+        "valuePlaceholder": "Sélectionnez",
+        "addRow": "Ajouter une ligne",
+        "removeRow": "Supprimer la ligne",
+        "fields": {
+          "fundSourceAccountId": "Source des fonds",
+          "loanPortfolioAccountId": "Portefeuille de prêts",
+          "transfersInSuspenseAccountId": "Virements en suspens",
+          "receivableFeeAccountId": "Frais à recevoir",
+          "receivablePenaltyAccountId": "Pénalité à recevoir",
+          "incomeFromDiscountFeeAccountId": "Revenu des frais d’escompte",
+          "incomeFromFeeAccountId": "Revenu des frais",
+          "incomeFromPenaltyAccountId": "Revenu des pénalités",
+          "incomeFromRecoveryAccountId": "Revenu des recouvrements",
+          "incomeFromChargeOffFeesAccountId": "Revenu des frais passés en perte",
+          "incomeFromChargeOffPenaltyAccountId": "Revenu des pénalités passées en perte",
+          "incomeFromGoodwillCreditFeesAccountId": "Revenu des frais de crédit commercial",
+          "incomeFromGoodwillCreditPenaltyAccountId": "Revenu des pénalités de crédit commercial",
+          "writeOffAccountId": "Passage en perte",
+          "goodwillCreditAccountId": "Crédit commercial",
+          "chargeOffExpenseAccountId": "Charge de passage en perte",
+          "chargeOffFraudExpenseAccountId": "Charge de passage en perte pour fraude",
+          "overpaymentLiabilityAccountId": "Passif de trop-perçu",
+          "deferredIncomeLiabilityAccountId": "Passif de revenu différé"
+        },
+        "noAccount": "Aucun compte"
+      },
+      "preview": {
+        "name": "Nom",
+        "shortName": "Nom court",
+        "fund": "Fonds",
+        "currency": "Devise",
+        "principal": "Capital (min / défaut / max)",
+        "strategy": "Calcul du montant du paiement",
+        "pricing": "Tarification (min / défaut / max)",
+        "discount": "Remise",
+        "repayment": "Remboursement tous les",
+        "amortization": "Type d’amortissement",
+        "delinquencyBucket": "Groupe d’impayés",
+        "breach": "Manquement",
+        "allocation": "Affectation pour",
+        "accounting": "Comptabilité"
+      }
+    },
+    "actions": {
+      "create": "Créer un produit de fonds de roulement",
+      "edit": "Modifier",
+      "clone": "Cloner"
     }
   }
 }

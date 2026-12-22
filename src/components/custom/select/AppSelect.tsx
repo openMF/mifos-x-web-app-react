@@ -27,6 +27,11 @@ interface SelectProps {
   selectClassname?: string
   selectEmptyMessage?: string
   disabled?: boolean
+  /** Exposed to assistive technology; the label's star is only visual */
+  selectRequired?: boolean
+  selectInvalid?: boolean
+  /** Id of the message that explains the error */
+  selectDescribedBy?: string
 }
 
 const AppSelect = ({
@@ -38,6 +43,9 @@ const AppSelect = ({
   selectClassname = 'w-full md:w-[48%] space-y-2',
   selectEmptyMessage,
   disabled = false,
+  selectRequired,
+  selectInvalid,
+  selectDescribedBy,
 }: SelectProps) => {
   const { t } = useTranslation('common')
   const selectId = useId()
@@ -50,7 +58,13 @@ const AppSelect = ({
         onValueChange={selectOnChange}
         disabled={disabled}
       >
-        <SelectTrigger id={selectId} className="w-full">
+        <SelectTrigger
+          id={selectId}
+          className="w-full"
+          aria-required={selectRequired || undefined}
+          aria-invalid={selectInvalid || undefined}
+          aria-describedby={selectDescribedBy}
+        >
           <SelectValue placeholder={selectPlaceholder} />
         </SelectTrigger>
         <SelectContent>
