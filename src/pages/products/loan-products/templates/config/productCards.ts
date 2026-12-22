@@ -149,7 +149,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'gold',
     icon: Gem,
-    status: 'upcoming',
+    status: 'active',
     category: 'secured',
     route: 'gold-loan',
   },
@@ -163,7 +163,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'loanAgainstSecurities',
     icon: Landmark,
-    status: 'upcoming',
+    status: 'active',
     category: 'secured',
     route: 'loan-against-securities',
   },

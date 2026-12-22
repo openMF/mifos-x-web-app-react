@@ -760,6 +760,11 @@
         "delinquencyBucketId": "Catégorie de retard",
         "maxTrancheCount": "Nombre maximal de tranches",
         "overdueDaysForNPA": "Jours de retard avant NPA",
+        "inArrearsTolerance": "Tolérance de retard",
+        "holdGuaranteeFunds": "Bloquer les fonds de garantie",
+        "mandatoryGuarantee": "Garantie obligatoire (%)",
+        "minimumGuaranteeFromOwnFunds": "Garantie minimale sur fonds propres (%)",
+        "minimumGuaranteeFromGuarantor": "Garantie minimale du garant (%)",
         "enableDownPayment": "Activer l'apport initial",
         "disbursedAmountPercentageForDownPayment": "Pourcentage du montant décaissé pour l'apport initial",
         "enableAutoRepaymentForDownPayment": "Activer le remboursement automatique de l'apport initial"
@@ -865,7 +870,9 @@
         "recalculationInterval": "Compté dans l'unité de la fréquence ({{unit}})",
         "compoundingInterval": "Compté dans l'unité de la fréquence ({{unit}}), en multiple de Remboursement tous les ({{every}})",
         "maxTrancheCount": "En combien de décaissements distincts un prêt peut être versé",
-        "overdueDaysForNPA": "Jours pendant lesquels une échéance peut rester impayée avant que le prêt soit considéré comme non performant"
+        "overdueDaysForNPA": "Jours pendant lesquels une échéance peut rester impayée avant que le prêt soit considéré comme non performant",
+        "inArrearsTolerance": "Montant dont un prêt peut être en retard avant d’être considéré comme impayé",
+        "mandatoryGuarantee": "Part du prêt que la garantie doit couvrir, au moins la somme des deux minimums"
       },
       "errors": {
         "min": "Doit être au moins {{min}}",
@@ -874,6 +881,7 @@
         "belowRepayments": "Doit être inférieur au nombre de remboursements ({{repayments}})",
         "atMostRepayments": "Ne peut pas dépasser le nombre de remboursements ({{repayments}})",
         "max": "Doit être au plus {{max}}",
+        "guaranteeSum": "Doit être au moins la somme des deux garanties minimales",
         "recalculationWithEqualAmortization": "Fineract n'autorise pas le recalcul des intérêts avec un amortissement égal",
         "recalculationPeriod": "Le recalcul des intérêts nécessite des intérêts quotidiens ou des intérêts sur les jours exacts d'une période partielle",
         "compoundingFrequency": "Doit être identique à la fréquence de remboursement ({{frequency}})",
