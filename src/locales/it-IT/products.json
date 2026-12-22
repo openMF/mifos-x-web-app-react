@@ -760,6 +760,11 @@
         "delinquencyBucketId": "Bucket di morosità",
         "maxTrancheCount": "Numero massimo di tranche",
         "overdueDaysForNPA": "Giorni di ritardo prima di NPA",
+        "inArrearsTolerance": "Tolleranza di mora",
+        "holdGuaranteeFunds": "Trattieni i fondi di garanzia",
+        "mandatoryGuarantee": "Garanzia obbligatoria (%)",
+        "minimumGuaranteeFromOwnFunds": "Garanzia minima da fondi propri (%)",
+        "minimumGuaranteeFromGuarantor": "Garanzia minima del garante (%)",
         "enableDownPayment": "Abilita l'anticipo",
         "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo",
         "enableAutoRepaymentForDownPayment": "Abilita il rimborso automatico dell'anticipo"
@@ -865,7 +870,9 @@
         "recalculationInterval": "Contato nell'unità della frequenza ({{unit}})",
         "compoundingInterval": "Contato nell'unità della frequenza ({{unit}}), come multiplo di Rimborso ogni ({{every}})",
         "maxTrancheCount": "In quante erogazioni separate può essere versato un prestito",
-        "overdueDaysForNPA": "Giorni in cui una rata può restare scaduta prima che il prestito sia considerato deteriorato"
+        "overdueDaysForNPA": "Giorni in cui una rata può restare scaduta prima che il prestito sia considerato deteriorato",
+        "inArrearsTolerance": "Importo di cui un prestito può essere in ritardo prima di essere considerato in mora",
+        "mandatoryGuarantee": "Quota del prestito che la garanzia deve coprire, almeno la somma dei due minimi"
       },
       "errors": {
         "min": "Deve essere almeno {{min}}",
@@ -874,6 +881,7 @@
         "belowRepayments": "Deve essere inferiore al numero di rimborsi ({{repayments}})",
         "atMostRepayments": "Non può superare il numero di rimborsi ({{repayments}})",
         "max": "Deve essere al massimo {{max}}",
+        "guaranteeSum": "Deve essere almeno la somma delle due garanzie minime",
         "recalculationWithEqualAmortization": "Fineract non consente il ricalcolo degli interessi con l'ammortamento a rate costanti",
         "recalculationPeriod": "Il ricalcolo degli interessi richiede interessi giornalieri o interessi sui giorni esatti di un periodo parziale",
         "compoundingFrequency": "Deve corrispondere alla frequenza di rimborso ({{frequency}})",

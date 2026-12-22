@@ -760,6 +760,11 @@
         "delinquencyBucketId": "Delinquency bucket",
         "maxTrancheCount": "Maximum number of tranches",
         "overdueDaysForNPA": "Days overdue before NPA",
+        "inArrearsTolerance": "In arrears tolerance",
+        "holdGuaranteeFunds": "Place guarantee funds on hold",
+        "mandatoryGuarantee": "Mandatory guarantee (%)",
+        "minimumGuaranteeFromOwnFunds": "Minimum guarantee from own funds (%)",
+        "minimumGuaranteeFromGuarantor": "Minimum guarantee from guarantor (%)",
         "enableDownPayment": "Enable down payment",
         "disbursedAmountPercentageForDownPayment": "Disbursed amount percentage for down payment",
         "enableAutoRepaymentForDownPayment": "Enable auto repayment for down payment"
@@ -865,7 +870,9 @@
         "recalculationInterval": "Counted in the frequency's unit ({{unit}})",
         "compoundingInterval": "Counted in the frequency's unit ({{unit}}), as a multiple of Repaid every ({{every}})",
         "maxTrancheCount": "How many separate disbursements one loan can be paid out in",
-        "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing"
+        "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing",
+        "inArrearsTolerance": "Amount a loan can be behind before it counts as in arrears",
+        "mandatoryGuarantee": "Share of the loan the guarantee must cover, at least the two minimums together"
       },
       "errors": {
         "min": "Must be at least {{min}}",
@@ -874,6 +881,7 @@
         "belowRepayments": "Must be less than the number of repayments ({{repayments}})",
         "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})",
         "max": "Must be at most {{max}}",
+        "guaranteeSum": "Must be at least the sum of the two minimum guarantees",
         "recalculationWithEqualAmortization": "Fineract doesn't allow interest recalculation with equal amortization",
         "recalculationPeriod": "Interest recalculation needs daily interest, or interest for exact days in a partial period",
         "compoundingFrequency": "Must be the same as the repayment frequency ({{frequency}})",

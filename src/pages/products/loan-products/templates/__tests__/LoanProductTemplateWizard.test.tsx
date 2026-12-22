@@ -914,3 +914,113 @@ describe(
     })
   }
 )
+
+describe(
+  'LoanProductTemplateWizard for Gold Loan and Loan vs Securities',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const GOLD = '/products/loan-products/create/gold-loan'
+    const SECURITIES = '/products/loan-products/create/loan-against-securities'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const fillIn = (shortName: string) => {
+      type('Loan product name', `${shortName} – React`)
+      type('Short name', shortName)
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+    }
+
+    const checkbox = (name: string) =>
+      within(openStep()).getByRole('checkbox', { name })
+
+    const MANDATORY = 'Mandatory guarantee (%)'
+    const OWN_FUNDS = 'Minimum guarantee from own funds (%)'
+    const SUM_ERROR = 'Must be at least the sum of the two minimum guarantees'
+
+    it('runs Gold with an arrears tolerance, and sends the guarantee it holds', async () => {
+      await renderWizard(GOLD)
+      expect(
+        screen.getByRole('heading', { name: 'Create Gold Loan product' })
+      ).toBeTruthy()
+      fillIn('GOLD')
+      goTo(/^Settings/)
+      expect(input('In arrears tolerance').value).toBe('50')
+      expect(within(openStep()).queryByText('Recalculate interest')).toBeNull()
+      expect(within(openStep()).queryByText(MANDATORY)).toBeNull()
+
+      fireEvent.click(checkbox('Place guarantee funds on hold'))
+      const mandatory = input(MANDATORY)
+      fireEvent.change(mandatory, { target: { value: '10' } })
+      type(OWN_FUNDS, '11')
+      fireEvent.blur(mandatory)
+      expect(screen.getByText(SUM_ERROR)).toBeTruthy()
+
+      type(OWN_FUNDS, '4')
+      expect(screen.queryByText(SUM_ERROR)).toBeNull()
+      type('In arrears tolerance', '25')
+      goTo(/^Review/)
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Gold Loan Product',
+        loanScheduleType: 'PROGRESSIVE',
+        transactionProcessingStrategyCode: ADVANCED,
+        holdGuaranteeFunds: true,
+        mandatoryGuarantee: 10,
+        minimumGuaranteeFromOwnFunds: 4,
+        inArrearsTolerance: 25,
+        isInterestRecalculationEnabled: false,
+      })
+      expect(request).not.toHaveProperty('minimumGuaranteeFromGuarantor')
+      expect(request).not.toHaveProperty('multiDisburseLoan')
+    })
+
+    it('runs Loan vs Securities with recalculation and no arrears tolerance', async () => {
+      await renderWizard(SECURITIES)
+      expect(
+        screen.getByRole('heading', {
+          name: 'Create Loan vs Securities / FD product',
+        })
+      ).toBeTruthy()
+      fillIn('LAS')
+      goTo(/^Settings/)
+      expect(within(openStep()).queryByText('In arrears tolerance')).toBeNull()
+      expect(checkbox('Recalculate interest')).toBeTruthy()
+      expect(within(openStep()).queryByText(MANDATORY)).toBeNull()
+      goTo(/^Review/)
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Loan vs Securities / FD Product',
+        holdGuaranteeFunds: false,
+        inArrearsTolerance: 50,
+      })
+      expect(request).not.toHaveProperty('mandatoryGuarantee')
+    })
+  }
+)

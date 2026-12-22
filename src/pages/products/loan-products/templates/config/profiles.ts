@@ -7,6 +7,7 @@
  */
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY } from '../../loanScheduleRules'
 import {
+  GUARANTEE_FUNDS_FIELDS,
   INITIAL_FORM_STATE,
   type FormKey,
   type FormState,
@@ -25,6 +26,8 @@ export type TemplateProfile =
   | 'consumerDurable'
   | 'education'
   | 'agriculture'
+  | 'gold'
+  | 'loanAgainstSecurities'
 
 /** The wizard's path segment for each template, as on the landing cards. */
 const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
@@ -34,6 +37,8 @@ const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
   'consumer-durable-loan': 'consumerDurable',
   'education-loan': 'education',
   'agriculture-loan': 'agriculture',
+  'gold-loan': 'gold',
+  'loan-against-securities': 'loanAgainstSecurities',
 }
 
 /**
@@ -233,6 +238,51 @@ const HIDDEN_DEFAULTS: Record<TemplateProfile, HiddenDefaults> = {
       canDefineInstallmentAmount: false,
     }
   ),
+  // Gold keeps the schedule choice, the guarantee funds and the arrears
+  // tolerance, ported from Angular's `GOLD_VISIBLE_KEYS`. A pledge is paid out
+  // once and quoted at a fixed rate: no tranches, no recalculation, no
+  // floating rates.
+  gold: hiddenDefaultsShowing(
+    'Gold Loan Product',
+    [
+      'allowPartialPeriodInterestCalculation',
+      'isEqualAmortization',
+      'loanScheduleType',
+      'loanScheduleProcessingType',
+      'inArrearsTolerance',
+      'daysInYearType',
+      'daysInYearCustomStrategy',
+      'daysInMonthType',
+      'principalThresholdForLastInstallment',
+      'holdGuaranteeFunds',
+      'delinquencyBucketId',
+    ],
+    {
+      multiDisburseLoan: false,
+      isInterestRecalculationEnabled: false,
+      isLinkedToFloatingInterestRates: false,
+    }
+  ),
+  // Loan vs Securities, from Angular's `LOAN_AGAINST_SECURITIES_VISIBLE_KEYS`:
+  // Gold's schedule choice and guarantee funds, with interest recalculation
+  // and no arrears tolerance
+  loanAgainstSecurities: hiddenDefaultsShowing(
+    'Loan vs Securities / FD Product',
+    [
+      'isLinkedToFloatingInterestRates',
+      'allowPartialPeriodInterestCalculation',
+      'isEqualAmortization',
+      'loanScheduleType',
+      'loanScheduleProcessingType',
+      'daysInYearType',
+      'daysInYearCustomStrategy',
+      'daysInMonthType',
+      'principalThresholdForLastInstallment',
+      'holdGuaranteeFunds',
+      'isInterestRecalculationEnabled',
+      'delinquencyBucketId',
+    ]
+  ),
 }
 
 /** A copy of the template's hidden defaults, safe to change. */
@@ -261,6 +311,12 @@ const EXTRA_VISIBLE_FIELDS: Record<TemplateProfile, readonly FormKey[]> = {
   consumerDurable: DOWN_PAYMENT_FIELDS,
   education: [],
   agriculture: [],
+  gold: ['holdGuaranteeFunds', ...GUARANTEE_FUNDS_FIELDS],
+  loanAgainstSecurities: [
+    'isLinkedToFloatingInterestRates',
+    'holdGuaranteeFunds',
+    ...GUARANTEE_FUNDS_FIELDS,
+  ],
 }
 
 export const extraVisibleFieldsFor = (profile: TemplateProfile) =>
@@ -277,6 +333,18 @@ const SCHEDULE_CHOICE_START: Partial<FormState> = {
   enableDownPayment: true,
   disbursedAmountPercentageForDownPayment: 35,
   enableAutoRepaymentForDownPayment: true,
+  daysInYearType: 360,
+  daysInMonthType: 30,
+}
+
+/**
+ * Where Gold and Loan vs Securities start: Progressive with the advanced
+ * strategy and 360/30 days. Neither seeds a ticket size, rate or tenure.
+ */
+const SECURED_START: Partial<FormState> = {
+  loanScheduleType: 'Progressive',
+  transactionProcessingStrategyCode: ADVANCED_PAYMENT_ALLOCATION_STRATEGY,
+  loanScheduleProcessingType: 'Horizontal',
   daysInYearType: 360,
   daysInMonthType: 30,
 }
@@ -326,6 +394,9 @@ const INITIAL_OVERRIDES: Record<TemplateProfile, Partial<FormState>> = {
     transactionProcessingStrategyCode:
       'principal-interest-penalties-fees-order-strategy',
   },
+  // The form's multi-disburse value is Gold's pinned false, as in Angular
+  gold: { ...SECURED_START, multiDisburseLoan: false },
+  loanAgainstSecurities: SECURED_START,
 }
 
 export const initialOverridesFor = (profile: TemplateProfile) =>
