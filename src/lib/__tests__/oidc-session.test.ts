@@ -68,6 +68,7 @@ function createFakeManager(options?: {
           silentRenewErrorHandlers.delete(handler)
         }
       },
+      addAccessTokenExpiring: () => () => {},
     },
     getUser,
     signinSilent,

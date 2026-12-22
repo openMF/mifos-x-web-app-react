@@ -41,6 +41,13 @@ export const markOidcSessionEstablished = (): void => {
 export const isOidcSessionEstablished = (): boolean => sessionEstablished
 
 /**
+ * Counts the sessions that have ended. A renewal records it before asking the
+ * provider, so one that was already waiting when the user signed out (here or
+ * in another tab) can tell its result belongs to a session that is gone.
+ */
+let sessionGeneration = 0
+
+/**
  * Forgets the session locally.
  *
  * Clearing the mirrored token is not enough: oidc-client-ts keeps its own
@@ -49,6 +56,7 @@ export const isOidcSessionEstablished = (): boolean => sessionEstablished
  * belongs to the sign-out flow rather than to a failed renewal.
  */
 export const endOidcSession = async (): Promise<void> => {
+  sessionGeneration += 1
   sessionEstablished = false
   clearOidcToken()
 
@@ -59,7 +67,32 @@ export const endOidcSession = async (): Promise<void> => {
   }
 }
 
+/**
+ * Removes the user a renewal stored after the session it belonged to ended.
+ *
+ * oidc-client-ts stores a renewed user before raising userLoaded or resolving
+ * signinSilent(), so a renewal that outlived the session puts back the
+ * credentials endOidcSession removed. The store is shared between tabs, so it
+ * is cleared only while it still holds that renewal's user, never a login made
+ * since.
+ */
+const discardRenewedUser = async (
+  manager: UserManager,
+  user: User
+): Promise<void> => {
+  try {
+    const stored = await manager.getUser()
+    if (stored?.access_token !== user.access_token) return
+    await manager.removeUser()
+  } catch (error) {
+    console.error('Could not clear the stored OIDC user', error)
+  }
+}
+
 let subscribed = false
+
+/** The generation in which automaticSilentRenew last started a renewal. */
+let automaticRenewalGeneration: number | null = null
 
 /**
  * Mirrors renewed tokens into the store that getAuthHeaders() reads.
@@ -74,8 +107,21 @@ const subscribeToRenewals = (): void => {
 
   subscribed = true
 
+  // automaticSilentRenew starts its renewal from this event.
+  manager.events.addAccessTokenExpiring(() => {
+    automaticRenewalGeneration = sessionGeneration
+  })
+
   manager.events.addUserLoaded(user => {
-    if (!sessionEstablished) return
+    if (!sessionEstablished) {
+      if (
+        automaticRenewalGeneration !== null &&
+        automaticRenewalGeneration !== sessionGeneration
+      ) {
+        void discardRenewedUser(manager, user)
+      }
+      return
+    }
     if (!user.access_token) return
     setOidcToken(user.access_token, user.expires_at)
   })
@@ -139,12 +185,16 @@ const adopt = (user: User): string => {
  * spending a second refresh token to learn the same thing, which under
  * refresh-token rotation is what invalidates the other path's renewal.
  */
-const tokenNewerThan = async (staleToken: string): Promise<string | null> => {
+const tokenNewerThan = async (
+  staleToken: string,
+  generation = sessionGeneration
+): Promise<string | null> => {
   const manager = getOidcUserManager()
   if (!manager) return null
 
   try {
     const user = await manager.getUser()
+    if (generation !== sessionGeneration) return null
     if (!user?.access_token || user.expired) return null
     if (user.access_token === staleToken) return null
 
@@ -187,7 +237,8 @@ const automaticRenewalMayBeRunning = (
  */
 const renewalSettledElsewhere = (
   manager: UserManager,
-  staleToken: string
+  staleToken: string,
+  generation: number
 ): Promise<string | null> => {
   return new Promise(resolve => {
     let settled = false
@@ -206,22 +257,24 @@ const renewalSettledElsewhere = (
     // Subscribed before the store is read, so a renewal that lands in between
     // is seen by one or the other rather than falling through the gap.
     stopLoaded = manager.events.addUserLoaded(user => {
-      if (user.access_token && user.access_token !== staleToken) {
+      if (generation !== sessionGeneration) {
+        finish(null)
+      } else if (user.access_token && user.access_token !== staleToken) {
         finish(adopt(user))
       }
     })
     stopError = manager.events.addSilentRenewError(() => {
-      void tokenNewerThan(staleToken).then(finish)
+      void tokenNewerThan(staleToken, generation).then(finish)
     })
 
     const limitMs = (manager.settings.silentRequestTimeoutInSeconds + 1) * 1000
     // Read only by finish(), which cannot run before this line: every path
     // into it is an event or a promise callback.
     const timer = setTimeout(() => {
-      void tokenNewerThan(staleToken).then(finish)
+      void tokenNewerThan(staleToken, generation).then(finish)
     }, limitMs)
 
-    void tokenNewerThan(staleToken).then(token => {
+    void tokenNewerThan(staleToken, generation).then(token => {
       if (token) finish(token)
     })
   })
@@ -236,6 +289,7 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
   // racing this one, so both are recorded for the catch below.
   let viaIframe = false
   let current: User | null = null
+  const generation = sessionGeneration
 
   try {
     // With a refresh token, signinSilent() calls the token endpoint. Without
@@ -247,10 +301,18 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
     viaIframe = !current?.refresh_token
 
     const user = await manager.signinSilent()
+    // Signed out while the provider answered: storing this token would sign
+    // the browser back in, so drop it and let the request fail.
+    if (generation !== sessionGeneration) {
+      if (user) await discardRenewedUser(manager, user)
+      return { status: 'unavailable' }
+    }
     if (!user?.access_token) return { status: 'unavailable' }
 
     return { status: 'renewed', token: adopt(user) }
   } catch (error) {
+    if (generation !== sessionGeneration) return { status: 'unavailable' }
+
     // A renewal racing the automaticSilentRenew timer can lose the refresh
     // token to it and fail with invalid_grant even though the session is
     // healthy. When that race is possible, wait for the other renewal to
@@ -259,8 +321,10 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
     const fatal = isFatal(error)
     const renewedElsewhere =
       fatal && automaticRenewalMayBeRunning(manager, current)
-        ? await renewalSettledElsewhere(manager, staleToken)
-        : await tokenNewerThan(staleToken)
+        ? await renewalSettledElsewhere(manager, staleToken, generation)
+        : await tokenNewerThan(staleToken, generation)
+
+    if (generation !== sessionGeneration) return { status: 'unavailable' }
 
     if (renewedElsewhere) {
       return { status: 'renewed', token: renewedElsewhere }
