@@ -68,7 +68,10 @@ function createFakeManager(options?: {
           silentRenewErrorHandlers.delete(handler)
         }
       },
+      addAccessTokenExpiring: () => () => {},
     },
+    stopSilentRenew: () => {},
+    startSilentRenew: () => {},
     getUser,
     signinSilent,
     removeUser,
@@ -130,6 +133,13 @@ async function setup(options?: {
   }))
 
   vi.stubGlobal('navigator', { onLine: options?.online ?? true })
+
+  // Only the count of sign-outs is read from it, the token is mocked above.
+  const stored = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => stored.set(key, value),
+  })
 
   const session = await import('../oidc-session')
 

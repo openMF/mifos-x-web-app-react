@@ -20,6 +20,7 @@ vi.mock('@/hooks/use-password-expiry', () => ({ usePasswordExpiry: vi.fn() }))
 vi.mock('@/hooks/use-two-factor-required', () => ({
   useTwoFactorRequired: vi.fn(),
 }))
+vi.mock('@/hooks/use-session-sync', () => ({ useSessionSync: vi.fn() }))
 
 import ProtectedRoutes from '../ProtectedRoutes'
 
