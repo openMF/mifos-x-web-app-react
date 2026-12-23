@@ -8,7 +8,7 @@
 
 import { Page, Locator, expect } from '@playwright/test'
 import { BasePage } from './BasePage'
-import { LOGIN_SELECTORS } from '../config/selectors'
+import { LOGIN_LAYOUT_SELECTORS, LOGIN_SELECTORS } from '../config/selectors'
 import { ROUTES } from '../config/routes'
 
 /**
@@ -138,5 +138,68 @@ export class LoginPage extends BasePage {
 
   async assertValidationError(): Promise<void> {
     await expect(this.errorMessages.first()).toBeVisible()
+  }
+
+  // The blocks of the page, for the layout checks.
+
+  /** The whole page: hero panel and login panel. */
+  get layoutWrapper(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.wrapper)
+  }
+
+  /** Cover image and intro text. Hidden below 1024px width. */
+  get heroPanel(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.heroPanel)
+  }
+
+  get loginPanel(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.loginPanel)
+  }
+
+  /** Logo, tenant, form and resources. */
+  get loginCard(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.loginCard)
+  }
+
+  get logo(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.logo)
+  }
+
+  get loginForm(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.form)
+  }
+
+  get resourcesSection(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.resources)
+  }
+
+  get footer(): Locator {
+    return this.page.locator(LOGIN_LAYOUT_SELECTORS.footer)
+  }
+
+  /** Width of the page content. Wider than the viewport means overflow. */
+  async getBodyScrollWidth(): Promise<number> {
+    return this.page.evaluate(() => document.body.scrollWidth)
+  }
+
+  /** Height of the whole page. Higher than the viewport means it scrolls. */
+  async getDocumentHeight(): Promise<number> {
+    return this.page.evaluate(() => document.documentElement.scrollHeight)
+  }
+
+  async hasHorizontalScroll(): Promise<boolean> {
+    return this.page.evaluate(
+      () => document.body.scrollWidth > window.innerWidth
+    )
+  }
+
+  async scrollToBottom(): Promise<void> {
+    await this.page.evaluate(() =>
+      window.scrollTo(0, document.body.scrollHeight)
+    )
+  }
+
+  async scrollToTop(): Promise<void> {
+    await this.page.evaluate(() => window.scrollTo(0, 0))
   }
 }

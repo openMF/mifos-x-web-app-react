@@ -66,6 +66,15 @@ export const BEHAVIOR = {
   authStorage: 'local' as 'session' | 'local',
 
   /**
+   * Whether the login setup writes the Fineract URL under
+   * `serverStorageKey` before it saves the session. Angular needs it,
+   * or the app falls back to its build-time server. React must not have
+   * it: the suite runs the app behind its same-origin proxy, and a
+   * stored server would send requests past that proxy.
+   */
+  seedServerUrlAfterLogin: false,
+
+  /**
    * The `localStorage` key where the resolved Fineract server URL
    * is persisted at runtime. Exercised today by the
    * `should persist server and tenant values on submit` spec.
@@ -78,6 +87,16 @@ export const BEHAVIOR = {
    * spec.
    */
   tenantStorageKey: 'mifosTenant',
+
+  /**
+   * localStorage key holding the time of the last activity in any tab,
+   * which the idle timeout measures from. A restored session keeps that
+   * deadline, so the auth setup removes the key before saving the
+   * storageState: otherwise every test that starts more than the idle
+   * timeout after the setup opens an expired session. Without the key,
+   * each test counts from its own page load.
+   */
+  lastActivityStorageKey: 'mifosLastActivity',
 } as const
 
 export type Behavior = typeof BEHAVIOR
