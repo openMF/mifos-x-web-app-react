@@ -139,6 +139,9 @@ import Collaterals from '@/pages/products/collaterals/Collaterals'
 import CreateCollaterals from '@/pages/products/collaterals/CreateCollaterals'
 import ViewCollaterals from '@/pages/products/collaterals/ViewCollaterals'
 import EditCollaterals from '@/pages/products/collaterals/EditCollaterals'
+import BreachConfigurations from '@/pages/products/breach-configurations/BreachConfigurations'
+import BreachFormPage from '@/pages/products/breach-configurations/BreachFormPage'
+import ViewBreach from '@/pages/products/breach-configurations/ViewBreach'
 import ManageDeliquencyBuckets from '@/pages/products/manage-delinquency-buckets/ManageDeliquencyBuckets'
 import CreateDelinquencyRange from '@/pages/products/manage-delinquency-buckets/delinquency-range/CreateDelinquencyRange'
 import DelinquencyRange from '@/pages/products/manage-delinquency-buckets/delinquency-range/DelinquencyRange'
@@ -915,6 +918,24 @@ const AppRoutes = () => {
           <Route
             path="/products/delinquency-bucket-configurations/buckets/:id/edit"
             element={<EditDelinquencyBucket />}
+          />
+
+          {/* Working capital breaches */}
+          <Route
+            path="/products/breach-configurations"
+            element={<BreachConfigurations />}
+          />
+          <Route
+            path="/products/breach-configurations/create"
+            element={<BreachFormPage />}
+          />
+          <Route
+            path="/products/breach-configurations/:id"
+            element={<ViewBreach />}
+          />
+          <Route
+            path="/products/breach-configurations/:id/edit"
+            element={<BreachFormPage />}
           />
 
           {/* Products Mix */}

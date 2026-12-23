@@ -16,10 +16,12 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { usePermissions } from '@/hooks/use-permissions'
 
 const Products = () => {
   const navigate = useNavigate()
   const { t } = useTranslation(['products', 'organization', 'common'])
+  const { can } = usePermissions()
 
   // menu items (label + route)
   const productItems = [
@@ -70,6 +72,15 @@ const Products = () => {
       name: t('delinquencyBucket'),
       path: '/products/delinquency-bucket-configurations',
     },
+    ...(can('READ_WORKINGCAPITALBREACH')
+      ? [
+          {
+            icon: faBriefcase,
+            name: t('breachConfigurations.title'),
+            path: '/products/breach-configurations',
+          },
+        ]
+      : []),
   ]
 
   // push to selected route

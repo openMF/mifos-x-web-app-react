@@ -1277,5 +1277,45 @@
       "edit": "Modifica",
       "clone": "Clona"
     }
+  },
+  "breachConfigurations": {
+    "title": "Configurazione delle violazioni",
+    "create": "Crea violazione",
+    "edit": "Modifica violazione",
+    "fields": {
+      "id": "Id",
+      "name": "Nome",
+      "frequency": "Frequenza",
+      "frequencyType": "Tipo di frequenza",
+      "calculationType": "Tipo di calcolo",
+      "amount": "Importo",
+      "actions": "Azioni"
+    },
+    "list": {
+      "pageSize": "Elementi per pagina",
+      "showing": "{{shown}} elementi su {{total}} • Pagina {{page}} di {{pages}}",
+      "loadFailed": "Impossibile caricare le violazioni."
+    },
+    "view": {
+      "loadFailed": "Impossibile caricare la violazione."
+    },
+    "form": {
+      "loadFailed": "Impossibile caricare il modulo della violazione.",
+      "saveFailed": "Impossibile salvare la violazione.",
+      "duplicateName": "Esiste già una violazione denominata \"{{name}}\"."
+    },
+    "errors": {
+      "required": "Questo campo è obbligatorio.",
+      "nameTooLong": "Usa al massimo 100 caratteri.",
+      "wholeNumber": "Inserisci un numero intero pari o superiore a 1.",
+      "amount": "Inserisci un importo di almeno 0,01, con un massimo di 13 cifre e 6 decimali."
+    },
+    "delete": {
+      "button": "Elimina {{name}}",
+      "title": "Eliminare la violazione?",
+      "confirm": "\"{{name}}\" verrà eliminata. L'operazione non può essere annullata.",
+      "inUse": "\"{{name}}\" non può essere eliminata perché è in uso, ad esempio in un prodotto di capitale circolante.",
+      "failed": "Impossibile eliminare la violazione."
+    }
   }
 }
