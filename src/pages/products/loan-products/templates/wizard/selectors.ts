@@ -32,6 +32,7 @@ import {
   type TemplateProfile,
 } from '../config/profiles'
 import {
+  isProgressive,
   processingTypeCode,
   strategyChoices,
   usesAdvancedStrategy,
@@ -74,6 +75,8 @@ const DOWN_PAYMENT_DEPENDENTS: readonly FormKey[] = [
 
 /** Interest calculation period id of "Same as repayment period". */
 const SAME_AS_REPAYMENT_PERIOD = 1
+/** Interest calculation period id of "Daily". */
+const DAILY_INTEREST_PERIOD = 0
 /** Days in year id of "Actual". */
 const ACTUAL_DAYS_IN_YEAR = 1
 
@@ -88,9 +91,14 @@ const conditionHolds = (key: FormKey, form: FormState) => {
     return isSemiMonthly(form.repaymentFrequencyType)
   }
   switch (key) {
-    // Classic shows the tranche count only for a multi-disburse product
+    // Classic shows the tranche settings only for a multi-disburse product
     case 'maxTrancheCount':
+    case 'outstandingLoanBalance':
+    case 'disallowExpectedDisbursements':
       return !!form.multiDisburseLoan
+    // Fineract takes it only for tranches on a Progressive schedule
+    case 'allowFullTermForTranche':
+      return !!form.multiDisburseLoan && isProgressive(form.loanScheduleType)
     // Fineract takes the guarantee amounts only while funds are held
     case 'mandatoryGuarantee':
     case 'minimumGuaranteeFromOwnFunds':
@@ -157,6 +165,8 @@ export type FieldError =
   | 'maxLength'
   | 'repayments'
   | 'guaranteeSum'
+  | 'tranchesWithEqualAmortization'
+  | 'tranchesPeriod'
   | RecalculationError
 
 /** Classic's decimal pattern: digits, then up to `decimals` places. */
@@ -230,6 +240,22 @@ const belowGuaranteeMinimums = (form: FormState) =>
       guaranteeUnits(form.minimumGuaranteeFromGuarantor)
 
 /**
+ * What Fineract refuses about multi-disburse that the Angular wizard lets
+ * through (LoanProductDataValidator): tranches with equal amortization; and
+ * on a Cumulative schedule, tranches unless interest is daily or calculated
+ * for the exact days of a partial period.
+ */
+const multiDisburseError = (form: FormState): FieldError | null => {
+  if (!form.multiDisburseLoan) return null
+  if (form.isEqualAmortization) return 'tranchesWithEqualAmortization'
+  return !isProgressive(form.loanScheduleType) &&
+    Number(form.interestCalculationPeriodType) !== DAILY_INTEREST_PERIOD &&
+    !form.allowPartialPeriodInterestCalculation
+    ? 'tranchesPeriod'
+    : null
+}
+
+/**
  * The first rule a value breaks, in Angular's order (required, min, max,
  * pattern, maxlength), then the repayments limit, or `null`. Visibility is the
  * caller's: a hidden field is never checked.
@@ -257,6 +283,7 @@ export const fieldError = (
   if (field.key === 'mandatoryGuarantee' && belowGuaranteeMinimums(form)) {
     return 'guaranteeSum'
   }
+  if (field.key === 'multiDisburseLoan') return multiDisburseError(form)
   return recalculationError(field.key, form)
 }
 

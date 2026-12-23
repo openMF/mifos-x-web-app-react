@@ -1004,3 +1004,103 @@ describe('fieldOptions', () => {
     ).toEqual([1, 2, 3])
   })
 })
+
+describe.each(['home', 'mortgage'] as const)(
+  'the tranche settings of the %s template',
+  profile => {
+    const property = (changes: Partial<FormState> = {}): WizardValues =>
+      values({
+        profile,
+        form: {
+          ...filled(),
+          ...initialStateFor(profile),
+          name: 'Property Loan',
+          shortName: 'PRL',
+          currencyCode: 'USD',
+          principal: 2_500_000,
+          interestRatePerPeriod: 9,
+          ...changes,
+        },
+      })
+    const errorOf = (key: FormKey, changes: Partial<FormState>) =>
+      fieldError(field(key), property(changes).form)
+    const cumulative: Partial<FormState> = {
+      loanScheduleType: 'Cumulative',
+      transactionProcessingStrategyCode: 'mifos-standard-strategy',
+      interestCalculationPeriodType: 1,
+      allowPartialPeriodInterestCalculation: false,
+    }
+
+    it('lets the starting setup through', () => {
+      expect(submitBlockers(TEMPLATE_STEPS, property())).toEqual([])
+    })
+
+    it('refuses tranches with equal amortization, on the switch', () => {
+      const equal = { isEqualAmortization: true }
+
+      expect(errorOf('multiDisburseLoan', equal)).toBe(
+        'tranchesWithEqualAmortization'
+      )
+      expect(submitBlockers(TEMPLATE_STEPS, property(equal))).toEqual([
+        'settings',
+      ])
+      expect(
+        submitBlockers(
+          TEMPLATE_STEPS,
+          property({ ...equal, multiDisburseLoan: false })
+        )
+      ).toEqual([])
+    })
+
+    it.each<[string, Partial<FormState>, string | null]>([
+      ['interest for the whole period', {}, 'tranchesPeriod'],
+      ['daily interest', { interestCalculationPeriodType: 0 }, null],
+      [
+        'interest for exact days',
+        { allowPartialPeriodInterestCalculation: true },
+        null,
+      ],
+      ['one disbursement', { multiDisburseLoan: false }, null],
+      [
+        'a Progressive schedule',
+        {
+          loanScheduleType: 'Progressive',
+          transactionProcessingStrategyCode: ADVANCED,
+        },
+        null,
+      ],
+    ])('checks Cumulative tranches with %s', (_name, changes, error) => {
+      expect(errorOf('multiDisburseLoan', { ...cumulative, ...changes })).toBe(
+        error
+      )
+    })
+
+    it.each<[FormState[FormKey], string | null]>([
+      ['', null],
+      [0, null],
+      [-1, 'min'],
+      [1.123456, null],
+      [1.1234567, 'decimals'],
+      // DECIMAL(19, 6): 13 digits before the point
+      [9_999_999_999_999, null],
+      [10_000_000_000_000, 'max'],
+    ])('checks a balance cap of %j: %s', (cap, error) => {
+      expect(
+        errorOf('outstandingLoanBalance', { outstandingLoanBalance: cap })
+      ).toBe(error)
+    })
+
+    it('ignores the tranche settings while they are hidden', () => {
+      expect(
+        submitBlockers(
+          TEMPLATE_STEPS,
+          property({
+            multiDisburseLoan: false,
+            maxTrancheCount: '',
+            outstandingLoanBalance: -1,
+          })
+        )
+      ).toEqual([])
+    })
+  }
+)
