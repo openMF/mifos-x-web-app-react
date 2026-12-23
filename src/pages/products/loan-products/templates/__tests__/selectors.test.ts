@@ -10,6 +10,7 @@ import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import {
   initialAllocations,
+  type AllocationState,
   type AllocationTemplate,
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
@@ -26,10 +27,11 @@ import {
   fieldOptions,
   isLocked,
   showsStepErrors,
-  stepFromUrl,
+  shownStep,
   stepStatus,
   submitBlockers,
   visibleFields,
+  visibleSteps,
   type WizardValues,
 } from '../wizard/selectors'
 import { initialWizardState, type WizardState } from '../wizard/wizardReducer'
@@ -145,6 +147,67 @@ describe('visibleFields', () => {
   })
 })
 
+describe('visibleFields for a template that chooses its schedule', () => {
+  const auto = (changes: Partial<FormState> = {}) =>
+    visibleFields(
+      step('settings'),
+      { ...initialStateFor('auto'), ...changes },
+      'auto'
+    ).map(f => f.key)
+  const cumulative = {
+    loanScheduleType: 'Cumulative',
+    transactionProcessingStrategyCode: 'mifos-standard-strategy',
+  }
+
+  it('asks for the custom days in year strategy only with the advanced strategy and actual days', () => {
+    expect(auto({ daysInYearType: 1 })).toContain('daysInYearCustomStrategy')
+    expect(auto({ daysInYearType: 365 })).not.toContain(
+      'daysInYearCustomStrategy'
+    )
+    expect(auto({ ...cumulative, daysInYearType: 1 })).not.toContain(
+      'daysInYearCustomStrategy'
+    )
+  })
+
+  it('offers the processing type only with the advanced strategy', () => {
+    expect(auto()).toContain('loanScheduleProcessingType')
+    expect(auto(cumulative)).not.toContain('loanScheduleProcessingType')
+  })
+
+  it('offers partial period interest only for "Same as repayment period"', () => {
+    expect(auto()).toContain('allowPartialPeriodInterestCalculation')
+    expect(auto({ interestCalculationPeriodType: 0 })).not.toContain(
+      'allowPartialPeriodInterestCalculation'
+    )
+  })
+
+  it('shows the down payment details only while down payment is on', () => {
+    const dependents = [
+      'disbursedAmountPercentageForDownPayment',
+      'enableAutoRepaymentForDownPayment',
+    ]
+
+    expect(auto()).toEqual(expect.arrayContaining(dependents))
+    for (const key of dependents) {
+      expect(auto({ enableDownPayment: false })).not.toContain(key)
+    }
+  })
+})
+
+describe('visibleSteps', () => {
+  const ids = (changes: Partial<FormState>) =>
+    visibleSteps(TEMPLATE_STEPS, filled(changes)).map(s => s.id)
+
+  it('shows Payment Allocation only with the advanced strategy', () => {
+    expect(ids({})).toContain('paymentAllocation')
+    expect(
+      ids({ transactionProcessingStrategyCode: 'mifos-standard-strategy' })
+    ).toEqual(
+      TEMPLATE_STEPS.map(s => s.id).filter(id => id !== 'paymentAllocation')
+    )
+  })
+})
+
 describe('fieldError', () => {
   it.each<[FormKey, FormState[FormKey], string | null]>([
     ['name', '', 'required'],
@@ -170,6 +233,11 @@ describe('fieldError', () => {
     // Fineract reads these as whole numbers
     ['repaymentEvery', 1.5, 'decimals'],
     ['graceOnPrincipalPayment', 1.5, 'decimals'],
+    // Fineract stores these in a SMALLINT column
+    ['numberOfRepayments', 32_767, null],
+    ['numberOfRepayments', 32_768, 'max'],
+    ['repaymentEvery', 32_767, null],
+    ['repaymentEvery', 32_768, 'max'],
     // The form has 12 repayments: grace must be shorter, the interest free
     // period at most as long
     ['graceOnPrincipalPayment', 11, null],
@@ -181,6 +249,24 @@ describe('fieldError', () => {
     expect(fieldError(field(key), filled({ [key]: value }))).toBe(error)
   })
 })
+
+it.each<[FormKey, number, string | null]>([
+  ['graceOnPrincipalPayment', 32_766, null],
+  ['graceOnPrincipalPayment', 32_767, 'repayments'],
+  ['graceOnInterestPayment', 32_767, 'repayments'],
+  ['interestFreePeriod', 32_767, null],
+  ['interestFreePeriod', 32_768, 'repayments'],
+])(
+  'keeps %s = %s within the most repayments Fineract stores: %s',
+  (key, value, error) => {
+    expect(
+      fieldError(
+        field(key),
+        filled({ numberOfRepayments: 32_767, [key]: value })
+      )
+    ).toBe(error)
+  }
+)
 
 it('checks no repayments limit until the number of repayments is set', () => {
   expect(
@@ -194,6 +280,15 @@ it('checks no repayments limit until the number of repayments is set', () => {
 describe('submitBlockers', () => {
   it('lets a filled form through', () => {
     expect(submitBlockers(TEMPLATE_STEPS, values())).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['repayments', { numberOfRepayments: 32_768 }],
+    ['repayment periods', { repaymentEvery: 32_768 }],
+  ])('blocks Terms with more %s than Fineract stores', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, values({ form: filled(changes) }))
+    ).toEqual(['terms'])
   })
 
   it('lists the steps with problems, in order', () => {
@@ -252,6 +347,59 @@ describe('submitBlockers', () => {
     ).toEqual(['settings'])
   })
 
+  it.each([
+    [-1, ['settings']],
+    [0, []],
+    [100, []],
+    [101, ['settings']],
+  ])(
+    'takes a last installment threshold of %j within 0 to 100',
+    (threshold, blocked) => {
+      expect(
+        submitBlockers(
+          TEMPLATE_STEPS,
+          values({
+            profile: 'auto',
+            form: {
+              ...filled(),
+              ...initialStateFor('auto'),
+              name: 'Auto Loan',
+              shortName: 'AL1',
+              currencyCode: 'USD',
+              principal: 500000,
+              interestRatePerPeriod: 10,
+              principalThresholdForLastInstallment: threshold,
+            },
+          })
+        )
+      ).toEqual(blocked)
+    }
+  )
+
+  it('checks the allocation order against the form’s processing type', () => {
+    // A due rule ahead of the past due ones: Horizontal refuses mixed due types
+    const mixed: AllocationState = initialAllocations(allocationTemplate).map(
+      tab => ({
+        ...tab,
+        order: [
+          'DUE_PENALTY',
+          ...PAYMENT_RULES.filter(rule => rule !== 'DUE_PENALTY'),
+        ],
+      })
+    )
+    const blockers = (processing: string) =>
+      submitBlockers(
+        TEMPLATE_STEPS,
+        values({
+          form: filled({ loanScheduleProcessingType: processing }),
+          allocations: mixed,
+        })
+      )
+
+    expect(blockers('Horizontal')).toEqual(['paymentAllocation'])
+    expect(blockers('Vertical')).toEqual([])
+  })
+
   it('blocks a payment allocation without a DEFAULT rule', () => {
     expect(submitBlockers(TEMPLATE_STEPS, values({ allocations: [] }))).toEqual(
       ['paymentAllocation']
@@ -262,6 +410,433 @@ describe('submitBlockers', () => {
     expect(
       submitBlockers(TEMPLATE_STEPS, values({ shared: { accountingRule: 2 } }))
     ).toEqual(['accounting'])
+  })
+})
+
+describe('submitBlockers with interest recalculation', () => {
+  /** Auto with recalculation on as it starts, which Fineract takes. */
+  const recalculating = (changes: Partial<FormState> = {}): WizardValues =>
+    values({
+      profile: 'auto',
+      form: {
+        ...filled(),
+        ...initialStateFor('auto'),
+        name: 'Auto Loan',
+        shortName: 'AL1',
+        currencyCode: 'USD',
+        principal: 500000,
+        interestRatePerPeriod: 10,
+        interestCalculationPeriodType: 0,
+        isInterestRecalculationEnabled: true,
+        preClosureInterestCalculationStrategy: 1,
+        rescheduleStrategyMethod: 4,
+        interestRecalculationCompoundingMethod: 0,
+        recalculationRestFrequencyType: 1,
+        ...changes,
+      },
+    })
+  const compounding = {
+    interestRecalculationCompoundingMethod: 1,
+    recalculationCompoundingFrequencyType: 4,
+    recalculationCompoundingFrequencyInterval: 1,
+  }
+
+  it('lets the starting setup through', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating())).toEqual([])
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating(compounding))).toEqual(
+      []
+    )
+  })
+
+  it('takes intervals up to 32,767, the most Fineract stores', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        recalculating({
+          ...compounding,
+          recalculationCompoundingFrequencyInterval: 32_767,
+          recalculationRestFrequencyType: 2,
+          recalculationRestFrequencyInterval: 32_767,
+        })
+      )
+    ).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['equal amortization', { isEqualAmortization: true }],
+    [
+      'interest calculated monthly without partial periods',
+      {
+        interestCalculationPeriodType: 1,
+        allowPartialPeriodInterestCalculation: false,
+      },
+    ],
+    [
+      'compounding that is not the repayment frequency',
+      { ...compounding, recalculationCompoundingFrequencyType: 3 },
+    ],
+    [
+      'a compounding interval that is not a multiple of "repaid every"',
+      { ...compounding, repaymentEvery: 2 },
+    ],
+    [
+      'a shown interval left blank',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: '',
+      },
+    ],
+    [
+      'an interval past what Fineract stores',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: 32_768,
+      },
+    ],
+    [
+      'a compounding interval past what Fineract stores',
+      { ...compounding, recalculationCompoundingFrequencyInterval: 32_768 },
+    ],
+    [
+      'a shown interval of 0',
+      {
+        recalculationRestFrequencyType: 2,
+        recalculationRestFrequencyInterval: 0,
+      },
+    ],
+  ])('blocks Settings for %s', (_name, changes) => {
+    expect(submitBlockers(TEMPLATE_STEPS, recalculating(changes))).toEqual([
+      'settings',
+    ])
+  })
+
+  it('ignores the hidden recalculation fields', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        recalculating({
+          recalculationRestFrequencyInterval: '',
+          recalculationCompoundingFrequencyInterval: 3,
+          isInterestRecalculationEnabled: false,
+          rescheduleStrategyMethod: '',
+        })
+      )
+    ).toEqual([])
+  })
+})
+
+describe('Education and Agriculture fields', () => {
+  /** A template's form with every required field filled. */
+  const pinned = (
+    profile: 'education' | 'agriculture',
+    changes: Partial<FormState> = {}
+  ): WizardValues =>
+    values({
+      profile,
+      form: {
+        ...initialStateFor(profile),
+        name: 'Pinned',
+        shortName: 'PIN',
+        currencyCode: 'USD',
+        ...changes,
+      },
+    })
+  const settingsKeys = (
+    profile: 'education' | 'agriculture',
+    changes: Partial<FormState> = {}
+  ) =>
+    visibleFields(step('settings'), pinned(profile, changes).form, profile).map(
+      ({ key }) => key
+    )
+
+  it('shows the tranche count only while multi-disburse is on', () => {
+    expect(settingsKeys('education')).toContain('maxTrancheCount')
+    expect(
+      settingsKeys('education', { multiDisburseLoan: false })
+    ).not.toContain('maxTrancheCount')
+  })
+
+  it('lets both templates through as they start', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, pinned('education'))).toEqual([])
+    expect(submitBlockers(TEMPLATE_STEPS, pinned('agriculture'))).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['1 tranche', { maxTrancheCount: 1 }],
+    ['a blank tranche count', { maxTrancheCount: '' }],
+    ['a part tranche', { maxTrancheCount: 2.5 }],
+    ['more tranches than Fineract stores', { maxTrancheCount: 2_147_483_648 }],
+  ])('blocks Education’s Settings for %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, pinned('education', changes))
+    ).toEqual(['settings'])
+  })
+
+  it('takes 2 tranches', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        pinned('education', { maxTrancheCount: 2 })
+      )
+    ).toEqual([])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['blank days overdue before NPA', { overdueDaysForNPA: '' }],
+    ['negative days', { overdueDaysForNPA: -1 }],
+    ['more days than Fineract stores', { overdueDaysForNPA: 32_768 }],
+  ])('blocks Agriculture’s Settings for %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, pinned('agriculture', changes))
+    ).toEqual(['settings'])
+  })
+
+  it.each([0, 32_767])('takes %i days overdue before NPA', days => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        pinned('agriculture', { overdueDaysForNPA: days })
+      )
+    ).toEqual([])
+  })
+})
+
+describe('Gold and Loan vs Securities fields', () => {
+  /** A template's form with every required field filled. */
+  const secured = (
+    profile: 'gold' | 'loanAgainstSecurities',
+    changes: Partial<FormState> = {}
+  ): WizardValues =>
+    values({
+      profile,
+      form: {
+        ...initialStateFor(profile),
+        name: 'Secured',
+        shortName: 'SEC',
+        currencyCode: 'USD',
+        principal: 50000,
+        interestRatePerPeriod: 12,
+        ...changes,
+      },
+    })
+  const settingsKeys = (
+    profile: 'gold' | 'loanAgainstSecurities',
+    changes: Partial<FormState> = {}
+  ) =>
+    visibleFields(
+      step('settings'),
+      secured(profile, changes).form,
+      profile
+    ).map(({ key }) => key)
+  const GUARANTEE = [
+    'mandatoryGuarantee',
+    'minimumGuaranteeFromOwnFunds',
+    'minimumGuaranteeFromGuarantor',
+  ]
+
+  it.each(['gold', 'loanAgainstSecurities'] as const)(
+    'shows %s’s guarantee amounts only while funds are held',
+    profile => {
+      expect(settingsKeys(profile)).toContain('holdGuaranteeFunds')
+      expect(settingsKeys(profile)).not.toEqual(
+        expect.arrayContaining(GUARANTEE)
+      )
+      for (const key of GUARANTEE) {
+        expect(settingsKeys(profile, { holdGuaranteeFunds: true })).toContain(
+          key
+        )
+      }
+    }
+  )
+
+  it('shows the arrears tolerance on Gold only', () => {
+    expect(settingsKeys('gold')).toContain('inArrearsTolerance')
+    expect(settingsKeys('loanAgainstSecurities')).not.toContain(
+      'inArrearsTolerance'
+    )
+  })
+
+  it('shows interest recalculation on Loan vs Securities only', () => {
+    expect(settingsKeys('loanAgainstSecurities')).toContain(
+      'isInterestRecalculationEnabled'
+    )
+    expect(settingsKeys('gold')).not.toContain('isInterestRecalculationEnabled')
+  })
+
+  it.each(['gold', 'loanAgainstSecurities'] as const)(
+    'has no floating rates control on %s',
+    profile => {
+      expect(settingsKeys(profile)).not.toContain(
+        'isLinkedToFloatingInterestRates'
+      )
+    }
+  )
+
+  it('lets both templates through as they start', () => {
+    expect(submitBlockers(TEMPLATE_STEPS, secured('gold'))).toEqual([])
+    expect(
+      submitBlockers(TEMPLATE_STEPS, secured('loanAgainstSecurities'))
+    ).toEqual([])
+  })
+
+  const held = (changes: Partial<FormState>): Partial<FormState> => ({
+    holdGuaranteeFunds: true,
+    mandatoryGuarantee: 100,
+    minimumGuaranteeFromOwnFunds: null,
+    minimumGuaranteeFromGuarantor: null,
+    ...changes,
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['a blank mandatory guarantee', held({ mandatoryGuarantee: '' })],
+    ['a negative mandatory guarantee', held({ mandatoryGuarantee: -1 })],
+    [
+      'a mandatory guarantee with 6 decimals',
+      held({ mandatoryGuarantee: 10.123456 }),
+    ],
+    [
+      'a negative minimum from own funds',
+      held({ minimumGuaranteeFromOwnFunds: -5 }),
+    ],
+    [
+      'a negative minimum from the guarantor',
+      held({ minimumGuaranteeFromGuarantor: -5 }),
+    ],
+    [
+      'a minimum past what a number holds',
+      held({ minimumGuaranteeFromOwnFunds: 1e304 }),
+    ],
+    [
+      'a guarantor minimum in exponent form',
+      held({ minimumGuaranteeFromGuarantor: 1e21 }),
+    ],
+    [
+      'minimums one unit above the largest mandatory guarantee',
+      held({
+        mandatoryGuarantee: 99_999_999_999_999,
+        minimumGuaranteeFromOwnFunds: 99_999_999_999_999,
+        minimumGuaranteeFromGuarantor: 0.00001,
+      }),
+    ],
+    [
+      'minimums above the mandatory guarantee',
+      held({
+        minimumGuaranteeFromOwnFunds: 60,
+        minimumGuaranteeFromGuarantor: 40.00001,
+      }),
+    ],
+  ])('blocks Settings for %s', (_name, changes) => {
+    expect(submitBlockers(TEMPLATE_STEPS, secured('gold', changes))).toEqual([
+      'settings',
+    ])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['no minimums', held({})],
+    ['blank minimums', held({ minimumGuaranteeFromOwnFunds: '' })],
+    [
+      'minimums that add up to the mandatory guarantee',
+      held({
+        minimumGuaranteeFromOwnFunds: 60,
+        minimumGuaranteeFromGuarantor: 40,
+      }),
+    ],
+    [
+      'decimal minimums that add up to it',
+      held({
+        mandatoryGuarantee: 0.3,
+        minimumGuaranteeFromOwnFunds: 0.1,
+        minimumGuaranteeFromGuarantor: 0.2,
+      }),
+    ],
+    [
+      'minimums equal to the largest mandatory guarantee',
+      held({
+        mandatoryGuarantee: 99_999_999_999_999,
+        minimumGuaranteeFromOwnFunds: 99_999_999_999_999,
+      }),
+    ],
+    ['5 decimals', held({ mandatoryGuarantee: 10.12345 })],
+    ['a mandatory guarantee of 0', held({ mandatoryGuarantee: 0 })],
+  ])('takes %s', (_name, changes) => {
+    expect(
+      submitBlockers(TEMPLATE_STEPS, secured('loanAgainstSecurities', changes))
+    ).toEqual([])
+  })
+
+  it('checks no guarantee amount while funds are not held', () => {
+    expect(
+      submitBlockers(
+        TEMPLATE_STEPS,
+        secured('gold', {
+          holdGuaranteeFunds: false,
+          mandatoryGuarantee: '',
+          minimumGuaranteeFromOwnFunds: -3,
+        })
+      )
+    ).toEqual([])
+  })
+
+  it.each<[FormKey, number, string | null]>([
+    ['mandatoryGuarantee', -1, 'min'],
+    ['minimumGuaranteeFromOwnFunds', -1, 'min'],
+    ['minimumGuaranteeFromGuarantor', -0.5, 'min'],
+    ['inArrearsTolerance', -1, 'min'],
+    ['mandatoryGuarantee', 10.123456, 'decimals'],
+    ['inArrearsTolerance', 1.1234567, 'decimals'],
+    ['minimumGuaranteeFromOwnFunds', 0, null],
+    // Fineract stores these in DECIMAL(19, 5) and DECIMAL(19, 6) columns
+    ['mandatoryGuarantee', 99_999_999_999_999, null],
+    ['mandatoryGuarantee', 100_000_000_000_000, 'max'],
+    ['inArrearsTolerance', 9_999_999_999_999, null],
+    ['inArrearsTolerance', 10_000_000_000_000, 'max'],
+  ])('%s = %s gives %s', (key, value, error) => {
+    const form = secured('gold', held({ [key]: value })).form
+    expect(fieldError(field(key), form)).toBe(error)
+  })
+
+  it('gives the sum error to the mandatory guarantee', () => {
+    const form = secured('gold', {
+      ...held({ mandatoryGuarantee: 10, minimumGuaranteeFromOwnFunds: 11 }),
+    }).form
+    expect(fieldError(field('mandatoryGuarantee'), form)).toBe('guaranteeSum')
+    expect(fieldError(field('minimumGuaranteeFromOwnFunds'), form)).toBeNull()
+  })
+
+  it.each([1e304, 1e21, -3])(
+    'leaves the sum to a minimum of %s, which has an error of its own',
+    minimum => {
+      const form = secured(
+        'gold',
+        held({ minimumGuaranteeFromOwnFunds: minimum })
+      ).form
+      expect(fieldError(field('mandatoryGuarantee'), form)).toBeNull()
+      expect(
+        fieldError(field('minimumGuaranteeFromOwnFunds'), form)
+      ).not.toBeNull()
+    }
+  )
+
+  it('reports a blank mandatory guarantee before the sum', () => {
+    const form = secured('gold', held({ mandatoryGuarantee: '' })).form
+    expect(fieldError(field('mandatoryGuarantee'), form)).toBe('required')
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['a negative tolerance', { inArrearsTolerance: -1 }],
+    ['a tolerance with 7 decimals', { inArrearsTolerance: 1.1234567 }],
+  ])('blocks Gold’s Settings for %s', (_name, changes) => {
+    expect(submitBlockers(TEMPLATE_STEPS, secured('gold', changes))).toEqual([
+      'settings',
+    ])
+  })
+
+  it.each<[string, Partial<FormState>]>([
+    ['a blank tolerance', { inArrearsTolerance: '' }],
+    ['a tolerance of 0', { inArrearsTolerance: 0 }],
+    ['6 decimals', { inArrearsTolerance: 1.123456 }],
+  ])('takes %s on Gold', (_name, changes) => {
+    expect(submitBlockers(TEMPLATE_STEPS, secured('gold', changes))).toEqual([])
   })
 })
 
@@ -318,19 +893,29 @@ describe('stepStatus', () => {
   })
 })
 
-describe('stepFromUrl', () => {
+describe('shownStep', () => {
   it.each([
     ['terms', 'terms'],
     ['review', 'review'],
     ['nope', 'details'],
     [null, 'details'],
-  ])('opens %s as %s', (param, id) => {
-    expect(stepFromUrl(param, TEMPLATE_STEPS)).toBe(id)
+  ])('opens %s as %s while every step shows', (param, id) => {
+    expect(shownStep(param, TEMPLATE_STEPS, TEMPLATE_STEPS)).toBe(id)
+  })
+
+  it('gives a step that stopped showing to the nearest one before it', () => {
+    const shown = TEMPLATE_STEPS.filter(step => step.id !== 'paymentAllocation')
+    const before =
+      TEMPLATE_STEPS[
+        TEMPLATE_STEPS.findIndex(step => step.id === 'paymentAllocation') - 1
+      ].id
+    expect(shownStep('paymentAllocation', TEMPLATE_STEPS, shown)).toBe(before)
   })
 })
 
 describe('fieldOptions', () => {
   const template = {
+    rescheduleStrategyTypeOptions: [1, 2, 3, 4].map(id => ({ id })),
     currencyOptions: [{ code: 'USD' }, { code: 'INR' }],
     transactionProcessingStrategyOptions: [
       { code: 'mifos-standard-strategy' },
@@ -365,6 +950,37 @@ describe('fieldOptions', () => {
     ).toEqual([ADVANCED])
   })
 
+  it('offers the template’s other strategies for a Cumulative schedule', () => {
+    expect(
+      fieldOptions(
+        field('transactionProcessingStrategyCode'),
+        filled({ loanScheduleType: 'Cumulative' }),
+        template
+      )
+    ).toEqual(['mifos-standard-strategy'])
+  })
+
+  it('offers the advanced strategy for Progressive even when the template lacks it', () => {
+    expect(
+      fieldOptions(field('transactionProcessingStrategyCode'), filled(), {
+        transactionProcessingStrategyOptions: [
+          { code: 'mifos-standard-strategy' },
+        ],
+      } as unknown as GetLoanProductsTemplateResponse)
+    ).toEqual([ADVANCED])
+  })
+
+  it('offers the template’s custom days in year strategies', () => {
+    expect(
+      fieldOptions(field('daysInYearCustomStrategy'), filled(), {
+        daysInYearCustomStrategyOptions: [
+          { id: 'FULL_LEAP_YEAR', value: 'Full Leap Year' },
+          { id: 'FEB_29_PERIOD_ONLY', value: 'Feb 29 Period Only' },
+        ],
+      } as unknown as GetLoanProductsTemplateResponse)
+    ).toEqual(['FULL_LEAP_YEAR', 'FEB_29_PERIOD_ONLY'])
+  })
+
   it('offers second days after the first one', () => {
     expect(
       fieldOptions(
@@ -373,5 +989,18 @@ describe('fieldOptions', () => {
         template
       )
     ).toEqual([28, 29, 30, 31])
+  })
+
+  it('offers the reschedule strategies the schedule type takes', () => {
+    const reschedule = field('rescheduleStrategyMethod')
+
+    expect(fieldOptions(reschedule, filled(), template)).toEqual([4])
+    expect(
+      fieldOptions(
+        reschedule,
+        filled({ loanScheduleType: 'Cumulative' }),
+        template
+      )
+    ).toEqual([1, 2, 3])
   })
 })

@@ -14,23 +14,32 @@ import {
   missingAccounts,
 } from '../../loanProductAccounting'
 import {
-  HORIZONTAL_PROCESSING,
-  PROGRESSIVE_SCHEDULE,
-  strategyOptionsFor,
-} from '../../loanScheduleRules'
-import {
   allocationProblems,
   type AllocationState,
 } from '../../shared-steps/payment-allocation/allocationModel'
 import type { FormKey, FormState } from '../config/formState'
 import {
+  isRecalculationField,
+  recalculationChoices,
+  recalculationError,
+  recalculationFieldShows,
+  recalculationOptions,
+  type RecalculationError,
+} from '../config/interestRecalculation'
+import {
   extraVisibleFieldsFor,
   hiddenFieldKeys,
   type TemplateProfile,
 } from '../config/profiles'
+import {
+  processingTypeCode,
+  strategyChoices,
+  usesAdvancedStrategy,
+} from '../config/scheduleType'
 import { isSemiMonthly, secondRepaymentDayOptions } from '../config/semiMonthly'
 import {
   CUSTOM_ONLY_FIELDS,
+  TEMPLATE_STEPS,
   type StepId,
   type TemplateField,
   type TemplateStep,
@@ -63,6 +72,49 @@ const DOWN_PAYMENT_DEPENDENTS: readonly FormKey[] = [
   'enableAutoRepaymentForDownPayment',
 ]
 
+/** Interest calculation period id of "Same as repayment period". */
+const SAME_AS_REPAYMENT_PERIOD = 1
+/** Days in year id of "Actual". */
+const ACTUAL_DAYS_IN_YEAR = 1
+
+/**
+ * Whether a field's own condition lets it show, as the Angular wizard's
+ * `visibleFields` and `isProfileOrStrategyDeterminedField` decide.
+ */
+const conditionHolds = (key: FormKey, form: FormState) => {
+  if (isRecalculationField(key)) return recalculationFieldShows(key, form)
+  if (DOWN_PAYMENT_DEPENDENTS.includes(key)) return !!form.enableDownPayment
+  if (SEMI_MONTHLY_DAYS.includes(key)) {
+    return isSemiMonthly(form.repaymentFrequencyType)
+  }
+  switch (key) {
+    // Classic shows the tranche count only for a multi-disburse product
+    case 'maxTrancheCount':
+      return !!form.multiDisburseLoan
+    // Fineract takes the guarantee amounts only while funds are held
+    case 'mandatoryGuarantee':
+    case 'minimumGuaranteeFromOwnFunds':
+    case 'minimumGuaranteeFromGuarantor':
+      return !!form.holdGuaranteeFunds
+    // Fineract takes the flag only for "Same as repayment period"
+    case 'allowPartialPeriodInterestCalculation':
+      return (
+        Number(form.interestCalculationPeriodType) === SAME_AS_REPAYMENT_PERIOD
+      )
+    // Without the advanced strategy the processing type is no choice
+    case 'loanScheduleProcessingType':
+      return usesAdvancedStrategy(form)
+    // Fineract takes it only with the advanced strategy and actual days
+    case 'daysInYearCustomStrategy':
+      return (
+        usesAdvancedStrategy(form) &&
+        Number(form.daysInYearType) === ACTUAL_DAYS_IN_YEAR
+      )
+    default:
+      return true
+  }
+}
+
 /**
  * The step's fields a template shows, decided as the Angular wizard's
  * `visibleFields` decides: not a hidden default and not a Custom/Advanced
@@ -76,22 +128,22 @@ export const visibleFields = (
 ) => {
   const hidden = hiddenFieldKeys(profile)
   const extra = extraVisibleFieldsFor(profile)
-  return step.fields.filter(({ key }) => {
-    if (
-      !extra.includes(key) &&
-      (hidden.has(key) || CUSTOM_ONLY_FIELDS.has(key))
-    ) {
-      return false
-    }
-    if (DOWN_PAYMENT_DEPENDENTS.includes(key) && !form.enableDownPayment) {
-      return false
-    }
-    if (SEMI_MONTHLY_DAYS.includes(key)) {
-      return isSemiMonthly(form.repaymentFrequencyType)
-    }
-    return true
-  })
+  return step.fields.filter(
+    ({ key }) =>
+      (extra.includes(key) ||
+        !(hidden.has(key) || CUSTOM_ONLY_FIELDS.has(key))) &&
+      conditionHolds(key, form)
+  )
 }
+
+/**
+ * The steps the wizard shows, as Angular's `computeVisibleSteps` decides:
+ * Payment Allocation only with the advanced payment allocation strategy.
+ */
+export const visibleSteps = (steps: readonly TemplateStep[], form: FormState) =>
+  steps.filter(
+    step => step.kind !== 'paymentAllocation' || usesAdvancedStrategy(form)
+  )
 
 /** Shown but not editable: semi-monthly always repays every 1. */
 export const isLocked = (field: TemplateField, form: FormState) =>
@@ -104,6 +156,8 @@ export type FieldError =
   | 'decimals'
   | 'maxLength'
   | 'repayments'
+  | 'guaranteeSum'
+  | RecalculationError
 
 /** Classic's decimal pattern: digits, then up to `decimals` places. */
 const decimalPattern = (decimals: number) =>
@@ -134,6 +188,47 @@ const exceedsRepayments = (
   return field.repaymentsLimit === 'below' ? value >= count : value > count
 }
 
+/** The decimal places of a guarantee percentage (DECIMAL(19, 5) columns). */
+const GUARANTEE_DECIMALS = 5
+
+/**
+ * A guarantee amount in whole units of the last decimal place, worked out from
+ * its digits: a scaled number past 2^53 would lose the smallest unit. Only for
+ * a blank or a value that passed its own checks (digits with up to 5 decimals).
+ */
+const guaranteeUnits = (value: FormState[FormKey]) => {
+  if (value === null || value === '') return 0n
+  const [whole, fraction = ''] = String(value).replace(',', '.').split('.')
+  return BigInt(whole + fraction.padEnd(GUARANTEE_DECIMALS, '0'))
+}
+
+/** The minimums the mandatory guarantee has to cover together. */
+const GUARANTEE_MINIMUMS = [
+  'minimumGuaranteeFromOwnFunds',
+  'minimumGuaranteeFromGuarantor',
+] as const satisfies readonly FormKey[]
+
+/**
+ * Whether the mandatory guarantee is less than the two minimums together,
+ * which Fineract refuses (LoanProductDataValidator.validateGuaranteeParams).
+ * A blank minimum counts as 0. Angular leaves the check to Fineract. The
+ * minimums are compared only once each passes its own checks, so a value past
+ * what a number holds never reaches the arithmetic.
+ */
+const belowGuaranteeMinimums = (form: FormState) =>
+  GUARANTEE_MINIMUMS.every(
+    key =>
+      fieldError(
+        TEMPLATE_STEPS.flatMap(step => step.fields).find(
+          field => field.key === key
+        )!,
+        form
+      ) === null
+  ) &&
+  guaranteeUnits(form.mandatoryGuarantee) <
+    guaranteeUnits(form.minimumGuaranteeFromOwnFunds) +
+      guaranteeUnits(form.minimumGuaranteeFromGuarantor)
+
 /**
  * The first rule a value breaks, in Angular's order (required, min, max,
  * pattern, maxlength), then the repayments limit, or `null`. Visibility is the
@@ -159,7 +254,10 @@ export const fieldError = (
     return 'maxLength'
   }
   if (exceedsRepayments(field, Number(value), form)) return 'repayments'
-  return null
+  if (field.key === 'mandatoryGuarantee' && belowGuaranteeMinimums(form)) {
+    return 'guaranteeSum'
+  }
+  return recalculationError(field.key, form)
 }
 
 /** Whether nothing on the step would stop Create. */
@@ -173,8 +271,9 @@ export const stepIsValid = (
         field => fieldError(field, form) === null
       )
     case 'paymentAllocation':
-      // Every guided template processes horizontally (a hidden default)
-      return allocationProblems(allocations, HORIZONTAL_PROCESSING).length === 0
+      return (
+        allocationProblems(allocations, processingTypeCode(form)).length === 0
+      )
     case 'accounting': {
       const values = shared as Record<string, unknown>
       return (
@@ -217,15 +316,28 @@ export const submitBlockers = (
 ): StepId[] =>
   steps.filter(step => !stepIsValid(step, values)).map(step => step.id)
 
-/** The step `?step=` names, or the first step for anything else. */
-export const stepFromUrl = (
-  param: string | null,
-  steps: readonly TemplateStep[]
-): StepId => steps.find(step => step.id === param)?.id ?? steps[0].id
+/**
+ * The step to open for a step id: the id's own step while it shows, or else
+ * the nearest shown step before it, as Angular's `nearestEarlierStepIndex`
+ * falls back (moving on would skip what the user has not seen). An id no step
+ * has opens the first step.
+ */
+export const shownStep = (
+  id: string | null,
+  steps: readonly TemplateStep[],
+  shown: readonly TemplateStep[]
+): StepId => {
+  const position = steps.findIndex(step => step.id === id)
+  const earlier = steps
+    .slice(0, position + 1)
+    .reverse()
+    .find(step => shown.includes(step))
+  return (position < 0 ? undefined : earlier)?.id ?? shown[0].id
+}
 
 /**
- * A select's option values. Template lists give codes: the currencies, and
- * the strategies a Progressive schedule allows (only the advanced one).
+ * A select's option values. Template lists give codes: the currencies, the
+ * custom days in year strategies, and the strategies the schedule type allows.
  */
 export const fieldOptions = (
   field: TemplateField,
@@ -249,10 +361,23 @@ export const fieldOptions = (
         ).flatMap(option => (option.id === undefined ? [] : [option.id])),
       ]
     case 'transactionProcessingStrategyOptions':
-      return strategyOptionsFor(
-        PROGRESSIVE_SCHEDULE,
-        template.transactionProcessingStrategyOptions
-      ).flatMap(option => (option.code ? [option.code] : []))
+      return strategyChoices(
+        form.loanScheduleType,
+        Array.from(template.transactionProcessingStrategyOptions ?? []).flatMap(
+          option => (option.code ? [option.code] : [])
+        )
+      )
+    case 'daysInYearCustomStrategyOptions':
+      return Array.from(
+        (template as WizardTemplate).daysInYearCustomStrategyOptions ?? []
+      ).flatMap(option => (option.id ? [option.id] : []))
+    case 'preClosureInterestCalculationStrategyOptions':
+    case 'rescheduleStrategyTypeOptions':
+    case 'interestRecalculationCompoundingTypeOptions':
+    case 'interestRecalculationFrequencyTypeOptions':
+    case 'interestRecalculationNthDayTypeOptions':
+    case 'interestRecalculationDayOfWeekTypeOptions':
+      return recalculationChoices(field, form, recalculationOptions(template))
     default:
       return field.options ?? []
   }

@@ -248,6 +248,7 @@
       "periodIncomplete": "Seleziona un tipo per ogni periodo inserito.",
       "penalRequired": "Inserisci gli interessi di penalità e scegli su cosa si applicano.",
       "taxGroupRequired": "Seleziona un gruppo fiscale.",
+      "chartNameRequired": "Inserisci un nome per la tabella.",
       "fromDateRequired": "Seleziona la data da cui la tabella è valida.",
       "endDateBeforeFromDate": "La data di fine non può precedere la data di inizio.",
       "slabRequired": "Aggiungi almeno una fascia di tasso di interesse.",
@@ -269,6 +270,14 @@
       "slabGroupPeriodStart": "All'interno di ogni intervallo di importo, i periodi devono iniziare da 0 o 1.",
       "glMappingsRequired": "Seleziona un conto contabile per ogni associazione."
     }
+  },
+  "editRecurringDepositProduct": {
+    "heading": "Modifica prodotto deposito ricorrente",
+    "breadcrumb": "Modifica",
+    "updated": "Prodotto deposito ricorrente aggiornato correttamente.",
+    "updateFailed": "Impossibile aggiornare il prodotto deposito ricorrente.",
+    "loadFailed": "Impossibile caricare il prodotto deposito ricorrente. Aggiorna la pagina.",
+    "depositLimitsCannotBeCleared": "Gli importi minimo e massimo di deposito possono essere modificati, ma non cancellati una volta impostati."
   },
   "createShareProduct": {
     "heading": "Crea prodotto azionario",
@@ -366,6 +375,17 @@
       "lockinPeriodIncomplete": "Inserisci sia la frequenza sia il tipo del periodo di blocco, oppure lascia entrambi vuoti.",
       "lockinPeriodInvalid": "La frequenza del periodo di blocco deve essere un numero intero maggiore di zero.",
       "glMappingsRequired": "Seleziona un conto di contabilità generale per ogni associazione obbligatoria."
+    }
+  },
+  "editShareProduct": {
+    "heading": "Modifica prodotto azionario",
+    "breadcrumb": "Modifica",
+    "updated": "Prodotto azionario aggiornato correttamente.",
+    "updateFailed": "Impossibile aggiornare il prodotto azionario.",
+    "loadFailed": "Impossibile caricare il prodotto azionario.",
+    "validation": {
+      "sharesIssuedRequired": "Le azioni emesse non possono essere rimosse una volta impostate; inserisci un valore.",
+      "sharesPerClientRequired": "Il minimo e il massimo di azioni per cliente non possono essere rimossi una volta impostati; inserisci un valore."
     }
   },
   "delinquencyBucket": "Bucket di morosità",
@@ -473,7 +493,9 @@
       "goodwillCreditExpense": "Costi per credito di cortesia",
       "chargeOffExpense": "Costo di stralcio",
       "chargeOffFraudExpense": "Costo di stralcio per frode",
-      "overpaymentLiability": "Passività per pagamenti in eccesso"
+      "overpaymentLiability": "Passività per pagamenti in eccesso",
+      "incomeFromDiscountFee": "Proventi da commissione di sconto",
+      "deferredIncomeLiability": "Ricavi differiti"
     },
     "enableAccrualActivityPosting": "Registra l'attività di competenza alla data di scadenza della rata",
     "selectAccount": "Seleziona un conto",
@@ -705,13 +727,47 @@
         "secondRepaymentDayOfMonth": "Secondo giorno di rimborso del mese",
         "amortizationType": "Tipo di ammortamento",
         "interestType": "Metodo degli interessi",
+        "allowPartialPeriodInterestCalculation": "Calcola l'interesse per i giorni esatti nel periodo parziale",
+        "isEqualAmortization": "Ammortamento a rate costanti",
         "interestCalculationPeriodType": "Periodo di calcolo degli interessi",
+        "loanScheduleType": "Tipo di programma di prestito",
         "transactionProcessingStrategyCode": "Strategia di rimborso",
+        "loanScheduleProcessingType": "Tipo di elaborazione del programma di prestito",
         "graceOnPrincipalPayment": "Periodo di grazia sul capitale",
         "graceOnInterestPayment": "Periodo di grazia sugli interessi",
         "interestFreePeriod": "Periodo senza interessi",
+        "daysInYearType": "Giorni nell'anno",
+        "daysInYearCustomStrategy": "Strategia personalizzata per i giorni dell'anno",
+        "daysInMonthType": "Giorni nel mese",
+        "principalThresholdForLastInstallment": "Soglia di capitale (%) per l'ultima rata",
+        "canUseForTopup": "Consenti prestiti integrativi",
+        "isInterestRecalculationEnabled": "Ricalcola gli interessi",
+        "preClosureInterestCalculationStrategy": "Regola di calcolo degli interessi di pre-chiusura",
+        "rescheduleStrategyMethod": "Tipo di aggiustamento dei pagamenti anticipati",
+        "interestRecalculationCompoundingMethod": "Capitalizzazione del ricalcolo degli interessi su",
+        "recalculationCompoundingFrequencyType": "Frequenza di capitalizzazione",
+        "recalculationCompoundingFrequencyInterval": "Intervallo di frequenza di capitalizzazione",
+        "recalculationCompoundingFrequencyNthDayType": "Capitalizzazione all'n-esimo giorno",
+        "recalculationCompoundingFrequencyDayOfWeekType": "Capitalizzazione nel giorno della settimana",
+        "recalculationCompoundingFrequencyOnDayType": "Capitalizzazione nel giorno",
+        "recalculationRestFrequencyType": "Frequenza di ricalcolo del capitale residuo",
+        "recalculationRestFrequencyInterval": "Intervallo di frequenza del ricalcolo",
+        "recalculationRestFrequencyNthDayType": "Ricalcolo all'n-esimo giorno",
+        "recalculationRestFrequencyDayOfWeekType": "Ricalcolo nel giorno della settimana",
+        "recalculationRestFrequencyOnDayType": "Ricalcolo nel giorno",
+        "isArrearsBasedOnOriginalSchedule": "Rilevazione degli arretrati basata sul piano originale",
+        "disallowInterestCalculationOnPastDue": "Non calcolare interessi sul capitale scaduto",
         "delinquencyBucketId": "Bucket di morosità",
-        "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo"
+        "maxTrancheCount": "Numero massimo di tranche",
+        "overdueDaysForNPA": "Giorni di ritardo prima di NPA",
+        "inArrearsTolerance": "Tolleranza di mora",
+        "holdGuaranteeFunds": "Trattieni i fondi di garanzia",
+        "mandatoryGuarantee": "Garanzia obbligatoria (%)",
+        "minimumGuaranteeFromOwnFunds": "Garanzia minima da fondi propri (%)",
+        "minimumGuaranteeFromGuarantor": "Garanzia minima del garante (%)",
+        "enableDownPayment": "Abilita l'anticipo",
+        "disbursedAmountPercentageForDownPayment": "Percentuale dell'importo erogato per l'anticipo",
+        "enableAutoRepaymentForDownPayment": "Abilita il rimborso automatico dell'anticipo"
       },
       "options": {
         "interestRateFrequencyType": {
@@ -735,6 +791,69 @@
         "interestCalculationPeriodType": {
           "0": "Giornaliero",
           "1": "Uguale al periodo di rimborso"
+        },
+        "loanScheduleType": {
+          "Cumulative": "Cumulativo",
+          "Progressive": "Progressivo"
+        },
+        "loanScheduleProcessingType": {
+          "Horizontal": "Orizzontale",
+          "Vertical": "Verticale"
+        },
+        "daysInYearType": {
+          "1": "Effettivo",
+          "360": "360 giorni",
+          "364": "364 giorni",
+          "365": "365 giorni"
+        },
+        "daysInYearCustomStrategy": {
+          "FULL_LEAP_YEAR": "Anno bisestile completo",
+          "FEB_29_PERIOD_ONLY": "Solo periodo del 29 febbraio"
+        },
+        "daysInMonthType": {
+          "1": "Effettivo",
+          "30": "30 giorni"
+        }
+      },
+      "recalculationOptions": {
+        "preClosureInterestCalculationStrategyOptions": {
+          "1": "Fino alla data di pre-chiusura",
+          "2": "Fino alla data della frequenza di ricalcolo"
+        },
+        "rescheduleStrategyTypeOptions": {
+          "1": "Riprogramma i prossimi rimborsi",
+          "2": "Riduci il numero di rate",
+          "3": "Riduci l'importo della rata",
+          "4": "Adegua l'ultimo periodo non pagato"
+        },
+        "interestRecalculationCompoundingTypeOptions": {
+          "0": "Nessuna",
+          "1": "Interessi",
+          "2": "Commissioni",
+          "3": "Commissioni e interessi"
+        },
+        "interestRecalculationFrequencyTypeOptions": {
+          "1": "Uguale al periodo di rimborso",
+          "2": "Giornaliera",
+          "3": "Settimanale",
+          "4": "Mensile"
+        },
+        "interestRecalculationNthDayTypeOptions": {
+          "1": "Primo",
+          "2": "Secondo",
+          "3": "Terzo",
+          "4": "Quarto",
+          "-1": "Ultimo",
+          "-2": "Nel giorno"
+        },
+        "interestRecalculationDayOfWeekTypeOptions": {
+          "1": "Lunedì",
+          "2": "Martedì",
+          "3": "Mercoledì",
+          "4": "Giovedì",
+          "5": "Venerdì",
+          "6": "Sabato",
+          "7": "Domenica"
         }
       },
       "hints": {
@@ -744,7 +863,16 @@
         "semiMonthlyDaysLastDay": "Rimborsi il giorno {{first}} e l'ultimo giorno di ogni mese",
         "lastDayOfMonth": "Ultimo giorno del mese",
         "repaymentEveryLocked": "I rimborsi quindicinali avvengono sempre ogni 1 periodo",
-        "downPayment": "Quota dell'importo erogato che il mutuatario paga in anticipo"
+        "downPayment": "Quota dell'importo erogato che il mutuatario paga in anticipo",
+        "scheduleProgressive": "Gli interessi sono calcolati sul capitale residuo a ogni periodo. Usa la strategia di allocazione avanzata dei pagamenti.",
+        "scheduleCumulative": "Gli interessi sono calcolati per l'intero piano all'erogazione. Usa una strategia di rimborso standard.",
+        "principalThreshold": "Se il capitale dell'ultima rata è inferiore a questa percentuale di una rata normale, viene aggiunto a quella precedente",
+        "recalculationInterval": "Contato nell'unità della frequenza ({{unit}})",
+        "compoundingInterval": "Contato nell'unità della frequenza ({{unit}}), come multiplo di Rimborso ogni ({{every}})",
+        "maxTrancheCount": "In quante erogazioni separate può essere versato un prestito",
+        "overdueDaysForNPA": "Giorni in cui una rata può restare scaduta prima che il prestito sia considerato deteriorato",
+        "inArrearsTolerance": "Importo di cui un prestito può essere in ritardo prima di essere considerato in mora",
+        "mandatoryGuarantee": "Quota del prestito che la garanzia deve coprire, almeno la somma dei due minimi"
       },
       "errors": {
         "min": "Deve essere almeno {{min}}",
@@ -752,7 +880,12 @@
         "decimals": "Fino a {{places}} decimali",
         "belowRepayments": "Deve essere inferiore al numero di rimborsi ({{repayments}})",
         "atMostRepayments": "Non può superare il numero di rimborsi ({{repayments}})",
-        "max": "Deve essere al massimo {{max}}"
+        "max": "Deve essere al massimo {{max}}",
+        "guaranteeSum": "Deve essere almeno la somma delle due garanzie minime",
+        "recalculationWithEqualAmortization": "Fineract non consente il ricalcolo degli interessi con l'ammortamento a rate costanti",
+        "recalculationPeriod": "Il ricalcolo degli interessi richiede interessi giornalieri o interessi sui giorni esatti di un periodo parziale",
+        "compoundingFrequency": "Deve corrispondere alla frequenza di rimborso ({{frequency}})",
+        "compoundingInterval": "Deve essere un multiplo di Rimborso ogni ({{every}})"
       },
       "review": {
         "empty": "—",
@@ -855,6 +988,294 @@
     "strategies": {
       "RULE_BASED": "Basata su regole",
       "PRINCIPAL_ONLY": "Solo capitale"
+    }
+  },
+  "workingCapitalProducts": {
+    "productType": {
+      "label": "Prodotto",
+      "options": {
+        "loan": "Prestito",
+        "working-capital": "Capitale circolante"
+      }
+    },
+    "view": {
+      "heading": "Prodotto di capitale circolante: {{name}}",
+      "loadFailed": "Impossibile caricare il prodotto di capitale circolante.",
+      "sections": {
+        "details": "Dettagli",
+        "currency": "Valuta",
+        "terms": "Termini",
+        "settings": "Impostazioni",
+        "moratorium": "Moratoria",
+        "accounting": "Contabilità"
+      },
+      "fields": {
+        "shortName": "Nome breve",
+        "externalId": "Id esterno",
+        "fund": "Fondo",
+        "startDate": "Data di inizio",
+        "closeDate": "Data di chiusura",
+        "description": "Descrizione",
+        "currency": "Valuta",
+        "decimalPlaces": "Decimali",
+        "inMultiplesOf": "Valuta in multipli di",
+        "principal": "Capitale",
+        "paymentAmountCalculationStrategy": "Strategia di calcolo dell'importo di pagamento",
+        "annualEir": "TIE annuo",
+        "paymentAmount": "Importo di pagamento",
+        "periodPaymentRate": "Tasso di pagamento del periodo",
+        "discount": "Sconto",
+        "breach": "Inadempienza",
+        "enableNearBreach": "Abilita quasi inadempienza",
+        "nearBreach": "Quasi inadempienza",
+        "breachGraceDays": "Giorni di tolleranza dell'inadempienza",
+        "breachStartType": "Inizio dell'inadempienza",
+        "repayEvery": "Rimborsa ogni",
+        "amortization": "Ammortamento",
+        "npvDayCount": "Giorni per il valore attuale netto",
+        "paymentAllocation": "Transazioni di imputazione dei pagamenti",
+        "delinquencyBucket": "Gruppo di morosità",
+        "unassigned": "Non assegnato",
+        "installmentLevelDelinquency": "Abilita morosità a livello di rata",
+        "delinquencyGraceDays": "Giorni di tolleranza della morosità",
+        "delinquencyStartType": "Inizio della morosità",
+        "allowAttributeOverrides": "Consenti di modificare termini e impostazioni selezionati nei conti di prestito",
+        "accountingType": "Tipo"
+      },
+      "range": "{{value}} (Min {{min}} : Max {{max}})",
+      "percentRange": "{{value}} % (Min {{min}} : Max {{max}})",
+      "breachDetails": {
+        "name": "Inadempienza",
+        "nearBreachName": "Quasi inadempienza",
+        "frequency": "Frequenza",
+        "calculationType": "Tipo di calcolo",
+        "amount": "Importo",
+        "threshold": "Soglia"
+      },
+      "overrides": {
+        "breach": "Inadempienza",
+        "delinquencyBucketClassification": "Classificazione del gruppo di morosità",
+        "discountDefault": "Sconto predefinito",
+        "periodPaymentFrequency": "Frequenza di pagamento del periodo",
+        "periodPaymentFrequencyType": "Tipo di frequenza di pagamento del periodo"
+      },
+      "allocation": {
+        "transactionType": "Tipo di transazione",
+        "order": "Ordine",
+        "rule": "Regola di imputazione dei pagamenti"
+      },
+      "accounting": {
+        "rules": {
+          "NONE": "Nessuna contabilità",
+          "ACC_DEF_REV_AM": "Competenza con ammortamento dei ricavi differiti"
+        },
+        "assetsLiabilities": "Attività / Passività"
+      }
+    },
+    "options": {
+      "strategies": {
+        "TPV": "Volume totale dei pagamenti",
+        "ANNUAL_EIR": "TIE annuo",
+        "PAYMENT_AMOUNT": "Importo di pagamento"
+      },
+      "amortizationTypes": {
+        "EIR": "Tasso di interesse effettivo",
+        "FLAT": "Fisso"
+      },
+      "frequencyTypes": {
+        "DAYS": "Giorni",
+        "WEEKS": "Settimane",
+        "MONTHS": "Mesi",
+        "YEARS": "Anni"
+      },
+      "startTypes": {
+        "LOAN_CREATION": "Creazione del prestito",
+        "DISBURSEMENT": "Erogazione"
+      },
+      "calculationTypes": {
+        "PERCENTAGE": "Percentuale",
+        "FLAT": "Fisso"
+      }
+    },
+    "form": {
+      "prefix": "Prodotto di capitale circolante",
+      "saveFailed": "Impossibile salvare il prodotto di capitale circolante.",
+      "loadFailed": "Impossibile caricare il prodotto di capitale circolante.",
+      "fixErrors": "Correggi i campi evidenziati per continuare.",
+      "heading": {
+        "create": "Crea prodotto di capitale circolante",
+        "edit": "Modifica prodotto di capitale circolante",
+        "clone": "Clona prodotto di capitale circolante"
+      },
+      "crumb": {
+        "create": "Crea",
+        "edit": "Modifica",
+        "clone": "Clona"
+      },
+      "steps": {
+        "details": "Dettagli",
+        "currency": "Valuta",
+        "settings": "Impostazioni",
+        "paymentAllocation": "Allocazione dei pagamenti",
+        "terms": "Termini",
+        "accounting": "Contabilità",
+        "preview": "Anteprima"
+      },
+      "errors": {
+        "required": "Questo campo è obbligatorio.",
+        "min": "Il valore è inferiore al minimo consentito.",
+        "greaterThanZero": "Il valore deve essere maggiore di 0.",
+        "withinBounds": "Il valore deve essere compreso tra il minimo e il massimo.",
+        "maxDecimals": "Sono consentiti al massimo 6 decimali.",
+        "tooLarge": "Il valore è troppo grande.",
+        "notANumber": "Inserisci un numero valido."
+      },
+      "details": {
+        "name": "Nome",
+        "shortName": "Nome breve",
+        "externalId": "ID esterno",
+        "description": "Descrizione",
+        "startDate": "Data di inizio",
+        "closeDate": "Data di chiusura",
+        "fund": "Fondo",
+        "fundPlaceholder": "Seleziona un fondo",
+        "noFund": "Nessun fondo"
+      },
+      "currency": {
+        "currency": "Valuta",
+        "currencyPlaceholder": "Seleziona una valuta",
+        "digitsAfterDecimal": "Decimali",
+        "inMultiplesOf": "Valuta in multipli di"
+      },
+      "terms": {
+        "minPrincipal": "Capitale minimo",
+        "principal": "Capitale",
+        "maxPrincipal": "Capitale massimo",
+        "paymentAmountCalculationStrategy": "Strategia di calcolo dell’importo del pagamento",
+        "strategyPlaceholder": "Seleziona una strategia",
+        "minPeriodPaymentRate": "Tasso di pagamento per periodo minimo",
+        "periodPaymentRate": "Tasso di pagamento per periodo",
+        "maxPeriodPaymentRate": "Tasso di pagamento per periodo massimo",
+        "minAnnualEir": "TEG annuo minimo",
+        "annualEir": "TEG annuo",
+        "maxAnnualEir": "TEG annuo massimo",
+        "minPaymentAmount": "Importo di pagamento minimo",
+        "paymentAmount": "Importo del pagamento",
+        "maxPaymentAmount": "Importo di pagamento massimo",
+        "discount": "Sconto",
+        "repaymentEvery": "Rimborso ogni",
+        "repaymentFrequencyType": "Frequenza di rimborso",
+        "frequencyPlaceholder": "Seleziona una frequenza"
+      },
+      "settings": {
+        "amortizationType": "Tipo di ammortamento",
+        "amortizationPlaceholder": "Seleziona un tipo di ammortamento",
+        "npvDayCount": "Conteggio giorni VAN",
+        "overridesTitle": "Termini che un conto prestito può modificare",
+        "allowAttributeConfiguration": "Consenti la modifica dei termini del prodotto sul conto prestito",
+        "overrides": {
+          "delinquencyBucketClassification": "Classificazione del gruppo di morosità",
+          "discountDefault": "Sconto predefinito",
+          "periodPaymentFrequency": "Frequenza di pagamento per periodo",
+          "periodPaymentFrequencyType": "Tipo di frequenza di pagamento per periodo",
+          "breach": "Violazione"
+        },
+        "delinquencyBucket": "Gruppo di morosità",
+        "bucketPlaceholder": "Seleziona un gruppo di morosità",
+        "none": "Nessuno",
+        "delinquencyGraceDays": "Giorni di tolleranza della morosità",
+        "delinquencyStartType": "Inizio della morosità",
+        "startTypePlaceholder": "Seleziona un tipo di inizio",
+        "breach": "Violazione",
+        "breachPlaceholder": "Seleziona una violazione",
+        "nearBreach": "Prossimo alla violazione",
+        "nearBreachPlaceholder": "Seleziona un prossimo alla violazione",
+        "breachGraceDays": "Giorni di tolleranza della violazione",
+        "breachStartType": "Inizio della violazione"
+      },
+      "allocation": {
+        "hint": "Per ogni tipo di transazione, imposta l’ordine in cui un pagamento copre penali, commissioni e capitale.",
+        "remove": "Rimuovi {{type}}",
+        "moveUp": "Sposta su {{rule}}",
+        "moveDown": "Sposta giù {{rule}}",
+        "addType": "Aggiungi un tipo di transazione",
+        "typePlaceholder": "Seleziona un tipo di transazione",
+        "add": "Aggiungi"
+      },
+      "accounting": {
+        "rule": "Regola contabile",
+        "rules": {
+          "NONE": "Nessuna",
+          "ACC_DEF_REV_AM": "Ricavo differito, ammortizzato"
+        },
+        "sections": {
+          "assets": "Attività",
+          "income": "Ricavi",
+          "expenses": "Spese",
+          "liabilities": "Passività"
+        },
+        "accountPlaceholder": "Seleziona un conto",
+        "missingAccounts": "Scegli i conti obbligatori: {{accounts}}.",
+        "incompleteRows": "Completa o rimuovi le righe incomplete in: {{tables}}.",
+        "advanced": "Regole contabili avanzate",
+        "tables": {
+          "paymentChannelToFundSourceMappings": "Associa i canali di pagamento alle fonti di fondi",
+          "chargeOffReasonToExpenseAccountMappings": "Associa i motivi di storno ai conti di spesa",
+          "writeOffReasonsToExpenseMappings": "Associa i motivi di cancellazione ai conti di spesa"
+        },
+        "tableColumns": {
+          "paymentChannelToFundSourceMappings": "Tipo di pagamento",
+          "chargeOffReasonToExpenseAccountMappings": "Motivo di storno",
+          "writeOffReasonsToExpenseMappings": "Motivo di cancellazione"
+        },
+        "account": "Conto",
+        "valuePlaceholder": "Seleziona",
+        "addRow": "Aggiungi riga",
+        "removeRow": "Rimuovi riga",
+        "fields": {
+          "fundSourceAccountId": "Fonte dei fondi",
+          "loanPortfolioAccountId": "Portafoglio prestiti",
+          "transfersInSuspenseAccountId": "Trasferimenti in sospeso",
+          "receivableFeeAccountId": "Commissioni da incassare",
+          "receivablePenaltyAccountId": "Penali da incassare",
+          "incomeFromDiscountFeeAccountId": "Ricavo dalla commissione di sconto",
+          "incomeFromFeeAccountId": "Ricavo dalle commissioni",
+          "incomeFromPenaltyAccountId": "Ricavo dalle penali",
+          "incomeFromRecoveryAccountId": "Ricavo dai recuperi",
+          "incomeFromChargeOffFeesAccountId": "Ricavo dalle commissioni stornate",
+          "incomeFromChargeOffPenaltyAccountId": "Ricavo dalle penali stornate",
+          "incomeFromGoodwillCreditFeesAccountId": "Ricavo dalle commissioni di credito di cortesia",
+          "incomeFromGoodwillCreditPenaltyAccountId": "Ricavo dalle penali di credito di cortesia",
+          "writeOffAccountId": "Cancellazione",
+          "goodwillCreditAccountId": "Credito di cortesia",
+          "chargeOffExpenseAccountId": "Spesa per storno",
+          "chargeOffFraudExpenseAccountId": "Spesa per storno da frode",
+          "overpaymentLiabilityAccountId": "Passività per pagamento in eccesso",
+          "deferredIncomeLiabilityAccountId": "Passività per ricavo differito"
+        },
+        "noAccount": "Nessun conto"
+      },
+      "preview": {
+        "name": "Nome",
+        "shortName": "Nome breve",
+        "fund": "Fondo",
+        "currency": "Valuta",
+        "principal": "Capitale (min / predef. / max)",
+        "strategy": "Calcolo dell’importo del pagamento",
+        "pricing": "Prezzo (min / predef. / max)",
+        "discount": "Sconto",
+        "repayment": "Rimborso ogni",
+        "amortization": "Tipo di ammortamento",
+        "delinquencyBucket": "Gruppo di morosità",
+        "breach": "Violazione",
+        "allocation": "Allocazione per",
+        "accounting": "Contabilità"
+      }
+    },
+    "actions": {
+      "create": "Crea prodotto di capitale circolante",
+      "edit": "Modifica",
+      "clone": "Clona"
     }
   }
 }

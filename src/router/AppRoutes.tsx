@@ -121,15 +121,17 @@ import ViewSmsCampaign from '@/pages/organization/sms-campaigns/ViewSmsCampaign'
 import EditSmsCampaign from '@/pages/organization/sms-campaigns/EditSmsCampaign'
 import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
-import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
+import LoanProductFormRoute from '@/pages/products/loan-products/LoanProductFormRoute'
 import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
-import ViewLoanProducts from '@/pages/products/loan-products/ViewLoanProducts'
+import LoanProductViewRoute from '@/pages/products/loan-products/LoanProductViewRoute'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
 import CreateSavingsProducts from '@/pages/products/savings-products/create-saving-products/CreateSavingsProducts'
+import EditSavingsProducts from '@/pages/products/savings-products/edit-saving-products/EditSavingsProducts'
 import ViewSavingsProducts from '@/pages/products/savings-products/ViewSavingsProducts'
 import ShareProducts from '@/pages/products/share-products/ShareProducts'
 import CreateShareProduct from '@/pages/products/share-products/create-share-product/CreateShareProduct'
 import ViewShareProduct from '@/pages/products/share-products/ViewShareProduct'
+import EditShareProduct from '@/pages/products/share-products/edit-share-product/EditShareProduct'
 import Charges from '@/pages/products/charges/Charges'
 import ViewCharges from '@/pages/products/charges/ViewCharges'
 import EditCharges from '@/pages/products/charges/EditCharges'
@@ -154,6 +156,7 @@ import CreateFixedDepositProduct from '@/pages/products/fixed-deposit-products/c
 import RecurringDepositProducts from '@/pages/products/recurring-deposit-products/RecurringDepositProducts'
 import ViewRecurringDepositProducts from '@/pages/products/recurring-deposit-products/ViewRecurringDepositProducts'
 import CreateRecurringDepositProducts from '@/pages/products/recurring-deposit-products/create-recurring-deposit-products/CreateRecurringDepositProducts'
+import EditRecurringDepositProduct from '@/pages/products/recurring-deposit-products/edit-recurring-deposit-product/EditRecurringDepositProduct'
 import ManageTaxConfigurations from '@/pages/products/manage-tax-configurations/ManageTaxConfigurations'
 import ManageTaxComponents from '@/pages/products/manage-tax-configurations/manage-tax-components/ManageTaxComponents'
 import ManageTaxGroups from '@/pages/products/manage-tax-configurations/manage-tax-groups/ManageTaxGroups'
@@ -171,8 +174,10 @@ import CreateCode from '@/pages/system/codes/CreateCode'
 import ManageReports from '@/pages/system/manage-reports/ManageReports'
 import ViewReports from '@/pages/system/manage-reports/ViewReports'
 import EditReports from '@/pages/system/manage-reports/EditReports'
+import CreateReports from '@/pages/system/manage-reports/CreateReports'
 import RolesAndPermissions from '@/pages/system/roles-and-permissions/RolesAndPermissions'
 import CreateRolesAndPermissions from '@/pages/system/roles-and-permissions/CreateRolesAndPermissions'
+import ViewRolesAndPermissions from '@/pages/system/roles-and-permissions/ViewRolesAndPermissions'
 import EditRolesAndPermissions from '@/pages/system/roles-and-permissions/EditRolesAndPermissions'
 import AccountNumberPreferences from '@/pages/system/account-number-preferences/AccountNumberPreferences'
 import CreateAccountNumberPreferences from '@/pages/system/account-number-preferences/CreateAccountNumberPreferences'
@@ -261,6 +266,7 @@ import LoansDeferredIncomeTab from '@/pages/loans/loans-view/deferred-income-tab
 import LoansBuyDownFeesTab from '@/pages/loans/loans-view/buy-down-fees-tab/LoansBuyDownFeesTab'
 import LoansStandingInstructionsTab from '@/pages/loans/loans-view/standing-instructions-tab/LoansStandingInstructionsTab'
 import LoansDashboardTab from '@/pages/loans/loans-view/dashboard-tab/LoansDashboardTab'
+import LoansDelinquencyTagsTab from '@/pages/loans/loans-view/loan-delinquency-tags-tab/LoansDelinquencyTagsTab'
 import SavingsAccountView from '@/pages/saving-product/saving-product-view/SavingProductView'
 import SavingProductGeneralTab from '@/pages/saving-product/saving-product-view/general-tab/SavingProductGeneralTab'
 import SavingProductTransactionTab from '@/pages/saving-product/saving-product-view/transaction-tab/SavingProductTransactionTab'
@@ -306,6 +312,8 @@ import TransferClient from '@/pages/clients/clients-view/client-actions/Transfer
 import CloseClient from '@/pages/clients/clients-view/client-actions/CloseClient'
 import ClientStandingInstructions from '@/pages/clients/clients-view/standing-instructions/ClientStandingInstructions'
 import CreateClientCollateral from '@/pages/clients/clients-view/client-actions/create-collateral/CreateClientCollateral'
+import ClientSurveys from '@/pages/clients/clients-view/survey/ClientSurveys'
+import TakeClientSurvey from '@/pages/clients/clients-view/survey/TakeClientSurvey'
 import ClientsGeneralTab from '@/pages/clients/clients-view/general-tab/ClientsGeneralTab'
 import ClientNotesTab from '@/pages/clients/clients-view/notes-tab/ClientsNotesTab'
 import ClientsFamilyMembersAddTab from '@/pages/clients/clients-view/family-members-tab/ClientsFamilyMembersAddTab'
@@ -789,7 +797,7 @@ const AppRoutes = () => {
           />
           <Route
             path="/products/loan-products/create/classic"
-            element={<CreateLoanProducts />}
+            element={<LoanProductFormRoute mode="create" />}
           />
           <Route
             path="/products/loan-products/create/:template"
@@ -799,9 +807,22 @@ const AppRoutes = () => {
               </Suspense>
             }
           />
+          {/* Loan and working capital products (?productType=working-capital) */}
           <Route
             path="/products/loan-products/:id/general"
-            element={<ViewLoanProducts />}
+            element={<LoanProductViewRoute />}
+          />
+          <Route
+            path="/products/loan-products/:id/datatables/:datatableName"
+            element={<LoanProductViewRoute />}
+          />
+          <Route
+            path="/products/loan-products/:id/edit"
+            element={<LoanProductFormRoute mode="edit" />}
+          />
+          <Route
+            path="/products/loan-products/:id/clone"
+            element={<LoanProductFormRoute mode="clone" />}
           />
 
           {/* Savings Products */}
@@ -817,6 +838,10 @@ const AppRoutes = () => {
             path="/products/saving-products/:id/general"
             element={<ViewSavingsProducts />}
           />
+          <Route
+            path="/products/saving-products/:id/edit"
+            element={<EditSavingsProducts />}
+          />
 
           {/* Share Products */}
           <Route path="/products/share-products" element={<ShareProducts />} />
@@ -827,6 +852,10 @@ const AppRoutes = () => {
           <Route
             path="/products/share-products/:id"
             element={<ViewShareProduct />}
+          />
+          <Route
+            path="/products/share-products/:id/edit"
+            element={<EditShareProduct />}
           />
 
           {/* Charges */}
@@ -924,6 +953,10 @@ const AppRoutes = () => {
             path="/products/recurring-deposit-products/:id/general"
             element={<ViewRecurringDepositProducts />}
           />
+          <Route
+            path="/products/recurring-deposit-products/:id/edit"
+            element={<EditRecurringDepositProduct />}
+          />
 
           {/* Manage Tax Configurations */}
           <Route
@@ -996,6 +1029,7 @@ const AppRoutes = () => {
 
           {/* Manage Reports*/}
           <Route path="/system/reports" element={<ManageReports />} />
+          <Route path="/system/reports/create" element={<CreateReports />} />
           <Route path="/system/reports/:id" element={<ViewReports />} />
           <Route path="/system/reports/:id/edit" element={<EditReports />} />
 
@@ -1007,6 +1041,10 @@ const AppRoutes = () => {
           <Route
             path="/system/roles-and-permissions/add"
             element={<CreateRolesAndPermissions />}
+          />
+          <Route
+            path="/system/roles-and-permissions/:id"
+            element={<ViewRolesAndPermissions />}
           />
           <Route
             path="/system/roles-and-permissions/:id/edit"
@@ -1135,6 +1173,14 @@ const AppRoutes = () => {
           <Route
             path="/clients/:id/actions/create-collateral"
             element={<CreateClientCollateral />}
+          />
+          <Route
+            path="/clients/:id/actions/survey"
+            element={<ClientSurveys />}
+          />
+          <Route
+            path="/clients/:id/actions/take-survey"
+            element={<TakeClientSurvey />}
           />
           <Route path="/clients/:id" element={<ClientsView />}>
             <Route path="general" element={<ClientsGeneralTab />} />
@@ -1800,6 +1846,10 @@ const AppRoutes = () => {
               element={<LoansDeferredIncomeTab />}
             />
             <Route path="buy-down-fees" element={<LoansBuyDownFeesTab />} />
+            <Route
+              path="delinquency-tags"
+              element={<LoansDelinquencyTagsTab />}
+            />
             <Route
               path="standing-instructions"
               element={<LoansStandingInstructionsTab />}

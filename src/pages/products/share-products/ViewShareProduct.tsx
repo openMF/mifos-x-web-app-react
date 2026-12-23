@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import type { AxiosError } from 'axios'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -23,7 +24,7 @@ import {
 import { formatDate } from '@/lib/date-utils'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import { faArrowLeft, faPen } from '@fortawesome/free-solid-svg-icons'
 
 import {
   ProductsApi,
@@ -189,7 +190,9 @@ const ViewShareProduct = () => {
         ]}
       />
 
-      <div className="mb-6">
+      <RouteSuccessMessage className="mb-4" />
+
+      <div className="mb-6 flex items-center justify-between gap-2">
         <Button
           variant="outline"
           onClick={() => navigate('/products/share-products')}
@@ -197,6 +200,14 @@ const ViewShareProduct = () => {
           <FontAwesomeIcon icon={faArrowLeft} className="mr-2" />
           {t('common:actions.back')}
         </Button>
+        {!pageError && product && (
+          <Button
+            onClick={() => navigate(`/products/share-products/${id}/edit`)}
+          >
+            <FontAwesomeIcon icon={faPen} className="mr-2" />
+            {t('common:actions.edit')}
+          </Button>
+        )}
       </div>
 
       {pageError && (

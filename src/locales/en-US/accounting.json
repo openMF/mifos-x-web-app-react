@@ -11,5 +11,26 @@
   "fundMapping": "Fund Mapping",
   "migrateOpeningBalances": "Migrate Opening Balances (Office-wise)",
   "searchAccounts": "Search accounts",
-  "title": "Accounting"
+  "title": "Accounting",
+  "messages": {
+    "requiredFields": "Please fill in all required fields.",
+    "glAccountCreated": "GL account created.",
+    "glAccountCreateFailed": "Couldn't create the GL account.",
+    "glAccountUpdated": "GL account updated.",
+    "glAccountUpdateFailed": "Couldn't update the GL account.",
+    "closureCreated": "Closure created.",
+    "closureCreateFailed": "Couldn't create the closure.",
+    "closureUpdated": "Closure updated.",
+    "closureUpdateFailed": "Couldn't update the closure.",
+    "journalEntryCreated": "Journal entry created.",
+    "journalEntryCreateFailed": "Couldn't create the journal entry.",
+    "selectBothFields": "Select both fields.",
+    "mappingCreated": "Mapping created.",
+    "mappingCreateFailed": "Couldn't create the mapping.",
+    "frequentPostingCreated": "Frequent posting entry created.",
+    "selectDate": "Please select a date.",
+    "noProvisioningCriteria": "No provisioning criteria definitions were found.",
+    "provisioningEntryCreated": "Provisioning entry created.",
+    "provisioningEntryCreateFailed": "Couldn't create the provisioning entry."
+  }
 }

@@ -22,6 +22,7 @@ import type {
   GetSavingsProductsTemplateResponse,
   PostSavingsCharges,
 } from '@/fineract-api'
+import { enumLabel } from '@/lib/enum-label'
 
 interface SavingsProductChargesStepProps {
   formData: PostSavingsProductsRequest
@@ -40,9 +41,9 @@ const SavingsProductChargesStep = ({
     option => ({
       id: option.id!.toString(),
       name: option.name!,
-      chargeTimeType: option.chargeTimeType?.code ?? '',
+      chargeTimeType: enumLabel(option.chargeTimeType, ''),
       amount: option.amount!,
-      chargeCalculationType: option.chargeCalculationType?.code ?? '',
+      chargeCalculationType: enumLabel(option.chargeCalculationType, ''),
     })
   )
 
