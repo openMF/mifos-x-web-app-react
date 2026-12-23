@@ -31,6 +31,21 @@ export const PermissionGuard = ({ children }: { children: ReactNode }) => {
 }
 
 /** Renders `children` only when the user has `permission`. */
+export const RequirePermission = ({
+  permission,
+  children,
+}: {
+  permission: string
+  children: ReactNode
+}) => {
+  const { can } = usePermissions()
+  if (!can(permission)) {
+    return <NotAuthorized permission={permission} />
+  }
+  return <>{children}</>
+}
+
+/** Renders `children` only when the user has `permission`. */
 export const HasPermission = ({
   permission,
   children,

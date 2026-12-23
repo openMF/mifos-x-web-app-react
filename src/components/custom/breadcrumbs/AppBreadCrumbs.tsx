@@ -16,7 +16,7 @@ import {
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
 import { SlashIcon } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 interface Crumb {
   label: string
@@ -175,7 +175,6 @@ export const AppBreadCrumbs = ({
   titleLiteral = false,
   showTitle = false,
 }: AppBreadCrumbsProps) => {
-  const navigate = useNavigate()
   const { t } = useTranslation([
     'common',
     'accounting',
@@ -236,10 +235,10 @@ export const AppBreadCrumbs = ({
             <BreadcrumbItem key={`item-${item.label}`}>
               {item.href && !isCurrent ? (
                 <BreadcrumbLink
-                  onClick={() => navigate(item.href!)}
-                  className="cursor-pointer text-blue-600 hover:text-blue-600"
+                  asChild
+                  className="text-blue-700 hover:text-blue-800 hover:underline dark:text-sky-400 dark:hover:text-sky-300"
                 >
-                  {item.label}
+                  <Link to={item.href}>{item.label}</Link>
                 </BreadcrumbLink>
               ) : (
                 <BreadcrumbPage className="font-semibold text-gray-700 dark:text-gray-300">

@@ -12,6 +12,8 @@ import Callback from '@/pages/login/Callback'
 import { Fragment, lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoutes from './ProtectedRoutes'
+import { RequirePermission } from '@/components/custom/permissions/PermissionGuard'
+import { CONFIG_WIZARD_PERMISSION } from '@/lib/route-permissions'
 import RenewPassword from '@/pages/login/RenewPassword'
 import TwoFactorVerify from '@/pages/login/TwoFactorVerify'
 import ChartOfAccounts from '@/pages/accounting/chart-of-accounts/ChartOfAccounts'
@@ -113,6 +115,7 @@ import ViewCashier from '@/pages/organization/tellers/cashiers/ViewCashier'
 import EditCashier from '@/pages/organization/tellers/cashiers/EditCashier'
 import Investors from '@/pages/organization/investors/Investors'
 import WorkingDays from '@/pages/organization/working-days/WorkingDays'
+import ConfigurationWizard from '@/pages/configuration-wizard/ConfigurationWizard'
 import InstructionsHistory from '@/pages/organization/instructions-history/InstructionsHistory'
 import PasswordPreferences from '@/pages/organization/password-preferences/PasswordPreferences'
 import SmsCampaigns from '@/pages/organization/sms-campaigns/SmsCampaigns'
@@ -567,6 +570,64 @@ const AppRoutes = () => {
           <Route path="/templates/create" element={<CreateEditTemplate />} />
           <Route path="/templates/:id" element={<ViewTemplates />} />
           <Route path="/templates/:id/edit" element={<CreateEditTemplate />} />
+
+          {/* Configuration Wizard */}
+          <Route
+            path="/configuration-wizard"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/configuration-wizard/offices"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/configuration-wizard/currencies"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/configuration-wizard/holidays"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/configuration-wizard/employees"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/configuration-wizard/working-days"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/configuration-wizard/summary"
+            element={
+              <RequirePermission permission={CONFIG_WIZARD_PERMISSION}>
+                <ConfigurationWizard />
+              </RequirePermission>
+            }
+          />
 
           {/* Organization */}
           <Route path="/organization" element={<Organization />} />
