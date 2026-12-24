@@ -257,6 +257,7 @@
       "periodIncomplete": "Selecciona un tipo para cada período que indiques.",
       "penalRequired": "Ingrese el interés penal y elija sobre qué se aplica.",
       "taxGroupRequired": "Seleccione un grupo de impuestos.",
+      "chartNameRequired": "Introduzca un nombre para la tabla.",
       "fromDateRequired": "Seleccione la fecha desde la que la tabla es válida.",
       "endDateBeforeFromDate": "La fecha de finalización no puede ser anterior a la fecha de inicio.",
       "slabRequired": "Agregue al menos un tramo de tasa de interés.",
@@ -278,6 +279,14 @@
       "slabGroupPeriodStart": "Dentro de cada rango de monto, los períodos deben empezar en 0 o 1.",
       "glMappingsRequired": "Seleccione una cuenta contable para cada asignación."
     }
+  },
+  "editRecurringDepositProduct": {
+    "heading": "Editar producto de depósito recurrente",
+    "breadcrumb": "Editar",
+    "updated": "Producto de depósito recurrente actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el producto de depósito recurrente.",
+    "loadFailed": "No se pudo cargar el producto de depósito recurrente. Actualice la página.",
+    "depositLimitsCannotBeCleared": "Los importes mínimo y máximo de depósito se pueden cambiar, pero no borrar una vez definidos."
   },
   "createShareProduct": {
     "heading": "Crear producto de acciones",
@@ -375,6 +384,17 @@
       "lockinPeriodIncomplete": "Ingrese la frecuencia y el tipo del período de bloqueo, o deje ambos vacíos.",
       "lockinPeriodInvalid": "La frecuencia del período de bloqueo debe ser un número entero mayor que cero.",
       "glMappingsRequired": "Seleccione una cuenta contable para cada asignación obligatoria."
+    }
+  },
+  "editShareProduct": {
+    "heading": "Editar producto de acciones",
+    "breadcrumb": "Editar",
+    "updated": "Producto de acciones actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el producto de acciones.",
+    "loadFailed": "No se pudo cargar el producto de acciones.",
+    "validation": {
+      "sharesIssuedRequired": "Las acciones emitidas no se pueden quitar una vez definidas; introduzca un valor.",
+      "sharesPerClientRequired": "El mínimo y el máximo de acciones por cliente no se pueden quitar una vez definidos; introduzca un valor."
     }
   },
   "delinquencyBucket": "Cubo de morosidad",
@@ -482,7 +502,9 @@
       "goodwillCreditExpense": "Gastos por crédito de buena voluntad",
       "chargeOffExpense": "Gasto por castigo",
       "chargeOffFraudExpense": "Gasto por castigo por fraude",
-      "overpaymentLiability": "Pasivo por sobrepago"
+      "overpaymentLiability": "Pasivo por sobrepago",
+      "incomeFromDiscountFee": "Ingresos por comisión de descuento",
+      "deferredIncomeLiability": "Ingresos diferidos"
     },
     "enableAccrualActivityPosting": "Registrar la actividad de devengo en la fecha de vencimiento de la cuota",
     "selectAccount": "Seleccione una cuenta",
@@ -747,6 +769,11 @@
         "delinquencyBucketId": "Cubo de morosidad",
         "maxTrancheCount": "Número máximo de tramos",
         "overdueDaysForNPA": "Días de mora antes de NPA",
+        "inArrearsTolerance": "Tolerancia de mora",
+        "holdGuaranteeFunds": "Retener fondos de garantía",
+        "mandatoryGuarantee": "Garantía obligatoria (%)",
+        "minimumGuaranteeFromOwnFunds": "Garantía mínima de fondos propios (%)",
+        "minimumGuaranteeFromGuarantor": "Garantía mínima del garante (%)",
         "enableDownPayment": "Habilitar pago inicial",
         "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial",
         "enableAutoRepaymentForDownPayment": "Habilitar el pago automático para el pago inicial"
@@ -852,7 +879,9 @@
         "recalculationInterval": "Contado en la unidad de la frecuencia ({{unit}})",
         "compoundingInterval": "Contado en la unidad de la frecuencia ({{unit}}), como múltiplo de Pago cada ({{every}})",
         "maxTrancheCount": "En cuántos desembolsos separados se puede pagar un préstamo",
-        "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo"
+        "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo",
+        "inArrearsTolerance": "Importe que un préstamo puede atrasarse antes de considerarse en mora",
+        "mandatoryGuarantee": "Parte del préstamo que debe cubrir la garantía, al menos la suma de los dos mínimos"
       },
       "errors": {
         "min": "Debe ser al menos {{min}}",
@@ -861,6 +890,7 @@
         "belowRepayments": "Debe ser menor que el número de reembolsos ({{repayments}})",
         "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})",
         "max": "Debe ser como máximo {{max}}",
+        "guaranteeSum": "Debe ser al menos la suma de las dos garantías mínimas",
         "recalculationWithEqualAmortization": "Fineract no permite el recálculo de intereses con amortizaciones iguales",
         "recalculationPeriod": "El recálculo de intereses requiere intereses diarios o intereses por días exactos en un período parcial",
         "compoundingFrequency": "Debe ser igual a la frecuencia de reembolso ({{frequency}})",
@@ -967,6 +997,294 @@
     "strategies": {
       "RULE_BASED": "Basada en reglas",
       "PRINCIPAL_ONLY": "Solo capital"
+    }
+  },
+  "workingCapitalProducts": {
+    "productType": {
+      "label": "Producto",
+      "options": {
+        "loan": "Préstamo",
+        "working-capital": "Capital de trabajo"
+      }
+    },
+    "view": {
+      "heading": "Producto de capital de trabajo: {{name}}",
+      "loadFailed": "No se pudo cargar el producto de capital de trabajo.",
+      "sections": {
+        "details": "Detalles",
+        "currency": "Moneda",
+        "terms": "Términos",
+        "settings": "Configuración",
+        "moratorium": "Moratoria",
+        "accounting": "Contabilidad"
+      },
+      "fields": {
+        "shortName": "Nombre corto",
+        "externalId": "Id externo",
+        "fund": "Fondo",
+        "startDate": "Fecha de inicio",
+        "closeDate": "Fecha de cierre",
+        "description": "Descripción",
+        "currency": "Moneda",
+        "decimalPlaces": "Decimales",
+        "inMultiplesOf": "Moneda en múltiplos de",
+        "principal": "Capital",
+        "paymentAmountCalculationStrategy": "Estrategia de cálculo del monto de pago",
+        "annualEir": "TIE anual",
+        "paymentAmount": "Monto de pago",
+        "periodPaymentRate": "Tasa de pago del período",
+        "discount": "Descuento",
+        "breach": "Incumplimiento",
+        "enableNearBreach": "Habilitar casi incumplimiento",
+        "nearBreach": "Casi incumplimiento",
+        "breachGraceDays": "Días de gracia del incumplimiento",
+        "breachStartType": "Inicio del incumplimiento",
+        "repayEvery": "Pagar cada",
+        "amortization": "Amortización",
+        "npvDayCount": "Días para el valor presente neto",
+        "paymentAllocation": "Transacciones de asignación de pagos",
+        "delinquencyBucket": "Grupo de morosidad",
+        "unassigned": "Sin asignar",
+        "installmentLevelDelinquency": "Habilitar morosidad a nivel de cuota",
+        "delinquencyGraceDays": "Días de gracia de morosidad",
+        "delinquencyStartType": "Inicio de la morosidad",
+        "allowAttributeOverrides": "Permitir modificar términos y configuraciones seleccionados en las cuentas de préstamo",
+        "accountingType": "Tipo"
+      },
+      "range": "{{value}} (Mín {{min}} : Máx {{max}})",
+      "percentRange": "{{value}} % (Mín {{min}} : Máx {{max}})",
+      "breachDetails": {
+        "name": "Incumplimiento",
+        "nearBreachName": "Casi incumplimiento",
+        "frequency": "Frecuencia",
+        "calculationType": "Tipo de cálculo",
+        "amount": "Monto",
+        "threshold": "Umbral"
+      },
+      "overrides": {
+        "breach": "Incumplimiento",
+        "delinquencyBucketClassification": "Clasificación del grupo de morosidad",
+        "discountDefault": "Descuento predeterminado",
+        "periodPaymentFrequency": "Frecuencia de pago del período",
+        "periodPaymentFrequencyType": "Tipo de frecuencia de pago del período"
+      },
+      "allocation": {
+        "transactionType": "Tipo de transacción",
+        "order": "Orden",
+        "rule": "Regla de asignación de pagos"
+      },
+      "accounting": {
+        "rules": {
+          "NONE": "Sin contabilidad",
+          "ACC_DEF_REV_AM": "Devengo con amortización de ingresos diferidos"
+        },
+        "assetsLiabilities": "Activos / Pasivos"
+      }
+    },
+    "options": {
+      "strategies": {
+        "TPV": "Volumen total de pagos",
+        "ANNUAL_EIR": "TIE anual",
+        "PAYMENT_AMOUNT": "Monto de pago"
+      },
+      "amortizationTypes": {
+        "EIR": "Tasa de interés efectiva",
+        "FLAT": "Plana"
+      },
+      "frequencyTypes": {
+        "DAYS": "Días",
+        "WEEKS": "Semanas",
+        "MONTHS": "Meses",
+        "YEARS": "Años"
+      },
+      "startTypes": {
+        "LOAN_CREATION": "Creación del préstamo",
+        "DISBURSEMENT": "Desembolso"
+      },
+      "calculationTypes": {
+        "PERCENTAGE": "Porcentaje",
+        "FLAT": "Fijo"
+      }
+    },
+    "form": {
+      "prefix": "Producto de capital de trabajo",
+      "saveFailed": "No se pudo guardar el producto de capital de trabajo.",
+      "loadFailed": "No se pudo cargar el producto de capital de trabajo.",
+      "fixErrors": "Corrija los campos marcados para continuar.",
+      "heading": {
+        "create": "Crear producto de capital de trabajo",
+        "edit": "Editar producto de capital de trabajo",
+        "clone": "Clonar producto de capital de trabajo"
+      },
+      "crumb": {
+        "create": "Crear",
+        "edit": "Editar",
+        "clone": "Clonar"
+      },
+      "steps": {
+        "details": "Detalles",
+        "currency": "Moneda",
+        "settings": "Configuración",
+        "paymentAllocation": "Asignación de pagos",
+        "terms": "Términos",
+        "accounting": "Contabilidad",
+        "preview": "Vista previa"
+      },
+      "errors": {
+        "required": "Este campo es obligatorio.",
+        "min": "El valor es inferior al mínimo permitido.",
+        "greaterThanZero": "El valor debe ser mayor que 0.",
+        "withinBounds": "El valor debe estar entre el mínimo y el máximo.",
+        "maxDecimals": "Se permiten como máximo 6 decimales.",
+        "tooLarge": "El valor es demasiado grande.",
+        "notANumber": "Introduzca un número válido."
+      },
+      "details": {
+        "name": "Nombre",
+        "shortName": "Nombre corto",
+        "externalId": "ID externo",
+        "description": "Descripción",
+        "startDate": "Fecha de inicio",
+        "closeDate": "Fecha de cierre",
+        "fund": "Fondo",
+        "fundPlaceholder": "Seleccione un fondo",
+        "noFund": "Sin fondo"
+      },
+      "currency": {
+        "currency": "Moneda",
+        "currencyPlaceholder": "Seleccione una moneda",
+        "digitsAfterDecimal": "Decimales",
+        "inMultiplesOf": "Moneda en múltiplos de"
+      },
+      "terms": {
+        "minPrincipal": "Capital mínimo",
+        "principal": "Capital",
+        "maxPrincipal": "Capital máximo",
+        "paymentAmountCalculationStrategy": "Estrategia de cálculo del importe de pago",
+        "strategyPlaceholder": "Seleccione una estrategia",
+        "minPeriodPaymentRate": "Tasa de pago por periodo mínima",
+        "periodPaymentRate": "Tasa de pago por periodo",
+        "maxPeriodPaymentRate": "Tasa de pago por periodo máxima",
+        "minAnnualEir": "TIE anual mínima",
+        "annualEir": "TIE anual",
+        "maxAnnualEir": "TIE anual máxima",
+        "minPaymentAmount": "Importe de pago mínimo",
+        "paymentAmount": "Importe de pago",
+        "maxPaymentAmount": "Importe de pago máximo",
+        "discount": "Descuento",
+        "repaymentEvery": "Reembolso cada",
+        "repaymentFrequencyType": "Frecuencia de reembolso",
+        "frequencyPlaceholder": "Seleccione una frecuencia"
+      },
+      "settings": {
+        "amortizationType": "Tipo de amortización",
+        "amortizationPlaceholder": "Seleccione un tipo de amortización",
+        "npvDayCount": "Conteo de días VAN",
+        "overridesTitle": "Términos que una cuenta de préstamo puede cambiar",
+        "allowAttributeConfiguration": "Permitir cambiar los términos del producto en la cuenta de préstamo",
+        "overrides": {
+          "delinquencyBucketClassification": "Clasificación del grupo de morosidad",
+          "discountDefault": "Descuento predeterminado",
+          "periodPaymentFrequency": "Frecuencia de pago por periodo",
+          "periodPaymentFrequencyType": "Tipo de frecuencia de pago por periodo",
+          "breach": "Incumplimiento"
+        },
+        "delinquencyBucket": "Grupo de morosidad",
+        "bucketPlaceholder": "Seleccione un grupo de morosidad",
+        "none": "Ninguno",
+        "delinquencyGraceDays": "Días de gracia de morosidad",
+        "delinquencyStartType": "Inicio de la morosidad",
+        "startTypePlaceholder": "Seleccione un tipo de inicio",
+        "breach": "Incumplimiento",
+        "breachPlaceholder": "Seleccione un incumplimiento",
+        "nearBreach": "Cercano al incumplimiento",
+        "nearBreachPlaceholder": "Seleccione un cercano al incumplimiento",
+        "breachGraceDays": "Días de gracia del incumplimiento",
+        "breachStartType": "Inicio del incumplimiento"
+      },
+      "allocation": {
+        "hint": "Para cada tipo de transacción, defina el orden en que un pago cubre penalizaciones, comisiones y capital.",
+        "remove": "Quitar {{type}}",
+        "moveUp": "Subir {{rule}}",
+        "moveDown": "Bajar {{rule}}",
+        "addType": "Añadir un tipo de transacción",
+        "typePlaceholder": "Seleccione un tipo de transacción",
+        "add": "Añadir"
+      },
+      "accounting": {
+        "rule": "Regla contable",
+        "rules": {
+          "NONE": "Ninguna",
+          "ACC_DEF_REV_AM": "Ingreso diferido, amortizado"
+        },
+        "sections": {
+          "assets": "Activos",
+          "income": "Ingresos",
+          "expenses": "Gastos",
+          "liabilities": "Pasivos"
+        },
+        "accountPlaceholder": "Seleccione una cuenta",
+        "missingAccounts": "Elija las cuentas obligatorias: {{accounts}}.",
+        "incompleteRows": "Complete o elimine las filas incompletas en: {{tables}}.",
+        "advanced": "Reglas contables avanzadas",
+        "tables": {
+          "paymentChannelToFundSourceMappings": "Asignar canales de pago a fuentes de fondos",
+          "chargeOffReasonToExpenseAccountMappings": "Asignar motivos de castigo a cuentas de gasto",
+          "writeOffReasonsToExpenseMappings": "Asignar motivos de cancelación a cuentas de gasto"
+        },
+        "tableColumns": {
+          "paymentChannelToFundSourceMappings": "Tipo de pago",
+          "chargeOffReasonToExpenseAccountMappings": "Motivo de castigo",
+          "writeOffReasonsToExpenseMappings": "Motivo de cancelación"
+        },
+        "account": "Cuenta",
+        "valuePlaceholder": "Seleccione uno",
+        "addRow": "Añadir fila",
+        "removeRow": "Quitar fila",
+        "fields": {
+          "fundSourceAccountId": "Fuente de fondos",
+          "loanPortfolioAccountId": "Cartera de préstamos",
+          "transfersInSuspenseAccountId": "Transferencias en suspenso",
+          "receivableFeeAccountId": "Comisión por cobrar",
+          "receivablePenaltyAccountId": "Penalización por cobrar",
+          "incomeFromDiscountFeeAccountId": "Ingreso por comisión de descuento",
+          "incomeFromFeeAccountId": "Ingreso por comisiones",
+          "incomeFromPenaltyAccountId": "Ingreso por penalizaciones",
+          "incomeFromRecoveryAccountId": "Ingreso por recuperación",
+          "incomeFromChargeOffFeesAccountId": "Ingreso por comisiones castigadas",
+          "incomeFromChargeOffPenaltyAccountId": "Ingreso por penalizaciones castigadas",
+          "incomeFromGoodwillCreditFeesAccountId": "Ingreso por comisiones de crédito de cortesía",
+          "incomeFromGoodwillCreditPenaltyAccountId": "Ingreso por penalizaciones de crédito de cortesía",
+          "writeOffAccountId": "Cancelación",
+          "goodwillCreditAccountId": "Crédito de cortesía",
+          "chargeOffExpenseAccountId": "Gasto por castigo",
+          "chargeOffFraudExpenseAccountId": "Gasto por castigo por fraude",
+          "overpaymentLiabilityAccountId": "Pasivo por sobrepago",
+          "deferredIncomeLiabilityAccountId": "Pasivo por ingreso diferido"
+        },
+        "noAccount": "Sin cuenta"
+      },
+      "preview": {
+        "name": "Nombre",
+        "shortName": "Nombre corto",
+        "fund": "Fondo",
+        "currency": "Moneda",
+        "principal": "Capital (mín. / predet. / máx.)",
+        "strategy": "Cálculo del importe de pago",
+        "pricing": "Precio (mín. / predet. / máx.)",
+        "discount": "Descuento",
+        "repayment": "Reembolso cada",
+        "amortization": "Tipo de amortización",
+        "delinquencyBucket": "Grupo de morosidad",
+        "breach": "Incumplimiento",
+        "allocation": "Asignación para",
+        "accounting": "Contabilidad"
+      }
+    },
+    "actions": {
+      "create": "Crear producto de capital de trabajo",
+      "edit": "Editar",
+      "clone": "Clonar"
     }
   }
 }
