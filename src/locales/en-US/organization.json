@@ -290,6 +290,7 @@
       "title": "Edit Job"
     },
     "errors": {
+      "alreadyRunning": "is already running",
       "changeStatus": "Failed to change the scheduler status.",
       "cronRequired": "Please enter a cron expression.",
       "loadHistory": "Failed to load the run history.",
@@ -297,6 +298,7 @@
       "loadJobs": "Failed to load the scheduler jobs.",
       "nameRequired": "Please enter a job name.",
       "notStarted": "could not be started",
+      "targetChanged": "The server or tenant changed in another tab. Refresh the list.",
       "updateJob": "Failed to update the job."
     },
     "history": {
@@ -306,7 +308,8 @@
         "ended": "Ended",
         "error": "Error",
         "started": "Started",
-        "trigger": "Trigger"
+        "trigger": "Trigger",
+        "version": "Version"
       },
       "title": "Run History: {{name}}"
     },
@@ -336,6 +339,22 @@
       "suspendScheduler": "Suspend Scheduler",
       "suspended": "Suspended",
       "suspendedHint": "Suspended: no job runs on its schedule"
+    },
+    "run": {
+      "title": "Run jobs",
+      "description": "Only the checked jobs are started now.",
+      "confirm": "Run Jobs",
+      "parameterName": "Parameter name",
+      "parameterValue": "Parameter value",
+      "addParameter": "Add parameter",
+      "addParameterTo": "Add parameter to {{name}}",
+      "removeParameter": "Remove",
+      "nameRequired": "Give every parameter value a name."
+    },
+    "errorLog": {
+      "title": "Error log",
+      "open": "View error log",
+      "openFor": "View error log of {{name}}"
     }
   },
   "manageCodes": "Manage Codes",

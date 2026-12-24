@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table'
 import fineract from '@/lib/axios'
 
+import ErrorLogDialog from './ErrorLogDialog'
 import {
   apiErrorDetail,
   formatDateTime,
@@ -43,6 +44,7 @@ const SchedulerJobHistory = () => {
   const [runs, setRuns] = useState<JobRun[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
+  const [errorLog, setErrorLog] = useState<string | null>(null)
   const [error, setError] = useState<JobsError | null>(null)
 
   useEffect(() => {
@@ -145,6 +147,9 @@ const SchedulerJobHistory = () => {
           <TableHeader>
             <TableRow>
               <TableHead className="px-4 py-3">
+                {t('jobs.history.columns.version')}
+              </TableHead>
+              <TableHead className="px-4 py-3">
                 {t('jobs.history.columns.started')}
               </TableHead>
               <TableHead className="px-4 py-3">
@@ -165,6 +170,9 @@ const SchedulerJobHistory = () => {
             {runs.map(run => (
               <TableRow key={run.id}>
                 <TableCell className="px-4 py-3">
+                  {run.version ?? '—'}
+                </TableCell>
+                <TableCell className="px-4 py-3">
                   {formatDateTime(run.jobRunStartTime, i18n.language)}
                 </TableCell>
                 <TableCell className="px-4 py-3">
@@ -176,17 +184,39 @@ const SchedulerJobHistory = () => {
                 <TableCell className="px-4 py-3 capitalize">
                   {run.triggerType ?? '—'}
                 </TableCell>
-                <TableCell
-                  className="px-4 py-3 max-w-md truncate text-red-700 dark:text-red-300"
-                  title={run.jobRunErrorMessage}
-                >
-                  {run.jobRunErrorMessage ?? ''}
+                <TableCell className="px-4 py-3 text-red-700 dark:text-red-300">
+                  <div
+                    className="max-w-md truncate"
+                    title={run.jobRunErrorMessage}
+                  >
+                    {run.jobRunErrorMessage ?? ''}
+                  </div>
+                  {run.jobRunErrorLog && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-xs"
+                      aria-label={t('jobs.errorLog.openFor', {
+                        name: formatDateTime(
+                          run.jobRunStartTime,
+                          i18n.language
+                        ),
+                      })}
+                      onClick={() => setErrorLog(run.jobRunErrorLog ?? null)}
+                    >
+                      {t('jobs.errorLog.open')}
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+
+      {errorLog !== null && (
+        <ErrorLogDialog log={errorLog} onClose={() => setErrorLog(null)} />
+      )}
     </div>
   )
 }

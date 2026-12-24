@@ -290,6 +290,7 @@
       "title": "Editar trabajo"
     },
     "errors": {
+      "alreadyRunning": "ya se está ejecutando",
       "changeStatus": "No se pudo cambiar el estado del planificador.",
       "cronRequired": "Por favor, introduzca una expresión cron.",
       "loadHistory": "Error al cargar el historial de ejecuciones.",
@@ -297,6 +298,7 @@
       "loadJobs": "Error al cargar los trabajos del planificador.",
       "nameRequired": "Por favor, introduzca un nombre para el trabajo.",
       "notStarted": "no se pudo iniciar",
+      "targetChanged": "El servidor o el inquilino cambió en otra pestaña. Actualice la lista.",
       "updateJob": "No se pudo actualizar el trabajo."
     },
     "history": {
@@ -306,7 +308,8 @@
         "ended": "Finalizado",
         "error": "Error",
         "started": "Iniciado",
-        "trigger": "Disparador"
+        "trigger": "Disparador",
+        "version": "Versión"
       },
       "title": "Historial de ejecuciones: {{name}}"
     },
@@ -336,6 +339,22 @@
       "suspendScheduler": "Suspender planificador",
       "suspended": "Suspendido",
       "suspendedHint": "Suspendido: ningún trabajo se ejecuta según su programación"
+    },
+    "run": {
+      "title": "Ejecutar trabajos",
+      "description": "Solo los trabajos marcados se inician ahora.",
+      "confirm": "Ejecutar trabajos",
+      "parameterName": "Nombre del parámetro",
+      "parameterValue": "Valor del parámetro",
+      "addParameter": "Añadir parámetro",
+      "addParameterTo": "Añadir parámetro a {{name}}",
+      "removeParameter": "Quitar",
+      "nameRequired": "Indique un nombre para cada valor de parámetro."
+    },
+    "errorLog": {
+      "title": "Registro de errores",
+      "open": "Ver registro de errores",
+      "openFor": "Ver registro de errores de {{name}}"
     }
   },
   "manageCodes": "Gestionar códigos",

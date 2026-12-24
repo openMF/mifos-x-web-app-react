@@ -290,6 +290,7 @@
       "title": "Modifier la tâche"
     },
     "errors": {
+      "alreadyRunning": "est déjà en cours d'exécution",
       "changeStatus": "Échec de la modification du statut du planificateur.",
       "cronRequired": "Veuillez saisir une expression cron.",
       "loadHistory": "Échec du chargement de l'historique d'exécution.",
@@ -297,6 +298,7 @@
       "loadJobs": "Échec du chargement des tâches planifiées.",
       "nameRequired": "Veuillez saisir un nom de tâche.",
       "notStarted": "n'a pas pu être lancée",
+      "targetChanged": "Le serveur ou le tenant a changé dans un autre onglet. Actualisez la liste.",
       "updateJob": "Échec de la mise à jour de la tâche."
     },
     "history": {
@@ -306,7 +308,8 @@
         "ended": "Fin",
         "error": "Erreur",
         "started": "Début",
-        "trigger": "Déclencheur"
+        "trigger": "Déclencheur",
+        "version": "Version"
       },
       "title": "Historique d'exécution : {{name}}"
     },
@@ -336,6 +339,22 @@
       "suspendScheduler": "Suspendre le planificateur",
       "suspended": "Suspendu",
       "suspendedHint": "Suspendu : aucune tâche ne s'exécute selon sa planification"
+    },
+    "run": {
+      "title": "Exécuter les tâches",
+      "description": "Seules les tâches cochées sont lancées maintenant.",
+      "confirm": "Exécuter les tâches",
+      "parameterName": "Nom du paramètre",
+      "parameterValue": "Valeur du paramètre",
+      "addParameter": "Ajouter un paramètre",
+      "addParameterTo": "Ajouter un paramètre à {{name}}",
+      "removeParameter": "Retirer",
+      "nameRequired": "Donnez un nom à chaque valeur de paramètre."
+    },
+    "errorLog": {
+      "title": "Journal d'erreurs",
+      "open": "Voir le journal d'erreurs",
+      "openFor": "Voir le journal d'erreurs de {{name}}"
     }
   },
   "manageCodes": "Gérer les codes",
