@@ -5,15 +5,16 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { credentialStore, removeSignInItem } from './sign-in-store'
 
 /**
  * Who is signed in, as Fineract reported it at sign-in (POST /authentication
  * for a password, GET /userdetails for OIDC).
  *
- * Kept in localStorage next to the credential so it survives a reload: the
- * route guards, the action menus and the Copilot read the permissions from
- * here, and without them after a reload every user would be offered every
- * action again.
+ * Kept next to the credential (see credentialStore) so it survives a reload:
+ * the route guards, the action menus and the Copilot read the permissions
+ * from here, and without them after a reload every user would be offered
+ * every action again.
  *
  * Only these fields are kept. The sign-in response also carries the
  * credential itself (base64EncodedAuthenticationKey), which must not be
@@ -75,7 +76,7 @@ export const toUserDetails = (data: unknown): UserDetails | null => {
 /** The stored details, or null when none are stored or they are unreadable. */
 export const getStoredUserDetails = (): UserDetails | null => {
   try {
-    const raw = localStorage.getItem(USER_DETAILS_KEY)
+    const raw = credentialStore().getItem(USER_DETAILS_KEY)
     return raw ? toUserDetails(JSON.parse(raw)) : null
   } catch {
     return null
@@ -89,7 +90,9 @@ export const getStoredUserDetails = (): UserDetails | null => {
  */
 export const setStoredUserDetails = (details: UserDetails): void => {
   try {
-    localStorage.setItem(USER_DETAILS_KEY, JSON.stringify(details))
+    const store = credentialStore()
+    removeSignInItem(USER_DETAILS_KEY)
+    store.setItem(USER_DETAILS_KEY, JSON.stringify(details))
   } catch {
     clearStoredUserDetails()
   }
@@ -97,7 +100,7 @@ export const setStoredUserDetails = (details: UserDetails): void => {
 
 export const clearStoredUserDetails = (): void => {
   try {
-    localStorage.removeItem(USER_DETAILS_KEY)
+    removeSignInItem(USER_DETAILS_KEY)
   } catch {
     // Nothing stored that could be read back either.
   }
