@@ -283,6 +283,31 @@
   },
   "investors": "Investitori",
   "jobs": {
+    "tabs": {
+      "scheduler": "Processi pianificati",
+      "workflow": "Processi di workflow"
+    },
+    "workflow": {
+      "job": "Processo",
+      "selectJob": "Selezionare un processo",
+      "step": "Fase di business",
+      "addStep": "Aggiungi fase",
+      "allLinked": "Tutte le fasi sono già state aggiunte",
+      "moveUp": "Sposta su {{name}}",
+      "moveDown": "Sposta giù {{name}}",
+      "remove": "Rimuovi {{name}}",
+      "removeTitle": "Rimuovi fase",
+      "removeBody": "\"{{name}}\" sarà rimossa dal processo quando si applica.",
+      "confirmRemove": "Rimuovi",
+      "apply": "Applica",
+      "saved": "Fasi salvate.",
+      "empty": "Questo processo non ha fasi.",
+      "noJobs": "Non ci sono processi di workflow.",
+      "loading": "Caricamento...",
+      "loadFailed": "Impossibile caricare i dati.",
+      "saveFailed": "Impossibile salvare le fasi.",
+      "targetChanged": "Il server o il tenant è cambiato in un'altra scheda. Ricarica la pagina prima di salvare."
+    },
     "edit": {
       "cronExpression": "Espressione cron*",
       "cronHelp": "Formato Quartz: secondi minuti ore giorno-del-mese mese giorno-della-settimana [anno], ad es. <code>0 1 0 1/1 * ? *</code> viene eseguito ogni giorno alle 00:01.",

@@ -283,6 +283,31 @@
   },
   "investors": "Inversores",
   "jobs": {
+    "tabs": {
+      "scheduler": "Tareas programadas",
+      "workflow": "Tareas de flujo de trabajo"
+    },
+    "workflow": {
+      "job": "Tarea",
+      "selectJob": "Seleccione una tarea",
+      "step": "Paso de negocio",
+      "addStep": "Añadir paso",
+      "allLinked": "Ya se han añadido todos los pasos",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "remove": "Quitar {{name}}",
+      "removeTitle": "Quitar paso",
+      "removeBody": "\"{{name}}\" se quitará de la tarea al aplicar.",
+      "confirmRemove": "Quitar",
+      "apply": "Aplicar",
+      "saved": "Pasos guardados.",
+      "empty": "Esta tarea no tiene pasos.",
+      "noJobs": "No hay tareas de flujo de trabajo.",
+      "loading": "Cargando...",
+      "loadFailed": "No se pudieron cargar los datos.",
+      "saveFailed": "No se pudieron guardar los pasos.",
+      "targetChanged": "El servidor o el inquilino ha cambiado en otra pestaña. Recargue la página antes de guardar."
+    },
     "edit": {
       "cronExpression": "Expresión cron*",
       "cronHelp": "Formato Quartz: segundos minutos horas día-del-mes mes día-de-la-semana [año]; p. ej., <code>0 1 0 1/1 * ? *</code> se ejecuta todos los días a las 00:01.",

@@ -283,6 +283,31 @@
   },
   "investors": "Investors",
   "jobs": {
+    "tabs": {
+      "scheduler": "Scheduler Jobs",
+      "workflow": "Workflow Jobs"
+    },
+    "workflow": {
+      "job": "Job",
+      "selectJob": "Select a job",
+      "step": "Business step",
+      "addStep": "Add step",
+      "allLinked": "All steps are already added",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "removeTitle": "Remove step",
+      "removeBody": "\"{{name}}\" is removed from the job when you apply.",
+      "confirmRemove": "Remove",
+      "apply": "Apply",
+      "saved": "Steps saved.",
+      "empty": "This job has no steps.",
+      "noJobs": "There are no workflow jobs.",
+      "loading": "Loading...",
+      "loadFailed": "Could not load the data.",
+      "saveFailed": "Could not save the steps.",
+      "targetChanged": "The server or tenant has changed in another tab. Reload the page before saving."
+    },
     "edit": {
       "cronExpression": "Cron Expression*",
       "cronHelp": "Quartz format: seconds minutes hours day-of-month month day-of-week [year], e.g. <code>0 1 0 1/1 * ? *</code> runs every day at 00:01.",
