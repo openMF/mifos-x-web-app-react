@@ -5,42 +5,154 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
+import { ChevronDown, ChevronRight, Info, Search } from 'lucide-react'
+
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { Search, Info } from 'lucide-react'
+import AppSelect from '@/components/custom/select/AppSelect'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  ExternalAssetOwnersApi,
+  type ExternalTransferData,
+  type PageExternalTransferData,
+} from '@/fineract-api'
+import { formatDate } from '@/lib/date-utils'
+import { getConfiguration } from '@/lib/fineract-openapi'
 
-type InvestorRow = Record<string, unknown>
+import {
+  buildSearchRequest,
+  emptyFilters,
+  MAX_DATE,
+  PAGE_SIZES,
+  SEARCH_SORTS,
+  validateFilters,
+  type InvalidRange,
+  type InvestorFilters,
+} from './search'
 
+const externalAssetOwnersApi = new ExternalAssetOwnersApi(getConfiguration())
+
+/** Search is disabled while loading, so a stalled request has to end. */
+const SEARCH_TIMEOUT_MS = 30_000
+
+/** A key unique on the page, as Fineract may leave out either id. */
+const rowKey = (row: ExternalTransferData, index: number) =>
+  `${index}:${row.transferId ?? row.transferExternalId ?? ''}`
+
+/** Columns of the results table, for the opened amounts row to span. */
+const COLUMN_COUNT = 9
+
+/**
+ * Organization > Investors: search the external asset owner transfers by
+ * external ID and by effective and settlement date (POST
+ * /external-asset-owners/search), as in the Angular web app. The first page
+ * loads on entry. The filters being edited are kept apart from the filters
+ * that were submitted, so paging repeats the submitted search.
+ */
 const Investors = () => {
-  const { t } = useTranslation(['organization', 'common'])
-  const [filters, setFilters] = useState({
-    q: '',
-    effectiveFrom: '',
-    effectiveTo: '',
-    settlementFrom: '',
-    settlementTo: '',
-  })
-  const [loading, setLoading] = useState(false)
-  const [rows, setRows] = useState<InvestorRow[]>([])
+  const { t, i18n } = useTranslation(['organization', 'common'])
+  const [filters, setFilters] = useState<InvestorFilters>(emptyFilters)
+  const [applied, setApplied] = useState<InvestorFilters>(emptyFilters)
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0])
+  const [attempt, setAttempt] = useState(0)
+  const [data, setData] = useState<PageExternalTransferData>({})
+  const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [expanded, setExpanded] = useState<string[]>([])
+  const [formErrors, setFormErrors] = useState<InvalidRange[]>([])
 
-  const handleChange = (field: keyof typeof filters, value: string) =>
-    setFilters(p => ({ ...p, [field]: value }))
-
-  const onSearch = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    try {
-      setRows([]) // placeholder to show "No data found"
-    } catch (err) {
-      console.error('Search failed', err)
-      setRows([])
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    // Ignore a response that arrives after the search or page changed
+    let ignore = false
+    const controller = new AbortController()
+    const search = async () => {
+      setLoading(true)
+      setFailed(false)
+      try {
+        const res = await externalAssetOwnersApi.searchInvestorData(
+          {
+            page,
+            size: pageSize,
+            request: buildSearchRequest(applied),
+            sorts: SEARCH_SORTS,
+          },
+          { signal: controller.signal, timeout: SEARCH_TIMEOUT_MS }
+        )
+        if (ignore) return
+        setData(res.data ?? {})
+        setExpanded([])
+      } catch {
+        if (ignore) return
+        // The error is not logged whole: it holds the request's credentials
+        console.error('Failed to search investor transfers')
+        setData({})
+        setExpanded([])
+        setFailed(true)
+      } finally {
+        if (!ignore) setLoading(false)
+      }
     }
+    search()
+    return () => {
+      ignore = true
+      controller.abort()
+    }
+  }, [applied, page, pageSize, attempt])
+
+  const rows = data.content ?? []
+  const total = data.totalElements ?? 0
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  const number = useMemo(
+    () =>
+      new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [i18n.resolvedLanguage, i18n.language]
+  )
+
+  const money = (value?: number) =>
+    value === undefined ? '—' : number.format(value)
+
+  const toggleDetails = (key: string) =>
+    setExpanded(prev =>
+      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+    )
+
+  const handleChange = (field: keyof InvestorFilters, value: string) => {
+    // Editing a range clears its own message; the other range is unchanged
+    setFormErrors(prev => prev.filter(range => !field.startsWith(range)))
+    setFilters(prev => ({ ...prev, [field]: value }))
+  }
+
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const invalid = validateFilters(filters)
+    setFormErrors(invalid)
+    if (invalid.length > 0) return
+    setPage(0)
+    // The old total would keep Next enabled while the new search loads
+    setData({})
+    // A new object, so submitting the same filters again searches again
+    setApplied({ ...filters })
+  }
+
+  const onPageSizeChange = (value: string) => {
+    setPage(0)
+    setPageSize(Number(value))
   }
 
   return (
@@ -58,51 +170,89 @@ const Investors = () => {
         <form onSubmit={onSearch} className="p-6">
           {/* Filters grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
-            {/* Search by Text */}
-            <div className="space-y-2">
-              <Label>Search by Text</Label>
+            <div className="flex flex-col justify-end gap-2">
+              <Label htmlFor="investor-text">
+                {t('investorSearch.externalId')}
+              </Label>
               <Input
-                value={filters.q}
-                onChange={e => handleChange('q', e.target.value)}
-                placeholder="e.g. investor name, ID"
+                id="investor-text"
+                value={filters.text}
+                onChange={e => handleChange('text', e.target.value)}
+                placeholder={t('investorSearch.externalIdPlaceholder')}
               />
             </div>
 
-            {/* Effective Date From */}
-            <div className="space-y-2">
-              <Label>Effective Date From</Label>
+            <div className="flex flex-col justify-end gap-2">
+              <Label htmlFor="investor-effective-from">
+                {t('investorSearch.effectiveDateFrom')}
+              </Label>
               <Input
+                id="investor-effective-from"
                 type="date"
+                max={MAX_DATE}
+                aria-invalid={formErrors.includes('effective') || undefined}
+                aria-describedby={
+                  formErrors.includes('effective')
+                    ? 'investor-form-error'
+                    : undefined
+                }
                 value={filters.effectiveFrom}
                 onChange={e => handleChange('effectiveFrom', e.target.value)}
               />
             </div>
 
-            {/* Effective Date To */}
-            <div className="space-y-2">
-              <Label>Effective Date To</Label>
+            <div className="flex flex-col justify-end gap-2">
+              <Label htmlFor="investor-effective-to">
+                {t('investorSearch.effectiveDateTo')}
+              </Label>
               <Input
+                id="investor-effective-to"
                 type="date"
+                max={MAX_DATE}
+                aria-invalid={formErrors.includes('effective') || undefined}
+                aria-describedby={
+                  formErrors.includes('effective')
+                    ? 'investor-form-error'
+                    : undefined
+                }
                 value={filters.effectiveTo}
                 onChange={e => handleChange('effectiveTo', e.target.value)}
               />
             </div>
 
-            {/* Settlement Date From */}
-            <div className="space-y-2">
-              <Label>Settlement Date From</Label>
+            <div className="flex flex-col justify-end gap-2">
+              <Label htmlFor="investor-settlement-from">
+                {t('investorSearch.settlementDateFrom')}
+              </Label>
               <Input
+                id="investor-settlement-from"
                 type="date"
+                max={MAX_DATE}
+                aria-invalid={formErrors.includes('settlement') || undefined}
+                aria-describedby={
+                  formErrors.includes('settlement')
+                    ? 'investor-form-error'
+                    : undefined
+                }
                 value={filters.settlementFrom}
                 onChange={e => handleChange('settlementFrom', e.target.value)}
               />
             </div>
 
-            {/* Settlement Date To */}
-            <div className="space-y-2 md:col-span-2 lg:col-span-4">
-              <Label>Settlement Date To</Label>
+            <div className="flex flex-col justify-end gap-2 md:col-span-2 lg:col-span-4">
+              <Label htmlFor="investor-settlement-to">
+                {t('investorSearch.settlementDateTo')}
+              </Label>
               <Input
+                id="investor-settlement-to"
                 type="date"
+                max={MAX_DATE}
+                aria-invalid={formErrors.includes('settlement') || undefined}
+                aria-describedby={
+                  formErrors.includes('settlement')
+                    ? 'investor-form-error'
+                    : undefined
+                }
                 className="md:max-w-sm"
                 value={filters.settlementTo}
                 onChange={e => handleChange('settlementTo', e.target.value)}
@@ -110,7 +260,22 @@ const Investors = () => {
             </div>
           </div>
 
-          {/* Search button */}
+          {formErrors.length > 0 && (
+            <div
+              id="investor-form-error"
+              role="alert"
+              className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300"
+            >
+              {formErrors.map(range => (
+                <p key={range}>
+                  {range === 'effective'
+                    ? t('investorSearch.invalidEffectiveRange')
+                    : t('investorSearch.invalidSettlementRange')}
+                </p>
+              ))}
+            </div>
+          )}
+
           <div className="flex justify-center mt-8">
             <Button
               type="submit"
@@ -118,22 +283,233 @@ const Investors = () => {
               disabled={loading}
             >
               <Search className="mr-2 h-4 w-4" />
-              {loading ? 'Searching...' : 'Search'}
+              {t('common:actions.search')}
             </Button>
           </div>
-
-          {/* Results / Empty state */}
-          <div className="mt-6">
-            {rows.length === 0 ? (
-              <div className="rounded-md border border-blue-100 bg-blue-50 px-4 py-4 text-blue-800 flex items-center gap-3">
-                <Info className="h-5 w-5" />
-                <span>No data found</span>
-              </div>
-            ) : (
-              <div>Results here…</div>
-            )}
-          </div>
         </form>
+
+        {/* Results */}
+        <div className="px-6 pb-6">
+          {failed ? (
+            <div
+              role="alert"
+              className="flex items-center justify-between gap-4 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300"
+            >
+              <span>{t('investorSearch.loadFailed')}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAttempt(n => n + 1)}
+              >
+                {t('investorSearch.retry')}
+              </Button>
+            </div>
+          ) : loading ? (
+            <div role="status" className="py-6 text-center">
+              {t('common:status.loading')}
+            </div>
+          ) : rows.length === 0 ? (
+            <div
+              role="status"
+              className="rounded-md border border-blue-100 bg-blue-50 px-4 py-4 text-blue-800 flex items-center gap-2"
+            >
+              <Info className="h-5 w-5" />
+              <span>{t('common:status.noDataFound')}</span>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-md border">
+              <Table>
+                <TableCaption className="pb-2 pt-6 text-sm text-gray-500 dark:text-gray-400">
+                  {t('investorSearch.summary', {
+                    count: total,
+                    page: page + 1,
+                    pages,
+                  })}
+                </TableCaption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-14 pl-4 pr-0">
+                      <span className="sr-only">
+                        {t('investorSearch.details')}
+                      </span>
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('common:fields.status')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('investorSearch.transferExternalId')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('investorSearch.ownerExternalId')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('investorSearch.loan')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('investorSearch.settlementDate')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('investorSearch.effectiveFrom')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4">
+                      {t('investorSearch.purchasePriceRatio')}
+                    </TableHead>
+                    <TableHead className="whitespace-normal px-2 py-4 text-right">
+                      {t('investorSearch.outstanding')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((row, index) => {
+                    const key = rowKey(row, index)
+                    const detailsId = `investor-details-${index}`
+                    const details = row.details
+                    const open = details !== undefined && expanded.includes(key)
+                    const amounts: [string, number | undefined][] = details
+                      ? [
+                          [
+                            t('investorSearch.principalOutstanding'),
+                            details.totalPrincipalOutstanding,
+                          ],
+                          [
+                            t('investorSearch.interestOutstanding'),
+                            details.totalInterestOutstanding,
+                          ],
+                          [
+                            t('investorSearch.feesOutstanding'),
+                            details.totalFeeChargesOutstanding,
+                          ],
+                          [
+                            t('investorSearch.penaltiesOutstanding'),
+                            details.totalPenaltyChargesOutstanding,
+                          ],
+                          [
+                            t('investorSearch.outstanding'),
+                            details.totalOutstanding,
+                          ],
+                          [t('investorSearch.overpaid'), details.totalOverpaid],
+                        ]
+                      : []
+                    return (
+                      <Fragment key={key}>
+                        <TableRow>
+                          <TableCell className="w-14 pl-4 pr-0 py-4">
+                            {details && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-expanded={open}
+                                aria-controls={open ? detailsId : undefined}
+                                aria-label={t('investorSearch.detailsFor', {
+                                  id: row.transferExternalId ?? row.transferId,
+                                })}
+                                onClick={() => toggleDetails(key)}
+                              >
+                                {open ? (
+                                  <ChevronDown className="h-4 w-4" />
+                                ) : (
+                                  <ChevronRight className="h-4 w-4" />
+                                )}
+                              </Button>
+                            )}
+                          </TableCell>
+                          <TableCell className="px-2 py-4">
+                            {row.status}
+                          </TableCell>
+                          <TableCell className="whitespace-normal break-all px-2 py-4">
+                            <div className="min-w-24">
+                              {row.transferExternalId}
+                            </div>
+                          </TableCell>
+                          <TableCell className="whitespace-normal break-all px-2 py-4">
+                            <div className="min-w-24">
+                              {row.owner?.externalId}
+                            </div>
+                          </TableCell>
+                          <TableCell className="px-2 py-4">
+                            <div>{row.loan?.loanId}</div>
+                            <div className="min-w-24 whitespace-normal break-all text-xs text-muted-foreground">
+                              {row.loan?.externalId}
+                            </div>
+                          </TableCell>
+                          <TableCell className="whitespace-normal px-2 py-4">
+                            {formatDate(row.settlementDate)}
+                          </TableCell>
+                          <TableCell className="whitespace-normal px-2 py-4">
+                            {formatDate(row.effectiveFrom)}
+                          </TableCell>
+                          <TableCell className="px-2 py-4">
+                            {row.purchasePriceRatio}
+                          </TableCell>
+                          <TableCell className="px-2 py-4 text-right">
+                            {money(details?.totalOutstanding)}
+                          </TableCell>
+                        </TableRow>
+                        {open && details && (
+                          <TableRow
+                            id={detailsId}
+                            className="bg-muted/30 hover:bg-muted/30"
+                          >
+                            <TableCell
+                              colSpan={COLUMN_COUNT}
+                              className="px-4 py-4"
+                            >
+                              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 xl:grid-cols-3">
+                                {amounts.map(([label, value]) => (
+                                  <div
+                                    key={label}
+                                    className="flex flex-col xl:flex-row xl:justify-between xl:gap-4"
+                                  >
+                                    <dt className="font-medium">{label}</dt>
+                                    <dd>{money(value)}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </Fragment>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          {!failed && total > 0 && (
+            <div className="mt-4 flex flex-wrap items-end justify-end gap-4 text-sm">
+              <AppSelect
+                selectLabel={t('common:pagination.rowsPerPage')}
+                selectPlaceholder={String(pageSize)}
+                selectValue={String(pageSize)}
+                selectOnChange={onPageSizeChange}
+                selectClassname="w-32"
+                selectOptions={PAGE_SIZES.map(size => ({
+                  id: String(size),
+                  name: String(size),
+                }))}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={page === 0}
+                onClick={() => setPage(page - 1)}
+              >
+                {t('common:actions.previous')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={page + 1 >= pages}
+                onClick={() => setPage(page + 1)}
+              >
+                {t('common:actions.next')}
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )
