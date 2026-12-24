@@ -290,6 +290,7 @@
       "title": "Edit Job"
     },
     "errors": {
+      "alreadyRunning": "is already running",
       "changeStatus": "Failed to change the scheduler status.",
       "cronRequired": "Please enter a cron expression.",
       "loadHistory": "Failed to load the run history.",
@@ -297,6 +298,7 @@
       "loadJobs": "Failed to load the scheduler jobs.",
       "nameRequired": "Please enter a job name.",
       "notStarted": "could not be started",
+      "targetChanged": "The server or tenant changed in another tab. Refresh the list.",
       "updateJob": "Failed to update the job."
     },
     "history": {
