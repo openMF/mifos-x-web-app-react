@@ -19,6 +19,7 @@ const JobsTabs = () => {
       {[
         { to: '/system/jobs', label: t('jobs.tabs.scheduler') },
         { to: '/system/jobs/workflow', label: t('jobs.tabs.workflow') },
+        { to: '/system/jobs/cob', label: t('jobs.tabs.cob') },
       ].map(tab => (
         <NavLink
           key={tab.to}
