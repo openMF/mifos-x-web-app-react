@@ -42,6 +42,7 @@ import {
   type JobsError,
   type SchedulerJob,
 } from './types'
+import JobsTabs from './JobsTabs'
 
 const schedulerApi = new SchedulerApi(getConfiguration())
 
@@ -191,6 +192,8 @@ const SchedulerJobs = () => {
           { label: t('manageJobs'), current: true },
         ]}
       />
+
+      <JobsTabs />
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
