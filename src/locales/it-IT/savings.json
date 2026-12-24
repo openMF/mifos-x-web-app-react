@@ -56,5 +56,75 @@
   "errors": {
     "failed": "L'azione non è riuscita. Riprova.",
     "loadPaymentTypes": "Impossibile caricare i tipi di pagamento."
+  },
+  "application": {
+    "title": "Crea conto di risparmio",
+    "stepPrefix": "Conto di risparmio",
+    "steps": {
+      "details": "Dettagli",
+      "terms": "Condizioni",
+      "charges": "Commissioni",
+      "preview": "Anteprima"
+    },
+    "headings": {
+      "lockinPeriod": "Periodo di blocco",
+      "overdraft": "Scoperto"
+    },
+    "fields": {
+      "product": "Nome del prodotto",
+      "submittedOn": "Inviato il",
+      "fieldOfficer": "Funzionario",
+      "externalId": "ID esterno",
+      "currency": "Valuta",
+      "decimalPlaces": "Decimali",
+      "nominalAnnualInterestRate": "Interesse nominale annuo",
+      "interestCompoundingPeriodType": "Periodo di capitalizzazione degli interessi",
+      "interestPostingPeriodType": "Periodo di registrazione degli interessi",
+      "interestCalculationType": "Interessi calcolati con",
+      "interestCalculationDaysInYearType": "Giorni nell'anno",
+      "minRequiredOpeningBalance": "Saldo minimo di apertura",
+      "lockinPeriodFrequency": "Periodo di blocco",
+      "lockinPeriodFrequencyType": "Tipo di periodo di blocco",
+      "withdrawalFeeForTransfers": "Applica la commissione di prelievo ai trasferimenti",
+      "allowOverdraft": "Scoperto consentito",
+      "overdraftLimit": "Limite massimo di scoperto",
+      "nominalAnnualInterestRateOverdraft": "Interesse nominale annuo sullo scoperto",
+      "minOverdraftForInterestCalculation": "Scoperto minimo per il calcolo degli interessi",
+      "enforceMinRequiredBalance": "Imponi saldo minimo",
+      "minRequiredBalance": "Saldo minimo",
+      "minBalanceForInterestCalculation": "Saldo richiesto per il calcolo degli interessi",
+      "charge": "Commissione",
+      "name": "Nome",
+      "type": "Tipo",
+      "amount": "Importo",
+      "collectedOn": "Riscossa il",
+      "date": "Data",
+      "repaymentsEvery": "Ripeti ogni"
+    },
+    "select": "Seleziona",
+    "actions": "Azioni",
+    "addCharge": "Aggiungi commissione",
+    "loadingProduct": "Caricamento dei dettagli del prodotto...",
+    "pickProduct": "Scegli prima un prodotto nel passaggio Dettagli.",
+    "noProducts": "Nessun prodotto di risparmio disponibile",
+    "noFieldOfficer": "Nessun funzionario",
+    "noFieldOfficers": "Nessun funzionario disponibile",
+    "everyMonths_one": "ogni mese",
+    "everyMonths_other": "ogni {{count}} mesi",
+    "everyWeeks_one": "ogni settimana",
+    "everyWeeks_other": "ogni {{count}} settimane",
+    "noChargeOptions": "Nessuna commissione disponibile per questa valuta",
+    "noCharges": "Nessuna commissione aggiunta.",
+    "validation": {
+      "required": "{{field}} è obbligatorio.",
+      "nonNegative": "{{field}} non può essere negativo.",
+      "chargeAmount": "Inserisci un importo per la commissione {{charge}}.",
+      "chargeDate": "Scegli una data per la commissione {{charge}}."
+    },
+    "errors": {
+      "templateFailed": "Impossibile caricare il modello del conto di risparmio.",
+      "productFailed": "Impossibile caricare il prodotto selezionato. Riprova nel passaggio Dettagli.",
+      "createFailed": "Impossibile creare il conto di risparmio."
+    }
   }
 }
