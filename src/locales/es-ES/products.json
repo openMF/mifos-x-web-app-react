@@ -393,8 +393,14 @@
   "floatingRate": {
     "created": "Tasa flotante creada correctamente.",
     "createTitle": "Crear tasa flotante",
+    "editTitle": "Editar tasa flotante",
     "errors": {
-      "createFailed": "No se pudo crear la tasa flotante."
+      "periodStarted": "Un periodo que ha modificado ya ha comenzado. Se han restaurado sus valores guardados. Revise el calendario antes de volver a enviar.",
+      "businessDateFailed": "No se pudo leer la fecha de negocio, por lo que no se puede guardar la tasa flotante. Recargue la página para intentarlo de nuevo.",
+      "baseRateFailed": "No se pudo comprobar si existe una tasa base de préstamo activa, por lo que los períodos no pueden ser diferenciales. Recargue la página para intentarlo de nuevo.",
+      "createFailed": "No se pudo crear la tasa flotante.",
+      "loadFailed": "No se pudo cargar la tasa flotante.",
+      "updateFailed": "No se pudo actualizar la tasa flotante."
     },
     "fields": {
       "active": "Activa",
@@ -411,17 +417,23 @@
       "interestRate": "Tasa de interés",
       "interestRateRequired": "Tasa de interés (%) *",
       "isDifferential": "Es diferencial",
+      "noBaseRateNote": "Los períodos solo pueden ser diferenciales cuando otra tasa flotante es una tasa base de préstamo activa.",
       "remove": "Eliminar período {{row}}",
+      "startedNote": "Los períodos que ya comenzaron no se pueden cambiar ni eliminar.",
       "title": "Períodos de tasa"
     },
+    "updated": "Tasa flotante actualizada correctamente.",
     "validation": {
+      "differentialNotAllowed": "El período {{row}} no puede ser diferencial: debe existir otra tasa base de préstamo activa y esta tasa no puede ser la tasa base de préstamo.",
       "duplicateFromDate": "Dos períodos de tasa no pueden tener la misma fecha desde.",
       "fillEveryField": "Ingrese la fecha desde y la tasa de interés del período {{row}}.",
       "fromDateInFuture": "La fecha desde del período {{row}} debe ser posterior a la fecha de negocio.",
       "nameRequired": "El nombre de la tasa flotante es obligatorio.",
       "periodRequired": "Agregue al menos un período de tasa.",
       "rateNegative": "La tasa de interés del período {{row}} no puede ser negativa.",
-      "rateNotNumber": "La tasa de interés del período {{row}} debe ser un número."
+      "rateNotNumber": "La tasa de interés del período {{row}} debe ser un número.",
+      "uncertainPeriod": "La fecha de inicio {{date}} puede ser futura para esta entidad. Para evitar perder un período guardado, vuelva a intentar el cambio cuando haya pasado esa fecha en todas las zonas horarias.",
+      "upcomingPeriodRequired": "Conserve o agregue al menos un período posterior a la fecha de negocio: Fineract conserva los períodos próximos cuando no se envía ninguno."
     }
   },
   "floatingRates": "Tasas flotantes",
