@@ -17,21 +17,34 @@ import App from './App.tsx'
 import { store } from './app/store'
 import { Provider } from 'react-redux'
 import { startTwoFactorSync } from './lib/two-factor-sync'
+import { requestSharedSession, startSessionShare } from './lib/session-share'
+import { getStoredUserDetails } from './lib/user-details'
+import { setUser } from './pages/login/loginSlice'
 
 startTwoFactorSync()
+startSessionShare(() => window.location.reload())
 
-createRoot(document.getElementById('root')!).render(
-  <Provider store={store}>
-    <StrictMode>
-      <Suspense
-        fallback={
-          <div className="flex items-center justify-center h-screen">
-            Loading...
-          </div>
-        }
-      >
-        <App />
-      </Suspense>
-    </StrictMode>
-  </Provider>
-)
+const render = () =>
+  createRoot(document.getElementById('root')!).render(
+    <Provider store={store}>
+      <StrictMode>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center h-screen">
+              Loading...
+            </div>
+          }
+        >
+          <App />
+        </Suspense>
+      </StrictMode>
+    </Provider>
+  )
+
+// A new tab of a session signed in without "Remember me" has no sign-in of
+// its own yet. The store read the sign-in when it loaded, so it is told about
+// a shared one before the first render.
+void requestSharedSession().then(shared => {
+  if (shared) store.dispatch(setUser(getStoredUserDetails()))
+  render()
+})

@@ -55,10 +55,12 @@ export const BEHAVIOR = {
   authStorageKey: 'mifosToken',
 
   /**
-   * Where the app keeps the credentials stored under `authStorageKey`.
-   * React keeps them in localStorage, which Playwright's `storageState`
-   * restores on its own, so `fixtures/auth-session.ts` adds nothing
-   * here. The Angular counterpart is `'session'`.
+   * Where a stored session's credentials under `authStorageKey` are
+   * restored from. React reads them from localStorage, which Playwright's
+   * `storageState` restores on its own, so `fixtures/auth-session.ts`
+   * adds nothing here. (A sign-in through the form without "Remember me"
+   * keeps them in sessionStorage instead.) The Angular counterpart is
+   * `'session'`.
    *
    * Typed as the union, not the literal, so the shared check
    * `BEHAVIOR.authStorage === 'session'` type-checks in both repos.

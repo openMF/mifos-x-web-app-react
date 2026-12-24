@@ -215,6 +215,13 @@ describe('startTwoFactorSync', () => {
     expect(received).toEqual([])
   })
 
+  it('cancels a pending sign-in when a peer ends a session-only login', async () => {
+    const { sync, clearPendingVerification, emitStorage } = await setup()
+    sync.startTwoFactorSync()
+    emitStorage('mifosSessionId')
+    expect(clearPendingVerification).toHaveBeenCalledOnce()
+  })
+
   it('drops pending verification and session token when mifosToken changes or storage is cleared', async () => {
     const validTo = Date.now() + 60_000
     const { sync, session, clearPendingVerification, emitStorage } =

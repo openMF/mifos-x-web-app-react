@@ -114,10 +114,14 @@ export class LogoutPage extends BasePage {
     await expect.poll(() => this.readAuthToken()).toBeNull()
   }
 
-  /** Reads the persisted Fineract token from the configured storage key. */
+  /**
+   * Reads the persisted Fineract token from the configured storage key: in
+   * sessionStorage for a sign-in without "Remember me", otherwise in
+   * localStorage.
+   */
   private readAuthToken(): Promise<string | null> {
     return this.page.evaluate(
-      key => localStorage.getItem(key),
+      key => sessionStorage.getItem(key) ?? localStorage.getItem(key),
       BEHAVIOR.authStorageKey
     )
   }
