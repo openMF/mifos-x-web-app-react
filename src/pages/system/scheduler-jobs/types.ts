@@ -16,7 +16,13 @@ export type JobRun = {
   triggerType?: string
   jobRunErrorMessage?: string
   jobRunErrorLog?: string
+  version?: number
 }
+
+export type JobParameter = { parameterName: string; parameterValue: string }
+
+/** One job to run now, with its custom parameters */
+export type JobRunRequest = { jobId: number; parameters: JobParameter[] }
 
 /** GET /jobs and GET /jobs/{id} */
 export type SchedulerJob = {

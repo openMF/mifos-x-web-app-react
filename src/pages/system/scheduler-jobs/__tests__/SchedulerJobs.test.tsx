@@ -51,6 +51,14 @@ const checkboxes = () => screen.getAllByRole('checkbox')
 const runButton = () =>
   screen.getByRole('button', { name: /run ?selected/i }) as HTMLButtonElement
 
+const confirmButton = () =>
+  screen.getByRole('button', { name: 'Run Jobs' }) as HTMLButtonElement
+
+const startRun = () => {
+  fireEvent.click(runButton())
+  fireEvent.click(confirmButton())
+}
+
 async function renderJobs() {
   render(
     <MemoryRouter>
@@ -90,7 +98,7 @@ describe('SchedulerJobs selection', () => {
     expect(checkboxes()[0].getAttribute('aria-checked')).toBe('true')
     expect(checkboxes()[2].getAttribute('aria-checked')).toBe('false')
 
-    fireEvent.click(runButton())
+    startRun()
     await waitFor(() => expect(postMock).toHaveBeenCalledTimes(2))
     expect(postMock.mock.calls.map(c => c[0])).toEqual([
       'v1/jobs/1',
@@ -150,7 +158,7 @@ describe('SchedulerJobs selection', () => {
     fireEvent.click(checkboxes()[2])
 
     serveJobs(job(1, 'First'), job(2, 'Second', true))
-    fireEvent.click(runButton())
+    startRun()
 
     await waitFor(() =>
       expect(screen.getByText('Second: is already running')).toBeTruthy()
@@ -169,7 +177,7 @@ describe('SchedulerJobs selection', () => {
     fireEvent.click(checkboxes()[0])
 
     localStorage.setItem('mifosTenant', 'another')
-    fireEvent.click(runButton())
+    startRun()
 
     await screen.findByText(
       'The server or tenant changed in another tab. Refresh the list.'
@@ -188,7 +196,7 @@ describe('SchedulerJobs selection', () => {
       localStorage.setItem('mifosTenant', 'another')
       return Promise.resolve({ data: job(1, 'First') })
     })
-    fireEvent.click(runButton())
+    startRun()
 
     await screen.findByText(
       'The server or tenant changed in another tab. Refresh the list.'
@@ -207,7 +215,7 @@ describe('SchedulerJobs selection', () => {
         ? Promise.resolve({ data: job(1, 'First', true) })
         : Promise.reject(new Error('offline'))
     )
-    fireEvent.click(runButton())
+    startRun()
 
     // The status check, then both requests of the failed refresh
     await waitFor(() => expect(getMock).toHaveBeenCalledTimes(5))
@@ -227,7 +235,7 @@ describe('SchedulerJobs selection', () => {
     fireEvent.click(checkboxes()[1])
 
     localStorage.setItem('mifosTenant', 'another')
-    fireEvent.click(runButton())
+    startRun()
     await screen.findByText(/changed in another tab/)
 
     // Back on the tenant the list came from
@@ -243,7 +251,7 @@ describe('SchedulerJobs selection', () => {
     await renderJobs()
     fireEvent.click(checkboxes()[0])
     getMock.mockRejectedValueOnce(new Error('offline'))
-    fireEvent.click(runButton())
+    startRun()
 
     await screen.findByText('First: could not be started')
     expect(postMock.mock.calls.map(c => c[0])).toEqual(['v1/jobs/2'])
@@ -256,7 +264,7 @@ describe('SchedulerJobs selection', () => {
       target: { value: 'second' },
     })
     fireEvent.click(checkboxes()[0])
-    fireEvent.click(runButton())
+    startRun()
 
     await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1))
     expect(postMock.mock.calls[0][0]).toBe('v1/jobs/2')
@@ -282,12 +290,36 @@ describe('SchedulerJobs selection', () => {
     )
   })
 
+  it('returns focus to the button that opened the dialog', async () => {
+    serveJobs(job(1, 'First'))
+    await renderJobs()
+    fireEvent.click(checkboxes()[1])
+    const opener = runButton()
+    // A click does not focus the button, as in Safari
+    fireEvent.click(opener)
+    fireEvent.click(screen.getByRole('button', { name: /cancel/i }))
+
+    await waitFor(() => expect(document.activeElement).toBe(opener))
+  })
+
+  it('focuses the filter when the opening button is disabled', async () => {
+    serveJobs(job(1, 'First'))
+    await renderJobs()
+    fireEvent.click(checkboxes()[1])
+    postMock.mockReturnValueOnce(new Promise<void>(() => {}))
+    startRun()
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('textbox'))
+    )
+  })
+
   it('disables Refresh while a run is in progress', async () => {
     serveJobs(job(1, 'First'))
     await renderJobs()
     fireEvent.click(checkboxes()[1])
     postMock.mockReturnValueOnce(new Promise<void>(() => {}))
-    fireEvent.click(runButton())
+    startRun()
 
     expect(screen.getByRole('button', { name: /refresh/i })).toHaveProperty(
       'disabled',
@@ -300,7 +332,7 @@ describe('SchedulerJobs selection', () => {
     await renderJobs()
     fireEvent.click(checkboxes()[0])
     postMock.mockRejectedValueOnce(new Error('refused'))
-    fireEvent.click(runButton())
+    startRun()
     await screen.findByText(/^Started 1/)
     expect(screen.getByText('First: could not be started')).toBeTruthy()
 
@@ -321,5 +353,140 @@ describe('SchedulerJobs selection', () => {
     fireEvent.click(screen.getByRole('button', { name: /refresh/i }))
 
     await waitFor(() => expect(runButton()).toHaveProperty('disabled', true))
+  })
+})
+
+describe('SchedulerJobs run confirmation and error log', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    postMock.mockResolvedValue({})
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  const selectBothAndOpenDialog = async () => {
+    getMock.mockImplementation((url: string) =>
+      Promise.resolve({
+        data:
+          url === 'v1/jobs'
+            ? [job(1, 'First'), job(2, 'Second')]
+            : job(1, 'First'),
+      })
+    )
+    await renderJobs()
+    fireEvent.click(checkboxes()[0])
+    fireEvent.click(runButton())
+  }
+
+  it('starts nothing when the confirmation is cancelled', async () => {
+    await selectBothAndOpenDialog()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(postMock).not.toHaveBeenCalled()
+  })
+
+  it('runs only the jobs left checked, with their named parameters', async () => {
+    await selectBothAndOpenDialog()
+    // Dialog checkboxes, in list order: First, Second
+    fireEvent.click(checkboxes()[1])
+    const add = screen.getAllByRole('button', {
+      name: /add parameter to/i,
+    })[0]
+    fireEvent.click(add)
+    fireEvent.click(add)
+    fireEvent.change(screen.getAllByLabelText('Parameter name')[0], {
+      target: { value: 'officeId' },
+    })
+    fireEvent.change(screen.getAllByLabelText('Parameter value')[0], {
+      target: { value: '1' },
+    })
+
+    fireEvent.click(confirmButton())
+
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1))
+    expect(postMock).toHaveBeenCalledWith(
+      'v1/jobs/1',
+      { jobParameters: [{ parameterName: 'officeId', parameterValue: '1' }] },
+      expect.objectContaining({ params: { command: 'executeJob' } })
+    )
+  })
+
+  it('blocks the run while a parameter value has no name', async () => {
+    await selectBothAndOpenDialog()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /add parameter to/i })[0]
+    )
+    fireEvent.change(screen.getByLabelText('Parameter value'), {
+      target: { value: '1' },
+    })
+    expect(confirmButton().disabled).toBe(true)
+
+    fireEvent.change(screen.getByLabelText('Parameter name'), {
+      target: { value: ' officeId ' },
+    })
+    fireEvent.click(confirmButton())
+
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(2))
+    expect(postMock.mock.calls[0][1]).toEqual({
+      jobParameters: [{ parameterName: 'officeId', parameterValue: '1' }],
+    })
+    expect(postMock.mock.calls[1][1]).toEqual({})
+  })
+
+  it('reports the started and the rejected job separately', async () => {
+    postMock.mockImplementation((url: string) =>
+      url === 'v1/jobs/2'
+        ? Promise.reject(new Error('no'))
+        : Promise.resolve({})
+    )
+    await selectBothAndOpenDialog()
+    getMock.mockImplementation((url: string) =>
+      Promise.resolve({
+        data:
+          url === 'v1/jobs'
+            ? [job(1, 'First'), job(2, 'Second')]
+            : url === 'v1/jobs/2'
+              ? job(2, 'Second')
+              : job(1, 'First'),
+      })
+    )
+
+    fireEvent.click(confirmButton())
+
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('First')
+    )
+    expect(screen.getByRole('alert').textContent).toContain('Second')
+  })
+
+  it('opens the full error log of a failed run', async () => {
+    getMock.mockResolvedValue({
+      data: [
+        {
+          ...job(1, 'Broken'),
+          lastRunHistory: {
+            status: 'failed',
+            jobRunErrorMessage: 'boom',
+            jobRunErrorLog: 'java.lang.IllegalStateException: boom at Line 1',
+          },
+        },
+      ],
+    })
+    await renderJobs()
+
+    const opener = screen.getByRole('button', { name: /view error log of/i })
+    fireEvent.click(opener)
+
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'java.lang.IllegalStateException: boom at Line 1'
+    )
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(document.activeElement).toBe(opener))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

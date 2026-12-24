@@ -334,7 +334,8 @@
         "ended": "Finalizado",
         "error": "Error",
         "started": "Iniciado",
-        "trigger": "Disparador"
+        "trigger": "Disparador",
+        "version": "Versión"
       },
       "title": "Historial de ejecuciones: {{name}}"
     },
@@ -364,6 +365,22 @@
       "suspendScheduler": "Suspender planificador",
       "suspended": "Suspendido",
       "suspendedHint": "Suspendido: ningún trabajo se ejecuta según su programación"
+    },
+    "run": {
+      "title": "Ejecutar trabajos",
+      "description": "Solo los trabajos marcados se inician ahora.",
+      "confirm": "Ejecutar trabajos",
+      "parameterName": "Nombre del parámetro",
+      "parameterValue": "Valor del parámetro",
+      "addParameter": "Añadir parámetro",
+      "addParameterTo": "Añadir parámetro a {{name}}",
+      "removeParameter": "Quitar",
+      "nameRequired": "Indique un nombre para cada valor de parámetro."
+    },
+    "errorLog": {
+      "title": "Registro de errores",
+      "open": "Ver registro de errores",
+      "openFor": "Ver registro de errores de {{name}}"
     }
   },
   "manageCodes": "Gestionar códigos",

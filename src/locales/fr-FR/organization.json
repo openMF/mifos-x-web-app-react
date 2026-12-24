@@ -334,7 +334,8 @@
         "ended": "Fin",
         "error": "Erreur",
         "started": "Début",
-        "trigger": "Déclencheur"
+        "trigger": "Déclencheur",
+        "version": "Version"
       },
       "title": "Historique d'exécution : {{name}}"
     },
@@ -364,6 +365,22 @@
       "suspendScheduler": "Suspendre le planificateur",
       "suspended": "Suspendu",
       "suspendedHint": "Suspendu : aucune tâche ne s'exécute selon sa planification"
+    },
+    "run": {
+      "title": "Exécuter les tâches",
+      "description": "Seules les tâches cochées sont lancées maintenant.",
+      "confirm": "Exécuter les tâches",
+      "parameterName": "Nom du paramètre",
+      "parameterValue": "Valeur du paramètre",
+      "addParameter": "Ajouter un paramètre",
+      "addParameterTo": "Ajouter un paramètre à {{name}}",
+      "removeParameter": "Retirer",
+      "nameRequired": "Donnez un nom à chaque valeur de paramètre."
+    },
+    "errorLog": {
+      "title": "Journal d'erreurs",
+      "open": "Voir le journal d'erreurs",
+      "openFor": "Voir le journal d'erreurs de {{name}}"
     }
   },
   "manageCodes": "Gérer les codes",

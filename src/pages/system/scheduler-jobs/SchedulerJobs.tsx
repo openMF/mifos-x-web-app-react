@@ -39,9 +39,13 @@ import {
   faRotate,
 } from '@fortawesome/free-solid-svg-icons'
 
+import ErrorLogDialog from './ErrorLogDialog'
+import { returnFocus } from './returnFocus'
+import RunJobsDialog from './RunJobsDialog'
 import {
   apiErrorDetail,
   formatDateTime,
+  type JobRunRequest,
   type JobsError,
   type SchedulerJob,
 } from './types'
@@ -92,7 +96,12 @@ const SchedulerJobs = () => {
   const [error, setError] = useState<JobsError | null>(null)
   // Apart from `error`, so that a refresh does not clear or replace them
   const [runErrors, setRunErrors] = useState<string[]>([])
-  const [startedCount, setStartedCount] = useState(0)
+  const [started, setStarted] = useState<string[]>([])
+  const [confirming, setConfirming] = useState(false)
+  const [errorLog, setErrorLog] = useState<string | null>(null)
+  // Where focus goes back to when a dialog closes
+  const opener = useRef<HTMLElement | null>(null)
+  const filterInput = useRef<HTMLInputElement>(null)
 
   // Refreshes can overlap; only the latest one may write state
   const latestLoad = useRef(0)
@@ -115,7 +124,7 @@ const SchedulerJobs = () => {
       if (switched) {
         // What happened on the previous list does not belong to this one
         setSelected([])
-        setStartedCount(0)
+        setStarted([])
         setError(null)
         setRunErrors([])
       }
@@ -172,19 +181,21 @@ const SchedulerJobs = () => {
     }
   }
 
-  const runSelected = async () => {
+  const runJobs = async (requests: JobRunRequest[]) => {
+    setConfirming(false)
     const target = listedFrom.current
-    if (busy || selected.length === 0 || !target) return
+    if (busy || !target) return
     latestLoad.current++
     setBusy('run')
     setError(null)
     setRunErrors([])
-    setStartedCount(0)
-    let started = 0
+    setStarted([])
+    const startedNames: string[] = []
     const failed: string[] = []
     // One at a time, as the Angular web app does, so a failure names its job
-    for (const jobId of selected) {
-      const name = jobs.find(j => j.jobId === jobId)?.displayName ?? jobId
+    for (const { jobId, parameters } of requests) {
+      const name =
+        jobs.find(j => j.jobId === jobId)?.displayName ?? String(jobId)
       // The same job id can exist on another server or tenant
       if (!isCurrentTarget(target)) {
         setError({ key: 'targetChanged' })
@@ -209,15 +220,19 @@ const SchedulerJobs = () => {
           )
           continue
         }
-        await fineract.post(url, {}, { params: { command: 'executeJob' } })
-        started++
+        await fineract.post(
+          url,
+          parameters.length ? { jobParameters: parameters } : {},
+          { params: { command: 'executeJob' } }
+        )
+        startedNames.push(name)
       } catch (err) {
         failed.push(
           `${name}: ${apiErrorDetail(err) ?? t('jobs.errors.notStarted')}`
         )
       }
     }
-    setStartedCount(started)
+    setStarted(startedNames)
     setRunErrors(failed)
     setSelected([])
     setBusy(null)
@@ -311,7 +326,10 @@ const SchedulerJobs = () => {
             type="button"
             className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             disabled={busy !== null || selected.length === 0}
-            onClick={runSelected}
+            onClick={e => {
+              opener.current = e.currentTarget
+              setConfirming(true)
+            }}
           >
             <FontAwesomeIcon icon={faPlay} className="mr-2" />
             {busy === 'run'
@@ -324,6 +342,7 @@ const SchedulerJobs = () => {
       </div>
 
       <Input
+        ref={filterInput}
         placeholder={t('jobs.list.filterPlaceholder')}
         value={searchTerm}
         onChange={e => setSearchTerm(e.target.value)}
@@ -331,7 +350,10 @@ const SchedulerJobs = () => {
       />
 
       {error && (
-        <div className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300">
+        <div
+          role="alert"
+          className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300"
+        >
           {errorText(error)}
         </div>
       )}
@@ -345,11 +367,14 @@ const SchedulerJobs = () => {
           ))}
         </div>
       )}
-      {startedCount > 0 && (
-        <div className="mb-6 rounded-md border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-800 dark:border-green-700 dark:bg-green-950 dark:text-green-300">
-          {t('jobs.list.started', { count: startedCount })}
-        </div>
-      )}
+      <div role="status">
+        {started.length > 0 && (
+          <div className="mb-6 rounded-md border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-800 dark:border-green-700 dark:bg-green-950 dark:text-green-300">
+            {t('jobs.list.started', { count: started.length })}
+            <p>{started.join(', ')}</p>
+          </div>
+        )}
+      </div>
 
       <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm overflow-x-auto">
         <Table>
@@ -416,6 +441,22 @@ const SchedulerJobs = () => {
                         {runError}
                       </p>
                     )}
+                    {run?.jobRunErrorLog && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0 text-xs"
+                        aria-label={t('jobs.errorLog.openFor', {
+                          name: job.displayName,
+                        })}
+                        onClick={e => {
+                          opener.current = e.currentTarget
+                          setErrorLog(run.jobRunErrorLog ?? null)
+                        }}
+                      >
+                        {t('jobs.errorLog.open')}
+                      </Button>
+                    )}
                   </TableCell>
                   <TableCell className="px-3 py-3">
                     <FontAwesomeIcon
@@ -476,6 +517,26 @@ const SchedulerJobs = () => {
           </TableBody>
         </Table>
       </div>
+
+      {confirming && (
+        <RunJobsDialog
+          jobs={jobs.filter(j => selected.includes(j.jobId ?? -1))}
+          onCancel={() => setConfirming(false)}
+          onRun={runJobs}
+          onCloseAutoFocus={e =>
+            returnFocus(opener.current, filterInput.current)(e)
+          }
+        />
+      )}
+      {errorLog !== null && (
+        <ErrorLogDialog
+          log={errorLog}
+          onClose={() => setErrorLog(null)}
+          onCloseAutoFocus={e =>
+            returnFocus(opener.current, filterInput.current)(e)
+          }
+        />
+      )}
     </div>
   )
 }
