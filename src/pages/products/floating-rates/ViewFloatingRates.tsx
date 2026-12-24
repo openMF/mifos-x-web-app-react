@@ -7,17 +7,22 @@
  */
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { FloatingRatesApi, type FloatingRateData } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 
 // API instance for floating rates
 const floatingRateApi = new FloatingRatesApi(getConfiguration())
 
 const ViewFloatingRates = () => {
-  const _navigate = useNavigate() // Reserved for future use
+  const navigate = useNavigate()
+  const { t } = useTranslation('common')
   const { id } = useParams() // floating rate ID from route params
   const [rates, setRates] = useState<FloatingRateData>()
 
@@ -47,6 +52,15 @@ const ViewFloatingRates = () => {
       />
 
       <RouteSuccessMessage className="mb-6" />
+
+      <div className="flex mb-6 gap-4">
+        <Button
+          className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
+          onClick={() => navigate(`/products/floating-rates/${id}/edit`)}
+        >
+          <FontAwesomeIcon icon={faPenToSquare} /> {t('actions.edit')}
+        </Button>
+      </div>
 
       <div className="bg-white dark:bg-zinc-800 rounded-md border border-zinc-200 dark:border-zinc-700 shadow-sm">
         {/* Details section */}
