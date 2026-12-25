@@ -8,11 +8,13 @@
 import axios from 'axios'
 import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
 import {
+  captureTarget,
   getApiBaseUrl,
   getAuthHeaders,
   getDefaultHeaders,
   getServerUrl,
   TWO_FACTOR_HEADER,
+  type RequestTarget,
 } from '@/lib/http-client'
 import { envConfig } from '@/lib/env-config'
 import { isSecureUrl } from '@/lib/secure-url'
@@ -36,13 +38,23 @@ export { getServerUrl }
 
 const getBaseURL = () => `${getServerUrl()}/fineract-provider/api/`
 
+/**
+ * `_target` is where the request was first sent. `_retried` marks a request
+ * retried once, so a persistent 401 cannot loop.
+ */
+type RetriableConfig = InternalAxiosRequestConfig & {
+  _target?: RequestTarget
+  _retried?: boolean
+}
+
 const fineract = axios.create({
   baseURL: getApiBaseUrl(),
   headers: getDefaultHeaders(),
   withCredentials: true,
 })
 
-fineract.interceptors.request.use(config => {
+fineract.interceptors.request.use((config: RetriableConfig) => {
+  config._target ??= captureTarget()
   const authHeaders = getAuthHeaders()
 
   // A caller-supplied Authorization header wins: the OIDC callback validates
@@ -159,9 +171,6 @@ axios.interceptors.response.use(undefined, (error: AxiosError) => {
   return Promise.reject(error)
 })
 
-/** Requests already retried once, so a persistent 401 cannot loop. */
-type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
-
 const redirectToLogin = (): void => {
   // Axios runs outside the router, so this is a full navigation rather than a
   // route change. Skipping the auth routes keeps a 401 raised while signing
@@ -220,6 +229,16 @@ fineract.interceptors.response.use(
       // The provider was unreachable, not disagreeable. Fail this one request
       // and leave the session intact, so a passing outage does not sign the
       // user out of work in progress.
+      return Promise.reject(error)
+    }
+
+    // Another tab signed in to a different server or tenant during the
+    // renewal: the retry would take this request's data there.
+    const now = captureTarget()
+    if (
+      config._target?.server !== now.server ||
+      config._target?.tenant !== now.tenant
+    ) {
       return Promise.reject(error)
     }
 

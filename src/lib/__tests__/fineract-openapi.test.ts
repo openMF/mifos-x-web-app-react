@@ -20,7 +20,7 @@ describe('getConfiguration', () => {
   // Importing the generated client (one ~5 MB module) can take several
   // seconds on a cold cache.
   it(
-    'sends the credential and tenant of the current sign-in, not those at load time',
+    'sends to the server, credential and tenant of the current sign-in, not those at load time',
     {
       timeout: 30_000,
     },
@@ -28,7 +28,10 @@ describe('getConfiguration', () => {
       const stored: Record<string, string> = {}
       vi.resetModules()
       vi.stubGlobal('window', {
-        __env: { FINERACT_PLATFORM_TENANT_IDENTIFIER: 'default' },
+        __env: {
+          FINERACT_API_URL: 'https://configured.example.org',
+          FINERACT_PLATFORM_TENANT_IDENTIFIER: 'default',
+        },
       })
       vi.stubGlobal('localStorage', {
         getItem: (key: string) => stored[key] ?? null,
@@ -48,6 +51,7 @@ describe('getConfiguration', () => {
       // Built as the pages build theirs: when the module loads, before sign-in.
       const officesApi = new OfficesApi(getConfiguration())
 
+      stored.mifosServer = 'https://chosen.example.org'
       stored.mifosTenant = 'tenant2'
       stored.mifosToken = 'dGVuYW50MnVzZXI6c2VjcmV0'
       await officesApi.retrieveOffices()
@@ -57,6 +61,18 @@ describe('getConfiguration', () => {
       )
       expect(sent[0].headers['Fineract-Platform-TenantId']).toBe('tenant2')
       expect(sent[0].withCredentials).toBe(true)
+      expect(sent[0].url).toMatch(
+        /^https:\/\/chosen\.example\.org\/fineract-provider\/api\/v1\/offices/
+      )
+
+      // a bearer token never goes to a chosen server over cleartext
+      stored.mifosServer = 'http://chosen.example.org'
+      stored.mifosOidcAccessToken = 'jwt'
+      stored.mifosOidcExpiresAt = String(Math.floor(Date.now() / 1000) + 300)
+      await expect(officesApi.retrieveOffices()).rejects.toThrow(
+        /Refusing to send an OIDC bearer token/
+      )
+      expect(sent).toHaveLength(1)
     }
   )
 })
