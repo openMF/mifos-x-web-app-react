@@ -36,6 +36,56 @@ export const DEFAULT_DAY_OPTIONS: CalendarOptionItem[] = [
   { id: 7, value: 'SU' },
 ]
 
+/** Frequency keys in the groups translation files. */
+export type FrequencyTranslationKey =
+  | 'attachMeeting.frequency.daily'
+  | 'attachMeeting.frequency.weekly'
+  | 'attachMeeting.frequency.monthly'
+  | 'attachMeeting.frequency.yearly'
+
+/**
+ * Translation key for a Fineract calendar frequency, or undefined when there
+ * is no translation for it.
+ */
+export function getFrequencyTranslationKey(
+  frequency?: CalendarOptionItem
+): FrequencyTranslationKey | undefined {
+  const value = (frequency?.value ?? frequency?.code ?? '').toUpperCase()
+  const id = frequency?.id
+  if (id === 1 || value.includes('DAILY'))
+    return 'attachMeeting.frequency.daily'
+  if (id === 2 || value.includes('WEEKLY'))
+    return 'attachMeeting.frequency.weekly'
+  if (id === 3 || value.includes('MONTHLY'))
+    return 'attachMeeting.frequency.monthly'
+  if (id === 4 || value.includes('YEARLY'))
+    return 'attachMeeting.frequency.yearly'
+  return undefined
+}
+
+/** Keys for a meeting held every few days, weeks, months or years. */
+export type FrequencyIntervalKey =
+  | 'view.meetingEvery.daily'
+  | 'view.meetingEvery.weekly'
+  | 'view.meetingEvery.monthly'
+  | 'view.meetingEvery.yearly'
+
+/**
+ * Translation key for how often a meeting repeats: Weekly for every week,
+ * Every {{count}} weeks when the interval is more than one.
+ */
+export function getMeetingFrequencyKey(
+  frequency?: CalendarOptionItem,
+  interval?: number
+): FrequencyTranslationKey | FrequencyIntervalKey | undefined {
+  const key = getFrequencyTranslationKey(frequency)
+  if (!key || !interval || interval <= 1) return key
+  return key.replace(
+    'attachMeeting.frequency',
+    'view.meetingEvery'
+  ) as FrequencyIntervalKey
+}
+
 /**
  * Return valid repetition interval options for the given Fineract calendar frequency ID.
  */

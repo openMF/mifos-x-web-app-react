@@ -39,11 +39,21 @@
   },
   "view": {
     "groupName": "Nome Gruppo",
+    "office": "Ufficio:",
+    "accountNo": "N. Conto:",
+    "externalId": "Id Esterno:",
     "centerName": "Nome Centro:",
     "staff": "Personale:",
+    "unassigned": "Non assegnato",
     "activationDate": "Data di Attivazione :",
     "nextMeetingOn": "Prossima Riunione il:",
     "meetingFrequency": "Frequenza Riunioni:",
+    "meetingEvery": {
+      "daily": "Ogni {{count}} giorni",
+      "weekly": "Ogni {{count}} settimane",
+      "monthly": "Ogni {{count}} mesi",
+      "yearly": "Ogni {{count}} anni"
+    },
     "missingInOpenAPI": "Mancante in OpenApi",
     "confirmDelete": "Sei sicuro di voler eliminare questo gruppo?",
     "deleted": "Gruppo eliminato correttamente.",
