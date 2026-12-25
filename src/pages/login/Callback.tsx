@@ -15,7 +15,12 @@ import {
   isOidcUsable,
   isSilentRenewFrame,
 } from '@/lib/oidc-config'
-import { clearAuthToken, clearOidcToken, setOidcToken } from '@/lib/http-client'
+import {
+  clearAuthToken,
+  clearOidcToken,
+  setOidcToken,
+  startOidcSessionIdentity,
+} from '@/lib/http-client'
 import { markOidcSessionEstablished } from '@/lib/oidc-session'
 import fineract from '@/lib/axios'
 import { useAppDispatch } from '@/app/hook'
@@ -70,6 +75,7 @@ const CallbackHandler = () => {
         })
         if (cancelled) return
         setOidcToken(accessToken, expiresAt)
+        startOidcSessionIdentity()
         // The same response says what this user may do. Storing it (or
         // clearing a previous user's) keeps the menus and route guards right
         // for this user, also after a reload.

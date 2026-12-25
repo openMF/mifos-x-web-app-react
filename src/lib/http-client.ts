@@ -21,6 +21,12 @@ const TENANT_KEY = 'mifosTenant'
 const OIDC_TOKEN_KEY = 'mifosOidcAccessToken'
 /** Expiry of the OIDC token, epoch seconds, as reported by the provider. */
 const OIDC_EXPIRES_AT_KEY = 'mifosOidcExpiresAt'
+/**
+ * Stable identifier for an interactive OIDC sign-in session. Unlike the access
+ * token, routine silent renewal leaves this unchanged so in-progress flows can
+ * tell renewal apart from a new sign-in.
+ */
+const OIDC_SESSION_ID_KEY = 'mifosOidcSessionId'
 
 export const getAuthToken = (): string | null => {
   return localStorage.getItem(TOKEN_KEY)
@@ -86,9 +92,24 @@ export const setOidcToken = (token: string, expiresAt?: number): void => {
   }
 }
 
+export const getOidcSessionId = (): string | null => {
+  return localStorage.getItem(OIDC_SESSION_ID_KEY)
+}
+
+/** Starts a fresh identity for an interactive OIDC sign-in. */
+export const startOidcSessionIdentity = (): string => {
+  const id =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  localStorage.setItem(OIDC_SESSION_ID_KEY, id)
+  return id
+}
+
 export const clearOidcToken = (): void => {
   localStorage.removeItem(OIDC_TOKEN_KEY)
   localStorage.removeItem(OIDC_EXPIRES_AT_KEY)
+  localStorage.removeItem(OIDC_SESSION_ID_KEY)
 }
 
 /**

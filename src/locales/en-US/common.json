@@ -343,7 +343,8 @@
     "chartOfAccounts": "Chart of Accounts",
     "groups": "Groups",
     "clients": "Clients",
-    "centers": "Centers"
+    "centers": "Centers",
+    "configurationWizard": "Configuration Wizard"
   },
   "pagination": {
     "itemsPerPage": "Items per page",

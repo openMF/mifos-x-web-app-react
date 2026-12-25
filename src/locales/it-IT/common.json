@@ -343,7 +343,8 @@
     "collectionSheet": "Foglio di raccolta",
     "groups": "Gruppi",
     "clients": "Clienti",
-    "centers": "Centri"
+    "centers": "Centri",
+    "configurationWizard": "Procedura guidata di configurazione"
   },
   "pagination": {
     "itemsPerPage": "Elementi per pagina",

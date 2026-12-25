@@ -259,4 +259,22 @@ describe('AppBreadCrumbs', () => {
 
     expect(document.title).toBe('Create Loan Products')
   })
+
+  it('renders keyboard-focusable anchor hrefs and accessible dark-mode link classes for non-current items', () => {
+    render(
+      <MemoryRouter>
+        <AppBreadCrumbs
+          items={[
+            { label: 'Home', href: '/home' },
+            { label: 'Configuration Wizard', current: true, literal: true },
+          ]}
+        />
+      </MemoryRouter>
+    )
+
+    const homeLink = screen.getByRole('link', { name: 'Home' })
+    expect(homeLink.getAttribute('href')).toBe('/home')
+    expect(homeLink.className).toContain('text-blue-700')
+    expect(homeLink.className).toContain('dark:text-sky-400')
+  })
 })
