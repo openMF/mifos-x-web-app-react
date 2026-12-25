@@ -179,11 +179,29 @@
     "heading": "Transférer des Clients",
     "breadcrumb": "Transférer des Clients",
     "labelSelectMembers": "Sélectionner les Membres Clients à Transférer*",
+    "placeholderMembers": "Sélectionner des clients",
+    "noMembers": "Ce groupe n'a aucun client à transférer.",
     "labelInheritLoanOfficer": "Hériter du Responsable de Prêt du Groupe?",
     "labelDestinationGroup": "Groupe de Destination*",
-    "placeholderDestinationGroup": "Sélectionner le groupe de destination",
-    "placeholderInputGroup": "Saisir l'ID du groupe de destination",
-    "groupFallback": "Groupe {{id}}"
+    "placeholderSearchGroup": "Rechercher un groupe par nom",
+    "noGroups": "Aucun groupe trouvé dans cette agence.",
+    "success": "Clients transférés avec succès.",
+    "sentForApproval": "Transfert des clients envoyé pour approbation.",
+    "details": {
+      "heading": "Détails du Groupe de Destination",
+      "name": "Nom",
+      "id": "ID",
+      "activationDate": "Date d'Activation",
+      "notActivated": "Non activé",
+      "staff": "Personnel",
+      "externalId": "ID Externe",
+      "unassigned": "Non attribué"
+    },
+    "errors": {
+      "failedLoad": "Impossible de charger le groupe. Veuillez réessayer.",
+      "failedSearch": "Impossible de rechercher les groupes. Veuillez réessayer.",
+      "notConfirmed": "Impossible de confirmer le transfert. Veuillez vérifier les membres du groupe avant de réessayer."
+    }
   },
   "activate": {
     "title": "Activer le groupe",
