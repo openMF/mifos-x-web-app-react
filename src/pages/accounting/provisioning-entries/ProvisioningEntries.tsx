@@ -40,15 +40,11 @@ import { datatableErrorMessage } from '@/lib/datatables-api'
 
 const provisioningEntriesApi = new ProvisioningEntriesApi(getConfiguration())
 
-type ProvisioningEntryRow = ProvisioningEntryData & {
-  journalEntryId?: number | null
-}
-
 const ProvisioningEntries = () => {
   const { t } = useTranslation(['accounting', 'common'])
   const navigate = useNavigate()
 
-  const [entries, setEntries] = useState<ProvisioningEntryRow[]>([])
+  const [entries, setEntries] = useState<ProvisioningEntryData[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -77,7 +73,7 @@ const ProvisioningEntries = () => {
         if (cancelled) return
 
         const data: PageProvisioningEntryData = res.data || {}
-        const pageItems = (data.pageItems ?? []) as ProvisioningEntryRow[]
+        const pageItems = (data.pageItems ?? []) as ProvisioningEntryData[]
         setEntries(pageItems)
         setTotal(data.totalFilteredRecords ?? pageItems.length)
       } catch (err) {
@@ -307,13 +303,13 @@ const ProvisioningEntries = () => {
                     </TableCell>
 
                     <TableCell className="px-6 py-4">
-                      {row.journalEntryId ? (
+                      {row.journalEntry ? (
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() =>
                             navigate(
-                              `/accounting/journal-entries/view/${row.journalEntryId}`
+                              `/accounting/provisioning-entries/journal-entries/view/${row.id}`
                             )
                           }
                         >

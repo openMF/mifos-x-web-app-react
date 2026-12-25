@@ -52,6 +52,7 @@ import PeriodicAccruals from '@/pages/accounting/periodic-accruals/PeriodicAccru
 import ProvisioningEntries from '@/pages/accounting/provisioning-entries/ProvisioningEntries'
 import CreateProvisioningEntry from '@/pages/accounting/provisioning-entries/CreateProvisioningEntry'
 import ViewProvisioningEntry from '@/pages/accounting/provisioning-entries/ViewProvisioningEntry'
+import ViewProvisioningJournalEntries from '@/pages/accounting/provisioning-entries/ViewProvisioningJournalEntries'
 import Reports from '@/pages/reports/Reports'
 import RunReports from '@/pages/reports/RunReports'
 import Users from '@/pages/users/Users'
@@ -499,6 +500,10 @@ const AppRoutes = () => {
           <Route
             path="/accounting/provisioning-entries/view/:id"
             element={<ViewProvisioningEntry />}
+          />
+          <Route
+            path="/accounting/provisioning-entries/journal-entries/view/:id"
+            element={<ViewProvisioningJournalEntries />}
           />
 
           {/* Notifications Routes */}
