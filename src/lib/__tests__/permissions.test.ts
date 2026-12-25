@@ -68,6 +68,13 @@ describe('routePermission', () => {
     expect(routePermission(pathname)).toBe(permission)
   })
 
+  it('guards creating a standing instruction but not the list', () => {
+    expect(routePermission('/clients/1/standing-instructions/create')).toBe(
+      'CREATE_STANDINGINSTRUCTION'
+    )
+    expect(routePermission('/clients/1/standing-instructions')).toBeUndefined()
+  })
+
   it('leaves pages that only need a session alone', () => {
     expect(routePermission('/home')).toBeUndefined()
     expect(routePermission('/clients')).toBeUndefined()

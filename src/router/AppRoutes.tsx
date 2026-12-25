@@ -310,6 +310,7 @@ import ClientUnassignStaff from '@/pages/clients/clients-view/client-actions/Cli
 import TransferClient from '@/pages/clients/clients-view/client-actions/TransferClient'
 import CloseClient from '@/pages/clients/clients-view/client-actions/CloseClient'
 import ClientStandingInstructions from '@/pages/clients/clients-view/standing-instructions/ClientStandingInstructions'
+import CreateStandingInstruction from '@/pages/clients/clients-view/standing-instructions/CreateStandingInstruction'
 import CreateClientCollateral from '@/pages/clients/clients-view/client-actions/create-collateral/CreateClientCollateral'
 import ClientSurveys from '@/pages/clients/clients-view/survey/ClientSurveys'
 import TakeClientSurvey from '@/pages/clients/clients-view/survey/TakeClientSurvey'
@@ -1173,6 +1174,10 @@ const AppRoutes = () => {
           <Route
             path="/clients/:id/standing-instructions"
             element={<ClientStandingInstructions />}
+          />
+          <Route
+            path="/clients/:id/standing-instructions/create"
+            element={<CreateStandingInstruction />}
           />
           <Route
             path="/clients/:id/actions/create-collateral"

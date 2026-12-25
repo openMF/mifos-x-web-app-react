@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import {
   Table,
   TableBody,
@@ -157,6 +158,8 @@ const StandingInstructionsPage = ({ clientId }: { clientId: number }) => {
         <h2 className="text-2xl font-semibold">
           {t('standingInstructions.title')}
         </h2>
+
+        <RouteSuccessMessage />
 
         {loading ? (
           <p className="text-sm text-zinc-500">
