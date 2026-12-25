@@ -70,6 +70,8 @@ const CallbackHandler = () => {
         })
         if (cancelled) return
         setOidcToken(accessToken, expiresAt)
+        // Retire the password session before choosing the store for OIDC details.
+        clearAuthToken()
         // The same response says what this user may do. Storing it (or
         // clearing a previous user's) keeps the menus and route guards right
         // for this user, also after a reload.
@@ -82,9 +84,6 @@ const CallbackHandler = () => {
         dispatch(setUser(details))
         // Only now may background renewals write to the token store.
         markOidcSessionEstablished()
-        // The OIDC session replaces any password session, so the two
-        // credentials never coexist.
-        clearAuthToken()
         navigate('/home', { replace: true })
       } catch (error) {
         if (cancelled) return
