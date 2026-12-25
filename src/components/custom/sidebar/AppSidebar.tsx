@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
@@ -26,7 +26,12 @@ import {
   GLOBAL_SHORTCUTS,
   type GlobalShortcut,
 } from '@/hooks/use-global-shortcuts'
-import { Sidebar, SidebarContent } from '@/components/ui/sidebar'
+import { Sidebar, SidebarContent, useSidebar } from '@/components/ui/sidebar'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faTachometerAlt,
@@ -51,6 +56,32 @@ type SidebarItem = {
   icon: IconDefinition
   labelKey: ParseKeys<'common'>
   route: string
+}
+
+const FREQUENT_ITEMS: SidebarItem[] = [
+  { icon: faUser, labelKey: 'nav.clients', route: 'clients' },
+  { icon: faUsers, labelKey: 'nav.groups', route: 'groups' },
+  { icon: faBuilding, labelKey: 'nav.centers', route: 'centers' },
+]
+
+const SidebarItemTooltip = ({
+  enabled,
+  label,
+  children,
+}: {
+  enabled: boolean
+  label: string
+  children: ReactNode
+}) => {
+  if (!enabled) return <>{children}</>
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" align="center">
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  )
 }
 
 const MAIN_ITEMS: SidebarItem[] = [
@@ -96,6 +127,8 @@ export const AppSidebar = () => {
   const [logoutOpen, setLogoutOpen] = useState(false)
   const { t } = useTranslation('common')
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const { open, squeezed, isMobile } = useSidebar()
+  const isSqueezed = !isMobile && open && squeezed
 
   const authUser = useAppSelector(state => state.auth.user) as {
     username?: string
@@ -136,194 +169,282 @@ export const AppSidebar = () => {
 
   return (
     <Sidebar
-      className="h-screen flex flex-col border-r border-gray-200 w-[255px] bg-white dark:bg-gray-900 dark:border-gray-800"
+      collapsible={isSqueezed ? 'icon' : 'offcanvas'}
+      className="h-screen flex flex-col border-r border-gray-200 bg-white dark:bg-gray-900 dark:border-gray-800"
       style={{ fontFamily: "'Roboto', sans-serif" }}
     >
-      <SidebarContent className="flex-1 overflow-y-auto overflow-x-hidden sidebar-scroll">
-        {/* Navigation Panel Header */}
-        <div className="flex flex-col items-center pt-5 pb-1">
-          {/* app-brand */}
-          <button
-            type="button"
-            className="flex flex-col items-center cursor-pointer select-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            onClick={handleHome}
-          >
-            <img
-              src={MifosLogo}
-              alt="app logo"
-              className="h-12 w-12 object-contain transition-transform duration-200 hover:scale-105"
-            />
-            <span className="text-[28px] font-bold text-center text-[#212529] dark:text-gray-100 mt-2.5 leading-tight tracking-tight">
-              Mifos&reg; X
-            </span>
-          </button>
-
-          {/* app-user */}
-          <div className="mt-5 flex flex-col items-center">
-            <div className="w-20 h-20 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden shadow-xs">
+      {/* Compact logo bar matching the navbar height when squeezed */}
+      {isSqueezed && (
+        <div className="h-[52px] shrink-0 flex items-center justify-center border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+          <SidebarItemTooltip enabled label={t('nav.home', 'Home')}>
+            <button
+              type="button"
+              onClick={handleHome}
+              aria-label={t('nav.home', 'Home')}
+              className="flex items-center justify-center rounded-md p-1.5 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
               <img
-                src={UserPlaceholder}
-                alt="app-user-photo"
-                className="w-14 h-14 object-contain"
+                src={MifosLogo}
+                alt="app logo"
+                className="h-8 w-8 object-contain transition-transform duration-200 hover:scale-105"
               />
-            </div>
-            <p className="mt-3 text-[13.5px] text-[#616161] dark:text-gray-400 font-normal">
-              {[getTenantId(), activeUsername].filter(Boolean).join(' / ')}
-            </p>
-
-            {/* Profile Action Icons */}
-            <div className="flex items-center justify-center space-x-7 mt-3.5">
-              <button
-                type="button"
-                className="text-[#212529] dark:text-gray-300 hover:text-primary transition-colors cursor-pointer p-0.5"
-                onClick={() => handleClick('settings')}
-                aria-label={t('tooltips.settings', 'Settings')}
-                title={t('tooltips.settings', 'Settings')}
-              >
-                <FontAwesomeIcon icon={faCog} className="text-[19px]" />
-              </button>
-              <button
-                type="button"
-                className="text-[#212529] dark:text-gray-300 hover:text-red-500 transition-colors cursor-pointer p-0.5"
-                onClick={() => setLogoutOpen(true)}
-                aria-label={t('tooltips.signOut', 'Sign Out')}
-                title={t('tooltips.signOut', 'Sign Out')}
-                data-testid="sidebar-logout"
-              >
-                <FontAwesomeIcon icon={faSignOutAlt} className="text-[19px]" />
-              </button>
-            </div>
-          </div>
+            </button>
+          </SidebarItemTooltip>
         </div>
+      )}
 
-        {/* nav-item-sep */}
-        <hr className="border-t border-gray-200 dark:border-gray-800 w-full my-5" />
+      <SidebarContent
+        className={`flex-1 overflow-y-auto overflow-x-hidden sidebar-scroll group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:overflow-x-hidden ${
+          isSqueezed
+            ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            : ''
+        }`}
+      >
+        {/* Navigation Panel Header (expanded only) */}
+        {!isSqueezed && (
+          <>
+            <div className="flex flex-col items-center pt-5 pb-1">
+              {/* app-brand */}
+              <button
+                type="button"
+                className="flex flex-col items-center cursor-pointer select-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                onClick={handleHome}
+              >
+                <img
+                  src={MifosLogo}
+                  alt="app logo"
+                  className="h-12 w-12 object-contain transition-transform duration-200 hover:scale-105"
+                />
+                <span className="text-[28px] font-bold text-center text-[#212529] dark:text-gray-100 mt-2.5 leading-tight tracking-tight">
+                  Mifos&reg; X
+                </span>
+              </button>
+
+              {/* app-user */}
+              <div className="mt-5 flex flex-col items-center">
+                <div className="w-20 h-20 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden shadow-xs">
+                  <img
+                    src={UserPlaceholder}
+                    alt="app-user-photo"
+                    className="w-14 h-14 object-contain"
+                  />
+                </div>
+                <p className="mt-3 text-[13.5px] text-[#616161] dark:text-gray-400 font-normal">
+                  {[getTenantId(), activeUsername].filter(Boolean).join(' / ')}
+                </p>
+
+                {/* Profile Action Icons */}
+                <div className="flex items-center justify-center space-x-7 mt-3.5">
+                  <button
+                    type="button"
+                    className="text-[#212529] dark:text-gray-300 hover:text-primary transition-colors cursor-pointer p-0.5"
+                    onClick={() => handleClick('settings')}
+                    aria-label={t('tooltips.settings', 'Settings')}
+                    title={t('tooltips.settings', 'Settings')}
+                  >
+                    <FontAwesomeIcon icon={faCog} className="text-[19px]" />
+                  </button>
+                  <button
+                    type="button"
+                    className="text-[#212529] dark:text-gray-300 hover:text-red-500 transition-colors cursor-pointer p-0.5"
+                    onClick={() => setLogoutOpen(true)}
+                    aria-label={t('tooltips.signOut', 'Sign Out')}
+                    title={t('tooltips.signOut', 'Sign Out')}
+                    data-testid="sidebar-logout"
+                  >
+                    <FontAwesomeIcon
+                      icon={faSignOutAlt}
+                      className="text-[19px]"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* nav-item-sep */}
+            <hr className="border-t border-gray-200 dark:border-gray-800 w-full my-5" />
+          </>
+        )}
 
         {/* Frequently Accessed (icon-menu) */}
-        <div className="px-4">
-          <div className="text-[13px] font-medium text-[#616161] dark:text-gray-400 mb-3">
-            {t('nav.frequentlyAccessed', 'Frequently Accessed')}
-          </div>
-          <div className="grid grid-cols-3 gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleClick('clients')}
-              title={t('nav.clients', 'Clients')}
-              aria-label={t('nav.clients', 'Clients')}
-              className="flex items-center justify-center h-12 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-[0_3px_5px_-1px_rgba(0,0,0,0.2),0_2px_4px_-1px_rgba(0,0,0,0.14)] hover:shadow-[0_5px_8px_-1px_rgba(0,0,0,0.25)] hover:border-gray-300 transition-all cursor-pointer"
-            >
-              <FontAwesomeIcon
-                icon={faUser}
-                className="text-[#212529] dark:text-gray-200 text-[18px]"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleClick('groups')}
-              title={t('nav.groups', 'Groups')}
-              aria-label={t('nav.groups', 'Groups')}
-              className="flex items-center justify-center h-12 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-[0_3px_5px_-1px_rgba(0,0,0,0.2),0_2px_4px_-1px_rgba(0,0,0,0.14)] hover:shadow-[0_5px_8px_-1px_rgba(0,0,0,0.25)] hover:border-gray-300 transition-all cursor-pointer"
-            >
-              <FontAwesomeIcon
-                icon={faUsers}
-                className="text-[#212529] dark:text-gray-200 text-[18px]"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleClick('centers')}
-              title={t('nav.centers', 'Centers')}
-              aria-label={t('nav.centers', 'Centers')}
-              className="flex items-center justify-center h-12 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-[0_3px_5px_-1px_rgba(0,0,0,0.2),0_2px_4px_-1px_rgba(0,0,0,0.14)] hover:shadow-[0_5px_8px_-1px_rgba(0,0,0,0.25)] hover:border-gray-300 transition-all cursor-pointer"
-            >
-              <FontAwesomeIcon
-                icon={faBuilding}
-                className="text-[#212529] dark:text-gray-200 text-[18px]"
-              />
-            </button>
+        <div className={isSqueezed ? 'px-2.5 pt-3' : 'px-4'}>
+          {!isSqueezed && (
+            <div className="text-[13px] font-medium text-[#616161] dark:text-gray-400 mb-3">
+              {t('nav.frequentlyAccessed', 'Frequently Accessed')}
+            </div>
+          )}
+          <div
+            className={
+              isSqueezed ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-3 gap-2.5'
+            }
+          >
+            {FREQUENT_ITEMS.map(({ icon, labelKey, route }) => {
+              const label = t(labelKey)
+              return (
+                <SidebarItemTooltip
+                  key={route}
+                  enabled={isSqueezed}
+                  label={label}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleClick(route)}
+                    title={isSqueezed ? undefined : label}
+                    aria-label={label}
+                    className={`flex items-center justify-center rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-[0_3px_5px_-1px_rgba(0,0,0,0.2),0_2px_4px_-1px_rgba(0,0,0,0.14)] hover:shadow-[0_5px_8px_-1px_rgba(0,0,0,0.25)] hover:border-gray-300 transition-all cursor-pointer ${
+                      isSqueezed ? 'h-[40px]' : 'h-12'
+                    }`}
+                  >
+                    <FontAwesomeIcon
+                      icon={icon}
+                      className={`text-[#212529] dark:text-gray-200 ${
+                        isSqueezed ? 'text-[18px]' : 'text-[20px]'
+                      }`}
+                    />
+                  </button>
+                </SidebarItemTooltip>
+              )
+            })}
           </div>
         </div>
 
         {/* nav-item-sep */}
-        <hr className="border-t border-gray-200 dark:border-gray-800 w-full my-5" />
+        <hr
+          className={`border-t border-gray-200 dark:border-gray-800 w-full ${
+            isSqueezed ? 'my-3' : 'my-5'
+          }`}
+        />
 
         {/* Main Items Section */}
-        <div className="pb-8">
-          <div className="text-[13px] font-medium text-[#616161] dark:text-gray-400 mb-1.5 px-4">
-            {t('nav.mainItems', 'Main Items')}
-          </div>
+        <div className={isSqueezed ? 'pb-4' : 'pb-8'}>
+          {!isSqueezed && (
+            <div className="text-[13px] font-medium text-[#616161] dark:text-gray-400 mb-1.5 px-4">
+              {t('nav.mainItems', 'Main Items')}
+            </div>
+          )}
           <div className="flex flex-col">
             {MAIN_ITEMS.map(({ icon, labelKey, route }) => {
               const isActive =
                 pathname === `/${route}` || pathname.startsWith(`/${route}/`)
+              const label = t(labelKey)
               return (
-                <button
+                <SidebarItemTooltip
                   key={route}
-                  type="button"
-                  onClick={() => handleClick(route)}
-                  className={`w-full h-[48px] px-4 flex items-center text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer ${
-                    isActive ? 'bg-[#0000000a] dark:bg-white/10' : ''
-                  }`}
+                  enabled={isSqueezed}
+                  label={label}
                 >
-                  <span className="w-full h-[24px] flex items-center gap-4">
-                    <span className="w-6 h-6 flex items-center justify-center shrink-0">
-                      <FontAwesomeIcon
-                        icon={icon}
-                        className="text-[19px] text-[#212529] dark:text-gray-200"
-                      />
-                    </span>
+                  <button
+                    type="button"
+                    onClick={() => handleClick(route)}
+                    aria-label={isSqueezed ? label : undefined}
+                    className={`w-full h-[48px] flex items-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer ${
+                      isSqueezed ? 'justify-center px-0' : 'px-4 text-left'
+                    } ${isActive ? 'bg-[#0000000a] dark:bg-white/10' : ''}`}
+                  >
                     <span
-                      className={`text-[14.5px] leading-[24px] whitespace-nowrap ${
-                        isActive
-                          ? 'font-semibold text-black dark:text-white'
-                          : 'font-medium text-[#212529] dark:text-gray-100'
-                      }`}
+                      className={
+                        isSqueezed
+                          ? 'flex items-center justify-center'
+                          : 'w-full h-[24px] flex items-center gap-4'
+                      }
                     >
-                      {t(labelKey)}
+                      <span className="w-7 h-7 flex items-center justify-center shrink-0">
+                        <FontAwesomeIcon
+                          icon={icon}
+                          className="text-[20px] text-[#212529] dark:text-gray-200"
+                        />
+                      </span>
+                      {!isSqueezed && (
+                        <span
+                          className={`text-[14.5px] leading-[24px] whitespace-nowrap ${
+                            isActive
+                              ? 'font-semibold text-black dark:text-white'
+                              : 'font-medium text-[#212529] dark:text-gray-100'
+                          }`}
+                        >
+                          {label}
+                        </span>
+                      )}
                     </span>
-                  </span>
-                </button>
+                  </button>
+                </SidebarItemTooltip>
               )
             })}
 
             {/* Keyboard Shortcuts */}
-            <button
-              type="button"
-              onClick={() => setShortcutsOpen(true)}
-              className="w-full h-[48px] px-4 flex items-center text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            <SidebarItemTooltip
+              enabled={isSqueezed}
+              label={t('nav.keyboardShortcuts', 'Keyboard Shortcuts')}
             >
-              <span className="w-full h-[24px] flex items-center gap-4">
-                <span className="w-6 h-6 flex items-center justify-center shrink-0">
-                  <FontAwesomeIcon
-                    icon={faKeyboard}
-                    className="text-[19px] text-[#212529] dark:text-gray-200"
-                  />
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(true)}
+                aria-label={
+                  isSqueezed
+                    ? t('nav.keyboardShortcuts', 'Keyboard Shortcuts')
+                    : undefined
+                }
+                className={`w-full h-[48px] flex items-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer ${
+                  isSqueezed ? 'justify-center px-0' : 'px-4 text-left'
+                }`}
+              >
+                <span
+                  className={
+                    isSqueezed
+                      ? 'flex items-center justify-center'
+                      : 'w-full h-[24px] flex items-center gap-4'
+                  }
+                >
+                  <span className="w-7 h-7 flex items-center justify-center shrink-0">
+                    <FontAwesomeIcon
+                      icon={faKeyboard}
+                      className="text-[20px] text-[#212529] dark:text-gray-200"
+                    />
+                  </span>
+                  {!isSqueezed && (
+                    <span className="text-[14.5px] font-medium leading-[24px] text-[#212529] dark:text-gray-100 whitespace-nowrap">
+                      {t('nav.keyboardShortcuts', 'Keyboard Shortcuts')}
+                    </span>
+                  )}
                 </span>
-                <span className="text-[14.5px] font-medium leading-[24px] text-[#212529] dark:text-gray-100 whitespace-nowrap">
-                  {t('nav.keyboardShortcuts', 'Keyboard Shortcuts')}
-                </span>
-              </span>
-            </button>
+              </button>
+            </SidebarItemTooltip>
 
             {/* Help */}
-            <a
-              href="https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full h-[48px] px-4 flex items-center text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            <SidebarItemTooltip
+              enabled={isSqueezed}
+              label={t('nav.help', 'Help')}
             >
-              <span className="w-full h-[24px] flex items-center gap-4">
-                <span className="w-6 h-6 flex items-center justify-center shrink-0">
-                  <FontAwesomeIcon
-                    icon={faQuestionCircle}
-                    className="text-[19px] text-[#212529] dark:text-gray-200"
-                  />
+              <a
+                href="https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={isSqueezed ? t('nav.help', 'Help') : undefined}
+                className={`w-full h-[48px] flex items-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer ${
+                  isSqueezed ? 'justify-center px-0' : 'px-4 text-left'
+                }`}
+              >
+                <span
+                  className={
+                    isSqueezed
+                      ? 'flex items-center justify-center'
+                      : 'w-full h-[24px] flex items-center gap-4'
+                  }
+                >
+                  <span className="w-7 h-7 flex items-center justify-center shrink-0">
+                    <FontAwesomeIcon
+                      icon={faQuestionCircle}
+                      className="text-[20px] text-[#212529] dark:text-gray-200"
+                    />
+                  </span>
+                  {!isSqueezed && (
+                    <span className="text-[14.5px] font-medium leading-[24px] text-[#212529] dark:text-gray-100 whitespace-nowrap">
+                      {t('nav.help', 'Help')}
+                    </span>
+                  )}
                 </span>
-                <span className="text-[14.5px] font-medium leading-[24px] text-[#212529] dark:text-gray-100 whitespace-nowrap">
-                  {t('nav.help', 'Help')}
-                </span>
-              </span>
-            </a>
+              </a>
+            </SidebarItemTooltip>
           </div>
         </div>
       </SidebarContent>

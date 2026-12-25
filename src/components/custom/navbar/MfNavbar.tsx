@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { useSidebar } from '@/components/ui/sidebar'
 
 import DropDown from '@/components/custom/navbar/Dropdown'
 import {
@@ -26,6 +26,8 @@ import {
   Sun,
   Menu,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { type FormEvent, type ReactNode, useRef, useState } from 'react'
@@ -66,6 +68,9 @@ const MfNavbar = () => {
   const { pathname } = useLocation()
   const handleLogout = useLogout()
   const [logoutOpen, setLogoutOpen] = useState(false)
+  const { open, squeezed, isMobile, toggleSidebar, toggleSqueezed } =
+    useSidebar()
+  const isSqueezed = !isMobile && open && squeezed
   const { t } = useTranslation([
     'common',
     'accounting',
@@ -153,14 +158,56 @@ const MfNavbar = () => {
   }
 
   return (
-    <div className="relative flex justify-between items-center h-auto bg-[#1074b9] px-4 py-2 shadow-3xl text-base text-white">
+    <div className="relative flex justify-between items-center h-auto min-h-[52px] bg-[#1074b9] px-4 py-2 shadow-3xl text-base text-white">
       {/* Left Menu & Sections */}
       <div className="flex items-center gap-2 lg:gap-3 min-w-0">
+        {/* 1st toggle: hide/show sidebar */}
         <NavTooltip label={t('common:accessibility.toggleSidebar')}>
-          <SidebarTrigger
+          <Button
+            data-sidebar="trigger"
+            data-slot="sidebar-trigger"
+            variant="ghost"
+            size="icon"
+            className="size-8 hover:bg-[#0e6aa5] hover:text-white dark:hover:bg-[#0e6aa5] cursor-pointer"
+            onClick={toggleSidebar}
             aria-label={t('common:accessibility.toggleSidebar')}
-          />
+            aria-expanded={isMobile ? undefined : open}
+          >
+            <Menu className="size-6" aria-hidden="true" />
+          </Button>
         </NavTooltip>
+
+        {/* 2nd toggle: collapse/expand (squeeze) sidebar on desktop */}
+        {open && (
+          <NavTooltip
+            label={
+              isSqueezed
+                ? t('common:accessibility.expandSidebar')
+                : t('common:accessibility.collapseSidebar')
+            }
+          >
+            <Button
+              data-sidebar="collapse-trigger"
+              data-slot="sidebar-collapse-trigger"
+              variant="ghost"
+              size="icon"
+              className="hidden md:inline-flex size-8 hover:bg-[#0e6aa5] hover:text-white dark:hover:bg-[#0e6aa5] cursor-pointer"
+              onClick={toggleSqueezed}
+              aria-label={
+                isSqueezed
+                  ? t('common:accessibility.expandSidebar')
+                  : t('common:accessibility.collapseSidebar')
+              }
+              aria-expanded={!isSqueezed}
+            >
+              {isSqueezed ? (
+                <ChevronRight className="size-6" aria-hidden="true" />
+              ) : (
+                <ChevronLeft className="size-6" aria-hidden="true" />
+              )}
+            </Button>
+          </NavTooltip>
+        )}
 
         {/* Compact Menu for small screens */}
         <div className="lg:hidden">
