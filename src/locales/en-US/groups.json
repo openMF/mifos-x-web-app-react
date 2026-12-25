@@ -179,11 +179,29 @@
     "heading": "Transfer Clients",
     "breadcrumb": "Transfer Clients",
     "labelSelectMembers": "Select Client Members for Transfer*",
+    "placeholderMembers": "Select clients",
+    "noMembers": "This group has no clients to transfer.",
     "labelInheritLoanOfficer": "Inherit Group Loan Officer?",
     "labelDestinationGroup": "Destination Group*",
-    "placeholderDestinationGroup": "Select destination group",
-    "placeholderInputGroup": "Enter destination group ID",
-    "groupFallback": "Group {{id}}"
+    "placeholderSearchGroup": "Search a group by name",
+    "noGroups": "No groups found in this office.",
+    "success": "Clients transferred successfully.",
+    "sentForApproval": "Client transfer sent for approval.",
+    "details": {
+      "heading": "Destination Group Details",
+      "name": "Name",
+      "id": "ID",
+      "activationDate": "Activation Date",
+      "notActivated": "Not activated",
+      "staff": "Staff",
+      "externalId": "External ID",
+      "unassigned": "Unassigned"
+    },
+    "errors": {
+      "failedLoad": "Failed to load the group. Please try again.",
+      "failedSearch": "Failed to search groups. Please try again.",
+      "notConfirmed": "Could not confirm the transfer. Please check the group members before trying again."
+    }
   },
   "activate": {
     "title": "Activate Group",
