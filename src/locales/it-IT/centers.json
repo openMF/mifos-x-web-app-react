@@ -131,6 +131,9 @@
     "office": "Ufficio:",
     "externalId": "Id Esterno:",
     "activationDate": "Data di Attivazione :",
+    "staff": "Personale:",
+    "unassigned": "Non assegnato",
+    "na": "N/D",
     "nextMeetingOn": "Prossima Riunione il:",
     "meetingFrequency": "Frequenza Riunioni:",
     "missingInOpenAPI": "Mancante in OpenAPI",
@@ -169,6 +172,21 @@
     "tableGroupName": "Nome Gruppo",
     "tableOfficeName": "Nome Ufficio",
     "tableSubmittedOn": "Inviato Il",
-    "noGroups": "Nessun gruppo trovato."
+    "noGroups": "Nessun gruppo trovato.",
+    "centerClosed": "Centro Chiuso",
+    "savingsAccountOverview": "Panoramica Conti di Risparmio",
+    "viewActiveAccounts": "Visualizza Conti Non Chiusi",
+    "viewClosedAccounts": "Visualizza Conti Chiusi",
+    "tableProducts": "Prodotti",
+    "tableBalance": "Saldo",
+    "tableActions": "Azioni",
+    "noSavingsAccounts": "Nessun conto di risparmio trovato.",
+    "actionDeposit": "Deposita",
+    "actionWithdraw": "Preleva",
+    "actionApprove": "Approva",
+    "actionUndoApproval": "Annulla Approvazione",
+    "actionActivate": "Attiva",
+    "failedToLoadSummary": "Impossibile caricare i dettagli riepilogativi.",
+    "failedToLoadSavingsAccounts": "Impossibile caricare i conti di risparmio."
   }
 }

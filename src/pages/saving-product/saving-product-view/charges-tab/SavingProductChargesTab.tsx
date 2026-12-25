@@ -26,7 +26,14 @@ import {
 
 const api = new SavingsAccountApi(getConfiguration())
 
-const SavingProductChargesTab = () => {
+interface SavingProductChargesTabProps {
+  /** Disables placeholder charge actions that do not yet call the API or lack routes. */
+  disablePlaceholderActions?: boolean
+}
+
+const SavingProductChargesTab = ({
+  disablePlaceholderActions = false,
+}: SavingProductChargesTabProps) => {
   const { accountId } = useParams()
   const navigate = useNavigate()
 
@@ -63,12 +70,24 @@ const SavingProductChargesTab = () => {
   )
 
   // action handlers
-  const onPay = (id: number) => alert(`Pay charge ${id}`)
-  const onWaive = (id: number) => alert(`Waive charge ${id}`)
-  const onInactivate = (id: number) => alert(`Inactivate charge ${id}`)
-  const onEdit = (charge: SavingsAccountChargeData) =>
+  const onPay = (id: number) => {
+    if (disablePlaceholderActions) return
+    alert(`Pay charge ${id}`)
+  }
+  const onWaive = (id: number) => {
+    if (disablePlaceholderActions) return
+    alert(`Waive charge ${id}`)
+  }
+  const onInactivate = (id: number) => {
+    if (disablePlaceholderActions) return
+    alert(`Inactivate charge ${id}`)
+  }
+  const onEdit = (charge: SavingsAccountChargeData) => {
+    if (disablePlaceholderActions) return
     navigate(`edit/${charge.id}`)
+  }
   const onDelete = (id: number) => {
+    if (disablePlaceholderActions) return
     if (confirm('Delete this charge?')) alert(`Delete charge ${id}`)
   }
 
@@ -139,12 +158,17 @@ const SavingProductChargesTab = () => {
                       {accountStatus === 'Submitted and pending approval' ? (
                         <>
                           {/* editable in draft mode */}
-                          <Button size="sm" onClick={() => onEdit(charge)}>
+                          <Button
+                            size="sm"
+                            disabled={disablePlaceholderActions}
+                            onClick={() => onEdit(charge)}
+                          >
                             Edit
                           </Button>
                           <Button
                             size="sm"
                             variant="destructive"
+                            disabled={disablePlaceholderActions}
                             onClick={() => onDelete(charge.id!)}
                           >
                             Delete
@@ -158,6 +182,7 @@ const SavingProductChargesTab = () => {
                               <Button
                                 className="bg-[#0e77b7] hover:bg-[#0d6aa4]"
                                 size="sm"
+                                disabled={disablePlaceholderActions}
                                 onClick={() => onPay(charge.id!)}
                               >
                                 $
@@ -165,6 +190,7 @@ const SavingProductChargesTab = () => {
                               <Button
                                 className="bg-[#0e77b7] hover:bg-[#0d6aa4]"
                                 size="sm"
+                                disabled={disablePlaceholderActions}
                                 onClick={() => onWaive(charge.id!)}
                               >
                                 Flag
@@ -172,6 +198,7 @@ const SavingProductChargesTab = () => {
                               {'recurring' in charge && charge.recurring && (
                                 <Button
                                   size="sm"
+                                  disabled={disablePlaceholderActions}
                                   onClick={() => onInactivate(charge.id!)}
                                 >
                                   Ban

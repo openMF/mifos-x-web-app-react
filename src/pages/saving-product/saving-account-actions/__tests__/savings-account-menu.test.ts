@@ -29,16 +29,28 @@ const segments = (items: SavingsMenuItem[]): string[] =>
   )
 
 describe('savingsAccountBasePath', () => {
-  it('keeps the client or group that owns the account', () => {
+  it('keeps the client, group or center that owns the account', () => {
     expect(
       savingsAccountBasePath('/clients/7/savings-accounts/42/transactions')
     ).toBe('clients/7/savings-accounts/42')
     expect(
       savingsAccountBasePath('/groups/3/savings-accounts/9/actions/Close')
     ).toBe('groups/3/savings-accounts/9')
+    expect(
+      savingsAccountBasePath('/centers/5/savings-accounts/11/transactions')
+    ).toBe('centers/5/savings-accounts/11')
     expect(savingsOwnerPath('/clients/7/savings-accounts/42/general')).toBe(
       'clients/7'
     )
+    expect(savingsOwnerPath('/centers/5/savings-accounts/11/general')).toBe(
+      'centers/5'
+    )
+    expect(
+      savingsAccountBasePath('/Groups/720/savings-accounts/225/transactions')
+    ).toBe('groups/720/savings-accounts/225')
+    expect(
+      savingsOwnerPath('/Centers/5/savings-accounts/11/transactions')
+    ).toBe('centers/5')
   })
 
   it('returns null outside a savings account page', () => {
@@ -133,10 +145,29 @@ describe('buildSavingsMenu', () => {
     expect(items(false)).not.toContain('TransferFunds')
   })
 
-  it('labels items with their translation key', () => {
+  it('labels items with their translation key and assigns route permissions', () => {
     const menu = buildSavingsMenu({ active: true }, {}, base, label)
     expect(menu[0].label).toBe('deposit')
+    expect(menu[0].permission).toBe('DEPOSIT_SAVINGSACCOUNT')
     expect(menu.at(-1)?.label).toBe('more')
+    const addCharge = menu
+      .flatMap(i => i.children ?? [i])
+      .find(i => i.label === 'addCharge')
+    expect(addCharge?.permission).toBe('CREATE_SAVINGSACCOUNTCHARGE')
+  })
+
+  it('disables actions passed in disabledActions without linking them', () => {
+    const menu = buildSavingsMenu({ active: true }, {}, base, label, false, [
+      'AddCharge',
+      'AssignStaff',
+    ])
+    const items = menu.flatMap(i => i.children ?? [i])
+    const addCharge = items.find(i => i.label === 'addCharge')
+    const assignStaff = items.find(i => i.label === 'assignStaff')
+    expect(addCharge?.disabled).toBe(true)
+    expect(addCharge?.path).toBeUndefined()
+    expect(assignStaff?.disabled).toBe(true)
+    expect(assignStaff?.path).toBeUndefined()
   })
 })
 

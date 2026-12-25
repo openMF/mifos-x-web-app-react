@@ -131,6 +131,9 @@
     "office": "Oficina:",
     "externalId": "Id Externo:",
     "activationDate": "Fecha de Activación :",
+    "staff": "Personal:",
+    "unassigned": "Sin asignar",
+    "na": "N/A",
     "nextMeetingOn": "Próxima Reunión el:",
     "meetingFrequency": "Frecuencia de Reunión:",
     "missingInOpenAPI": "Falta en OpenAPI",
@@ -169,6 +172,21 @@
     "tableGroupName": "Nombre del Grupo",
     "tableOfficeName": "Nombre de Oficina",
     "tableSubmittedOn": "Enviado El",
-    "noGroups": "No se encontraron grupos."
+    "noGroups": "No se encontraron grupos.",
+    "centerClosed": "Centro Cerrado",
+    "savingsAccountOverview": "Resumen de Cuentas de Ahorro",
+    "viewActiveAccounts": "Ver Cuentas No Cerradas",
+    "viewClosedAccounts": "Ver Cuentas Cerradas",
+    "tableProducts": "Productos",
+    "tableBalance": "Saldo",
+    "tableActions": "Acciones",
+    "noSavingsAccounts": "No se encontraron cuentas de ahorro.",
+    "actionDeposit": "Depositar",
+    "actionWithdraw": "Retirar",
+    "actionApprove": "Aprobar",
+    "actionUndoApproval": "Deshacer Aprobación",
+    "actionActivate": "Activar",
+    "failedToLoadSummary": "Error al cargar los detalles resumidos.",
+    "failedToLoadSavingsAccounts": "Error al cargar las cuentas de ahorro."
   }
 }

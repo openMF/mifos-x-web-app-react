@@ -131,6 +131,9 @@
     "office": "Office:",
     "externalId": "External Id:",
     "activationDate": "Activation Date :",
+    "staff": "Staff:",
+    "unassigned": "Unassigned",
+    "na": "N/A",
     "nextMeetingOn": "Next Meeting on:",
     "meetingFrequency": "Meeting Frequency:",
     "missingInOpenAPI": "Missing in OpenAPI",
@@ -169,6 +172,21 @@
     "tableGroupName": "Group Name",
     "tableOfficeName": "Office Name",
     "tableSubmittedOn": "Submitted On",
-    "noGroups": "No groups found."
+    "noGroups": "No groups found.",
+    "centerClosed": "Center Closed",
+    "savingsAccountOverview": "Savings Account Overview",
+    "viewActiveAccounts": "View Non-Closed Accounts",
+    "viewClosedAccounts": "View Closed Accounts",
+    "tableProducts": "Products",
+    "tableBalance": "Balance",
+    "tableActions": "Actions",
+    "noSavingsAccounts": "No savings accounts found.",
+    "actionDeposit": "Deposit",
+    "actionWithdraw": "Withdraw",
+    "actionApprove": "Approve",
+    "actionUndoApproval": "Undo Approval",
+    "actionActivate": "Activate",
+    "failedToLoadSummary": "Failed to load summary details.",
+    "failedToLoadSavingsAccounts": "Failed to load savings accounts."
   }
 }

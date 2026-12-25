@@ -26,6 +26,7 @@ import {
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
+import { accountStatusDotClass, formatMoney } from '@/lib/account-format'
 import { isClosedAccount } from '@/lib/account-status'
 import { useTranslation } from 'react-i18next'
 
@@ -167,15 +168,7 @@ const StatCard = ({
 const StatusDot = ({ acc }: { acc: AccountRecord }) => {
   const { t: tc } = useTranslation('common')
   const s: AccountStatus = acc?.status || {}
-  const cls = acc.inArrears
-    ? 'bg-red-500'
-    : s.active
-      ? 'bg-green-500'
-      : s.submittedAndPendingApproval || s.pendingApproval
-        ? 'bg-yellow-500'
-        : isClosedAccount(s)
-          ? 'bg-zinc-400'
-          : 'bg-sky-500'
+  const cls = accountStatusDotClass(s, Boolean(acc.inArrears))
   return (
     <span
       className={`inline-block w-3 h-3 rounded-full ${cls}`}
@@ -401,24 +394,8 @@ const ClientsGeneralTab = () => {
   const closedShares = shareAccounts.filter(a => isClosedAccount(a?.status))
 
   /** An amount in its account's currency, e.g. ₹34,557.20, or "—". */
-  const money = (value: unknown, currency?: AccountCurrency) => {
-    if (typeof value !== 'number') return '—'
-    const digits = currency?.decimalPlaces ?? 2
-    const options = {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }
-    try {
-      return new Intl.NumberFormat(i18n.language, {
-        ...options,
-        style: 'currency',
-        currency: currency?.code,
-      }).format(value)
-    } catch {
-      // no currency, or a code Intl does not know
-      return new Intl.NumberFormat(i18n.language, options).format(value)
-    }
-  }
+  const money = (value: unknown, currency?: AccountCurrency) =>
+    formatMoney(value, currency, i18n.language)
 
   // Calculated from the accounts, as the Angular web app does: Fineract has no
   // ClientSummaryCounts report, and its ClientSummary report fails to run.

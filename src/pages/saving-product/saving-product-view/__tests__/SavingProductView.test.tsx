@@ -12,14 +12,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import en from '@/locales/en-US/savings.json'
 
-const { retrieveOneMock } = vi.hoisted(() => ({
-  retrieveOneMock: vi.fn(),
-}))
+const { retrieveOneMock, retrieveCenterMock, retrieveCenterAccountsMock } =
+  vi.hoisted(() => ({
+    retrieveOneMock: vi.fn(),
+    retrieveCenterMock: vi.fn(),
+    retrieveCenterAccountsMock: vi.fn(),
+  }))
 
 vi.mock('@/fineract-api', () => ({
   Configuration: class {},
   SavingsAccountApi: class {
     retrieveOne25 = retrieveOneMock
+  },
+  CentersApi: class {
+    retrieveOne14 = retrieveCenterMock
+    retrieveGroupAccount = retrieveCenterAccountsMock
   },
 }))
 
@@ -36,15 +43,38 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 
+vi.mock('@/components/custom/breadcrumbs/AppBreadCrumbs', () => ({
+  AppBreadCrumbs: ({
+    items,
+  }: {
+    items: Array<{ label: string; href?: string }>
+  }) => (
+    <nav aria-label="breadcrumb">
+      {items.map((item, idx) => (
+        <span key={idx} data-href={item.href ?? ''}>
+          {item.label}
+        </span>
+      ))}
+    </nav>
+  ),
+}))
+
 // lists every menu item with its link, so the test does not open the menu
-type Option = { label: string; path?: string; children?: Option[] }
+type Option = {
+  label: string
+  path?: string
+  disabled?: boolean
+  children?: Option[]
+}
 vi.mock('@/components/custom/navbar/Dropdown', () => ({
   default: ({ options }: { options: Option[] }) => (
     <ul>
       {options
         .flatMap(o => o.children ?? [o])
         .map(o => (
-          <li key={o.label}>{`${o.label} ${o.path ?? ''}`}</li>
+          <li key={o.label} data-disabled={String(Boolean(o.disabled))}>
+            {`${o.label} ${o.path ?? ''}`}
+          </li>
         ))}
     </ul>
   ),
@@ -62,6 +92,10 @@ const renderView = (owner = 'groups') =>
         />
         <Route
           path="/clients/:groupId/savings-accounts/:accountId"
+          element={<SavingsAccountView />}
+        />
+        <Route
+          path="/centers/:groupId/savings-accounts/:accountId"
           element={<SavingsAccountView />}
         />
       </Routes>
@@ -108,6 +142,99 @@ describe('SavingsAccountView menu', () => {
 
     await screen.findByText(/^Deposit /)
     expect(screen.queryByText(/^Transfer Funds/)).toBeNull()
+  })
+
+  it('keeps the centers address, hides Transfer Funds, and disables Add Charge/Assign Staff', async () => {
+    retrieveCenterMock.mockResolvedValue({
+      data: { id: 720, name: 'Alpha Center' },
+    })
+    retrieveCenterAccountsMock.mockResolvedValue({
+      data: { savingsAccounts: [{ id: 225 }] },
+    })
+    retrieveOneMock.mockResolvedValue({
+      data: {
+        id: 225,
+        groupId: 999,
+        groupName: 'Child Group',
+        accountNo: '000000225',
+        status: { active: true },
+      },
+    })
+    renderView('centers')
+
+    expect(
+      await screen.findByText(
+        'Deposit centers/720/savings-accounts/225/actions/Deposit'
+      )
+    ).toBeTruthy()
+    expect(screen.queryByText(/^Transfer Funds/)).toBeNull()
+    expect(screen.getByText(/^Add Charge/).getAttribute('data-disabled')).toBe(
+      'true'
+    )
+    expect(
+      screen.getByText(/^Assign Staff/).getAttribute('data-disabled')
+    ).toBe('true')
+    expect(retrieveCenterMock).toHaveBeenCalledWith(720)
+    expect(retrieveCenterAccountsMock).toHaveBeenCalledWith(720)
+    // Breadcrumb uses the resolved center name, never the account's groupName
+    expect(await screen.findByText('Alpha Center')).toBeTruthy()
+    expect(screen.getByText('Alpha Center').getAttribute('data-href')).toBe(
+      '/centers/720/general'
+    )
+    expect(
+      screen
+        .getByLabelText('breadcrumb')
+        .querySelector('[data-href="/centers/720/general"]')?.textContent
+    ).toBe('Alpha Center')
+  })
+
+  it('falls back to generic Center breadcrumb label when center name is unavailable', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    retrieveCenterMock.mockRejectedValue(new Error('not found'))
+    retrieveCenterAccountsMock.mockResolvedValue({
+      data: { savingsAccounts: [{ id: 225 }] },
+    })
+    retrieveOneMock.mockResolvedValue({
+      data: {
+        id: 225,
+        groupId: 999,
+        groupName: 'Child Group',
+        accountNo: '000000225',
+        status: { active: true },
+      },
+    })
+    renderView('centers')
+
+    await screen.findByText(
+      'Deposit centers/720/savings-accounts/225/actions/Deposit'
+    )
+    const ownerCrumb = screen
+      .getByLabelText('breadcrumb')
+      .querySelector('[data-href="/centers/720/general"]')
+    expect(ownerCrumb?.textContent).not.toBe('Child Group')
+    errorSpy.mockRestore()
+  })
+
+  it('blocks actions when a center deep link references an account owned by another entity', async () => {
+    retrieveCenterMock.mockResolvedValue({
+      data: { id: 720, name: 'Alpha Center' },
+    })
+    retrieveCenterAccountsMock.mockResolvedValue({
+      data: { savingsAccounts: [{ id: 999 }] },
+    })
+    retrieveOneMock.mockResolvedValue({
+      data: {
+        id: 225,
+        groupId: 999,
+        groupName: 'Other Group',
+        accountNo: '000000225',
+        status: { active: true },
+      },
+    })
+    renderView('centers')
+
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(screen.queryByText(/^Deposit /)).toBeNull()
   })
 
   it('has no Transfer Funds before the account is active', async () => {

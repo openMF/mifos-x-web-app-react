@@ -10,30 +10,22 @@ import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircle } from '@fortawesome/free-solid-svg-icons'
 
-import { CentersApi, type GetCentersCenterIdResponse } from '@/fineract-api'
+import { CentersApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
-
-/**
- * Extended interface to include fields returned by the Fineract API
- * but missing from the OpenAPI-generated GetCentersCenterIdResponse type.
- * See: ISSUES.md → Institution Centers → /centers/{id}/general
- */
-interface ExtendedCenterResponse extends GetCentersCenterIdResponse {
-  accountNo?: string
-  externalId?: string
-  activationDate?: number[]
-  collectionMeetingCalendar?: unknown
-  staffId?: number
-}
+import {
+  isCenterClosed,
+  type ExtendedCenterResponse,
+} from '@/pages/centers/center-types'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
-import { Building2, Menu } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import type { DropdownOption } from '@/components/custom/navbar/dropdown-options'
 import { CENTER_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
+import centerPlaceholder from '@/assets/images/center_placeholder.png'
 
 // API instance
 const centersApi = new CentersApi(getConfiguration())
@@ -49,18 +41,28 @@ const CentersView = () => {
   const [center, setCenter] = useState<ExtendedCenterResponse>()
   const [fetchError, setFetchError] = useState(false)
 
-  // Fetch center details on mount
+  // Fetch center details with group members and meeting calendar on mount
   useEffect(() => {
+    let ignore = false
+    setCenter(undefined)
+    setFetchError(false)
     const fetchCenter = async () => {
       try {
-        const res = await centersApi.retrieveOne14(Number(id))
+        const res = await centersApi.retrieveOne14(Number(id), undefined, {
+          params: { associations: 'groupMembers,collectionMeetingCalendar' },
+        })
+        if (ignore) return
         setCenter(res.data as ExtendedCenterResponse)
       } catch (err) {
+        if (ignore) return
         console.error('Failed to fetch center', err)
         setFetchError(true)
       }
     }
     fetchCenter()
+    return () => {
+      ignore = true
+    }
   }, [id])
 
   // Handle delete action
@@ -78,7 +80,7 @@ const CentersView = () => {
     return <div className="p-6 text-red-500">{t('failedToLoad')}</div>
   if (!center) return <div className="p-6">{tc('actions.loading')}</div>
 
-  // Map backend status codes to Tailwind colors
+  // Map backend status codes to Tailwind dot and badge colors
   const statusVal = center.status?.code
   const statusColorMap: Record<string, string> = {
     'groupingStatusType.active': 'text-green-400',
@@ -86,7 +88,19 @@ const CentersView = () => {
     'groupingStatusType.inactive': 'text-orange-400',
     'groupingStatusType.closed': 'text-zinc-400',
   }
+  const statusBadgeColorMap: Record<string, string> = {
+    'groupingStatusType.active': 'bg-green-500 text-white',
+    'groupingStatusType.pending': 'bg-yellow-500 text-black',
+    'groupingStatusType.inactive': 'bg-orange-500 text-white',
+    'groupingStatusType.closed': 'bg-zinc-500 text-white',
+  }
   const statusClass = statusColorMap[statusVal ?? ''] ?? 'text-zinc-400'
+  const statusBadgeClass =
+    statusBadgeColorMap[statusVal ?? ''] ?? 'bg-zinc-500 text-white'
+  const statusLabel =
+    center.status?.description ||
+    (center.status as { value?: string } | undefined)?.value ||
+    tc('status.unknown')
 
   // Derived flags
   const isActive =
@@ -95,11 +109,7 @@ const CentersView = () => {
     center.status?.description === 'Active' ||
     (center.status as { value?: string } | undefined)?.value === 'Active' ||
     center.status?.id === 300
-  const isClosed =
-    statusVal === 'groupingStatusType.closed' ||
-    center.status?.description === 'Closed' ||
-    (center.status as { value?: string } | undefined)?.value === 'Closed' ||
-    center.status?.id === 600
+  const isClosed = isCenterClosed(center)
   const isPending =
     statusVal === 'groupingStatusType.pending' ||
     center.status?.description === 'Pending' ||
@@ -140,12 +150,11 @@ const CentersView = () => {
     { label: t('view.menu.addGroup'), path: 'groups', disabled: true },
     {
       label: t('view.menu.manageGroups'),
-      path: 'centers',
       permission: 'ASSOCIATEGROUPS_CENTER',
+      disabled: true,
     },
     {
       label: t('view.menu.centersSavingApplication'),
-      path: 'accounting',
       disabled: true,
     },
 
@@ -158,8 +167,8 @@ const CentersView = () => {
           ? [
               {
                 label: t('view.menu.attendance'),
-                path: 'pdf',
                 permission: 'SAVEORUPDATEATTENDANCE_MEETING',
+                disabled: true,
               },
             ]
           : []),
@@ -176,8 +185,8 @@ const CentersView = () => {
           : [
               {
                 label: t('view.menu.unassignStaff'),
-                path: 'email',
                 permission: 'UNASSIGNSTAFF_GROUP',
+                disabled: true,
               },
             ]),
 
@@ -248,64 +257,103 @@ const CentersView = () => {
 
       <RouteSuccessMessage className="mt-6" />
 
-      {/* Header card with blue background */}
-      <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex justify-between items-start relative">
-        <div className="space-y-2">
-          {/* Icon */}
-          <Building2 className="text-white w-10 h-10" />
-
-          {/* Name + Status */}
-          <div className="text-xl font-semibold flex items-center gap-2">
-            <FontAwesomeIcon
-              icon={faCircle}
-              title={statusVal || tc('status.unknown')}
-              className={`${statusClass} w-3 h-3`}
+      {/* Header card with blue background matching Angular web app */}
+      <div className="bg-[#0e77b7] text-white p-6 mt-6 rounded-t-lg flex flex-col sm:flex-row gap-5 items-start justify-between">
+        <div className="flex flex-col sm:flex-row gap-5 items-start flex-1 min-w-0 w-full">
+          {/* Center image */}
+          <div className="w-24 h-24 rounded-md bg-white p-1.5 shrink-0 shadow-sm flex items-center justify-center">
+            <img
+              src={centerPlaceholder}
+              alt={String(center.name)}
+              className="w-full h-full object-contain"
             />
-            <span>
-              {t('view.centerName')} {center.name}
-            </span>
           </div>
 
-          {/* Info fields */}
-          <div>
-            {t('view.accountNo')} {center.accountNo ?? '—'}
-          </div>
-          <div>
-            {t('view.office')} {center.officeName}
-          </div>
-          <div>
-            {t('view.externalId')} {center.externalId ?? '—'}
-          </div>
-          <div>
-            {t('view.activationDate')}{' '}
-            {formatDate(center.activationDate, i18n.language)}
+          <div className="flex-1 min-w-0 w-full">
+            {/* Name + Status dot + Badge */}
+            <div className="text-lg font-semibold flex flex-wrap items-center gap-2">
+              <FontAwesomeIcon
+                icon={faCircle}
+                title={statusLabel}
+                className={`${statusClass} w-2.5 h-2.5`}
+              />
+              <span>
+                {t('view.centerName')} {center.name}
+              </span>
+              <span
+                className={`${statusBadgeClass} rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide`}
+              >
+                {statusLabel}
+              </span>
+            </div>
+
+            {/* Aligned two-column details + meeting info grid */}
+            <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-4 text-sm">
+              <div className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5">
+                <span className="font-semibold text-white/95">
+                  {t('view.office')}
+                </span>
+                <span>{center.officeName ?? '—'}</span>
+
+                <span className="font-semibold text-white/95">
+                  {t('view.accountNo')}
+                </span>
+                <span>{center.accountNo ?? '—'}</span>
+
+                <span className="font-semibold text-white/95">
+                  {t('view.externalId')}
+                </span>
+                <span>{center.externalId ?? '—'}</span>
+
+                <span className="font-semibold text-white/95">
+                  {t('view.activationDate')}
+                </span>
+                <span>{formatDate(center.activationDate, i18n.language)}</span>
+
+                <span className="font-semibold text-white/95">
+                  {t('view.staff')}
+                </span>
+                <span>{center.staffName || t('view.unassigned')}</span>
+              </div>
+
+              <div className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 content-start">
+                <span className="font-semibold text-white/95">
+                  {t('view.nextMeetingOn')}
+                </span>
+                <span>
+                  {formatDate(
+                    center.collectionMeetingCalendar
+                      ?.nextTenRecurringDates?.[0],
+                    i18n.language,
+                    t('view.unassigned')
+                  )}
+                </span>
+
+                <span className="font-semibold text-white/95">
+                  {t('view.meetingFrequency')}
+                </span>
+                <span>
+                  {center.collectionMeetingCalendar?.humanReadable ||
+                    center.collectionMeetingCalendar?.frequency?.value ||
+                    t('view.na')}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col h-full">
-          {/* Dropdown only if not closed */}
-          <div className="flex justify-end">
-            {!isClosed && (
-              <Dropdown
-                name={
-                  <span className="flex items-center gap-2">
-                    <Menu />
-                  </span>
-                }
-                options={menuOptions}
-              />
-            )}
-          </div>
-
-          {/* Meeting info */}
-          <div className="mt-30 bg-[#0662a3] px-4 py-2 rounded-md text-sm font-medium text-white">
-            <div>
-              {t('view.nextMeetingOn')} {t('view.missingInOpenAPI')}
-            </div>
-            <div>
-              {t('view.meetingFrequency')} {t('view.missingInOpenAPI')}
-            </div>
-          </div>
+        {/* Dropdown only if not closed */}
+        <div className="flex justify-end shrink-0 self-start">
+          {!isClosed && (
+            <Dropdown
+              name={
+                <span className="flex items-center gap-2">
+                  <Menu />
+                </span>
+              }
+              options={menuOptions}
+            />
+          )}
         </div>
       </div>
 
@@ -322,7 +370,7 @@ const CentersView = () => {
 
       {/* Content outlet */}
       <div className="bg-white dark:bg-zinc-800 rounded-b-lg border p-6 border-zinc-200 dark:border-zinc-700 shadow-sm">
-        <Outlet />
+        <Outlet context={{ center }} />
       </div>
     </div>
   )

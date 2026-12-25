@@ -131,6 +131,9 @@
     "office": "Bureau:",
     "externalId": "Id Externe:",
     "activationDate": "Date d'Activation :",
+    "staff": "Personnel:",
+    "unassigned": "Non assigné",
+    "na": "N/A",
     "nextMeetingOn": "Prochaine Réunion le:",
     "meetingFrequency": "Fréquence de Réunion:",
     "missingInOpenAPI": "Manquant dans OpenAPI",
@@ -169,6 +172,21 @@
     "tableGroupName": "Nom du Groupe",
     "tableOfficeName": "Nom du Bureau",
     "tableSubmittedOn": "Soumis Le",
-    "noGroups": "Aucun groupe trouvé."
+    "noGroups": "Aucun groupe trouvé.",
+    "centerClosed": "Centre Fermé",
+    "savingsAccountOverview": "Aperçu des Comptes d'Épargne",
+    "viewActiveAccounts": "Voir les Comptes Non Fermés",
+    "viewClosedAccounts": "Voir les Comptes Fermés",
+    "tableProducts": "Produits",
+    "tableBalance": "Solde",
+    "tableActions": "Actions",
+    "noSavingsAccounts": "Aucun compte d'épargne trouvé.",
+    "actionDeposit": "Déposer",
+    "actionWithdraw": "Retirer",
+    "actionApprove": "Approuver",
+    "actionUndoApproval": "Annuler l'Approbation",
+    "actionActivate": "Activer",
+    "failedToLoadSummary": "Échec du chargement des détails résumés.",
+    "failedToLoadSavingsAccounts": "Échec du chargement des comptes d'épargne."
   }
 }
