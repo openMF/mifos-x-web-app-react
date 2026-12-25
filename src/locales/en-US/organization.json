@@ -189,6 +189,21 @@
   "codes": "Codes",
   "collateralManagement": "Collateral Management",
   "configurations": "Configurations",
+  "configurationsTabs": {
+    "global": "Global Configurations",
+    "businessDate": "Business Date"
+  },
+  "businessDateTab": {
+    "businessDate": "Business Date",
+    "cobDate": "COB Date",
+    "notSet": "Not set",
+    "edit": "Edit the {{name}}",
+    "disabled": "Business dates are not enabled. Turn on this configuration in Global Configurations to view and change them.",
+    "cobNote": "Setting the business date also sets the COB date to the day before.",
+    "loadFailed": "Failed to load the business dates.",
+    "updateFailed": "Failed to update the date.",
+    "retry": "Retry"
+  },
   "configureMakerCheckerTasks": "Configure Maker Checker Tasks",
   "currencyConfiguration": "Currency Configuration",
   "entityChecks": {
