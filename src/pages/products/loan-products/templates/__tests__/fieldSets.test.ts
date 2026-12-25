@@ -85,9 +85,19 @@ const EDITS: Record<string, Partial<FormState>[]> = {
     { repaymentEvery: 6 },
     { overdueDaysForNPA: 360 },
   ],
+  guaranteeOn: [
+    { holdGuaranteeFunds: true },
+    { mandatoryGuarantee: 100 },
+    { minimumGuaranteeFromOwnFunds: 20 },
+    { minimumGuaranteeFromGuarantor: 30 },
+  ],
+  toleranceEdited: [{ inArrearsTolerance: 25 }],
 }
 
-/** A field Angular shows that the port leaves to a later PR: Auto's floating rates. */
+/**
+ * A field Angular shows that the port leaves to a later PR: the floating rates
+ * link, which Auto and Loan vs Securities show.
+ */
 const NOT_YET_PORTED = ['isLinkedToFloatingInterestRates']
 
 const SCHEDULE_VALUES = Object.keys(
@@ -141,6 +151,8 @@ describe('what each template shows', () => {
     'consumerDurable',
     'education',
     'agriculture',
+    'gold',
+    'loanAgainstSecurities',
   ] as const)('the %s template', profile => {
     it.each(Object.keys(EDITS))('matches Angular for %s', scenario => {
       const angular = angularFieldSets[profile][scenario as AngularScenario]
