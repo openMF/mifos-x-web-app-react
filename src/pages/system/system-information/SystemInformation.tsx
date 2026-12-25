@@ -8,7 +8,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSelector } from 'react-redux'
 import { Trans, useTranslation } from 'react-i18next'
-import axios from 'axios'
 
 import type { RootState } from '@/app/store'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -16,34 +15,14 @@ import fineract, { getServerUrl } from '@/lib/axios'
 import { currentBusinessDate } from '@/lib/business-date'
 import { formatDate } from '@/lib/date-utils'
 import { envConfig } from '@/lib/env-config'
+import {
+  fetchFineractVersion,
+  type FineractVersion,
+} from '@/lib/fineract-version'
 import { getAuthToken, getOidcToken } from '@/lib/http-client'
 import type { UserDetails } from '@/lib/user-details'
 
-type Version = { version: string; hash: string }
-
 type User = { username: string; name: string }
-
-/**
- * Fineract version and commit hash from the actuator info endpoint, which is
- * outside /api. The version is kept whole, since splitting "1.16.0-SNAPSHOT"
- * on "-" would show "SNAPSHOT" as the hash.
- */
-const fetchFineractVersion = async (): Promise<Version> => {
-  try {
-    const res = await axios.get(
-      `${getServerUrl()}/fineract-provider/actuator/info`
-    )
-    const git = res.data?.git
-    const commit = git?.commit?.id
-    return {
-      version: git?.build?.version ?? '',
-      hash: commit?.abbrev ?? (typeof commit === 'string' ? commit : ''),
-    }
-  } catch (e) {
-    console.error('actuator info failed', e)
-    return { version: '', hash: '' }
-  }
-}
 
 type Identity = Pick<UserDetails, 'username' | 'staffDisplayName'>
 
@@ -114,13 +93,19 @@ const Hash = ({ value }: { value: string }) =>
 const SystemInformation = () => {
   const { t, i18n } = useTranslation(['organization', 'common'])
   const login = useSelector((state: RootState) => state.auth.user)
-  const [fineractVersion, setFineractVersion] = useState<Version | null>(null)
+  const [fineractVersion, setFineractVersion] =
+    useState<FineractVersion | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [businessDate, setBusinessDate] = useState<string | null>(null)
   const [renderTime] = useState(() => new Date())
 
   useEffect(() => {
-    fetchFineractVersion().then(setFineractVersion)
+    fetchFineractVersion()
+      .then(setFineractVersion)
+      .catch(e => {
+        console.error('actuator info failed', e)
+        setFineractVersion({ version: '', hash: '' })
+      })
     currentBusinessDate()
       .then(setBusinessDate)
       .catch(e => console.error('business date failed', e))

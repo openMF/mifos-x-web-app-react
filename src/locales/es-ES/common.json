@@ -291,9 +291,7 @@
   },
   "info": {
     "appName": "Mifos® X WebApp",
-    "fineract": "Fineract:",
-    "loggedInAs": "Conectado como",
-    "mifos": "Mifos:"
+    "loggedInAs": "Conectado como"
   },
   "languages": {
     "en-US": "Inglés",

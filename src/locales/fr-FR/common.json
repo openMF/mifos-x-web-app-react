@@ -291,9 +291,7 @@
   },
   "info": {
     "appName": "Mifos X",
-    "fineract": "Apache Fineract",
-    "loggedInAs": "Connecté en tant que",
-    "mifos": "Mifos"
+    "loggedInAs": "Connecté en tant que"
   },
   "languages": {
     "en-US": "Anglais",

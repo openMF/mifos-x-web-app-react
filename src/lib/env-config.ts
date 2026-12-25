@@ -22,6 +22,12 @@ function env(runtimeKey: string, viteKey: string, fallback: string): string {
   return fallback
 }
 
+/** A whole number above zero, otherwise the fallback. */
+function positiveInteger(value: string, fallback: number): number {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
+}
+
 export const envConfig = {
   /** Base URL of the Fineract server (protocol + host + port) */
   apiUrl: env(
@@ -118,6 +124,15 @@ export const envConfig = {
     'MIFOS_COPILOT_MCP_BASE_URL',
     'VITE_MIFOS_COPILOT_MCP_BASE_URL',
     ''
+  ),
+
+  /**
+   * Shortest password the sign-in page accepts before it lets the user
+   * submit. Same variable and default of 8 as the Angular web-app.
+   */
+  minPasswordLength: positiveInteger(
+    env('MIFOS_MIN_PASSWORD_LENGTH', 'VITE_MIFOS_MIN_PASSWORD_LENGTH', ''),
+    8
   ),
 
   /**
