@@ -56,5 +56,75 @@
   "errors": {
     "failed": "La acción ha fallado. Inténtelo de nuevo.",
     "loadPaymentTypes": "No se pudieron cargar los tipos de pago."
+  },
+  "application": {
+    "title": "Crear cuenta de ahorros",
+    "stepPrefix": "Cuenta de ahorro",
+    "steps": {
+      "details": "Detalles",
+      "terms": "Condiciones",
+      "charges": "Cargos",
+      "preview": "Vista previa"
+    },
+    "headings": {
+      "lockinPeriod": "Período de bloqueo",
+      "overdraft": "Sobregiro"
+    },
+    "fields": {
+      "product": "Nombre del producto",
+      "submittedOn": "Enviado el",
+      "fieldOfficer": "Oficial de campo",
+      "externalId": "ID externo",
+      "currency": "Moneda",
+      "decimalPlaces": "Decimales",
+      "nominalAnnualInterestRate": "Interés nominal anual",
+      "interestCompoundingPeriodType": "Período de capitalización de intereses",
+      "interestPostingPeriodType": "Período de contabilización de intereses",
+      "interestCalculationType": "Interés calculado usando",
+      "interestCalculationDaysInYearType": "Días en el año",
+      "minRequiredOpeningBalance": "Saldo mínimo de apertura",
+      "lockinPeriodFrequency": "Período de bloqueo",
+      "lockinPeriodFrequencyType": "Tipo de período de bloqueo",
+      "withdrawalFeeForTransfers": "Aplicar comisión de retiro a transferencias",
+      "allowOverdraft": "Se permite sobregiro",
+      "overdraftLimit": "Límite máximo de sobregiro",
+      "nominalAnnualInterestRateOverdraft": "Interés nominal anual de sobregiro",
+      "minOverdraftForInterestCalculation": "Sobregiro mínimo para calcular intereses",
+      "enforceMinRequiredBalance": "Exigir saldo mínimo",
+      "minRequiredBalance": "Saldo mínimo",
+      "minBalanceForInterestCalculation": "Saldo necesario para calcular intereses",
+      "charge": "Cargo",
+      "name": "Nombre",
+      "type": "Tipo",
+      "amount": "Monto",
+      "collectedOn": "Cobrado en",
+      "date": "Fecha",
+      "repaymentsEvery": "Repetir cada"
+    },
+    "select": "Seleccionar",
+    "actions": "Acciones",
+    "addCharge": "Añadir cargo",
+    "loadingProduct": "Cargando los datos del producto...",
+    "pickProduct": "Elija primero un producto en el paso Detalles.",
+    "noProducts": "No hay productos de ahorro disponibles",
+    "noFieldOfficer": "Sin oficial de campo",
+    "noFieldOfficers": "No hay oficiales de campo disponibles",
+    "everyMonths_one": "cada mes",
+    "everyMonths_other": "cada {{count}} meses",
+    "everyWeeks_one": "cada semana",
+    "everyWeeks_other": "cada {{count}} semanas",
+    "noChargeOptions": "No hay cargos disponibles para esta moneda",
+    "noCharges": "No se han añadido cargos.",
+    "validation": {
+      "required": "{{field}} es obligatorio.",
+      "nonNegative": "{{field}} no puede ser negativo.",
+      "chargeAmount": "Introduzca un monto para el cargo {{charge}}.",
+      "chargeDate": "Elija una fecha para el cargo {{charge}}."
+    },
+    "errors": {
+      "templateFailed": "No se pudo cargar la plantilla de la cuenta de ahorro.",
+      "productFailed": "No se pudo cargar el producto seleccionado. Inténtelo de nuevo en el paso Detalles.",
+      "createFailed": "No se pudo crear la cuenta de ahorro."
+    }
   }
 }

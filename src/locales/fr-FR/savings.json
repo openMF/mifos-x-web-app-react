@@ -56,5 +56,75 @@
   "errors": {
     "failed": "L'action a échoué. Veuillez réessayer.",
     "loadPaymentTypes": "Impossible de charger les types de paiement."
+  },
+  "application": {
+    "title": "Créer un compte d'épargne",
+    "stepPrefix": "Compte d'épargne",
+    "steps": {
+      "details": "Détails",
+      "terms": "Conditions",
+      "charges": "Frais",
+      "preview": "Aperçu"
+    },
+    "headings": {
+      "lockinPeriod": "Période de blocage",
+      "overdraft": "Découvert"
+    },
+    "fields": {
+      "product": "Nom du produit",
+      "submittedOn": "Soumis le",
+      "fieldOfficer": "Agent de terrain",
+      "externalId": "ID externe",
+      "currency": "Devise",
+      "decimalPlaces": "Décimales",
+      "nominalAnnualInterestRate": "Intérêt nominal annuel",
+      "interestCompoundingPeriodType": "Période de capitalisation des intérêts",
+      "interestPostingPeriodType": "Période de comptabilisation des intérêts",
+      "interestCalculationType": "Intérêts calculés selon",
+      "interestCalculationDaysInYearType": "Jours dans l'année",
+      "minRequiredOpeningBalance": "Solde minimum d'ouverture",
+      "lockinPeriodFrequency": "Période de blocage",
+      "lockinPeriodFrequencyType": "Type de période de blocage",
+      "withdrawalFeeForTransfers": "Appliquer les frais de retrait aux virements",
+      "allowOverdraft": "Découvert autorisé",
+      "overdraftLimit": "Plafond du découvert",
+      "nominalAnnualInterestRateOverdraft": "Intérêt nominal annuel du découvert",
+      "minOverdraftForInterestCalculation": "Découvert minimum pour le calcul des intérêts",
+      "enforceMinRequiredBalance": "Imposer un solde minimum",
+      "minRequiredBalance": "Solde minimum",
+      "minBalanceForInterestCalculation": "Solde requis pour le calcul des intérêts",
+      "charge": "Frais",
+      "name": "Nom",
+      "type": "Type",
+      "amount": "Montant",
+      "collectedOn": "Perçu le",
+      "date": "Date",
+      "repaymentsEvery": "Répéter tous les"
+    },
+    "select": "Sélectionner",
+    "actions": "Actions",
+    "addCharge": "Ajouter des frais",
+    "loadingProduct": "Chargement des détails du produit...",
+    "pickProduct": "Choisissez d'abord un produit à l'étape Détails.",
+    "noProducts": "Aucun produit d'épargne disponible",
+    "noFieldOfficer": "Aucun agent de terrain",
+    "noFieldOfficers": "Aucun agent de terrain disponible",
+    "everyMonths_one": "chaque mois",
+    "everyMonths_other": "tous les {{count}} mois",
+    "everyWeeks_one": "chaque semaine",
+    "everyWeeks_other": "toutes les {{count}} semaines",
+    "noChargeOptions": "Aucun frais disponible pour cette devise",
+    "noCharges": "Aucun frais ajouté.",
+    "validation": {
+      "required": "{{field}} est obligatoire.",
+      "nonNegative": "{{field}} ne peut pas être négatif.",
+      "chargeAmount": "Saisissez un montant pour les frais {{charge}}.",
+      "chargeDate": "Choisissez une date pour les frais {{charge}}."
+    },
+    "errors": {
+      "templateFailed": "Impossible de charger le modèle du compte d'épargne.",
+      "productFailed": "Impossible de charger le produit sélectionné. Réessayez à l'étape Détails.",
+      "createFailed": "Échec de la création du compte d'épargne."
+    }
   }
 }

@@ -56,5 +56,75 @@
   "errors": {
     "failed": "The action failed. Please try again.",
     "loadPaymentTypes": "Couldn't load the payment types."
+  },
+  "application": {
+    "title": "Create Savings Account",
+    "stepPrefix": "Savings Account",
+    "steps": {
+      "details": "Details",
+      "terms": "Terms",
+      "charges": "Charges",
+      "preview": "Preview"
+    },
+    "headings": {
+      "lockinPeriod": "Lock-in Period",
+      "overdraft": "Overdraft"
+    },
+    "fields": {
+      "product": "Product Name",
+      "submittedOn": "Submitted On",
+      "fieldOfficer": "Field Officer",
+      "externalId": "External Id",
+      "currency": "Currency",
+      "decimalPlaces": "Decimal Places",
+      "nominalAnnualInterestRate": "Nominal Annual Interest",
+      "interestCompoundingPeriodType": "Interest Compounding Period",
+      "interestPostingPeriodType": "Interest Posting Period",
+      "interestCalculationType": "Interest Calculated Using",
+      "interestCalculationDaysInYearType": "Days in Year",
+      "minRequiredOpeningBalance": "Minimum Opening Balance",
+      "lockinPeriodFrequency": "Lock-in Period",
+      "lockinPeriodFrequencyType": "Lock-in Period Type",
+      "withdrawalFeeForTransfers": "Apply Withdrawal Fee for Transfers",
+      "allowOverdraft": "Is Overdraft Allowed",
+      "overdraftLimit": "Maximum Overdraft Amount Limit",
+      "nominalAnnualInterestRateOverdraft": "Nominal Annual Interest for Overdraft",
+      "minOverdraftForInterestCalculation": "Minimum Overdraft Required for Interest Calculation",
+      "enforceMinRequiredBalance": "Enforce Minimum Balance",
+      "minRequiredBalance": "Minimum Balance",
+      "minBalanceForInterestCalculation": "Balance Required for Interest Calculation",
+      "charge": "Charge",
+      "name": "Name",
+      "type": "Type",
+      "amount": "Amount",
+      "collectedOn": "Collected On",
+      "date": "Date",
+      "repaymentsEvery": "Repayments Every"
+    },
+    "select": "Select",
+    "actions": "Actions",
+    "addCharge": "Add Charge",
+    "loadingProduct": "Loading the product details...",
+    "pickProduct": "Choose a product on the Details step first.",
+    "noProducts": "No savings products available",
+    "noFieldOfficer": "No Field Officer",
+    "noFieldOfficers": "No field officers available",
+    "everyMonths_one": "every month",
+    "everyMonths_other": "every {{count}} months",
+    "everyWeeks_one": "every week",
+    "everyWeeks_other": "every {{count}} weeks",
+    "noChargeOptions": "No charges available for this currency",
+    "noCharges": "No charges added.",
+    "validation": {
+      "required": "{{field}} is required.",
+      "nonNegative": "{{field}} cannot be negative.",
+      "chargeAmount": "Enter an amount for the charge {{charge}}.",
+      "chargeDate": "Pick a date for the charge {{charge}}."
+    },
+    "errors": {
+      "templateFailed": "Could not load the savings account template.",
+      "productFailed": "Could not load the selected product. Try again on the Details step.",
+      "createFailed": "Failed to create the savings account."
+    }
   }
 }
