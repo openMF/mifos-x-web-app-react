@@ -127,6 +127,15 @@
       "templateFailed": "Impossibile caricare le opzioni del prodotto di deposito vincolato. Riprova più tardi."
     }
   },
+  "editFixedDepositProduct": {
+    "title": "Modifica prodotto di deposito vincolato",
+    "success": "Prodotto di deposito vincolato aggiornato correttamente.",
+    "errors": {
+      "loadFailed": "Impossibile caricare il prodotto di deposito vincolato. Riprova più tardi.",
+      "updateFailed": "Impossibile aggiornare il prodotto di deposito vincolato."
+    },
+    "depositLimitsCannotBeCleared": "Gli importi minimo e massimo di deposito possono essere modificati, ma non cancellati una volta impostati."
+  },
   "createRecurringDepositProduct": {
     "heading": "Crea prodotto deposito ricorrente",
     "breadcrumb": "Crea",
