@@ -167,6 +167,11 @@ const ROUTE_RULES: RouteRule[] = [
       SHARES_ACTION_PERMISSIONS
     ),
   ]),
+
+  {
+    pattern: '/products/products-mix/:id/edit',
+    permission: 'UPDATE_PRODUCTMIX',
+  },
 ]
 
 /**
