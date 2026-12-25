@@ -48,6 +48,12 @@ import goldBlankMinimums from './fixtures/gold-guarantee-blank-minimums.json'
 import goldGuaranteeOff from './fixtures/gold-guarantee-off-with-values.json'
 import securitiesDefaults from './fixtures/loan-against-securities-wizard-defaults.json'
 import securitiesRecalculation from './fixtures/loan-against-securities-recalculation-guarantee.json'
+import homeDefaults from './fixtures/home-wizard-defaults.json'
+import homeTranches from './fixtures/home-tranches-edited.json'
+import homeOneDisbursement from './fixtures/home-multi-disburse-off.json'
+import homeCumulative from './fixtures/home-cumulative.json'
+import mortgageDefaults from './fixtures/mortgage-wizard-defaults.json'
+import mortgageRecalculation from './fixtures/mortgage-recalculation-guarantee.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -984,5 +990,47 @@ describe('buildPayload for a template on the pinned Cumulative schedule', () => 
         'agriculture'
       ).overdueDaysForNPA
     ).toBe(360)
+  })
+})
+
+describe('buildPayload for Home and Mortgage, against the Angular web app', () => {
+  it.each([
+    ['Home', 'the wizard defaults', 'home', homeDefaults],
+    ['Home', 'edited tranche settings', 'home', homeTranches],
+    ['Home', 'one disbursement', 'home', homeOneDisbursement],
+    ['Home', 'a Cumulative schedule', 'home', homeCumulative],
+    ['Mortgage', 'the wizard defaults', 'mortgage', mortgageDefaults],
+    [
+      'Mortgage',
+      'interest recalculation and guarantee funds',
+      'mortgage',
+      mortgageRecalculation,
+    ],
+  ] as const)(
+    'matches Angular for %s with %s',
+    (_name, _case, profile, golden) => {
+      expect(
+        buildPayload(golden.state as FormState, profile, template)
+      ).toEqual(golden.payload)
+    }
+  )
+
+  // Angular sends the blank as an empty string
+  it.each(['', null])('leaves a blank balance cap (%j) out', blank => {
+    expect(
+      buildPayload(
+        { ...initialStateFor('home'), outstandingLoanBalance: blank },
+        'home'
+      )
+    ).not.toHaveProperty('outstandingLoanBalance')
+  })
+
+  it('sends a balance cap of 0, which is a value', () => {
+    expect(
+      buildPayload(
+        { ...initialStateFor('mortgage'), outstandingLoanBalance: 0 },
+        'mortgage'
+      ).outstandingLoanBalance
+    ).toBe(0)
   })
 })
