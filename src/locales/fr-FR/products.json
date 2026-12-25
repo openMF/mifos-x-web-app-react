@@ -402,8 +402,14 @@
   "floatingRate": {
     "created": "Taux variable créé avec succès.",
     "createTitle": "Créer un taux variable",
+    "editTitle": "Modifier le taux variable",
     "errors": {
-      "createFailed": "Échec de la création du taux variable."
+      "periodStarted": "Une période modifiée a déjà commencé. Ses valeurs enregistrées ont été rétablies. Vérifiez le calendrier avant de soumettre à nouveau.",
+      "businessDateFailed": "Impossible de lire la date d'activité : le taux variable ne peut pas être enregistré. Rechargez la page pour réessayer.",
+      "baseRateFailed": "Impossible de vérifier s'il existe un taux de base actif : les périodes ne peuvent pas être différentielles. Rechargez la page pour réessayer.",
+      "createFailed": "Échec de la création du taux variable.",
+      "loadFailed": "Impossible de charger le taux variable.",
+      "updateFailed": "Échec de la mise à jour du taux variable."
     },
     "fields": {
       "active": "Actif",
@@ -420,17 +426,23 @@
       "interestRate": "Taux d'intérêt",
       "interestRateRequired": "Taux d'intérêt (%) *",
       "isDifferential": "Est différentiel",
+      "noBaseRateNote": "Les périodes ne peuvent être différentielles que si un autre taux variable est un taux de base actif.",
       "remove": "Supprimer la période {{row}}",
+      "startedNote": "Les périodes déjà commencées ne peuvent être ni modifiées ni supprimées.",
       "title": "Périodes de taux"
     },
+    "updated": "Taux variable mis à jour avec succès.",
     "validation": {
+      "differentialNotAllowed": "La période {{row}} ne peut pas être différentielle : il doit exister un autre taux de base actif, et ce taux ne peut pas être le taux de base.",
       "duplicateFromDate": "Deux périodes ne peuvent pas avoir la même date de début.",
       "fillEveryField": "Saisissez la date de début et le taux d'intérêt de la période {{row}}.",
       "fromDateInFuture": "La date de début de la période {{row}} doit être postérieure à la date d'activité.",
       "nameRequired": "Le nom du taux variable est obligatoire.",
       "periodRequired": "Ajoutez au moins une période de taux.",
       "rateNegative": "Le taux d'intérêt de la période {{row}} ne peut pas être négatif.",
-      "rateNotNumber": "Le taux d'intérêt de la période {{row}} doit être un nombre."
+      "rateNotNumber": "Le taux d'intérêt de la période {{row}} doit être un nombre.",
+      "uncertainPeriod": "La date de début {{date}} peut encore être à venir pour cette entité. Pour éviter de perdre une période enregistrée, réessayez la modification une fois cette date passée dans tous les fuseaux horaires.",
+      "upcomingPeriodRequired": "Conservez ou ajoutez au moins une période postérieure à la date d'activité : Fineract conserve les périodes à venir quand aucune n'est envoyée."
     }
   },
   "floatingRates": "Taux variables",
