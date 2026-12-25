@@ -1,8 +1,11 @@
 {
   "title": "Groups",
   "addGroup": "Add Group",
-  "searchPlaceholder": "Search by Name or External ID...",
-  "showPending": "Show Pending Groups",
+  "importGroup": "Import Group",
+  "searchPlaceholder": "Search by Name...",
+  "searchExternalId": "Search by External ID...",
+  "showClosed": "Show Closed Groups",
+  "allClosedOnPage": "All groups on this page are closed. Tick Show Closed Groups to see them.",
   "failedToLoad": "Failed to load groups. Please try again.",
   "table": {
     "name": "Name",
