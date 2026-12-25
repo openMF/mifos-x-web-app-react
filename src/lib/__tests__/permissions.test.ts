@@ -64,6 +64,8 @@ describe('routePermission', () => {
     ['/groups/3/actions/transfer-clients', 'TRANSFERCLIENTS_GROUP'],
     ['/centers/4/actions/assign-staff', 'ASSIGNSTAFF_GROUP'],
     ['/centers/4/edit', 'UPDATE_CENTER'],
+    ['/products/breach-configurations/create', 'CREATE_WORKINGCAPITALBREACH'],
+    ['/products/breach-configurations/4/edit', 'UPDATE_WORKINGCAPITALBREACH'],
   ])('%s needs %s', (pathname, permission) => {
     expect(routePermission(pathname)).toBe(permission)
   })

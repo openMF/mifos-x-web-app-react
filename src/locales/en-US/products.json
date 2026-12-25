@@ -1286,5 +1286,45 @@
       "edit": "Edit",
       "clone": "Clone"
     }
+  },
+  "breachConfigurations": {
+    "title": "Breach Configuration",
+    "create": "Create Breach",
+    "edit": "Edit Breach",
+    "fields": {
+      "id": "Id",
+      "name": "Name",
+      "frequency": "Frequency",
+      "frequencyType": "Frequency type",
+      "calculationType": "Calculation type",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "list": {
+      "pageSize": "Items per page",
+      "showing": "Showing {{shown}} of {{total}} items • Page {{page}} of {{pages}}",
+      "loadFailed": "The breaches could not be loaded."
+    },
+    "view": {
+      "loadFailed": "The breach could not be loaded."
+    },
+    "form": {
+      "loadFailed": "The breach form could not be loaded.",
+      "saveFailed": "The breach could not be saved.",
+      "duplicateName": "A breach named \"{{name}}\" already exists."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "nameTooLong": "Use at most 100 characters.",
+      "wholeNumber": "Enter a whole number of 1 or more.",
+      "amount": "Enter an amount of at least 0.01, with up to 13 digits and 6 decimals."
+    },
+    "delete": {
+      "button": "Delete {{name}}",
+      "title": "Delete breach?",
+      "confirm": "\"{{name}}\" will be deleted. This can't be undone.",
+      "inUse": "\"{{name}}\" can't be deleted because it is in use, for example by a working capital product.",
+      "failed": "The breach could not be deleted."
+    }
   }
 }

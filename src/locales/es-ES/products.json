@@ -1286,5 +1286,45 @@
       "edit": "Editar",
       "clone": "Clonar"
     }
+  },
+  "breachConfigurations": {
+    "title": "Configuración de incumplimientos",
+    "create": "Crear incumplimiento",
+    "edit": "Editar incumplimiento",
+    "fields": {
+      "id": "Id",
+      "name": "Nombre",
+      "frequency": "Frecuencia",
+      "frequencyType": "Tipo de frecuencia",
+      "calculationType": "Tipo de cálculo",
+      "amount": "Monto",
+      "actions": "Acciones"
+    },
+    "list": {
+      "pageSize": "Elementos por página",
+      "showing": "Mostrando {{shown}} de {{total}} elementos • Página {{page}} de {{pages}}",
+      "loadFailed": "No se pudieron cargar los incumplimientos."
+    },
+    "view": {
+      "loadFailed": "No se pudo cargar el incumplimiento."
+    },
+    "form": {
+      "loadFailed": "No se pudo cargar el formulario del incumplimiento.",
+      "saveFailed": "No se pudo guardar el incumplimiento.",
+      "duplicateName": "Ya existe un incumplimiento llamado \"{{name}}\"."
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "nameTooLong": "Use como máximo 100 caracteres.",
+      "wholeNumber": "Introduzca un número entero igual o mayor que 1.",
+      "amount": "Introduzca un monto de al menos 0,01, con un máximo de 13 dígitos y 6 decimales."
+    },
+    "delete": {
+      "button": "Eliminar {{name}}",
+      "title": "¿Eliminar el incumplimiento?",
+      "confirm": "Se eliminará \"{{name}}\". Esta acción no se puede deshacer.",
+      "inUse": "No se puede eliminar \"{{name}}\" porque está en uso, por ejemplo en un producto de capital de trabajo.",
+      "failed": "No se pudo eliminar el incumplimiento."
+    }
   }
 }

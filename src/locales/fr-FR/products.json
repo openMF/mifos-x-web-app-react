@@ -1286,5 +1286,45 @@
       "edit": "Modifier",
       "clone": "Cloner"
     }
+  },
+  "breachConfigurations": {
+    "title": "Configuration des manquements",
+    "create": "Créer un manquement",
+    "edit": "Modifier le manquement",
+    "fields": {
+      "id": "Id",
+      "name": "Nom",
+      "frequency": "Fréquence",
+      "frequencyType": "Type de fréquence",
+      "calculationType": "Type de calcul",
+      "amount": "Montant",
+      "actions": "Actions"
+    },
+    "list": {
+      "pageSize": "Éléments par page",
+      "showing": "{{shown}} éléments affichés sur {{total}} • Page {{page}} sur {{pages}}",
+      "loadFailed": "Les manquements n’ont pas pu être chargés."
+    },
+    "view": {
+      "loadFailed": "Le manquement n’a pas pu être chargé."
+    },
+    "form": {
+      "loadFailed": "Le formulaire du manquement n’a pas pu être chargé.",
+      "saveFailed": "Le manquement n’a pas pu être enregistré.",
+      "duplicateName": "Un manquement nommé « {{name}} » existe déjà."
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "nameTooLong": "Utilisez au maximum 100 caractères.",
+      "wholeNumber": "Saisissez un nombre entier supérieur ou égal à 1.",
+      "amount": "Saisissez un montant d’au moins 0,01, avec au plus 13 chiffres et 6 décimales."
+    },
+    "delete": {
+      "button": "Supprimer {{name}}",
+      "title": "Supprimer le manquement ?",
+      "confirm": "« {{name}} » sera supprimé. Cette action est irréversible.",
+      "inUse": "« {{name}} » ne peut pas être supprimé car il est utilisé, par exemple par un produit de fonds de roulement.",
+      "failed": "Le manquement n’a pas pu être supprimé."
+    }
   }
 }

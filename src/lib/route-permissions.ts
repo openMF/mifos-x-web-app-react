@@ -167,6 +167,15 @@ const ROUTE_RULES: RouteRule[] = [
       SHARES_ACTION_PERMISSIONS
     ),
   ]),
+
+  {
+    pattern: '/products/breach-configurations/create',
+    permission: 'CREATE_WORKINGCAPITALBREACH',
+  },
+  {
+    pattern: '/products/breach-configurations/:id/edit',
+    permission: 'UPDATE_WORKINGCAPITALBREACH',
+  },
 ]
 
 /**
