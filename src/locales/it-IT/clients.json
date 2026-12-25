@@ -253,6 +253,8 @@
     "upcomingCharges": "Addebiti Imminenti",
     "chargesOverview": "Panoramica degli Addebiti",
     "noUpcomingCharges": "Nessun addebito imminente.",
+    "upcomingChargesLoadError": "Non è stato possibile caricare gli addebiti imminenti.",
+    "upcomingChargesRetry": "Riprova",
     "chargeTableName": "Nome",
     "chargeTableDueAsOf": "Scadenza il",
     "chargeTableDue": "Dovuto",
@@ -299,7 +301,9 @@
     "recurringDepositAccounts": "Conti di deposito ricorrente",
     "depositTableProduct": "Prodotto di deposito",
     "noDepositAccounts": "Nessun conto di deposito.",
-    "transferFunds": "Trasferisci Fondi"
+    "transferFunds": "Trasferisci Fondi",
+    "payChargeAction": "Paga {{name}}",
+    "waiveChargeAction": "Esonera {{name}}"
   },
   "notes": {
     "heading": "Note",
@@ -372,7 +376,7 @@
     "deleteSuccess": "Addebito eliminato con successo.",
     "deleteError": "Impossibile eliminare l'addebito.",
     "loadError": "Impossibile caricare i dettagli dell'addebito.",
-    "refreshError": "Addebito esonerato, ma non è stato possibile aggiornare i dettagli.",
+    "refreshError": "La modifica è stata salvata, ma non è stato possibile aggiornare i dettagli dell’addebito.",
     "retry": "Riprova",
     "labelCurrency": "Valuta",
     "labelChargeTimeType": "Tipo di Tempo dell'Addebito",
@@ -390,7 +394,19 @@
     "transactionTypes": {
       "payCharge": "Paga Addebito",
       "waiveCharge": "Esonera Addebito"
-    }
+    },
+    "columnActions": "Azioni",
+    "buttonUndo": "Annulla",
+    "undoTransactionAction": "Annulla transazione {{id}}",
+    "undoDialogTitle": "Annulla transazione",
+    "undoDialogDesc": "Vuoi davvero annullare la transazione {{id}}? L’importo dell’addebito torna da pagare.",
+    "undoSuccess": "Transazione annullata correttamente.",
+    "undoError": "Impossibile annullare la transazione.",
+    "waiveSentForApproval": "L’esenzione è stata inviata per l’approvazione. L’addebito resta invariato finché un verificatore non la approva.",
+    "undoSentForApproval": "L’annullamento è stato inviato per l’approvazione. La transazione resta invariata finché un verificatore non lo approva.",
+    "recheckError": "Non è stato possibile rileggere i dettagli dell’addebito, quindi non è chiaro se la modifica sia stata salvata. Riprova per vedere i dettagli più recenti.",
+    "signedInElsewhere": "Hai effettuato l’accesso a un altro tenant o server in un’altra scheda, quindi non è stato inviato nulla. Ricarica questa pagina prima di apportare modifiche qui.",
+    "badLink": "Questo link contiene un numero di cliente o di addebito che non è scritto solo con cifre, quindi non è stato caricato nulla. Apri l’addebito dalla pagina del cliente."
   },
   "identities": {
     "heading": "Identità del Cliente",
@@ -1081,5 +1097,32 @@
   "statusTransferOnHold": "Trasferimento in sospeso",
   "listView": "Vista elenco",
   "gridView": "Vista griglia",
-  "statusUnknown": "Sconosciuto"
+  "statusUnknown": "Sconosciuto",
+  "payCharge": {
+    "title": "Paga Addebito",
+    "amount": "Importo",
+    "transactionDate": "Data transazione",
+    "outstandingHint": "{{name}}: {{amount}} {{currency}} da pagare.",
+    "amountRequired": "L’importo è obbligatorio.",
+    "amountPositive": "L’importo deve essere maggiore di 0.",
+    "amountAboveOutstanding": "L’importo non può superare il residuo di {{amount}}.",
+    "dateAfterBusinessDate": "La data della transazione non può essere successiva alla data operativa.",
+    "notPayable": "Questo addebito è già pagato o esonerato, quindi non può essere pagato.",
+    "success": "Addebito pagato correttamente.",
+    "error": "Impossibile pagare l’addebito.",
+    "changedAfterError": "L'addebito è cambiato in Fineract, quindi il pagamento potrebbe essere stato salvato. Controlla gli importi prima di riprovare.",
+    "dateAfterToday": "La data della transazione non può essere successiva a oggi.",
+    "businessDateFallback": "Non è stato possibile leggere la data contabile, quindi oggi è la data più recente consentita. Fineract controlla di nuovo la data al salvataggio.",
+    "recheckFailed": "Il pagamento non è riuscito e non è stato possibile rileggere l'addebito per sapere se Fineract lo ha salvato. Controlla di nuovo prima di pagare.",
+    "checkAgain": "Controlla di nuovo",
+    "recheckNoChange": "L’addebito non è ancora cambiato in Fineract. Se il pagamento potrebbe essere in attesa di approvazione o in elaborazione, controlla le transazioni dell’addebito prima di pagare di nuovo.",
+    "stillSending": "Un pagamento per questo addebito è ancora in corso. Attendi la risposta di Fineract prima di pagare di nuovo.",
+    "sentForApproval": "Il pagamento è stato inviato per l’approvazione. Verrà eseguito quando un verificatore lo approverà.",
+    "earlierPaymentSettled": "Un pagamento inviato in precedenza per questo addebito è terminato. Le cifre sopra sono quelle attuali di Fineract: controllale prima di pagare.",
+    "readingAfterPayment": "Un pagamento inviato in precedenza per questo addebito è terminato. Rilettura dell’addebito prima di poter pagare…"
+  },
+  "chargesOverview": {
+    "empty": "Questo cliente non ha addebiti.",
+    "loadError": "Impossibile caricare gli addebiti del cliente."
+  }
 }

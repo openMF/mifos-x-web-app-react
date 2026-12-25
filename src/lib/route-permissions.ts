@@ -131,6 +131,11 @@ const ROUTE_RULES: RouteRule[] = [
   { pattern: '/clients/create', permission: 'CREATE_CLIENT' },
   { pattern: '/clients/:id/edit', permission: 'UPDATE_CLIENT' },
   ...actionRules('/clients/:id', CLIENT_ACTION_PERMISSIONS),
+  { pattern: '/clients/:id/charges/overview', permission: 'READ_CLIENTCHARGE' },
+  {
+    pattern: '/clients/:id/charges/:chargeId/pay',
+    permission: 'PAY_CLIENTCHARGE',
+  },
   {
     pattern: '/clients/:id/shares-accounts/create',
     permission: 'CREATE_SHAREACCOUNT',

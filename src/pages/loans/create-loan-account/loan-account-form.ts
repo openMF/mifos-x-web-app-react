@@ -122,17 +122,7 @@ export const allowsFloatingRateChoice = (template?: LoanAccountTemplate) =>
   )
 
 /** Whether Fineract queued the command for a checker instead of running it */
-export const isPendingApproval = (response: unknown) => {
-  if (!response || typeof response !== 'object') return false
-  const { resourceId, commandId, rollbackTransaction } = response as {
-    resourceId?: unknown
-    commandId?: unknown
-    rollbackTransaction?: unknown
-  }
-  return (
-    rollbackTransaction === true || (commandId != null && resourceId == null)
-  )
-}
+export { isPendingApproval } from '@/lib/maker-checker'
 
 const CHARGE_TIME_SPECIFIED_DUE_DATE = 'chargeTimeType.specifiedDueDate'
 

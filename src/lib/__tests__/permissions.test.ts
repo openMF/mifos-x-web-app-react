@@ -60,6 +60,8 @@ describe('routePermission', () => {
     ['/clients/1/actions/withdraw', 'WITHDRAW_CLIENT'],
     ['/clients/1/edit', 'UPDATE_CLIENT'],
     ['/clients/create', 'CREATE_CLIENT'],
+    ['/clients/1/charges/overview', 'READ_CLIENTCHARGE'],
+    ['/clients/1/charges/10/pay', 'PAY_CLIENTCHARGE'],
     ['/groups/3/actions/manage-members', 'ASSOCIATECLIENTS_GROUP'],
     ['/groups/3/actions/transfer-clients', 'TRANSFERCLIENTS_GROUP'],
     ['/centers/4/actions/assign-staff', 'ASSIGNSTAFF_GROUP'],

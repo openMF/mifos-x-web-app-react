@@ -14,6 +14,7 @@ import {
   faFlag,
   faTrash,
   faStop,
+  faUndo,
 } from '@fortawesome/free-solid-svg-icons'
 
 import {
@@ -39,11 +40,18 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import type { RouteSuccessState } from '@/components/custom/route-success-message/RouteSuccessMessage'
 import {
   ClientChargesApi,
+  ClientTransactionApi,
   type GetClientsChargesPageItems,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { captureTarget } from '@/lib/http-client'
+import { boundTo, signedInElsewhere } from '@/lib/request-target'
+import { routeId } from '@/lib/route-id'
+import { isPendingApproval } from '@/lib/maker-checker'
+import { usePermissions } from '@/hooks/use-permissions'
 import { enumLabel } from '@/lib/enum-label'
 import { formatDate } from '@/lib/date-utils'
+import BadChargeLink from '../BadChargeLink'
 import { canDeleteCharge, canPayCharge, canWaiveCharge } from './charge-actions'
 
 type ChargeTransaction = {
@@ -63,37 +71,83 @@ const strike = (reversed?: boolean) =>
   reversed ? 'line-through opacity-50' : ''
 
 const chargeApi = new ClientChargesApi(getConfiguration())
+const transactionApi = new ClientTransactionApi(getConfiguration())
 
+// Pages of open charges that want to hear when an undo or waive answers
+// after the page that sent it has closed ("clientId:chargeId").
+const lateAnswerListeners = new Set<(routeKey: string) => void>()
+const lateAnswer = (routeKey: string) =>
+  lateAnswerListeners.forEach(listener => listener(routeKey))
+
+/**
+ * A fresh page for each client and charge, so an answer that comes after
+ * the user has moved to another charge (and maybe back) can't change the
+ * page they see now.
+ */
 const ViewCharge = () => {
-  const navigate = useNavigate()
   const { clientId, chargeId } = useParams<{
     clientId: string
     chargeId: string
   }>()
+  // the numbers the API is sent, or nothing is sent at all
+  const clientNo = routeId(clientId)
+  const chargeNo = routeId(chargeId)
+  if (clientNo === undefined || chargeNo === undefined) return <BadChargeLink />
+  return (
+    <ChargePage
+      key={`${clientNo}:${chargeNo}`}
+      clientId={clientNo}
+      chargeId={chargeNo}
+    />
+  )
+}
+
+const ChargePage = ({
+  clientId,
+  chargeId,
+}: {
+  clientId: number
+  chargeId: number
+}) => {
+  const navigate = useNavigate()
   const [charge, setCharge] = useState<ChargeWithTransactions>()
   const [isLoading, setIsLoading] = useState(true)
   // Stores the error kind (not a translated string) so a language change
   // does not re-run the fetch and reset the displayed charge.
-  const [loadError, setLoadError] = useState<'load' | 'refresh' | null>(null)
+  // 'refresh': the change was saved but the charge couldn't be read again;
+  // 'recheck': whether the change was saved isn't known, because the charge
+  // couldn't be read after a failed (or pending approval) change;
+  // 'elsewhere': another tab signed in to another tenant or server
+  const [loadError, setLoadError] = useState<
+    'load' | 'refresh' | 'recheck' | 'elsewhere' | null
+  >(null)
+  // the server and tenant this page reads from and changes things in
+  const [target] = useState(captureTarget)
   const [isWaiveOpen, setIsWaiveOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  // the transaction whose undo is waiting for the user to confirm
+  const [transactionToUndo, setTransactionToUndo] =
+    useState<ChargeTransaction | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error'
     message: string
   } | null>(null)
   const requestIdRef = useRef(0)
-  const routeKeyRef = useRef(`${clientId ?? ''}:${chargeId ?? ''}`)
+  const routeKeyRef = useRef(`${clientId}:${chargeId}`)
 
+  const { can } = usePermissions()
   const { t, i18n } = useTranslation('clients')
   const { t: tc } = useTranslation('common')
 
   const fetchDetails = useCallback(
-    async (isRefresh = false) => {
+    async (kind: 'load' | 'refresh' | 'recheck' = 'load') => {
       const reqId = ++requestIdRef.current
-      const expectedRouteKey = `${clientId ?? ''}:${chargeId ?? ''}`
-      if (!clientId || !chargeId) {
+      const expectedRouteKey = `${clientId}:${chargeId}`
+      // a read from another tenant would show another client's charge here
+      if (signedInElsewhere(target)) {
         setCharge(undefined)
+        setLoadError('elsewhere')
         setIsLoading(false)
         return
       }
@@ -101,9 +155,9 @@ const ViewCharge = () => {
       setLoadError(null)
       try {
         const res = await chargeApi.retrieveClientCharge(
-          Number(clientId),
-          Number(chargeId),
-          { params: { associations: 'all' } }
+          clientId,
+          chargeId,
+          boundTo(target, { params: { associations: 'all' } })
         )
         if (
           reqId !== requestIdRef.current ||
@@ -119,7 +173,7 @@ const ViewCharge = () => {
           return
         console.error("Couldn't fetch charge details", err)
         setCharge(undefined)
-        setLoadError(isRefresh ? 'refresh' : 'load')
+        setLoadError(kind)
       } finally {
         if (
           reqId === requestIdRef.current &&
@@ -129,44 +183,89 @@ const ViewCharge = () => {
         }
       }
     },
-    [clientId, chargeId]
+    [clientId, chargeId, target]
+  )
+
+  // an undo or waive sent from an earlier visit of this charge has
+  // answered: read the charge again, as it may have changed
+  useEffect(() => {
+    const routeKey = `${clientId}:${chargeId}`
+    const listener = (changed: string) => {
+      if (changed === routeKey) void fetchDetails('load')
+    }
+    lateAnswerListeners.add(listener)
+    return () => {
+      lateAnswerListeners.delete(listener)
+    }
+  }, [clientId, chargeId, fetchDetails])
+
+  // once this page has closed, no late answer may change anything
+  useEffect(
+    () => () => {
+      routeKeyRef.current = ''
+      requestIdRef.current += 1
+    },
+    []
   )
 
   useEffect(() => {
-    routeKeyRef.current = `${clientId ?? ''}:${chargeId ?? ''}`
+    routeKeyRef.current = `${clientId}:${chargeId}`
     requestIdRef.current += 1
     setCharge(undefined)
     setFeedback(null)
     setLoadError(null)
     setIsWaiveOpen(false)
     setIsDeleteOpen(false)
+    setTransactionToUndo(null)
     setIsSubmitting(false)
-    void fetchDetails(false)
+    void fetchDetails('load')
   }, [clientId, chargeId, fetchDetails])
 
   const handleWaive = async () => {
-    if (!clientId || !chargeId) return
+    if (signedInElsewhere(target)) {
+      setIsWaiveOpen(false)
+      setFeedback({ type: 'error', message: t('charge.signedInElsewhere') })
+      return
+    }
     const expectedRouteKey = `${clientId}:${chargeId}`
     setIsSubmitting(true)
     setFeedback(null)
     setLoadError(null)
     try {
-      await chargeApi.payOrWaiveClientCharge(
-        Number(clientId),
-        Number(chargeId),
+      // sent to the tenant checked above, even if another tab signs in to
+      // another one before the request is built
+      const res = await chargeApi.payOrWaiveClientCharge(
+        clientId,
+        chargeId,
         {},
-        'waive'
+        'waive',
+        boundTo(target)
       )
-      if (expectedRouteKey !== routeKeyRef.current) return
+      if (expectedRouteKey !== routeKeyRef.current) {
+        lateAnswer(expectedRouteKey)
+        return
+      }
+      // with maker checker on, nothing changes until a checker approves it
+      const pending = isPendingApproval(res.data)
       setCharge(undefined)
       setIsWaiveOpen(false)
-      setFeedback({ type: 'success', message: t('charge.waiveSuccess') })
-      await fetchDetails(true)
+      setFeedback({
+        type: 'success',
+        message: pending
+          ? t('charge.waiveSentForApproval')
+          : t('charge.waiveSuccess'),
+      })
+      await fetchDetails(pending ? 'load' : 'refresh')
     } catch (err) {
-      if (expectedRouteKey !== routeKeyRef.current) return
+      if (expectedRouteKey !== routeKeyRef.current) {
+        lateAnswer(expectedRouteKey)
+        return
+      }
       console.error('Failed to waive charge', err)
       setIsWaiveOpen(false)
       setFeedback({ type: 'error', message: t('charge.waiveError') })
+      // Fineract may have saved the waive even if its answer was lost
+      await fetchDetails('recheck')
     } finally {
       if (expectedRouteKey === routeKeyRef.current) {
         setIsSubmitting(false)
@@ -175,12 +274,11 @@ const ViewCharge = () => {
   }
 
   const handleDelete = async () => {
-    if (!clientId || !chargeId) return
     const expectedRouteKey = `${clientId}:${chargeId}`
     setIsSubmitting(true)
     setFeedback(null)
     try {
-      await chargeApi.deleteClientCharge(Number(clientId), Number(chargeId))
+      await chargeApi.deleteClientCharge(clientId, chargeId)
       if (expectedRouteKey !== routeKeyRef.current) return
       setIsDeleteOpen(false)
       navigate(`/clients/${clientId}/general`, {
@@ -193,6 +291,55 @@ const ViewCharge = () => {
       console.error('Failed to delete charge', err)
       setIsDeleteOpen(false)
       setFeedback({ type: 'error', message: t('charge.deleteError') })
+    } finally {
+      if (expectedRouteKey === routeKeyRef.current) {
+        setIsSubmitting(false)
+      }
+    }
+  }
+
+  const handleUndo = async () => {
+    if (transactionToUndo?.id === undefined) return
+    if (signedInElsewhere(target)) {
+      setTransactionToUndo(null)
+      setFeedback({ type: 'error', message: t('charge.signedInElsewhere') })
+      return
+    }
+    const expectedRouteKey = `${clientId}:${chargeId}`
+    setIsSubmitting(true)
+    setFeedback(null)
+    setLoadError(null)
+    try {
+      const res = await transactionApi.undoClientTransaction(
+        clientId,
+        transactionToUndo.id,
+        'undo',
+        boundTo(target)
+      )
+      if (expectedRouteKey !== routeKeyRef.current) {
+        lateAnswer(expectedRouteKey)
+        return
+      }
+      // with maker checker on, nothing changes until a checker approves it
+      const pending = isPendingApproval(res.data)
+      setTransactionToUndo(null)
+      setFeedback({
+        type: 'success',
+        message: pending
+          ? t('charge.undoSentForApproval')
+          : t('charge.undoSuccess'),
+      })
+      await fetchDetails(pending ? 'load' : 'refresh')
+    } catch (err) {
+      if (expectedRouteKey !== routeKeyRef.current) {
+        lateAnswer(expectedRouteKey)
+        return
+      }
+      console.error('Failed to undo charge transaction', err)
+      setTransactionToUndo(null)
+      setFeedback({ type: 'error', message: t('charge.undoError') })
+      // Fineract may have saved the undo even if its answer was lost
+      await fetchDetails('recheck')
     } finally {
       if (expectedRouteKey === routeKeyRef.current) {
         setIsSubmitting(false)
@@ -239,17 +386,24 @@ const ViewCharge = () => {
           <span>
             {loadError === 'refresh'
               ? t('charge.refreshError')
-              : t('charge.loadError')}
+              : loadError === 'recheck'
+                ? t('charge.recheckError')
+                : loadError === 'elsewhere'
+                  ? t('charge.signedInElsewhere')
+                  : t('charge.loadError')}
           </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isLoading}
-            onClick={() => void fetchDetails(loadError === 'refresh')}
-          >
-            {t('charge.retry')}
-          </Button>
+          {/* reading again here would only reach the other tenant */}
+          {loadError !== 'elsewhere' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isLoading}
+              onClick={() => void fetchDetails(loadError)}
+            >
+              {t('charge.retry')}
+            </Button>
+          )}
         </div>
       )}
 
@@ -357,6 +511,7 @@ const ViewCharge = () => {
                   <TableHead>{tc('fields.type')}</TableHead>
                   <TableHead>{t('charge.columnTransactionDate')}</TableHead>
                   <TableHead>{t('charge.columnAmount')}</TableHead>
+                  <TableHead>{t('charge.columnActions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -379,6 +534,23 @@ const ViewCharge = () => {
                     </TableCell>
                     <TableCell className={strike(tx.reversed)}>
                       {tx.amount}
+                    </TableCell>
+                    <TableCell>
+                      {!tx.reversed && can('UNDOTRANSACTION_CLIENT') && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label={t('charge.undoTransactionAction', {
+                            id: tx.id,
+                          })}
+                          disabled={actionsDisabled}
+                          onClick={() => setTransactionToUndo(tx)}
+                        >
+                          <FontAwesomeIcon icon={faUndo} className="mr-2" />
+                          {t('charge.buttonUndo')}
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -425,6 +597,38 @@ const ViewCharge = () => {
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
               {isSubmitting ? tc('actions.loading') : t('charge.buttonWaive')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Undo Transaction Confirmation Dialog */}
+      <AlertDialog
+        open={transactionToUndo !== null}
+        onOpenChange={open => {
+          if (!open && !isSubmitting) setTransactionToUndo(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('charge.undoDialogTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('charge.undoDialogDesc', { id: transactionToUndo?.id })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>
+              {tc('actions.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={e => {
+                e.preventDefault()
+                void handleUndo()
+              }}
+              disabled={isSubmitting}
+              className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
+            >
+              {isSubmitting ? tc('actions.loading') : t('charge.buttonUndo')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
