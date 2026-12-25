@@ -1738,7 +1738,7 @@ const AppRoutes = () => {
           </Route>
 
           {/* Savings Product */}
-          {(['clients', 'groups'] as const).map(owner => {
+          {(['clients', 'groups', 'centers'] as const).map(owner => {
             const account = `/${owner}/:groupId/savings-accounts/:accountId`
             return (
               <Fragment key={`savings-${owner}`}>
@@ -1748,7 +1748,14 @@ const AppRoutes = () => {
                     path="transactions"
                     element={<SavingProductTransactionTab />}
                   />
-                  <Route path="charges" element={<SavingProductChargesTab />} />
+                  <Route
+                    path="charges"
+                    element={
+                      <SavingProductChargesTab
+                        disablePlaceholderActions={owner === 'centers'}
+                      />
+                    }
+                  />
                   <Route path="documents" element={<SavingsDocumentsTab />} />
                   <Route path="notes" element={<SavingsNotesTab />} />
                 </Route>
@@ -1760,14 +1767,18 @@ const AppRoutes = () => {
                   path={`${account}/actions/Reject`}
                   element={<RejectSavingsAccount />}
                 />
-                <Route
-                  path={`${account}/actions/AddCharge`}
-                  element={<AddChargeSavingsAccount />}
-                />
-                <Route
-                  path={`${account}/actions/AssignStaff`}
-                  element={<SavingsAccountAssignStaff />}
-                />
+                {owner !== 'centers' && (
+                  <>
+                    <Route
+                      path={`${account}/actions/AddCharge`}
+                      element={<AddChargeSavingsAccount />}
+                    />
+                    <Route
+                      path={`${account}/actions/AssignStaff`}
+                      element={<SavingsAccountAssignStaff />}
+                    />
+                  </>
+                )}
                 <Route
                   path={`${account}/actions/Activate`}
                   element={<ActivateSavingsAccount />}

@@ -15,6 +15,7 @@ import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 
 import {
+  CentersApi,
   SavingsAccountApi,
   type SavingsAccountData,
   type SavingsAccountStatusEnumData,
@@ -28,16 +29,26 @@ import { Menu } from 'lucide-react'
 import {
   buildSavingsMenu,
   savingsAccountBasePath,
+  savingsOwnerPath,
   type SavingsAccountSubStatus,
 } from '../saving-account-actions/savings-account-menu'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
+const centersApi = new CentersApi(getConfiguration())
 
 const SavingsAccountView = () => {
-  const { groupId, accountId } = useParams()
+  const { accountId } = useParams()
   const { pathname } = useLocation()
   const { t } = useTranslation('savings')
   const [acct, setAcct] = useState<SavingsAccountData | null>(null)
+  const [centerName, setCenterName] = useState<string | undefined>(undefined)
+  const [ownershipStatus, setOwnershipStatus] = useState<
+    'idle' | 'loading' | 'verified' | 'mismatch'
+  >('idle')
+
+  const ownerPath = savingsOwnerPath(pathname)
+  const centerIdMatch = ownerPath ? /^centers\/(\d+)$/.exec(ownerPath) : null
+  const centerOwnerId = centerIdMatch ? Number(centerIdMatch[1]) : null
 
   // Fetch savings account details on mount / when accountId changes
   useEffect(() => {
@@ -81,39 +92,106 @@ const SavingsAccountView = () => {
           ? 'text-orange-400'
           : 'text-zinc-400'
 
+  // Resolve the center name and verify that the account belongs to this center
+  // when opened under /centers/:id so a mismatched deep link cannot present or
+  // act on another entity's account under this center.
+  useEffect(() => {
+    setCenterName(undefined)
+    if (centerOwnerId === null || !accountId) {
+      setOwnershipStatus('idle')
+      return
+    }
+    let ignore = false
+    setOwnershipStatus('loading')
+    ;(async () => {
+      try {
+        const res = await centersApi.retrieveOne14(centerOwnerId)
+        if (!ignore && res.data?.name) {
+          setCenterName(String(res.data.name))
+        }
+      } catch (err) {
+        if (!ignore) console.error('Failed to fetch center name', err)
+      }
+    })()
+    ;(async () => {
+      try {
+        const res = await centersApi.retrieveGroupAccount(centerOwnerId)
+        if (ignore) return
+        const accounts = Array.from(res.data?.savingsAccounts ?? [])
+        const belongsToCenter = accounts.some(
+          acc => Number(acc.id) === Number(accountId)
+        )
+        setOwnershipStatus(belongsToCenter ? 'verified' : 'mismatch')
+      } catch (err) {
+        if (!ignore) {
+          console.error('Failed to verify center account ownership', err)
+          setOwnershipStatus('mismatch')
+        }
+      }
+    })()
+    return () => {
+      ignore = true
+    }
+  }, [centerOwnerId, accountId])
+
   // Basic info fields
   const productName = acct?.savingsProductName ?? '—'
   const accountNo = acct?.accountNo ?? '—'
   const holderName = acct?.groupName ?? acct?.clientName ?? '—'
   const breadcrumbs = useAccountBreadcrumbs({
-    ownerLabel: acct?.groupName ?? acct?.clientName,
+    ownerLabel:
+      centerOwnerId !== null
+        ? centerName
+        : (acct?.groupName ?? acct?.clientName),
     accountLabel: acct?.accountNo,
   })
 
-  // Links stay under the client or group that owns the account
-  const base =
-    savingsAccountBasePath(pathname) ??
-    `groups/${groupId}/savings-accounts/${accountId}`
+  // Links stay under the client, group or center that owns the account
+  const base = savingsAccountBasePath(pathname)
 
-  // Build action menu items
+  // Build action menu items (disabled/omitted for unverified center deep links)
+  const canShowCenterAccount =
+    centerOwnerId === null || ownershipStatus === 'verified'
   const subStatus = ((acct as { subStatus?: SavingsAccountSubStatus } | null)
     ?.subStatus ?? {}) as SavingsAccountSubStatus
-  const actions = buildSavingsMenu(
-    s,
-    subStatus,
-    base,
-    key => t(`menu.${key}`),
-    Boolean(acct?.clientId)
-  )
+  const actions =
+    base && canShowCenterAccount
+      ? buildSavingsMenu(
+          s,
+          subStatus,
+          base,
+          key => t(`menu.${key}`),
+          Boolean(acct?.clientId),
+          centerOwnerId !== null ? ['AddCharge', 'AssignStaff'] : undefined
+        )
+      : []
 
   // Tab navigation for sub-sections
-  const tabs = [
-    { label: 'General', href: `${base}/general` },
-    { label: 'Transactions', href: `${base}/transactions` },
-    { label: 'Charges', href: `${base}/charges` },
-    { label: 'Documents', href: `${base}/documents` },
-    { label: 'Notes', href: `${base}/notes` },
-  ]
+  const tabs =
+    base && canShowCenterAccount
+      ? [
+          { label: 'General', href: `${base}/general` },
+          { label: 'Transactions', href: `${base}/transactions` },
+          { label: 'Charges', href: `${base}/charges` },
+          { label: 'Documents', href: `${base}/documents` },
+          { label: 'Notes', href: `${base}/notes` },
+        ]
+      : []
+
+  if (centerOwnerId !== null && ownershipStatus === 'mismatch') {
+    return (
+      <div className="min-h-screen px-6 py-10">
+        <AppBreadCrumbs items={breadcrumbs} />
+        <div
+          role="alert"
+          className="max-w-3xl mx-auto mt-6 rounded-lg border border-red-300 bg-red-50 p-6 text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300"
+        >
+          This savings account could not be verified as belonging to this
+          center.
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen px-6 py-10">

@@ -6,9 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { SAVINGS_ACTION_PERMISSIONS } from '@/lib/route-permissions'
+
 /**
  * Route segment of each savings account action, as used in
- * /{clients|groups}/:id/savings-accounts/:accountId/actions/<segment>,
+ * /{clients|groups|centers}/:id/savings-accounts/:accountId/actions/<segment>,
  * mapped to its key in the `savings` translations (menu.<key>).
  */
 export const SAVINGS_ACTIONS = {
@@ -56,25 +58,31 @@ export interface SavingsAccountSubStatus {
 export interface SavingsMenuItem {
   label: string
   path?: string
+  permission?: string
+  disabled?: boolean
   children?: SavingsMenuItem[]
 }
 
-const ACCOUNT_PATH = /^\/?(clients|groups)\/([^/]+)\/savings-accounts\/([^/]+)/
+const ACCOUNT_PATH =
+  /^\/?(clients|groups|centers)\/([^/]+)\/savings-accounts\/([^/]+)/i
 
 /**
  * The account's own path, such as `clients/12/savings-accounts/34`, taken from
- * the current location so that links stay under the client or group the
- * account belongs to. Null when the location is not a savings account page.
+ * the current location so that links stay under the client, group or center
+ * the account belongs to. Normalizes the owner segment to lowercase to match
+ * React Router's case-insensitive routing. Null outside a savings account page.
  */
 export function savingsAccountBasePath(pathname: string): string | null {
   const match = ACCOUNT_PATH.exec(pathname)
-  return match ? `${match[1]}/${match[2]}/savings-accounts/${match[3]}` : null
+  return match
+    ? `${match[1].toLowerCase()}/${match[2]}/savings-accounts/${match[3]}`
+    : null
 }
 
-/** The client or group page that owns the account, such as `clients/12`. */
+/** The client, group or center page that owns the account, such as `clients/12`. */
 export function savingsOwnerPath(pathname: string): string | null {
   const match = ACCOUNT_PATH.exec(pathname)
-  return match ? `${match[1]}/${match[2]}` : null
+  return match ? `${match[1].toLowerCase()}/${match[2]}` : null
 }
 
 /**
@@ -89,7 +97,8 @@ export function buildSavingsMenu(
   subStatus: SavingsAccountSubStatus,
   basePath: string,
   label: (key: SavingsActionKey | 'more') => string,
-  canTransferFunds = false
+  canTransferFunds = false,
+  disabledActions?: readonly SavingsAction[]
 ): SavingsMenuItem[] {
   const value = String(status.value ?? '').toLowerCase()
   const isPending = Boolean(
@@ -102,10 +111,21 @@ export function buildSavingsMenu(
   )
   const isActive = Boolean(status.active)
 
-  const item = (action: SavingsAction): SavingsMenuItem => ({
-    label: label(SAVINGS_ACTIONS[action]),
-    path: `${basePath}/actions/${action}`,
-  })
+  const disabledSet = new Set(disabledActions ?? [])
+  const actionPermissions: Partial<Record<SavingsAction, string>> =
+    SAVINGS_ACTION_PERMISSIONS
+
+  const item = (action: SavingsAction): SavingsMenuItem => {
+    const disabled = disabledSet.has(action)
+    const permission = actionPermissions[action]
+    return {
+      label: label(SAVINGS_ACTIONS[action]),
+      ...(disabled
+        ? { disabled: true }
+        : { path: `${basePath}/actions/${action}` }),
+      ...(permission ? { permission } : {}),
+    }
+  }
   const more = (...actions: SavingsAction[]): SavingsMenuItem => ({
     label: label('more'),
     children: actions.map(item),

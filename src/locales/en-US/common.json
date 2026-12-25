@@ -670,6 +670,8 @@
     "client": "Client",
     "groups": "Groups",
     "group": "Group",
+    "centers": "Centers",
+    "center": "Center",
     "loanAccount": "Loan Account",
     "savingsAccount": "Savings Account",
     "sharesAccount": "Shares Account",
