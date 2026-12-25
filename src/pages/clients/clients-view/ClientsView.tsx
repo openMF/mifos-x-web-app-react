@@ -363,8 +363,8 @@ const ClientsView = () => {
                     },
                     {
                       label: t('view.menu.createStandingInstructions'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/standing-instructions/create`,
+                      permission: 'CREATE_STANDINGINSTRUCTION',
                     },
                     {
                       label: t('view.menu.viewStandingInstructions'),
