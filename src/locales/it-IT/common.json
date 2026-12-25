@@ -29,6 +29,8 @@
   },
   "accessibility": {
     "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "collapseSidebar": "Comprimi la barra laterale",
+    "expandSidebar": "Espandi la barra laterale",
     "openNavigationMenu": "Apri menu di navigazione",
     "notifications": "Notifiche",
     "switchToDarkTheme": "Passa al tema scuro",

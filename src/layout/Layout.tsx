@@ -39,7 +39,14 @@ const Layout = () => {
     // The Copilot conversation lives here, around every signed-in page, so
     // it carries on while the officer moves between them.
     <CopilotProvider>
-      <SidebarProvider style={{ '--sidebar-width': '255px' } as CSSProperties}>
+      <SidebarProvider
+        style={
+          {
+            '--sidebar-width': '255px',
+            '--sidebar-width-icon': '64px',
+          } as CSSProperties
+        }
+      >
         <LayoutShortcuts />
         <SessionTimeout />
         <CopilotLauncher />

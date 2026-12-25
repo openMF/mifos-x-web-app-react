@@ -40,10 +40,13 @@ type SidebarContextProps = {
   state: 'expanded' | 'collapsed'
   open: boolean
   setOpen: (open: boolean) => void
+  squeezed: boolean
+  setSqueezed: (squeezed: boolean) => void
   openMobile: boolean
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  toggleSqueezed: () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -59,6 +62,7 @@ function useSidebar() {
 
 function SidebarProvider({
   defaultOpen = true,
+  defaultSqueezed = false,
   open: openProp,
   onOpenChange: setOpenProp,
   className,
@@ -67,11 +71,13 @@ function SidebarProvider({
   ...props
 }: React.ComponentProps<'div'> & {
   defaultOpen?: boolean
+  defaultSqueezed?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const [squeezed, setSqueezed] = React.useState(defaultSqueezed)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -97,21 +103,40 @@ function SidebarProvider({
     return isMobile ? setOpenMobile(open => !open) : setOpen(open => !open)
   }, [isMobile, setOpen, setOpenMobile])
 
+  // Helper to squeeze/expand the sidebar on desktop.
+  const toggleSqueezed = React.useCallback(() => {
+    setSqueezed(prev => !prev)
+  }, [])
+
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
-  const state = open ? 'expanded' : 'collapsed'
+  const state = open && !squeezed ? 'expanded' : 'collapsed'
 
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
       open,
       setOpen,
+      squeezed,
+      setSqueezed,
       isMobile,
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      toggleSqueezed,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [
+      state,
+      open,
+      setOpen,
+      squeezed,
+      setSqueezed,
+      isMobile,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+      toggleSqueezed,
+    ]
   )
 
   return (
