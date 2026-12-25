@@ -14,6 +14,7 @@ import {
   faFlag,
   faTrash,
   faStop,
+  faUndo,
 } from '@fortawesome/free-solid-svg-icons'
 
 import {
@@ -39,6 +40,7 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import type { RouteSuccessState } from '@/components/custom/route-success-message/RouteSuccessMessage'
 import {
   ClientChargesApi,
+  ClientTransactionApi,
   type GetClientsChargesPageItems,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
@@ -63,6 +65,7 @@ const strike = (reversed?: boolean) =>
   reversed ? 'line-through opacity-50' : ''
 
 const chargeApi = new ClientChargesApi(getConfiguration())
+const transactionApi = new ClientTransactionApi(getConfiguration())
 
 const ViewCharge = () => {
   const navigate = useNavigate()
@@ -77,6 +80,9 @@ const ViewCharge = () => {
   const [loadError, setLoadError] = useState<'load' | 'refresh' | null>(null)
   const [isWaiveOpen, setIsWaiveOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  // the transaction whose undo is waiting for the user to confirm
+  const [transactionToUndo, setTransactionToUndo] =
+    useState<ChargeTransaction | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error'
@@ -140,6 +146,7 @@ const ViewCharge = () => {
     setLoadError(null)
     setIsWaiveOpen(false)
     setIsDeleteOpen(false)
+    setTransactionToUndo(null)
     setIsSubmitting(false)
     void fetchDetails(false)
   }, [clientId, chargeId, fetchDetails])
@@ -167,6 +174,8 @@ const ViewCharge = () => {
       console.error('Failed to waive charge', err)
       setIsWaiveOpen(false)
       setFeedback({ type: 'error', message: t('charge.waiveError') })
+      // Fineract may have saved the waive even if its answer was lost
+      await fetchDetails(true)
     } finally {
       if (expectedRouteKey === routeKeyRef.current) {
         setIsSubmitting(false)
@@ -193,6 +202,36 @@ const ViewCharge = () => {
       console.error('Failed to delete charge', err)
       setIsDeleteOpen(false)
       setFeedback({ type: 'error', message: t('charge.deleteError') })
+    } finally {
+      if (expectedRouteKey === routeKeyRef.current) {
+        setIsSubmitting(false)
+      }
+    }
+  }
+
+  const handleUndo = async () => {
+    if (!clientId || !chargeId || transactionToUndo?.id === undefined) return
+    const expectedRouteKey = `${clientId}:${chargeId}`
+    setIsSubmitting(true)
+    setFeedback(null)
+    setLoadError(null)
+    try {
+      await transactionApi.undoClientTransaction(
+        Number(clientId),
+        transactionToUndo.id,
+        'undo'
+      )
+      if (expectedRouteKey !== routeKeyRef.current) return
+      setTransactionToUndo(null)
+      setFeedback({ type: 'success', message: t('charge.undoSuccess') })
+      await fetchDetails(true)
+    } catch (err) {
+      if (expectedRouteKey !== routeKeyRef.current) return
+      console.error('Failed to undo charge transaction', err)
+      setTransactionToUndo(null)
+      setFeedback({ type: 'error', message: t('charge.undoError') })
+      // Fineract may have saved the undo even if its answer was lost
+      await fetchDetails(true)
     } finally {
       if (expectedRouteKey === routeKeyRef.current) {
         setIsSubmitting(false)
@@ -357,6 +396,7 @@ const ViewCharge = () => {
                   <TableHead>{tc('fields.type')}</TableHead>
                   <TableHead>{t('charge.columnTransactionDate')}</TableHead>
                   <TableHead>{t('charge.columnAmount')}</TableHead>
+                  <TableHead>{t('charge.columnActions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -379,6 +419,23 @@ const ViewCharge = () => {
                     </TableCell>
                     <TableCell className={strike(tx.reversed)}>
                       {tx.amount}
+                    </TableCell>
+                    <TableCell>
+                      {!tx.reversed && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label={t('charge.undoTransactionAction', {
+                            id: tx.id,
+                          })}
+                          disabled={actionsDisabled}
+                          onClick={() => setTransactionToUndo(tx)}
+                        >
+                          <FontAwesomeIcon icon={faUndo} className="mr-2" />
+                          {t('charge.buttonUndo')}
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -425,6 +482,38 @@ const ViewCharge = () => {
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
               {isSubmitting ? tc('actions.loading') : t('charge.buttonWaive')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Undo Transaction Confirmation Dialog */}
+      <AlertDialog
+        open={transactionToUndo !== null}
+        onOpenChange={open => {
+          if (!open && !isSubmitting) setTransactionToUndo(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('charge.undoDialogTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('charge.undoDialogDesc', { id: transactionToUndo?.id })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>
+              {tc('actions.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={e => {
+                e.preventDefault()
+                void handleUndo()
+              }}
+              disabled={isSubmitting}
+              className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
+            >
+              {isSubmitting ? tc('actions.loading') : t('charge.buttonUndo')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

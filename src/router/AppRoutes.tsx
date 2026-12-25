@@ -303,6 +303,8 @@ import Loans from '@/pages/loans/Loans'
 import ClientsView from '@/pages/clients/clients-view/ClientsView'
 import ActivateClient from '@/pages/clients/clients-view/client-actions/ActivateClient'
 import AddClientCharge from '@/pages/clients/clients-view/charges/AddClientCharge'
+import PayClientCharge from '@/pages/clients/clients-view/charges/pay-charge/PayClientCharge'
+import ChargesOverview from '@/pages/clients/clients-view/charges/charges-overview/ChargesOverview'
 import RejectClient from '@/pages/clients/clients-view/client-actions/RejectClient'
 import WithdrawClient from '@/pages/clients/clients-view/client-actions/WithdrawClient'
 import ClientAssignStaff from '@/pages/clients/clients-view/client-actions/ClientAssignStaff'
@@ -1406,8 +1408,16 @@ const AppRoutes = () => {
           />
 
           <Route
+            path="/clients/:clientId/charges/overview"
+            element={<ChargesOverview />}
+          />
+          <Route
             path="/clients/:clientId/charges/:chargeId"
             element={<ViewCharge />}
+          />
+          <Route
+            path="/clients/:clientId/charges/:chargeId/pay"
+            element={<PayClientCharge />}
           />
 
           <Route

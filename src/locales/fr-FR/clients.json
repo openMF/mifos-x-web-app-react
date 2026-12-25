@@ -253,6 +253,8 @@
     "upcomingCharges": "Frais à Venir",
     "chargesOverview": "Aperçu des Frais",
     "noUpcomingCharges": "Pas de frais à venir.",
+    "upcomingChargesLoadError": "Les frais à venir n’ont pas pu être chargés.",
+    "upcomingChargesRetry": "Réessayer",
     "chargeTableName": "Nom",
     "chargeTableDueAsOf": "Échéance le",
     "chargeTableDue": "Dû",
@@ -299,7 +301,9 @@
     "recurringDepositAccounts": "Comptes de dépôt récurrent",
     "depositTableProduct": "Produit de dépôt",
     "noDepositAccounts": "Aucun compte de dépôt.",
-    "transferFunds": "Transférer des Fonds"
+    "transferFunds": "Transférer des Fonds",
+    "payChargeAction": "Payer {{name}}",
+    "waiveChargeAction": "Exonérer {{name}}"
   },
   "notes": {
     "heading": "Notes",
@@ -372,7 +376,7 @@
     "deleteSuccess": "Frais supprimés avec succès.",
     "deleteError": "Échec de la suppression des frais.",
     "loadError": "Échec du chargement des détails des frais.",
-    "refreshError": "Les frais ont été exonérés, mais l'actualisation des détails a échoué.",
+    "refreshError": "La modification a été enregistrée, mais les détails des frais n’ont pas pu être actualisés.",
     "retry": "Réessayer",
     "labelCurrency": "Devise",
     "labelChargeTimeType": "Type de Temps des Frais",
@@ -390,7 +394,14 @@
     "transactionTypes": {
       "payCharge": "Payer les Frais",
       "waiveCharge": "Exonérer les Frais"
-    }
+    },
+    "columnActions": "Actions",
+    "buttonUndo": "Annuler l’opération",
+    "undoTransactionAction": "Annuler la transaction {{id}}",
+    "undoDialogTitle": "Annuler la transaction",
+    "undoDialogDesc": "Voulez-vous vraiment annuler la transaction {{id}} ? Le montant des frais redevient impayé.",
+    "undoSuccess": "Transaction annulée avec succès.",
+    "undoError": "Échec de l’annulation de la transaction."
   },
   "identities": {
     "heading": "Identité du Client",
@@ -1081,5 +1092,28 @@
   "statusTransferOnHold": "Transfert en attente",
   "listView": "Vue liste",
   "gridView": "Vue grille",
-  "statusUnknown": "Inconnu"
+  "statusUnknown": "Inconnu",
+  "payCharge": {
+    "title": "Payer les Frais",
+    "amount": "Montant",
+    "transactionDate": "Date de transaction",
+    "outstandingHint": "{{name}} : {{amount}} {{currency}} restant dû.",
+    "amountRequired": "Le montant est obligatoire.",
+    "amountPositive": "Le montant doit être supérieur à 0.",
+    "amountAboveOutstanding": "Le montant ne peut pas dépasser le restant dû de {{amount}}.",
+    "dateAfterBusinessDate": "La date de transaction ne peut pas être postérieure à la date d’activité.",
+    "notPayable": "Ces frais sont déjà payés ou exonérés et ne peuvent donc pas être payés.",
+    "success": "Frais payés avec succès.",
+    "error": "Échec du paiement des frais.",
+    "changedAfterError": "Les frais ont changé dans Fineract, le paiement a donc peut-être été enregistré. Vérifiez les montants avant de réessayer.",
+    "dateAfterToday": "La date de transaction ne peut pas être postérieure à aujourd’hui.",
+    "businessDateFallback": "La date métier n’a pas pu être lue, donc aujourd’hui est la date la plus tardive autorisée. Fineract vérifie à nouveau la date à l’enregistrement.",
+    "recheckFailed": "Le paiement a échoué et les frais n’ont pas pu être relus pour savoir si Fineract l’a enregistré. Vérifiez à nouveau avant de payer.",
+    "checkAgain": "Vérifier à nouveau",
+    "recheckNoChange": "Les frais n’ont pas changé dans Fineract, le paiement n’a donc pas été enregistré. Vous pouvez réessayer."
+  },
+  "chargesOverview": {
+    "empty": "Ce client n’a aucuns frais.",
+    "loadError": "Échec du chargement des frais du client."
+  }
 }

@@ -11,6 +11,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import i18next from 'i18next'
@@ -19,8 +20,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import clientsLocale from '@/locales/en-US/clients.json'
 
-const { retrieveAssociatedAccountsMock } = vi.hoisted(() => ({
+const {
+  retrieveAssociatedAccountsMock,
+  retrieveAllClientChargesMock,
+  payOrWaiveClientChargeMock,
+  canMock,
+} = vi.hoisted(() => ({
   retrieveAssociatedAccountsMock: vi.fn(),
+  retrieveAllClientChargesMock: vi.fn(),
+  payOrWaiveClientChargeMock: vi.fn(),
+  canMock: vi.fn(),
 }))
 
 vi.mock('@/fineract-api', () => ({
@@ -29,11 +38,16 @@ vi.mock('@/fineract-api', () => ({
     retrieveAssociatedAccounts = retrieveAssociatedAccountsMock
   },
   ClientChargesApi: class {
-    retrieveAllClientCharges = async () => ({ data: { pageItems: [] } })
+    retrieveAllClientCharges = retrieveAllClientChargesMock
+    payOrWaiveClientCharge = payOrWaiveClientChargeMock
   },
   RunReportsApi: class {
     runReport = async () => ({ data: { data: [] } })
   },
+}))
+
+vi.mock('@/hooks/use-permissions', () => ({
+  usePermissions: () => ({ can: canMock }),
 }))
 
 import ClientsGeneralTab from '../ClientsGeneralTab'
@@ -48,6 +62,14 @@ const renderTab = () =>
           path="/clients/1/recurring-deposits-accounts/42/general"
           element={<h1>Recurring deposit account</h1>}
         />
+        <Route
+          path="/clients/:id/charges/overview"
+          element={<h1>Charges overview page</h1>}
+        />
+        <Route
+          path="/clients/:id/charges/:chargeId/pay"
+          element={<h1>Pay charge page</h1>}
+        />
       </Routes>
     </MemoryRouter>
   )
@@ -58,6 +80,8 @@ describe('ClientsGeneralTab account tables', () => {
       i18next.addResourceBundle('en-US', 'clients', clientsLocale)
     }
     vi.clearAllMocks()
+    canMock.mockReturnValue(true)
+    retrieveAllClientChargesMock.mockResolvedValue({ data: { pageItems: [] } })
   })
 
   afterEach(() => {
@@ -144,5 +168,245 @@ describe('ClientsGeneralTab account tables', () => {
 
     expect(retrieveAssociatedAccountsMock).toHaveBeenLastCalledWith(2)
     expect(screen.queryByRole('link', { name: '000000042' })).toBeNull()
+  })
+})
+
+describe('ClientsGeneralTab upcoming charges', () => {
+  const fee = {
+    id: 10,
+    name: 'Membership fee',
+    amount: 12,
+    amountPaid: 5,
+    amountWaived: 0,
+    amountOutstanding: 7,
+    isPaid: false,
+    isWaived: false,
+    currency: { code: 'USD', decimalPlaces: 2 },
+  }
+
+  beforeEach(() => {
+    if (!i18next.hasResourceBundle('en-US', 'clients')) {
+      i18next.addResourceBundle('en-US', 'clients', clientsLocale)
+    }
+    vi.clearAllMocks()
+    canMock.mockReturnValue(true)
+    retrieveAssociatedAccountsMock.mockResolvedValue({ data: {} })
+    retrieveAllClientChargesMock.mockResolvedValue({
+      data: { pageItems: [fee] },
+    })
+    payOrWaiveClientChargeMock.mockResolvedValue({ data: {} })
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('loads only the charges still to pay', async () => {
+    renderTab()
+
+    expect(await screen.findByText('Membership fee')).toBeTruthy()
+    expect(retrieveAllClientChargesMock).toHaveBeenCalledWith(
+      1,
+      undefined,
+      true
+    )
+  })
+
+  it('opens the pay charge page from the $ icon', async () => {
+    renderTab()
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pay Membership fee' })
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Pay charge page' })
+    ).toBeTruthy()
+  })
+
+  it('opens the charges overview', async () => {
+    renderTab()
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Charges Overview' })
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Charges overview page' })
+    ).toBeTruthy()
+  })
+
+  it('waives a charge from the list after confirming, then reloads the list', async () => {
+    retrieveAllClientChargesMock
+      .mockResolvedValueOnce({ data: { pageItems: [fee] } })
+      .mockResolvedValueOnce({ data: { pageItems: [] } })
+
+    renderTab()
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Waive Membership fee' })
+    )
+    expect(payOrWaiveClientChargeMock).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Waive Charge' }))
+
+    expect(await screen.findByText('Charge waived successfully.')).toBeTruthy()
+    expect(payOrWaiveClientChargeMock).toHaveBeenCalledWith(1, 10, {}, 'waive')
+    expect(retrieveAllClientChargesMock).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(screen.queryByText('Membership fee')).toBeNull())
+  })
+
+  it('hides the pay, waive and overview buttons without the permissions', async () => {
+    canMock.mockReturnValue(false)
+
+    renderTab()
+
+    expect(await screen.findByText('Membership fee')).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: 'Pay Membership fee' })
+    ).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Waive Membership fee' })
+    ).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Charges Overview' })
+    ).toBeNull()
+  })
+
+  it('says when the charges could not be reloaded after a waive, and can try again', async () => {
+    retrieveAllClientChargesMock
+      .mockResolvedValueOnce({ data: { pageItems: [fee] } })
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ data: { pageItems: [] } })
+
+    renderTab()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Waive Membership fee' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Waive Charge' }))
+
+    expect(
+      await screen.findByText('The upcoming charges could not be loaded.')
+    ).toBeTruthy()
+    // a failed load is not the same as a client with no charges
+    expect(screen.queryByText('No upcoming charges.')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('No upcoming charges.')).toBeTruthy()
+    expect(retrieveAllClientChargesMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('hides the previous client’s charges and their buttons while the next client loads', async () => {
+    retrieveAllClientChargesMock
+      .mockResolvedValueOnce({ data: { pageItems: [fee] } })
+      .mockImplementationOnce(() => new Promise(() => {}))
+
+    renderTab()
+    expect(
+      await screen.findByRole('button', { name: 'Pay Membership fee' })
+    ).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Switch client' }))
+
+    expect(retrieveAllClientChargesMock).toHaveBeenLastCalledWith(
+      2,
+      undefined,
+      true
+    )
+    // no pay or waive button can pair client 1's charge with client 2
+    expect(screen.queryByText('Membership fee')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Pay Membership fee' })
+    ).toBeNull()
+    expect(screen.queryByText('No upcoming charges.')).toBeNull()
+  })
+
+  it('takes a waived charge off at once and keeps the other buttons off until the list reloads', async () => {
+    const other = { ...fee, id: 11, name: 'Card fee' }
+    let finishReload: (value: unknown) => void = () => {}
+    retrieveAllClientChargesMock
+      .mockResolvedValueOnce({ data: { pageItems: [fee, other] } })
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishReload = resolve
+          })
+      )
+
+    renderTab()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Waive Membership fee' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Waive Charge' }))
+
+    expect(await screen.findByText('Charge waived successfully.')).toBeTruthy()
+    expect(screen.queryByText('Membership fee')).toBeNull()
+    const pay = screen.getByRole('button', {
+      name: 'Pay Card fee',
+    }) as HTMLButtonElement
+    const waive = screen.getByRole('button', {
+      name: 'Waive Card fee',
+    }) as HTMLButtonElement
+    expect(pay.disabled).toBe(true)
+    expect(waive.disabled).toBe(true)
+
+    finishReload({ data: { pageItems: [other] } })
+
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole('button', {
+            name: 'Pay Card fee',
+          }) as HTMLButtonElement
+        ).disabled
+      ).toBe(false)
+    )
+  })
+
+  it('loads the list again after a failed waive, in case Fineract saved it', async () => {
+    payOrWaiveClientChargeMock.mockRejectedValue(new Error('timeout'))
+    retrieveAllClientChargesMock
+      .mockResolvedValueOnce({ data: { pageItems: [fee] } })
+      // the waive did reach Fineract
+      .mockResolvedValueOnce({ data: { pageItems: [] } })
+
+    renderTab()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Waive Membership fee' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Waive Charge' }))
+
+    expect(await screen.findByText('Failed to waive charge.')).toBeTruthy()
+    await waitFor(() =>
+      expect(retrieveAllClientChargesMock).toHaveBeenCalledTimes(2)
+    )
+    expect(await screen.findByText('No upcoming charges.')).toBeTruthy()
+  })
+
+  it('does not hold the next client’s waive buttons while a waive for the last client is on its way', async () => {
+    payOrWaiveClientChargeMock.mockReturnValue(new Promise(() => {}))
+    retrieveAllClientChargesMock
+      .mockResolvedValueOnce({ data: { pageItems: [fee] } })
+      .mockResolvedValueOnce({
+        data: { pageItems: [{ ...fee, id: 20, name: 'Card fee' }] },
+      })
+
+    renderTab()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Waive Membership fee' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Waive Charge' }))
+    await waitFor(() => expect(payOrWaiveClientChargeMock).toHaveBeenCalled())
+
+    // the open dialog hides the rest of the page from screen readers
+    fireEvent.click(
+      screen.getByRole('link', { name: 'Switch client', hidden: true })
+    )
+
+    const waive = (await screen.findByRole('button', {
+      name: 'Waive Card fee',
+    })) as HTMLButtonElement
+    expect(waive.disabled).toBe(false)
   })
 })
