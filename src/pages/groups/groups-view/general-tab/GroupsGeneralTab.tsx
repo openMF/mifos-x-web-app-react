@@ -17,6 +17,7 @@ import {
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
+import { accountStatusDotClass, formatMoney } from '@/lib/account-format'
 import { isClosedAccount } from '@/lib/account-status'
 import type { ExtendedGroupResponse } from '@/pages/groups/types'
 import { useTranslation } from 'react-i18next'
@@ -166,46 +167,19 @@ const GroupsGeneralTab = () => {
   >
 
   /** An amount in its account's currency, e.g. $1,000.00, or "—". */
-  const money = (value: unknown, currency?: AccountSummary['currency']) => {
-    if (typeof value !== 'number') return '—'
-    const digits = currency?.decimalPlaces ?? 2
-    const options = {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }
-    try {
-      return new Intl.NumberFormat(i18n.language, {
-        ...options,
-        style: 'currency',
-        currency: currency?.code,
-      }).format(value)
-    } catch {
-      // no currency, or a code Intl does not know
-      return new Intl.NumberFormat(i18n.language, options).format(value)
-    }
-  }
+  const money = (value: unknown, currency?: AccountSummary['currency']) =>
+    formatMoney(value, currency, i18n.language)
 
   // helper to render status dot based on account status flags
-  const statusDot = (acc: { status?: unknown }) => (
-    <span
-      className={`inline-block w-3 h-3 rounded-full ${
-        (acc.status as Record<string, unknown> | undefined)?.active
-          ? 'bg-green-500'
-          : (acc.status as Record<string, unknown> | undefined)
-                ?.submittedAndPendingApproval
-            ? 'bg-yellow-500'
-            : isClosedAccount(
-                  acc.status as { closed?: boolean; code?: string } | undefined
-                )
-              ? 'bg-zinc-400'
-              : 'bg-sky-500'
-      }`}
-      title={
-        ((acc.status as Record<string, unknown> | undefined)
-          ?.value as string) || tc('status.unknown')
-      }
-    />
-  )
+  const statusDot = (acc: { status?: unknown }) => {
+    const status = acc.status as Record<string, unknown> | undefined
+    return (
+      <span
+        className={`inline-block w-3 h-3 rounded-full ${accountStatusDotClass(status)}`}
+        title={(status?.value as string) || tc('status.unknown')}
+      />
+    )
+  }
 
   return (
     <div className="space-y-6 text-black dark:text-white">

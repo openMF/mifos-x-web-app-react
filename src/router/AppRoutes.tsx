@@ -266,6 +266,7 @@ import LoansBuyDownFeesTab from '@/pages/loans/loans-view/buy-down-fees-tab/Loan
 import LoansStandingInstructionsTab from '@/pages/loans/loans-view/standing-instructions-tab/LoansStandingInstructionsTab'
 import LoansDashboardTab from '@/pages/loans/loans-view/dashboard-tab/LoansDashboardTab'
 import LoansDelinquencyTagsTab from '@/pages/loans/loans-view/loan-delinquency-tags-tab/LoansDelinquencyTagsTab'
+import CenterSavingsAccountGuard from '@/pages/saving-product/saving-product-view/CenterSavingsAccountGuard'
 import SavingsAccountView from '@/pages/saving-product/saving-product-view/SavingProductView'
 import SavingProductGeneralTab from '@/pages/saving-product/saving-product-view/general-tab/SavingProductGeneralTab'
 import SavingProductTransactionTab from '@/pages/saving-product/saving-product-view/transaction-tab/SavingProductTransactionTab'
@@ -1738,17 +1739,24 @@ const AppRoutes = () => {
           </Route>
 
           {/* Savings Product */}
-          {(['clients', 'groups'] as const).map(owner => {
+          {(['clients', 'groups', 'centers'] as const).map(owner => {
             const account = `/${owner}/:groupId/savings-accounts/:accountId`
-            return (
-              <Fragment key={`savings-${owner}`}>
+            const ownerRoutes = (
+              <>
                 <Route path={account} element={<SavingsAccountView />}>
                   <Route path="general" element={<SavingProductGeneralTab />} />
                   <Route
                     path="transactions"
                     element={<SavingProductTransactionTab />}
                   />
-                  <Route path="charges" element={<SavingProductChargesTab />} />
+                  <Route
+                    path="charges"
+                    element={
+                      <SavingProductChargesTab
+                        disablePlaceholderActions={owner === 'centers'}
+                      />
+                    }
+                  />
                   <Route path="documents" element={<SavingsDocumentsTab />} />
                   <Route path="notes" element={<SavingsNotesTab />} />
                 </Route>
@@ -1760,14 +1768,18 @@ const AppRoutes = () => {
                   path={`${account}/actions/Reject`}
                   element={<RejectSavingsAccount />}
                 />
-                <Route
-                  path={`${account}/actions/AddCharge`}
-                  element={<AddChargeSavingsAccount />}
-                />
-                <Route
-                  path={`${account}/actions/AssignStaff`}
-                  element={<SavingsAccountAssignStaff />}
-                />
+                {owner !== 'centers' && (
+                  <>
+                    <Route
+                      path={`${account}/actions/AddCharge`}
+                      element={<AddChargeSavingsAccount />}
+                    />
+                    <Route
+                      path={`${account}/actions/AssignStaff`}
+                      element={<SavingsAccountAssignStaff />}
+                    />
+                  </>
+                )}
                 <Route
                   path={`${account}/actions/Activate`}
                   element={<ActivateSavingsAccount />}
@@ -1793,7 +1805,17 @@ const AppRoutes = () => {
                   path={`${account}/actions/:action`}
                   element={<SavingsAccountCommand />}
                 />
-              </Fragment>
+              </>
+            )
+            return owner === 'centers' ? (
+              <Route
+                key={`savings-${owner}`}
+                element={<CenterSavingsAccountGuard />}
+              >
+                {ownerRoutes}
+              </Route>
+            ) : (
+              <Fragment key={`savings-${owner}`}>{ownerRoutes}</Fragment>
             )
           })}
 

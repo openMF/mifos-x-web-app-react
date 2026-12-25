@@ -15,7 +15,7 @@ export interface AccountCrumb {
   current?: boolean
 }
 
-type OwnerSegment = 'clients' | 'groups'
+type OwnerSegment = 'clients' | 'groups' | 'centers'
 type AccountSegment =
   | 'loans-accounts'
   | 'savings-accounts'
@@ -25,7 +25,7 @@ type AccountSegment =
 /** Owner prefixes under which an account view route is registered in AppRoutes. */
 const ACCOUNT_VIEW_OWNERS: Record<AccountSegment, OwnerSegment[]> = {
   'loans-accounts': ['groups'],
-  'savings-accounts': ['clients', 'groups'],
+  'savings-accounts': ['clients', 'groups', 'centers'],
   'shares-accounts': ['clients'],
   'recurring-deposits-accounts': ['clients'],
 }
@@ -36,6 +36,7 @@ const OWNER_LABELS: Record<OwnerSegment, { list: LabelKey; single: LabelKey }> =
   {
     clients: { list: 'breadcrumbs.clients', single: 'breadcrumbs.client' },
     groups: { list: 'breadcrumbs.groups', single: 'breadcrumbs.group' },
+    centers: { list: 'breadcrumbs.centers', single: 'breadcrumbs.center' },
   }
 
 const ACCOUNT_LABELS: Record<AccountSegment, LabelKey> = {
@@ -76,7 +77,7 @@ const translate = (key: LabelKey) => i18next.t(key, { ns: 'common' })
 const translateTab = (key: TabLabelKey) => i18next.t(key)
 
 const ACCOUNT_PATH =
-  /^\/(clients|groups)\/([^/]+)\/(loans-accounts|savings-accounts|shares-accounts|recurring-deposits-accounts)\/([^/]+)(?:\/actions\/([^/]+)|\/([^/]+))?/
+  /^\/(clients|groups|centers)\/([^/]+)\/(loans-accounts|savings-accounts|shares-accounts|recurring-deposits-accounts)\/([^/]+)(?:\/actions\/([^/]+)|\/([^/]+))?/
 
 /** Turns a route segment such as `GoodwillCredit` or `Charge-Off` into `Goodwill Credit` / `Charge Off`. */
 export const humanizeSegment = (segment: string) =>

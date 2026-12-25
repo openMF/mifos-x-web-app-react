@@ -55,6 +55,20 @@ describe('routePermission', () => {
     ],
     ['/clients/1/loans-accounts/7/actions/PrepayLoan', 'REPAYMENT_LOAN'],
     ['/clients/1/savings-accounts/2/actions/Deposit', 'DEPOSIT_SAVINGSACCOUNT'],
+    ['/centers/4/savings-accounts/2/actions/Deposit', 'DEPOSIT_SAVINGSACCOUNT'],
+    [
+      '/centers/4/savings-accounts/2/actions/Withdrawal',
+      'WITHDRAWAL_SAVINGSACCOUNT',
+    ],
+    ['/centers/4/savings-accounts/2/actions/Approve', 'APPROVE_SAVINGSACCOUNT'],
+    [
+      '/centers/4/savings-accounts/2/actions/UndoApproval',
+      'APPROVALUNDO_SAVINGSACCOUNT',
+    ],
+    [
+      '/centers/4/savings-accounts/2/actions/Activate',
+      'ACTIVATE_SAVINGSACCOUNT',
+    ],
     ['/clients/1/shares-accounts/2/actions/Approve', 'APPROVE_SHAREACCOUNT'],
     ['/clients/1/actions/close', 'CLOSE_CLIENT'],
     ['/clients/1/actions/withdraw', 'WITHDRAW_CLIENT'],
