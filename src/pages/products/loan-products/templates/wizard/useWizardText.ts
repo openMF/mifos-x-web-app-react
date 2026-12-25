@@ -168,6 +168,10 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
         return t('loanProductTemplates.wizard.hints.maxTrancheCount')
       case 'overdueDaysForNPA':
         return t('loanProductTemplates.wizard.hints.overdueDaysForNPA')
+      case 'inArrearsTolerance':
+        return t('loanProductTemplates.wizard.hints.inArrearsTolerance')
+      case 'mandatoryGuarantee':
+        return t('loanProductTemplates.wizard.hints.mandatoryGuarantee')
       default:
         return null
     }
@@ -195,6 +199,8 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
           : t('loanProductTemplates.wizard.errors.atMostRepayments', {
               repayments: repaymentCount(form),
             })
+      case 'guaranteeSum':
+        return t('loanProductTemplates.wizard.errors.guaranteeSum')
       case 'recalculationWithEqualAmortization':
         return t(
           'loanProductTemplates.wizard.errors.recalculationWithEqualAmortization'

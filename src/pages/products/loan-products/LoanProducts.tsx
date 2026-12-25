@@ -42,7 +42,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { CalendarCheck, CalendarDays, ChevronDown } from 'lucide-react'
+import {
+  Banknote,
+  CalendarCheck,
+  CalendarDays,
+  ChevronDown,
+} from 'lucide-react'
 import { hasActiveTemplate } from './templates/config/productCards'
 import {
   PRODUCT_TYPE_PARAM,
@@ -172,6 +177,15 @@ const LoanProducts = () => {
                 }
               >
                 <CalendarDays /> {t('loanProductTemplates.menu.classic')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() =>
+                  navigate(
+                    `/products/loan-products/create/classic${productTypeQuery('working-capital')}`
+                  )
+                }
+              >
+                <Banknote /> {t('workingCapitalProducts.actions.create')}
               </DropdownMenuItem>
               {/* Offered once a template can be opened, see hasActiveTemplate */}
               {hasActiveTemplate() && (

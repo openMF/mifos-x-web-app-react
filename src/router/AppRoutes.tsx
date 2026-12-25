@@ -121,7 +121,7 @@ import ViewSmsCampaign from '@/pages/organization/sms-campaigns/ViewSmsCampaign'
 import EditSmsCampaign from '@/pages/organization/sms-campaigns/EditSmsCampaign'
 import Products from '@/pages/products/Products'
 import LoanProducts from '@/pages/products/loan-products/LoanProducts'
-import CreateLoanProducts from '@/pages/products/loan-products/create-loan-products/CreateLoanProducts'
+import LoanProductFormRoute from '@/pages/products/loan-products/LoanProductFormRoute'
 import LoanProductTemplateLanding from '@/pages/products/loan-products/templates/LoanProductTemplateLanding'
 import LoanProductViewRoute from '@/pages/products/loan-products/LoanProductViewRoute'
 import SavingsProducts from '@/pages/products/savings-products/SavingsProducts'
@@ -153,6 +153,7 @@ import CreateProductMix from '@/pages/products/products-mix/CreateProductMix'
 import FixedDepositProducts from '@/pages/products/fixed-deposit-products/FixedDepositProducts'
 import ViewFixedDepositProducts from '@/pages/products/fixed-deposit-products/ViewFixedDepositProducts'
 import CreateFixedDepositProduct from '@/pages/products/fixed-deposit-products/create-fixed-deposit-product/CreateFixedDepositProduct'
+import EditFixedDepositProduct from '@/pages/products/fixed-deposit-products/edit-fixed-deposit-product/EditFixedDepositProduct'
 import RecurringDepositProducts from '@/pages/products/recurring-deposit-products/RecurringDepositProducts'
 import ViewRecurringDepositProducts from '@/pages/products/recurring-deposit-products/ViewRecurringDepositProducts'
 import CreateRecurringDepositProducts from '@/pages/products/recurring-deposit-products/create-recurring-deposit-products/CreateRecurringDepositProducts'
@@ -795,7 +796,7 @@ const AppRoutes = () => {
           />
           <Route
             path="/products/loan-products/create/classic"
-            element={<CreateLoanProducts />}
+            element={<LoanProductFormRoute mode="create" />}
           />
           <Route
             path="/products/loan-products/create/:template"
@@ -813,6 +814,14 @@ const AppRoutes = () => {
           <Route
             path="/products/loan-products/:id/datatables/:datatableName"
             element={<LoanProductViewRoute />}
+          />
+          <Route
+            path="/products/loan-products/:id/edit"
+            element={<LoanProductFormRoute mode="edit" />}
+          />
+          <Route
+            path="/products/loan-products/:id/clone"
+            element={<LoanProductFormRoute mode="clone" />}
           />
 
           {/* Savings Products */}
@@ -928,6 +937,10 @@ const AppRoutes = () => {
           <Route
             path="/products/fixed-deposit-products/:id/general"
             element={<ViewFixedDepositProducts />}
+          />
+          <Route
+            path="/products/fixed-deposit-products/:id/edit"
+            element={<EditFixedDepositProduct />}
           />
 
           {/* Recurring Deposit Products */}
