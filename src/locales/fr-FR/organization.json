@@ -467,6 +467,21 @@
   "nav": {
     "funds": "Fonds"
   },
+  "officePicker": {
+    "cascadeNote": "Sélectionner une agence sélectionne aussi ses sous-agences.",
+    "clear": "Effacer",
+    "headOffice": "Siège",
+    "loading": "Chargement des agences…",
+    "noMatches": "Aucune agence ne correspond à « {{query}} ».",
+    "required": "Sélectionnez au moins une agence.",
+    "searchLabel": "Rechercher des agences",
+    "searchPlaceholder": "Rechercher par nom d'agence ou identifiant externe",
+    "selectAll": "Tout sélectionner",
+    "selectedCount": "Agences sélectionnées : {{selected}} sur {{total}}",
+    "subOffices_one": "{{count}} sous-agence",
+    "subOffices_other": "{{count}} sous-agences",
+    "title": "Sélectionnez les agences concernées"
+  },
   "offices": {
     "collapseAll": "Tout réduire",
     "collapseOffice": "Réduire {{name}}",

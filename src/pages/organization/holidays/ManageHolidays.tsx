@@ -7,22 +7,23 @@
  */
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { AxiosError } from 'axios'
 import { format, parseISO } from 'date-fns'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
+import OfficeTreePicker from '@/components/custom/office-tree-picker/OfficeTreePicker'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import {
   HolidaysApi,
   OfficesApi,
-  type GetOfficesResponse,
   type PostHolidaysRequest,
 } from '@/fineract-api'
+import type { OfficeWithParent } from '@/lib/office-tree'
 
 // repayment scheduling options
 const REPAYMENT_TYPES = [
@@ -87,7 +88,10 @@ const getHolidayErrorMessage = (error: unknown) => {
 
 const ManageHolidays = () => {
   const navigate = useNavigate()
-  const [offices, setOffices] = useState<GetOfficesResponse[]>([])
+  const { t } = useTranslation('organization')
+  const [offices, setOffices] = useState<OfficeWithParent[]>([])
+  const [isLoadingOffices, setIsLoadingOffices] = useState(true)
+  const [officesTouched, setOfficesTouched] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // fetch offices
@@ -98,6 +102,8 @@ const ManageHolidays = () => {
         setOffices(res.data)
       } catch (err) {
         console.error('Failed to fetch office', err)
+      } finally {
+        setIsLoadingOffices(false)
       }
     }
     fetchOffice()
@@ -125,10 +131,15 @@ const ManageHolidays = () => {
       !form.name.trim() ||
       !form.fromDate ||
       !form.toDate ||
-      !form.repaymentType ||
-      form.offices.length === 0
+      !form.repaymentType
     ) {
       alert('Please fill all required fields.')
+      return
+    }
+
+    // the office picker shows its own message
+    if (form.offices.length === 0) {
+      setOfficesTouched(true)
       return
     }
 
@@ -232,34 +243,21 @@ const ManageHolidays = () => {
             />
           </div>
 
-          {/* Offices checkboxes */}
-          <div className="space-y-3 pt-2">
-            <Label>Select applicable offices</Label>
-            {offices
-              .filter(o => o.id != null)
-              .map(o => (
-                <div key={o.id} className="flex items-center gap-3">
-                  <Checkbox
-                    id={`office-${o.id}`}
-                    checked={form.offices.includes(o.id as number)}
-                    onCheckedChange={v => {
-                      setForm(prev => {
-                        const updated = new Set(prev.offices)
-                        if (v) {
-                          updated.add(o.id as number)
-                        } else {
-                          updated.delete(o.id as number)
-                        }
-                        return { ...prev, offices: Array.from(updated) }
-                      })
-                    }}
-                  />
-                  <Label htmlFor={`office-${o.id}`} className="select-none">
-                    {o.name}
-                  </Label>
-                </div>
-              ))}
-          </div>
+          {/* Offices */}
+          <OfficeTreePicker
+            offices={offices}
+            loading={isLoadingOffices}
+            selected={form.offices}
+            onChange={officeIds => {
+              setOfficesTouched(true)
+              setForm(prev => ({ ...prev, offices: officeIds }))
+            }}
+            error={
+              officesTouched && form.offices.length === 0
+                ? t('officePicker.required')
+                : undefined
+            }
+          />
 
           {/* Actions */}
           <div className="flex justify-center gap-4 pt-4">
