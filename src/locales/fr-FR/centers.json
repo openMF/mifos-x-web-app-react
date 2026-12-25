@@ -72,7 +72,9 @@
     "centerActivated": "Centre activé avec succès.",
     "centerClosed": "Centre fermé avec succès.",
     "staffAssigned": "Personnel affecté avec succès.",
-    "meetingAttached": "Réunion jointe avec succès."
+    "meetingAttached": "Réunion jointe avec succès.",
+    "meetingUpdated": "Réunion mise à jour avec succès.",
+    "meetingScheduleUpdated": "Calendrier de réunion mis à jour avec succès."
   },
   "errors": {
     "failedActivateCenter": "Échec de l'activation du centre.",
@@ -125,6 +127,46 @@
       "failedAttachMeeting": "Échec de l'association de la réunion au centre."
     }
   },
+  "editMeeting": {
+    "heading": "Modifier la Réunion",
+    "editSchedule": "Modifier le Calendrier",
+    "labelFrequency": "Fréquence de répétition*",
+    "labelInterval": "Intervalle de répétition*",
+    "labelRepeatsOnDay": "Répète le jour*",
+    "labelEffectiveFrom": "Les modifications ci-dessus prennent effet à partir du*",
+    "placeholderFrequency": "Sélectionner la fréquence",
+    "placeholderInterval": "Sélectionner l'intervalle",
+    "placeholderRepeatsOnDay": "Sélectionner le jour",
+    "errors": {
+      "missingParams": "L'identifiant du centre ou du calendrier est manquant ou invalide.",
+      "failedFetchMeeting": "Échec du chargement des détails de la réunion.",
+      "frequencyRequired": "La fréquence de répétition est requise.",
+      "intervalRequired": "L'intervalle de répétition est requis.",
+      "dayRequired": "Le jour de répétition est requis.",
+      "dateRequired": "La date d'entrée en vigueur est requise.",
+      "dateInPast": "La date d'entrée en vigueur ne peut pas être dans le passé.",
+      "dateBeforeMin": "La date d'entrée en vigueur ne peut pas être antérieure au 1er janvier 2000.",
+      "dateAfterMax": "La date d'entrée en vigueur dépasse la date future maximale autorisée.",
+      "failedUpdateMeeting": "Échec de la mise à jour de la réunion du centre."
+    }
+  },
+  "editMeetingSchedule": {
+    "heading": "Modifier le Calendrier de Réunion",
+    "labelPresentMeetingDate": "Date de réunion existante*",
+    "labelNewMeetingDate": "Nouvelle date de réunion*",
+    "placeholderPresentMeetingDate": "Sélectionner la date de réunion existante",
+    "noUpcomingDates": "Aucune prochaine date de réunion disponible.",
+    "errors": {
+      "missingParams": "L'identifiant du centre ou du calendrier est manquant ou invalide.",
+      "failedFetchMeeting": "Échec du chargement du calendrier de la réunion.",
+      "presentDateRequired": "La date de réunion existante est requise.",
+      "newDateRequired": "La nouvelle date de réunion est requise.",
+      "dateBeforeBusinessDate": "La nouvelle date de réunion ne peut pas être antérieure à la date comptable.",
+      "dateAfterMax": "La nouvelle date de réunion dépasse la date future maximale autorisée.",
+      "failedRefreshBusinessDate": "Échec de la vérification de la date comptable actuelle. Veuillez réessayer.",
+      "failedUpdateSchedule": "Échec de la mise à jour du calendrier de réunion."
+    }
+  },
   "view": {
     "centerName": "Nom du Centre :",
     "accountNo": "N° de Compte:",
@@ -133,6 +175,8 @@
     "activationDate": "Date d'Activation :",
     "nextMeetingOn": "Prochaine Réunion le:",
     "meetingFrequency": "Fréquence de Réunion:",
+    "unassigned": "Non assigné",
+    "editMeeting": "Modifier la Réunion",
     "missingInOpenAPI": "Manquant dans OpenAPI",
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer ce centre?",
     "tabs": {

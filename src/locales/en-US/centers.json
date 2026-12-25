@@ -72,7 +72,9 @@
     "centerActivated": "Center activated successfully.",
     "centerClosed": "Center closed successfully.",
     "staffAssigned": "Staff assigned successfully.",
-    "meetingAttached": "Meeting attached successfully."
+    "meetingAttached": "Meeting attached successfully.",
+    "meetingUpdated": "Meeting updated successfully.",
+    "meetingScheduleUpdated": "Meeting schedule updated successfully."
   },
   "errors": {
     "failedActivateCenter": "Failed to activate center.",
@@ -125,6 +127,46 @@
       "failedAttachMeeting": "Failed to attach meeting to center."
     }
   },
+  "editMeeting": {
+    "heading": "Edit Meeting",
+    "editSchedule": "Edit Schedule",
+    "labelFrequency": "Repetition Frequency*",
+    "labelInterval": "Repetition Interval*",
+    "labelRepeatsOnDay": "Repeats on Day*",
+    "labelEffectiveFrom": "Above Changes are Effective from*",
+    "placeholderFrequency": "Select frequency",
+    "placeholderInterval": "Select interval",
+    "placeholderRepeatsOnDay": "Select day",
+    "errors": {
+      "missingParams": "Center ID or calendar ID is missing or invalid.",
+      "failedFetchMeeting": "Failed to load meeting details.",
+      "frequencyRequired": "Repetition Frequency is required.",
+      "intervalRequired": "Repetition Interval is required.",
+      "dayRequired": "Repeats on Day is required.",
+      "dateRequired": "Effective From date is required.",
+      "dateInPast": "Effective From date cannot be in the past.",
+      "dateBeforeMin": "Effective From date cannot be before January 1, 2000.",
+      "dateAfterMax": "Effective From date exceeds the maximum allowed future date.",
+      "failedUpdateMeeting": "Failed to update center meeting."
+    }
+  },
+  "editMeetingSchedule": {
+    "heading": "Edit Meeting Schedule",
+    "labelPresentMeetingDate": "Existing Meeting Date*",
+    "labelNewMeetingDate": "Revised Meeting Date*",
+    "placeholderPresentMeetingDate": "Select existing meeting date",
+    "noUpcomingDates": "No upcoming meeting dates available.",
+    "errors": {
+      "missingParams": "Center ID or calendar ID is missing or invalid.",
+      "failedFetchMeeting": "Failed to load meeting schedule.",
+      "presentDateRequired": "Existing Meeting Date is required.",
+      "newDateRequired": "Revised Meeting Date is required.",
+      "dateBeforeBusinessDate": "Revised Meeting Date cannot be before the business date.",
+      "dateAfterMax": "Revised Meeting Date exceeds the maximum allowed future date.",
+      "failedRefreshBusinessDate": "Failed to verify the current business date. Please try again.",
+      "failedUpdateSchedule": "Failed to update meeting schedule."
+    }
+  },
   "view": {
     "centerName": "Center Name :",
     "accountNo": "Account #:",
@@ -133,6 +175,8 @@
     "activationDate": "Activation Date :",
     "nextMeetingOn": "Next Meeting on:",
     "meetingFrequency": "Meeting Frequency:",
+    "unassigned": "Unassigned",
+    "editMeeting": "Edit Meeting",
     "missingInOpenAPI": "Missing in OpenAPI",
     "confirmDelete": "Are you sure you want to delete this center?",
     "tabs": {

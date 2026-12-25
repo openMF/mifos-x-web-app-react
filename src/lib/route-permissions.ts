@@ -107,6 +107,8 @@ export const CENTER_ACTION_PERMISSIONS = {
   // Fineract assigns a center's staff with the group command.
   'assign-staff': 'ASSIGNSTAFF_GROUP',
   'attach-meeting': 'CREATE_MEETING',
+  'edit-meeting': 'UPDATE_MEETING',
+  'edit-meeting-schedule': 'UPDATE_MEETING',
   close: 'CLOSE_CENTER',
 } as const
 
