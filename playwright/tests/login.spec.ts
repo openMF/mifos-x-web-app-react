@@ -14,6 +14,9 @@ const env =
     .process?.env ?? {}
 const skipBackendTests = !!env.SKIP_BACKEND_TESTS
 
+// The `chromium` project starts logged in. These tests need the login page.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test.describe('Login Page', () => {
   let loginPage: LoginPage
 
@@ -110,7 +113,7 @@ test.describe('Login Page', () => {
     await expect(loginPage.forgotPasswordButton).toBeEnabled()
   })
 
-  test('should successfully login', async () => {
+  test('should successfully login @smoke', async () => {
     test.skip(
       skipBackendTests,
       'Skipping backend-dependent test (SKIP_BACKEND_TESTS set).'
@@ -120,7 +123,7 @@ test.describe('Login Page', () => {
     await loginPage.assertLoginSuccess()
   })
 
-  test('should handle invalid credentials', async () => {
+  test('should handle invalid credentials @smoke', async () => {
     test.skip(
       skipBackendTests,
       'Skipping backend-dependent test (SKIP_BACKEND_TESTS set).'
