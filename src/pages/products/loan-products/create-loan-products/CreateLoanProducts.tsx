@@ -37,6 +37,7 @@ import {
   withAllocations,
 } from '../shared-steps/payment-allocation/allocationModel'
 import { useAllocationLabels } from '../shared-steps/payment-allocation/allocationLabels'
+import { validateLoanProductTerms } from './loanProductTermsValidation'
 
 const loanProductApi = new LoanProductsApi(getConfiguration())
 
@@ -70,9 +71,23 @@ const CreateLoanProducts = () => {
   }, [])
 
   const handleSubmit = async () => {
+    const termsError = validateLoanProductTerms(formData)
+    if (termsError) {
+      throw new Error(termsError)
+    }
     try {
+      const { isZeroInterest: _isZeroInterest, ...rest } = formData
+      const {
+        minInterestRatePerPeriod: _min,
+        interestRatePerPeriod: _default,
+        maxInterestRatePerPeriod: _max,
+        ...floatingPayload
+      } = rest
+      const payload = rest.isLinkedToFloatingInterestRates
+        ? floatingPayload
+        : rest
       await loanProductApi.createLoanProduct(
-        withAllocations(formData, allocations)
+        withAllocations(payload, allocations)
       )
       navigate(`/products/loan-products`)
     } catch (error) {
@@ -85,7 +100,9 @@ const CreateLoanProducts = () => {
   }
 
   //some form details are kept manually because they are broken in OpenApi
-  const [formData, setFormData] = useState<PostLoanProductsRequest>({
+  const [formData, setFormData] = useState<
+    PostLoanProductsRequest & { isZeroInterest?: boolean }
+  >({
     locale: 'en',
     dateFormat: 'dd MMMM yyyy',
     isInterestRecalculationEnabled: false,
@@ -165,6 +182,7 @@ const CreateLoanProducts = () => {
           template={loanProducts}
         />
       ),
+      validate: () => validateLoanProductTerms(formData),
     },
     {
       id: 'charges',

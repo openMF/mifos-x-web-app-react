@@ -127,6 +127,15 @@
       "templateFailed": "Unable to load the fixed deposit product options. Please try again later."
     }
   },
+  "editFixedDepositProduct": {
+    "title": "Edit Fixed Deposit Product",
+    "success": "Fixed deposit product updated successfully.",
+    "errors": {
+      "loadFailed": "Unable to load the fixed deposit product. Please try again later.",
+      "updateFailed": "Failed to update the fixed deposit product."
+    },
+    "depositLimitsCannotBeCleared": "The minimum and maximum deposit amounts can be changed but not cleared once they are set."
+  },
   "createRecurringDepositProduct": {
     "heading": "Create Recurring Deposit Product",
     "breadcrumb": "Create",

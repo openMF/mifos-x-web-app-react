@@ -153,6 +153,7 @@ import CreateProductMix from '@/pages/products/products-mix/CreateProductMix'
 import FixedDepositProducts from '@/pages/products/fixed-deposit-products/FixedDepositProducts'
 import ViewFixedDepositProducts from '@/pages/products/fixed-deposit-products/ViewFixedDepositProducts'
 import CreateFixedDepositProduct from '@/pages/products/fixed-deposit-products/create-fixed-deposit-product/CreateFixedDepositProduct'
+import EditFixedDepositProduct from '@/pages/products/fixed-deposit-products/edit-fixed-deposit-product/EditFixedDepositProduct'
 import RecurringDepositProducts from '@/pages/products/recurring-deposit-products/RecurringDepositProducts'
 import ViewRecurringDepositProducts from '@/pages/products/recurring-deposit-products/ViewRecurringDepositProducts'
 import CreateRecurringDepositProducts from '@/pages/products/recurring-deposit-products/create-recurring-deposit-products/CreateRecurringDepositProducts'
@@ -352,6 +353,7 @@ import EditClients from '@/pages/clients/edit-clients/EditClients'
 import CreateSavingsAccount from '@/pages/savings/CreateSavingsAccount'
 import CreateSharesAccount from '@/pages/shares/create-shares-account/CreateSharesAccount'
 import CreateFixedDepositAccount from '@/pages/fixed-deposits/create-fixed-deposit-account/CreateFixedDepositAccount'
+import CreateLoanAccount from '@/pages/loans/create-loan-account/CreateLoanAccount'
 import CreateRecurringDepositAccount from '@/pages/recurring-deposits/create-recurring-deposit-account/CreateRecurringDepositAccount'
 import CreateAccountingRule from '@/pages/accounting/accounting-rules/CreateAccountingRules'
 import EditAccountingRules from '@/pages/accounting/accounting-rules/EditAccountingRules'
@@ -937,6 +939,10 @@ const AppRoutes = () => {
             path="/products/fixed-deposit-products/:id/general"
             element={<ViewFixedDepositProducts />}
           />
+          <Route
+            path="/products/fixed-deposit-products/:id/edit"
+            element={<EditFixedDepositProduct />}
+          />
 
           {/* Recurring Deposit Products */}
           <Route
@@ -1242,6 +1248,10 @@ const AppRoutes = () => {
             element={<AddLoanCharge />}
           />
           <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/TransferFunds"
+            element={<TransferFunds />}
+          />
+          <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/Approve"
             element={<ApproveLoan />}
           />
@@ -1429,6 +1439,11 @@ const AppRoutes = () => {
           <Route
             path="/clients/:clientId/fixed-deposits-accounts/create"
             element={<CreateFixedDepositAccount />}
+          />
+
+          <Route
+            path="/clients/:clientId/loans-accounts/create"
+            element={<CreateLoanAccount />}
           />
 
           <Route
