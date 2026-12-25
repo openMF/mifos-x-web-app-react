@@ -16,12 +16,15 @@ import AppSelect from '@/components/custom/select/AppSelect'
 
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { AccountingClosureApi, type GetGlClosureResponse } from '@/fineract-api'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 const closureApi = new AccountingClosureApi(getConfiguration())
 
 const EditClosure = () => {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   const [closure, setClosure] = useState<GetGlClosureResponse>()
   const [formData, setFormData] = useState({
@@ -67,11 +70,12 @@ const EditClosure = () => {
       await closureApi.updateGLClosure(Number(id), {
         comments: formData.comments,
       })
-      alert('Closure updated successfully!')
-      navigate('/accounting/closing-entries')
+      navigate('/accounting/closing-entries', {
+        state: { successMessage: t('messages.closureUpdated') },
+      })
     } catch (err) {
       console.error('Failed to update closure', err)
-      alert('Failed to update closure')
+      toast.error(t('messages.closureUpdateFailed'))
     }
   }
 

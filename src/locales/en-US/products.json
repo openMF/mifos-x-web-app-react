@@ -127,6 +127,15 @@
       "templateFailed": "Unable to load the fixed deposit product options. Please try again later."
     }
   },
+  "editFixedDepositProduct": {
+    "title": "Edit Fixed Deposit Product",
+    "success": "Fixed deposit product updated successfully.",
+    "errors": {
+      "loadFailed": "Unable to load the fixed deposit product. Please try again later.",
+      "updateFailed": "Failed to update the fixed deposit product."
+    },
+    "depositLimitsCannotBeCleared": "The minimum and maximum deposit amounts can be changed but not cleared once they are set."
+  },
   "createRecurringDepositProduct": {
     "heading": "Create Recurring Deposit Product",
     "breadcrumb": "Create",
@@ -248,6 +257,7 @@
       "periodIncomplete": "Select a type for each period you enter.",
       "penalRequired": "Enter the penal interest and choose what it is applied on.",
       "taxGroupRequired": "Select a tax group.",
+      "chartNameRequired": "Enter a name for the chart.",
       "fromDateRequired": "Select the date the chart is valid from.",
       "endDateBeforeFromDate": "The end date cannot be before the valid from date.",
       "slabRequired": "Add at least one interest rate slab.",
@@ -269,6 +279,14 @@
       "slabGroupPeriodStart": "Within each amount range, the periods must start from 0 or 1.",
       "glMappingsRequired": "Select a GL account for every mapping."
     }
+  },
+  "editRecurringDepositProduct": {
+    "heading": "Edit Recurring Deposit Product",
+    "breadcrumb": "Edit",
+    "updated": "Recurring deposit product updated successfully.",
+    "updateFailed": "Failed to update the recurring deposit product.",
+    "loadFailed": "Failed to load the recurring deposit product. Please refresh the page.",
+    "depositLimitsCannotBeCleared": "The minimum and maximum deposit amounts can be changed but not cleared once they are set."
   },
   "createShareProduct": {
     "heading": "Create Share Product",
@@ -366,6 +384,17 @@
       "lockinPeriodIncomplete": "Enter both the lock-in period frequency and its type, or leave both empty.",
       "lockinPeriodInvalid": "Lock-in period frequency must be a whole number greater than zero.",
       "glMappingsRequired": "Select a GL account for every required mapping."
+    }
+  },
+  "editShareProduct": {
+    "heading": "Edit Share Product",
+    "breadcrumb": "Edit",
+    "updated": "Share product updated successfully.",
+    "updateFailed": "Failed to update the share product.",
+    "loadFailed": "Failed to load the share product.",
+    "validation": {
+      "sharesIssuedRequired": "Shares issued can't be removed once set; enter a value.",
+      "sharesPerClientRequired": "The minimum and maximum shares per client can't be removed once set; enter a value."
     }
   },
   "delinquencyBucket": "Delinquency Bucket",
@@ -473,7 +502,9 @@
       "goodwillCreditExpense": "Expenses from goodwill credit",
       "chargeOffExpense": "Charge-off expense",
       "chargeOffFraudExpense": "Charge-off fraud expense",
-      "overpaymentLiability": "Overpayment liability"
+      "overpaymentLiability": "Overpayment liability",
+      "incomeFromDiscountFee": "Income from discount fee",
+      "deferredIncomeLiability": "Deferred income"
     },
     "enableAccrualActivityPosting": "Enable accrual activity posting on the installment due date",
     "selectAccount": "Select an account",
@@ -738,6 +769,11 @@
         "delinquencyBucketId": "Delinquency bucket",
         "maxTrancheCount": "Maximum number of tranches",
         "overdueDaysForNPA": "Days overdue before NPA",
+        "inArrearsTolerance": "In arrears tolerance",
+        "holdGuaranteeFunds": "Place guarantee funds on hold",
+        "mandatoryGuarantee": "Mandatory guarantee (%)",
+        "minimumGuaranteeFromOwnFunds": "Minimum guarantee from own funds (%)",
+        "minimumGuaranteeFromGuarantor": "Minimum guarantee from guarantor (%)",
         "enableDownPayment": "Enable down payment",
         "disbursedAmountPercentageForDownPayment": "Disbursed amount percentage for down payment",
         "enableAutoRepaymentForDownPayment": "Enable auto repayment for down payment"
@@ -843,7 +879,9 @@
         "recalculationInterval": "Counted in the frequency's unit ({{unit}})",
         "compoundingInterval": "Counted in the frequency's unit ({{unit}}), as a multiple of Repaid every ({{every}})",
         "maxTrancheCount": "How many separate disbursements one loan can be paid out in",
-        "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing"
+        "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing",
+        "inArrearsTolerance": "Amount a loan can be behind before it counts as in arrears",
+        "mandatoryGuarantee": "Share of the loan the guarantee must cover, at least the two minimums together"
       },
       "errors": {
         "min": "Must be at least {{min}}",
@@ -852,6 +890,7 @@
         "belowRepayments": "Must be less than the number of repayments ({{repayments}})",
         "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})",
         "max": "Must be at most {{max}}",
+        "guaranteeSum": "Must be at least the sum of the two minimum guarantees",
         "recalculationWithEqualAmortization": "Fineract doesn't allow interest recalculation with equal amortization",
         "recalculationPeriod": "Interest recalculation needs daily interest, or interest for exact days in a partial period",
         "compoundingFrequency": "Must be the same as the repayment frequency ({{frequency}})",
@@ -958,6 +997,294 @@
     "strategies": {
       "RULE_BASED": "Rule based",
       "PRINCIPAL_ONLY": "Principal only"
+    }
+  },
+  "workingCapitalProducts": {
+    "productType": {
+      "label": "Product",
+      "options": {
+        "loan": "Loan",
+        "working-capital": "Working Capital"
+      }
+    },
+    "view": {
+      "heading": "Working Capital Product: {{name}}",
+      "loadFailed": "The working capital product could not be loaded.",
+      "sections": {
+        "details": "Details",
+        "currency": "Currency",
+        "terms": "Terms",
+        "settings": "Settings",
+        "moratorium": "Moratorium",
+        "accounting": "Accounting"
+      },
+      "fields": {
+        "shortName": "Short name",
+        "externalId": "External id",
+        "fund": "Fund",
+        "startDate": "Start date",
+        "closeDate": "Close date",
+        "description": "Description",
+        "currency": "Currency",
+        "decimalPlaces": "Decimal places",
+        "inMultiplesOf": "Currency in multiples of",
+        "principal": "Principal",
+        "paymentAmountCalculationStrategy": "Payment amount calculation strategy",
+        "annualEir": "Annual EIR",
+        "paymentAmount": "Payment amount",
+        "periodPaymentRate": "Period payment rate",
+        "discount": "Discount",
+        "breach": "Breach",
+        "enableNearBreach": "Enable near breach",
+        "nearBreach": "Near breach",
+        "breachGraceDays": "Breach grace days",
+        "breachStartType": "Breach start type",
+        "repayEvery": "Repay every",
+        "amortization": "Amortization",
+        "npvDayCount": "Net present value day count",
+        "paymentAllocation": "Payment allocation transactions",
+        "delinquencyBucket": "Delinquency bucket",
+        "unassigned": "Unassigned",
+        "installmentLevelDelinquency": "Enable installment level delinquency",
+        "delinquencyGraceDays": "Delinquency grace days",
+        "delinquencyStartType": "Delinquency start type",
+        "allowAttributeOverrides": "Allow overriding select terms and settings in loan accounts",
+        "accountingType": "Type"
+      },
+      "range": "{{value}} (Min {{min}} : Max {{max}})",
+      "percentRange": "{{value}} % (Min {{min}} : Max {{max}})",
+      "breachDetails": {
+        "name": "Breach",
+        "nearBreachName": "Near breach",
+        "frequency": "Frequency",
+        "calculationType": "Calculation type",
+        "amount": "Amount",
+        "threshold": "Threshold"
+      },
+      "overrides": {
+        "breach": "Breach",
+        "delinquencyBucketClassification": "Delinquency bucket classification",
+        "discountDefault": "Discount default",
+        "periodPaymentFrequency": "Period payment frequency",
+        "periodPaymentFrequencyType": "Period payment frequency type"
+      },
+      "allocation": {
+        "transactionType": "Transaction type",
+        "order": "Order",
+        "rule": "Payment allocation rule"
+      },
+      "accounting": {
+        "rules": {
+          "NONE": "No accounting",
+          "ACC_DEF_REV_AM": "Accrual with deferred revenue amortization"
+        },
+        "assetsLiabilities": "Assets / Liabilities"
+      }
+    },
+    "options": {
+      "strategies": {
+        "TPV": "Total payment volume",
+        "ANNUAL_EIR": "Annual EIR",
+        "PAYMENT_AMOUNT": "Payment amount"
+      },
+      "amortizationTypes": {
+        "EIR": "Effective interest rate",
+        "FLAT": "Flat"
+      },
+      "frequencyTypes": {
+        "DAYS": "Days",
+        "WEEKS": "Weeks",
+        "MONTHS": "Months",
+        "YEARS": "Years"
+      },
+      "startTypes": {
+        "LOAN_CREATION": "Loan creation",
+        "DISBURSEMENT": "Disbursement"
+      },
+      "calculationTypes": {
+        "PERCENTAGE": "Percentage",
+        "FLAT": "Flat"
+      }
+    },
+    "form": {
+      "prefix": "Working Capital Product",
+      "saveFailed": "The working capital product could not be saved.",
+      "loadFailed": "The working capital product could not be loaded.",
+      "fixErrors": "Fix the highlighted fields to continue.",
+      "heading": {
+        "create": "Create Working Capital Product",
+        "edit": "Edit Working Capital Product",
+        "clone": "Clone Working Capital Product"
+      },
+      "crumb": {
+        "create": "Create",
+        "edit": "Edit",
+        "clone": "Clone"
+      },
+      "steps": {
+        "details": "Details",
+        "currency": "Currency",
+        "settings": "Settings",
+        "paymentAllocation": "Payment Allocation",
+        "terms": "Terms",
+        "accounting": "Accounting",
+        "preview": "Preview"
+      },
+      "errors": {
+        "required": "This field is required.",
+        "min": "The value is below the minimum allowed.",
+        "greaterThanZero": "The value must be greater than 0.",
+        "withinBounds": "The value must be between the minimum and the maximum.",
+        "maxDecimals": "At most 6 decimal places are allowed.",
+        "tooLarge": "The value is too large.",
+        "notANumber": "Enter a valid number."
+      },
+      "details": {
+        "name": "Name",
+        "shortName": "Short name",
+        "externalId": "External ID",
+        "description": "Description",
+        "startDate": "Start date",
+        "closeDate": "Close date",
+        "fund": "Fund",
+        "fundPlaceholder": "Select a fund",
+        "noFund": "No fund"
+      },
+      "currency": {
+        "currency": "Currency",
+        "currencyPlaceholder": "Select a currency",
+        "digitsAfterDecimal": "Decimal places",
+        "inMultiplesOf": "Currency in multiples of"
+      },
+      "terms": {
+        "minPrincipal": "Minimum principal",
+        "principal": "Principal",
+        "maxPrincipal": "Maximum principal",
+        "paymentAmountCalculationStrategy": "Payment amount calculation strategy",
+        "strategyPlaceholder": "Select a strategy",
+        "minPeriodPaymentRate": "Minimum period payment rate",
+        "periodPaymentRate": "Period payment rate",
+        "maxPeriodPaymentRate": "Maximum period payment rate",
+        "minAnnualEir": "Minimum annual EIR",
+        "annualEir": "Annual EIR",
+        "maxAnnualEir": "Maximum annual EIR",
+        "minPaymentAmount": "Minimum payment amount",
+        "paymentAmount": "Payment amount",
+        "maxPaymentAmount": "Maximum payment amount",
+        "discount": "Discount",
+        "repaymentEvery": "Repayment every",
+        "repaymentFrequencyType": "Repayment frequency",
+        "frequencyPlaceholder": "Select a frequency"
+      },
+      "settings": {
+        "amortizationType": "Amortization type",
+        "amortizationPlaceholder": "Select an amortization type",
+        "npvDayCount": "NPV day count",
+        "overridesTitle": "Terms a loan account may change",
+        "allowAttributeConfiguration": "Allow overriding product terms on the loan account",
+        "overrides": {
+          "delinquencyBucketClassification": "Delinquency bucket classification",
+          "discountDefault": "Discount default",
+          "periodPaymentFrequency": "Period payment frequency",
+          "periodPaymentFrequencyType": "Period payment frequency type",
+          "breach": "Breach"
+        },
+        "delinquencyBucket": "Delinquency bucket",
+        "bucketPlaceholder": "Select a delinquency bucket",
+        "none": "None",
+        "delinquencyGraceDays": "Delinquency grace days",
+        "delinquencyStartType": "Delinquency start type",
+        "startTypePlaceholder": "Select a start type",
+        "breach": "Breach",
+        "breachPlaceholder": "Select a breach",
+        "nearBreach": "Near breach",
+        "nearBreachPlaceholder": "Select a near breach",
+        "breachGraceDays": "Breach grace days",
+        "breachStartType": "Breach start type"
+      },
+      "allocation": {
+        "hint": "For each transaction type, set the order in which a payment pays penalties, fees and principal, due ones first.",
+        "remove": "Remove {{type}}",
+        "moveUp": "Move {{rule}} up",
+        "moveDown": "Move {{rule}} down",
+        "addType": "Add a transaction type",
+        "typePlaceholder": "Select a transaction type",
+        "add": "Add"
+      },
+      "accounting": {
+        "rule": "Accounting rule",
+        "rules": {
+          "NONE": "None",
+          "ACC_DEF_REV_AM": "Accrual with deferred revenue amortization"
+        },
+        "sections": {
+          "assets": "Assets",
+          "income": "Income",
+          "expenses": "Expenses",
+          "liabilities": "Liabilities"
+        },
+        "accountPlaceholder": "Select an account",
+        "missingAccounts": "Choose the required accounts: {{accounts}}.",
+        "incompleteRows": "Finish or remove the incomplete rows in: {{tables}}.",
+        "advanced": "Advanced accounting rules",
+        "tables": {
+          "paymentChannelToFundSourceMappings": "Map payment channels to fund sources",
+          "chargeOffReasonToExpenseAccountMappings": "Map charge-off reasons to expense accounts",
+          "writeOffReasonsToExpenseMappings": "Map write-off reasons to expense accounts"
+        },
+        "tableColumns": {
+          "paymentChannelToFundSourceMappings": "Payment type",
+          "chargeOffReasonToExpenseAccountMappings": "Charge-off reason",
+          "writeOffReasonsToExpenseMappings": "Write-off reason"
+        },
+        "account": "Account",
+        "valuePlaceholder": "Select one",
+        "addRow": "Add row",
+        "removeRow": "Remove row",
+        "fields": {
+          "fundSourceAccountId": "Fund source",
+          "loanPortfolioAccountId": "Loan portfolio",
+          "transfersInSuspenseAccountId": "Transfers in suspense",
+          "receivableFeeAccountId": "Receivable fee",
+          "receivablePenaltyAccountId": "Receivable penalty",
+          "incomeFromDiscountFeeAccountId": "Income from discount fee",
+          "incomeFromFeeAccountId": "Income from fees",
+          "incomeFromPenaltyAccountId": "Income from penalties",
+          "incomeFromRecoveryAccountId": "Income from recovery",
+          "incomeFromChargeOffFeesAccountId": "Income from charge-off fees",
+          "incomeFromChargeOffPenaltyAccountId": "Income from charge-off penalties",
+          "incomeFromGoodwillCreditFeesAccountId": "Income from goodwill credit fees",
+          "incomeFromGoodwillCreditPenaltyAccountId": "Income from goodwill credit penalties",
+          "writeOffAccountId": "Write-off",
+          "goodwillCreditAccountId": "Goodwill credit",
+          "chargeOffExpenseAccountId": "Charge-off expense",
+          "chargeOffFraudExpenseAccountId": "Charge-off fraud expense",
+          "overpaymentLiabilityAccountId": "Overpayment liability",
+          "deferredIncomeLiabilityAccountId": "Deferred income liability"
+        },
+        "noAccount": "No account"
+      },
+      "preview": {
+        "name": "Name",
+        "shortName": "Short name",
+        "fund": "Fund",
+        "currency": "Currency",
+        "principal": "Principal (min / default / max)",
+        "strategy": "Payment amount calculation",
+        "pricing": "Pricing (min / default / max)",
+        "discount": "Discount",
+        "repayment": "Repayment every",
+        "amortization": "Amortization type",
+        "delinquencyBucket": "Delinquency bucket",
+        "breach": "Breach",
+        "allocation": "Allocation for",
+        "accounting": "Accounting"
+      }
+    },
+    "actions": {
+      "create": "Create Working Capital Product",
+      "edit": "Edit",
+      "clone": "Clone"
     }
   }
 }

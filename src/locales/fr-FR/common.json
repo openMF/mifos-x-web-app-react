@@ -630,7 +630,11 @@
     "filterByEngine": "Filtrer par moteur",
     "matchCount": "{{shown}} / {{total}}",
     "other": "Autres",
-    "run": "Exécuter"
+    "run": "Exécuter",
+    "pinned": "Épinglés",
+    "pin": "Épingler {{name}}",
+    "pinLimit": "Vous pouvez épingler jusqu'à {{limit}} rapports. Détachez-en un d'abord.",
+    "pinnedCount": "{{count}} / {{limit}}"
   },
   "session": {
     "timeoutTitle": "Expiration de la session",

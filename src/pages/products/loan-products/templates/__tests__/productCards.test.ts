@@ -98,7 +98,9 @@ describe('loan product template cards', () => {
         'education',
         'agriculture',
         'auto',
+        'gold',
         'consumerDurable',
+        'loanAgainstSecurities',
       ])
     })
   })

@@ -17,6 +17,8 @@ import {
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 // API client
 const financialApi = new MappingFinancialActivitiesToAccountsApi(
@@ -36,6 +38,7 @@ const glAccountOptionKeys: Record<
 
 const CreateFinancialActivityMappings = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   // Template from server + filtered GL list for the chosen FA
   const [template, setTemplate] = useState<FinancialActivityAccountData>({})
@@ -107,7 +110,7 @@ const CreateFinancialActivityMappings = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.financialActivityId || !formData.glAccountId) {
-      alert('Select both fields.')
+      toast.error(t('messages.selectBothFields'))
       return
     }
     try {
@@ -115,11 +118,12 @@ const CreateFinancialActivityMappings = () => {
         financialActivityId: Number(formData.financialActivityId),
         glAccountId: Number(formData.glAccountId),
       })
-      alert('Mapping created successfully!')
-      navigate('/accounting/financial-activity-mappings')
+      navigate('/accounting/financial-activity-mappings', {
+        state: { successMessage: t('messages.mappingCreated') },
+      })
     } catch (err) {
       console.error('Failed to create mapping', err)
-      alert('Failed to create mapping')
+      toast.error(t('messages.mappingCreateFailed'))
     }
   }
 
