@@ -53,6 +53,8 @@
     "familyMemberUpdated": "Membro della famiglia aggiornato con successo.",
     "familyMemberDeleted": "Membro della famiglia eliminato con successo.",
     "fixedDepositAccountCreated": "Conto di deposito a termine creato correttamente.",
+    "loanAccountCreated": "Conto prestito creato con successo.",
+    "loanAccountSentForApproval": "Conto prestito inviato per approvazione.",
     "recurringDepositAccountCreated": "Conto di deposito ricorrente creato correttamente.",
     "chargeAdded": "Commissione del cliente aggiunta con successo."
   },
@@ -296,7 +298,8 @@
     "fixedDepositAccounts": "Conti di deposito a termine",
     "recurringDepositAccounts": "Conti di deposito ricorrente",
     "depositTableProduct": "Prodotto di deposito",
-    "noDepositAccounts": "Nessun conto di deposito."
+    "noDepositAccounts": "Nessun conto di deposito.",
+    "transferFunds": "Trasferisci Fondi"
   },
   "notes": {
     "heading": "Note",
@@ -737,6 +740,73 @@
       "templateFailed": "Impossibile caricare il modello del conto di deposito a termine.",
       "productFailed": "Impossibile caricare il prodotto selezionato.",
       "createFailed": "Impossibile creare il conto di deposito a termine."
+    }
+  },
+  "loanApplication": {
+    "title": "Nuovo Conto Prestito",
+    "stepPrefix": "Conto Prestito",
+    "steps": {
+      "details": "Dettagli",
+      "terms": "Condizioni",
+      "charges": "Commissioni",
+      "preview": "Anteprima"
+    },
+    "fields": {
+      "product": "Prodotto",
+      "loanOfficer": "Funzionario del Prestito",
+      "loanPurpose": "Scopo del Prestito",
+      "fund": "Fondo",
+      "submittedOn": "Inviato il",
+      "expectedDisbursement": "Erogazione Prevista il",
+      "externalId": "ID esterno",
+      "currency": "Valuta",
+      "principal": "Capitale",
+      "numberOfRepayments": "Numero di Rate",
+      "repaidEvery": "Rimborsato Ogni",
+      "frequency": "Frequenza",
+      "loanTerm": "Durata del Prestito",
+      "interestRate": "Tasso di Interesse Nominale",
+      "interestRateDifferential": "Differenziale del Tasso di Interesse",
+      "amortization": "Ammortamento",
+      "interestType": "Metodo di Interesse",
+      "interestCalculationPeriod": "Periodo di Calcolo degli Interessi",
+      "repaymentStrategy": "Strategia di Rimborso",
+      "isFloatingRate": "È a Tasso Variabile",
+      "charge": "Commissione",
+      "name": "Nome",
+      "type": "Tipo",
+      "amount": "Importo",
+      "collectedOn": "Riscossa il",
+      "date": "Data"
+    },
+    "select": "Seleziona",
+    "none": "Nessuno",
+    "actions": "Azioni",
+    "addCharge": "Aggiungi commissione",
+    "loadingProduct": "Caricamento dei dettagli del prodotto...",
+    "noProducts": "Nessun prodotto di prestito disponibile",
+    "noChargeOptions": "Nessuna commissione disponibile per questa valuta",
+    "noCharges": "Nessuna commissione aggiunta.",
+    "fromProductLimits": "Consentito: da {{min}} a {{max}}",
+    "validation": {
+      "required": "{{field}} è obbligatorio.",
+      "positive": "{{field}} deve essere maggiore di zero.",
+      "wholeNumber": "{{field}} deve essere un numero intero.",
+      "notNegative": "{{field}} non può essere inferiore a zero.",
+      "belowMin": "{{field}} non può essere inferiore a {{min}}.",
+      "aboveMax": "{{field}} non può essere superiore a {{max}}.",
+      "submittedInFuture": "La data di invio non può essere nel futuro.",
+      "disbursementBeforeSubmitted": "La data di erogazione prevista non può essere precedente alla data d'inserimento.",
+      "chargeAmount": "Inserisci un importo per la commissione {{charge}}.",
+      "chargePositive": "L'importo della commissione {{charge}} deve essere maggiore di zero.",
+      "chargeDate": "Scegli una data per la commissione {{charge}}.",
+      "chargeDateBeforeDisbursement": "La data della commissione {{charge}} non può essere precedente alla data di erogazione prevista.",
+      "stepInvalid": "{{step}}: {{error}}"
+    },
+    "errors": {
+      "templateFailed": "Impossibile caricare il modello del conto prestito.",
+      "productFailed": "Impossibile caricare i dettagli del prodotto di prestito.",
+      "createFailed": "Impossibile creare il conto prestito."
     }
   },
   "recurringDepositApplication": {

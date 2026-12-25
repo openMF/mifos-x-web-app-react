@@ -39,6 +39,7 @@ import {
 import { isSemiMonthly, secondRepaymentDayOptions } from '../config/semiMonthly'
 import {
   CUSTOM_ONLY_FIELDS,
+  TEMPLATE_STEPS,
   type StepId,
   type TemplateField,
   type TemplateStep,
@@ -90,6 +91,11 @@ const conditionHolds = (key: FormKey, form: FormState) => {
     // Classic shows the tranche count only for a multi-disburse product
     case 'maxTrancheCount':
       return !!form.multiDisburseLoan
+    // Fineract takes the guarantee amounts only while funds are held
+    case 'mandatoryGuarantee':
+    case 'minimumGuaranteeFromOwnFunds':
+    case 'minimumGuaranteeFromGuarantor':
+      return !!form.holdGuaranteeFunds
     // Fineract takes the flag only for "Same as repayment period"
     case 'allowPartialPeriodInterestCalculation':
       return (
@@ -150,6 +156,7 @@ export type FieldError =
   | 'decimals'
   | 'maxLength'
   | 'repayments'
+  | 'guaranteeSum'
   | RecalculationError
 
 /** Classic's decimal pattern: digits, then up to `decimals` places. */
@@ -181,6 +188,47 @@ const exceedsRepayments = (
   return field.repaymentsLimit === 'below' ? value >= count : value > count
 }
 
+/** The decimal places of a guarantee percentage (DECIMAL(19, 5) columns). */
+const GUARANTEE_DECIMALS = 5
+
+/**
+ * A guarantee amount in whole units of the last decimal place, worked out from
+ * its digits: a scaled number past 2^53 would lose the smallest unit. Only for
+ * a blank or a value that passed its own checks (digits with up to 5 decimals).
+ */
+const guaranteeUnits = (value: FormState[FormKey]) => {
+  if (value === null || value === '') return 0n
+  const [whole, fraction = ''] = String(value).replace(',', '.').split('.')
+  return BigInt(whole + fraction.padEnd(GUARANTEE_DECIMALS, '0'))
+}
+
+/** The minimums the mandatory guarantee has to cover together. */
+const GUARANTEE_MINIMUMS = [
+  'minimumGuaranteeFromOwnFunds',
+  'minimumGuaranteeFromGuarantor',
+] as const satisfies readonly FormKey[]
+
+/**
+ * Whether the mandatory guarantee is less than the two minimums together,
+ * which Fineract refuses (LoanProductDataValidator.validateGuaranteeParams).
+ * A blank minimum counts as 0. Angular leaves the check to Fineract. The
+ * minimums are compared only once each passes its own checks, so a value past
+ * what a number holds never reaches the arithmetic.
+ */
+const belowGuaranteeMinimums = (form: FormState) =>
+  GUARANTEE_MINIMUMS.every(
+    key =>
+      fieldError(
+        TEMPLATE_STEPS.flatMap(step => step.fields).find(
+          field => field.key === key
+        )!,
+        form
+      ) === null
+  ) &&
+  guaranteeUnits(form.mandatoryGuarantee) <
+    guaranteeUnits(form.minimumGuaranteeFromOwnFunds) +
+      guaranteeUnits(form.minimumGuaranteeFromGuarantor)
+
 /**
  * The first rule a value breaks, in Angular's order (required, min, max,
  * pattern, maxlength), then the repayments limit, or `null`. Visibility is the
@@ -206,6 +254,9 @@ export const fieldError = (
     return 'maxLength'
   }
   if (exceedsRepayments(field, Number(value), form)) return 'repayments'
+  if (field.key === 'mandatoryGuarantee' && belowGuaranteeMinimums(form)) {
+    return 'guaranteeSum'
+  }
   return recalculationError(field.key, form)
 }
 

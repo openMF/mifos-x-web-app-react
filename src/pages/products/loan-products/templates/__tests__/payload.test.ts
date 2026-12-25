@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import {
+  GUARANTEE_FUNDS_FIELDS,
   INITIAL_FORM_STATE,
   INTEREST_RECALCULATION_FIELDS,
   type FormState,
@@ -41,6 +42,12 @@ import educationDefaults from './fixtures/education-wizard-defaults.json'
 import educationEdited from './fixtures/education-edited.json'
 import agricultureDefaults from './fixtures/agriculture-wizard-defaults.json'
 import agricultureEdited from './fixtures/agriculture-edited.json'
+import goldDefaults from './fixtures/gold-wizard-defaults.json'
+import goldGuarantee from './fixtures/gold-guarantee.json'
+import goldBlankMinimums from './fixtures/gold-guarantee-blank-minimums.json'
+import goldGuaranteeOff from './fixtures/gold-guarantee-off-with-values.json'
+import securitiesDefaults from './fixtures/loan-against-securities-wizard-defaults.json'
+import securitiesRecalculation from './fixtures/loan-against-securities-recalculation-guarantee.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -792,6 +799,124 @@ describe('buildPayload for Education and Agriculture, against the Angular web ap
       ).toEqual(golden.payload)
     }
   )
+})
+
+describe('buildPayload for Gold and Loan vs Securities, against the Angular web app', () => {
+  it.each([
+    ['Gold', 'the wizard defaults', 'gold', goldDefaults],
+    ['Gold', 'guarantee funds and an arrears tolerance', 'gold', goldGuarantee],
+    ['Gold', 'guarantee funds and blank minimums', 'gold', goldBlankMinimums],
+    [
+      'Gold',
+      'guarantee values left behind with the funds off',
+      'gold',
+      goldGuaranteeOff,
+    ],
+    [
+      'Loan vs Securities',
+      'the wizard defaults',
+      'loanAgainstSecurities',
+      securitiesDefaults,
+    ],
+    [
+      'Loan vs Securities',
+      'interest recalculation and guarantee funds',
+      'loanAgainstSecurities',
+      securitiesRecalculation,
+    ],
+  ] as const)(
+    'matches Angular for %s with %s',
+    (_name, _case, profile, golden) => {
+      expect(
+        buildPayload(golden.state as FormState, profile, template)
+      ).toEqual(golden.payload)
+    }
+  )
+})
+
+describe('buildPayload rules for Gold and Loan vs Securities', () => {
+  const form = (
+    profile: 'gold' | 'loanAgainstSecurities',
+    changes: Partial<FormState> = {}
+  ) => ({
+    ...initialStateFor(profile),
+    name: 'Secured',
+    shortName: 'SEC',
+    currencyCode: 'USD',
+    ...changes,
+  })
+
+  it.each(['gold', 'loanAgainstSecurities'] as const)(
+    'leaves the multi-disburse fields out of the %s request',
+    profile => {
+      const payload = buildPayload(
+        form(profile, { multiDisburseLoan: true, maxTrancheCount: 8 }),
+        profile
+      )
+      for (const field of [
+        'multiDisburseLoan',
+        'maxTrancheCount',
+        'allowFullTermForTranche',
+        'disallowExpectedDisbursements',
+        'outstandingLoanBalance',
+      ]) {
+        expect(payload, field).not.toHaveProperty(field)
+      }
+    }
+  )
+
+  it('keeps interest recalculation off for Gold whatever the form holds', () => {
+    const payload = buildPayload(
+      form('gold', { isInterestRecalculationEnabled: true }),
+      'gold'
+    )
+    expect(payload.isInterestRecalculationEnabled).toBe(false)
+    expect(payload).not.toHaveProperty('recalculationRestFrequencyType')
+  })
+
+  it('keeps the arrears tolerance of Loan vs Securities at its fixed value', () => {
+    expect(
+      buildPayload(
+        form('loanAgainstSecurities', { inArrearsTolerance: 7 }),
+        'loanAgainstSecurities'
+      ).inArrearsTolerance
+    ).toBe(50)
+  })
+
+  it.each(['gold', 'loanAgainstSecurities'] as const)(
+    'sends no guarantee amounts for %s while funds are not held',
+    profile => {
+      const payload = buildPayload(
+        form(profile, {
+          holdGuaranteeFunds: false,
+          mandatoryGuarantee: 100,
+          minimumGuaranteeFromOwnFunds: 10,
+        }),
+        profile
+      )
+      expect(payload.holdGuaranteeFunds).toBe(false)
+      for (const field of GUARANTEE_FUNDS_FIELDS) {
+        expect(payload, field).not.toHaveProperty(field)
+      }
+    }
+  )
+
+  it('sends a 0 minimum, which is a value, and drops a blank one', () => {
+    const payload = buildPayload(
+      form('gold', {
+        holdGuaranteeFunds: true,
+        mandatoryGuarantee: 100,
+        minimumGuaranteeFromOwnFunds: 0,
+        minimumGuaranteeFromGuarantor: '',
+      }),
+      'gold'
+    )
+    expect(payload).toMatchObject({
+      mandatoryGuarantee: 100,
+      minimumGuaranteeFromOwnFunds: 0,
+    })
+    expect(payload).not.toHaveProperty('minimumGuaranteeFromGuarantor')
+  })
 })
 
 describe('buildPayload for a template on the pinned Cumulative schedule', () => {
