@@ -51,6 +51,7 @@ export const LOAN_ACTION_PERMISSIONS = {
   SellLoan: 'SALE_LOAN',
   UndoApproval: 'APPROVALUNDO_LOAN',
   UndoDisbursal: 'DISBURSALUNDO_LOAN',
+  UndoLastDisbursal: 'DISBURSALLASTUNDO_LOAN',
   UndoWriteOff: 'UNDOWRITEOFF_LOAN',
   ViewGuarantors: 'READ_GUARANTOR',
   WaiveInterest: 'WAIVEINTERESTPORTION_LOAN',
