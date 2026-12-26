@@ -269,6 +269,10 @@ import LoansDelinquencyTagsTab from '@/pages/loans/loans-view/loan-delinquency-t
 import SavingsAccountView from '@/pages/saving-product/saving-product-view/SavingProductView'
 import SavingProductGeneralTab from '@/pages/saving-product/saving-product-view/general-tab/SavingProductGeneralTab'
 import SavingProductTransactionTab from '@/pages/saving-product/saving-product-view/transaction-tab/SavingProductTransactionTab'
+import ViewSavingsTransaction from '@/pages/saving-product/saving-product-view/transaction-tab/ViewSavingsTransaction'
+import EditSavingsTransaction from '@/pages/saving-product/saving-product-view/transaction-tab/EditSavingsTransaction'
+import ViewSavingsTransactionReceipt from '@/pages/saving-product/saving-product-view/transaction-tab/ViewSavingsTransactionReceipt'
+import ExportSavingsTransactions from '@/pages/saving-product/saving-product-view/transaction-tab/ExportSavingsTransactions'
 import SavingProductChargesTab from '@/pages/saving-product/saving-product-view/charges-tab/SavingProductChargesTab'
 import SavingsDocumentsTab from '@/pages/saving-product/saving-product-view/savings-documents-tab/SavingsDocumentsTab'
 import SavingsNotesTab from '@/pages/saving-product/saving-product-view/notes-tab/SavingsNotesTab'
@@ -1757,6 +1761,22 @@ const AppRoutes = () => {
                   <Route
                     path="transactions"
                     element={<SavingProductTransactionTab />}
+                  />
+                  <Route
+                    path="transactions/export"
+                    element={<ExportSavingsTransactions />}
+                  />
+                  <Route
+                    path="transactions/:transactionId"
+                    element={<ViewSavingsTransaction />}
+                  />
+                  <Route
+                    path="transactions/:transactionId/edit"
+                    element={<EditSavingsTransaction />}
+                  />
+                  <Route
+                    path="transactions/:transactionId/receipt"
+                    element={<ViewSavingsTransactionReceipt />}
                   />
                   <Route path="charges" element={<SavingProductChargesTab />} />
                   <Route path="documents" element={<SavingsDocumentsTab />} />
