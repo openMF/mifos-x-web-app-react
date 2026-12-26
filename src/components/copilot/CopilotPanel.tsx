@@ -55,11 +55,18 @@ import {
   copilotGatewayMode,
   isTurnActive,
   type CopilotThread,
+  type Decision,
 } from '@/lib/copilot'
 import { cn } from '@/lib/utils'
 import { AiBadge, DemoBadge } from './AiBadge'
 import { Composer } from './Composer'
-import { isDisplayMode, type DisplayMode } from './copilot-ui'
+import { DiscardApprovalDialog } from './DiscardApprovalDialog'
+import {
+  actionableApproval,
+  isDisplayMode,
+  secondsLeft,
+  type DisplayMode,
+} from './copilot-ui'
 import { MessageList, NEW_DIVIDER_ATTRIBUTE } from './MessageList'
 import { orbStateFor } from './orb/orb-state'
 import { WelcomeScreen } from './WelcomeScreen'
@@ -106,7 +113,8 @@ export default function CopilotPanel({
 }) {
   const { t } = useTranslation('copilot')
   const { thread, draft, newFrom } = useCopilotState()
-  const { send, stop, reset, setDraft } = useCopilotActions()
+  const { send, decide, verifyDecision, stop, reset, setDraft } =
+    useCopilotActions()
   const busy = isTurnActive(thread.phase)
   const username = useAppSelector(
     state => (state.auth.user as { username?: unknown } | null)?.username
@@ -124,15 +132,54 @@ export default function CopilotPanel({
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const conversationRef = useRef<StickToBottomContext>(null)
 
+  // A new question discards a card still waiting on the gateway, so the
+  // officer is asked first; the question waits here until they choose.
+  const [discarding, setDiscarding] = useState<string | null>(null)
+  const card = actionableApproval(thread)
+  const [deferredError, setDeferredError] = useState<
+    'invalid_length' | 'injection_detected' | null
+  >(null)
+  useEffect(() => {
+    if (!card) setDiscarding(null)
+  }, [card])
+
   // A new question always brings the conversation back into view, even if
   // the officer had scrolled up to reread something.
   const sendAndFollow = useCallback(
-    (text: string) => {
+    (text: string, discardCard = false) => {
+      const waiting =
+        card !== null && secondsLeft(card.expiresAt, Date.now()) !== 0
+      if (waiting && !discardCard) {
+        setDiscarding(text)
+        return { sent: false as const, reason: 'busy' as const }
+      }
       const result = send(text)
-      if (result.sent) void conversationRef.current?.scrollToBottom()
+      if (result.sent) {
+        setDiscarding(null)
+        void conversationRef.current?.scrollToBottom()
+      }
       return result
     },
-    [send]
+    [send, card]
+  )
+
+  const sendDiscarding = () => {
+    if (discarding === null) return
+    const text = discarding
+    const result = sendAndFollow(text, true)
+    if (result.sent) {
+      if (text === draft) setDraft('')
+    } else if (result.reason !== 'busy') {
+      setDiscarding(null)
+      setDeferredError(result.reason)
+    }
+  }
+
+  const decideAndFollow = useCallback(
+    (decision: Decision) => {
+      if (decide(decision).sent) void conversationRef.current?.scrollToBottom()
+    },
+    [decide]
   )
   const ask = useCallback(
     (text: string) => void sendAndFollow(text),
@@ -323,6 +370,8 @@ export default function CopilotPanel({
                     thread={thread}
                     onAsk={ask}
                     newFrom={newFrom ?? undefined}
+                    onDecide={decideAndFollow}
+                    verifyDecision={verifyDecision}
                   />
                 </ConversationContent>
                 <ConversationScrollButton label={t('jumpToLatest')} />
@@ -330,10 +379,20 @@ export default function CopilotPanel({
             )}
 
             <footer className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-2 pb-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-backwards motion-safe:delay-100 motion-safe:duration-300">
+              <DiscardApprovalDialog
+                open={discarding !== null}
+                onKeep={() => setDiscarding(null)}
+                onSend={sendDiscarding}
+                restoreFocus={() => inputRef.current?.focus()}
+              />
               <Composer
                 ref={inputRef}
                 text={draft}
-                onTextChange={setDraft}
+                onTextChange={text => {
+                  setDraft(text)
+                  setDeferredError(null)
+                }}
+                externalError={deferredError}
                 busy={busy}
                 onSend={sendAndFollow}
                 onStop={stop}

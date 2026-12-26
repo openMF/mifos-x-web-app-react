@@ -1,0 +1,3 @@
+event:action_card
+data:{"card_id":"card-a33ded15-8c9f-4e95-9d57-430697966def","tool":"mifos_loan_approve","args":{"approvedOnDate":"30 November 2026","loanId":1},"rows":{"Client":"Asha Copilot Test","Loan account":"000000001","Product":"Copilot Test Loan","Applied for":"USD 1,500.00","Approval date":"30 November 2026"},"human_summary":"Approve Copilot Test Loan for Asha Copilot Test","idempotency_key":"cop-d8dfe802-bbe3-4bb2-a0fc-922fcf0b4356","expires_at":"2026-11-30T23:49:24.405930752Z"}
+
