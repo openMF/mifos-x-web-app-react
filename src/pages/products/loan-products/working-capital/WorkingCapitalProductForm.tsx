@@ -27,7 +27,7 @@ import {
   termsErrors,
   type Errors,
   type WorkingCapitalFormState,
-} from './workingCapitalProductForm'
+} from './workingCapitalProductModel'
 import {
   createWorkingCapitalProduct,
   updateWorkingCapitalProduct,

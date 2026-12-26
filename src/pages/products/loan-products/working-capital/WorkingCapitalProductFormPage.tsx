@@ -14,7 +14,7 @@ import {
   emptyForm,
   formFromProduct,
   type WorkingCapitalFormState,
-} from './workingCapitalProductForm'
+} from './workingCapitalProductModel'
 import {
   getWorkingCapitalProductWithTemplate,
   getWorkingCapitalTemplate,

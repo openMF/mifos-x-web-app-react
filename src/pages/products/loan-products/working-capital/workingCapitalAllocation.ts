@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import type { AllocationEntry } from './workingCapitalProductForm'
+import type { AllocationEntry } from './workingCapitalProductModel'
 
 /** The first, fixed entry; every product has it and it cannot be removed */
 export const DEFAULT_TRANSACTION_TYPE = 'DEFAULT'
