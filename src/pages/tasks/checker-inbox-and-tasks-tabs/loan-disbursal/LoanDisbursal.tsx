@@ -168,6 +168,7 @@ const LoanDisbursal = () => {
       const batchError = getBatchErrorMessage(response.data, fallbackError)
       if (batchError) {
         setFeedback({ type: 'error', message: batchError })
+        void fetchData(true)
         return
       }
 

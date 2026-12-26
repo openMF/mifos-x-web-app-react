@@ -147,6 +147,73 @@ describe('checker-batch-utils', () => {
         )
       ).toBe('Fallback error')
     })
+
+    it('returns an error message when batch response is not an array or is empty', () => {
+      expect(getBatchErrorMessage(undefined, 'Fallback error')).toBe(
+        'Fallback error'
+      )
+      expect(
+        getBatchErrorMessage(null as unknown as undefined, 'Fallback error')
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage(
+          { invalid: true } as unknown as undefined,
+          'Fallback error'
+        )
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage(
+          'Unexpected response' as unknown as undefined,
+          'Fallback error'
+        )
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage(
+          { defaultUserMessage: 'Batch failed' } as unknown as undefined,
+          'Fallback error'
+        )
+      ).toBe('Batch failed')
+      expect(
+        getBatchErrorMessage(
+          {
+            errors: [{ defaultUserMessage: 42 }],
+            defaultUserMessage: 'Batch failed',
+          } as unknown as undefined,
+          'Fallback error'
+        )
+      ).toBe('Batch failed')
+      expect(
+        getBatchErrorMessage(
+          {
+            errors: 'not-an-array',
+            defaultUserMessage: 123,
+          } as unknown as undefined,
+          'Fallback error'
+        )
+      ).toBe('Fallback error')
+      expect(getBatchErrorMessage([], 'Fallback error')).toBe('Fallback error')
+    })
+
+    it('returns fallback when any batch item is missing or not an object', () => {
+      expect(
+        getBatchErrorMessage([null] as unknown as undefined, 'Fallback error')
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage(
+          [undefined] as unknown as undefined,
+          'Fallback error'
+        )
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage([false] as unknown as undefined, 'Fallback error')
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage([0] as unknown as undefined, 'Fallback error')
+      ).toBe('Fallback error')
+      expect(
+        getBatchErrorMessage(['bad'] as unknown as undefined, 'Fallback error')
+      ).toBe('Fallback error')
+    })
   })
 
   describe('getApiErrorMessage', () => {
