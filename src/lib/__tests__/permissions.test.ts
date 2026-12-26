@@ -63,6 +63,7 @@ describe('routePermission', () => {
     ['/groups/3/actions/manage-members', 'ASSOCIATECLIENTS_GROUP'],
     ['/groups/3/actions/transfer-clients', 'TRANSFERCLIENTS_GROUP'],
     ['/centers/4/actions/assign-staff', 'ASSIGNSTAFF_GROUP'],
+    ['/centers/4/actions/manage-groups', 'ASSOCIATEGROUPS_CENTER'],
     ['/centers/4/edit', 'UPDATE_CENTER'],
   ])('%s needs %s', (pathname, permission) => {
     expect(routePermission(pathname)).toBe(permission)

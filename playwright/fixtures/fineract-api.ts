@@ -178,6 +178,45 @@ export class FineractApiClient {
   }
 
   /**
+   * Creates a new center in Fineract.
+   * @param data - The center creation payload
+   * @returns The Fineract create-center response payload
+   */
+  async createCenter(data: Record<string, unknown>): Promise<any> {
+    const res = await this.ctx.post('/fineract-provider/api/v1/centers', {
+      data,
+    })
+    return this.validateResponse(res, 'createCenter')
+  }
+
+  /**
+   * `GET /centers/{id}` omits `groupMembers` unless the association is
+   * requested.
+   * @param centerId - The center id to read
+   * @returns The groups that belong to the center
+   */
+  async getCenterGroupMembers(centerId: number): Promise<any[]> {
+    const res = await this.ctx.get(
+      `/fineract-provider/api/v1/centers/${centerId}?associations=groupMembers`
+    )
+    const center = await this.validateResponse(res, 'getCenterGroupMembers')
+    return center.groupMembers ?? []
+  }
+
+  /**
+   * Deletes a center by id. Only pending centers with no groups are
+   * accepted by Fineract for hard-delete.
+   * @param centerId - The center id to delete
+   * @returns The Fineract delete-center response payload
+   */
+  async deleteCenter(centerId: number): Promise<any> {
+    const res = await this.ctx.delete(
+      `/fineract-provider/api/v1/centers/${centerId}`
+    )
+    return this.validateResponse(res, 'deleteCenter')
+  }
+
+  /**
    * Fetches a group record by id.
    * @param groupId - The group id to fetch
    * @returns The requested group payload

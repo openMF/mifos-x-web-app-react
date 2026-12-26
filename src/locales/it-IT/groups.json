@@ -14,6 +14,7 @@
   "create": {
     "heading": "Crea Gruppo",
     "labelName": "Nome*",
+    "labelCenter": "Centro",
     "labelOffice": "Ufficio*",
     "labelStaff": "Personale",
     "labelActive": "Attivo",
