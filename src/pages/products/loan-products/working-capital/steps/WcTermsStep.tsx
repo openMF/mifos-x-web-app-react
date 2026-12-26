@@ -10,7 +10,7 @@ import {
   FALLBACK_STRATEGIES,
   termsErrors,
   type PaymentStrategy,
-} from '../workingCapitalProductForm'
+} from '../workingCapitalProductModel'
 import { ChoiceField, TextField } from './FormField'
 import type { StepProps } from './WcDetailsStep'
 
