@@ -37,6 +37,7 @@ import {
   buildCheckerBatchRequests,
   getApiErrorMessage,
   getBatchErrorMessage,
+  matchesNameFilter,
   reconcileSelectedIds,
   toggleSelectAll,
 } from '../checker-batch-utils'
@@ -123,6 +124,16 @@ const ClientApproval = () => {
     void fetchData(false)
   }, [fetchData])
 
+  /** Rows the new filter hides are unticked, so an action never includes them. */
+  const handleFilterChange = (value: string) => {
+    setFilter(value)
+    const visibleIds = Object.values(groupedClients)
+      .flat()
+      .filter(client => matchesNameFilter(client.displayName, value))
+      .map(client => client.id)
+    setSelected(prev => reconcileSelectedIds(prev, visibleIds))
+  }
+
   const toggle = (id: number) => {
     setSelected(prev =>
       prev.includes(id) ? prev.filter(v => v !== id) : [...prev, id]
@@ -178,10 +189,8 @@ const ClientApproval = () => {
   const filteredGroups = Object.keys(groupedClients)
     .map(group => ({
       group,
-      clients: groupedClients[group].filter(
-        c =>
-          !filter.trim() ||
-          c.displayName?.toLowerCase().includes(filter.toLowerCase())
+      clients: groupedClients[group].filter(client =>
+        matchesNameFilter(client.displayName, filter)
       ),
     }))
     .filter(({ clients }) => clients.length > 0)
@@ -234,7 +243,7 @@ const ClientApproval = () => {
             <Input
               placeholder={t('clients:checkerTable.filterByName')}
               value={filter}
-              onChange={e => setFilter(e.target.value)}
+              onChange={e => handleFilterChange(e.target.value)}
               className="sm:w-1/2"
             />
             <Button

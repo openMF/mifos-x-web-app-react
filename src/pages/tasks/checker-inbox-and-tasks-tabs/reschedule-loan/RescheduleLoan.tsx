@@ -43,6 +43,7 @@ import {
   getBatchErrorMessage,
   toggleSelectAll,
 } from './reschedule-loan-utils'
+import { matchesNameFilter, reconcileSelectedIds } from '../checker-batch-utils'
 
 const rescheduleLoanApi = new RescheduleLoansApi(getConfiguration())
 const batchApi = new BatchAPIApi(getConfiguration())
@@ -96,8 +97,17 @@ const RescheduleLoan = () => {
   }, [fetchRescheduledLoanDetails])
 
   const filteredLoans = rescheduleLoans.filter(loan =>
-    loan.clientName?.toLowerCase().includes(search.toLowerCase())
+    matchesNameFilter(loan.clientName, search)
   )
+
+  /** Rows the new filter hides are unticked, so an action never includes them. */
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
+    const visibleIds = rescheduleLoans
+      .filter(loan => matchesNameFilter(loan.clientName, value))
+      .map(loan => loan.id)
+    setSelectedRows(prev => reconcileSelectedIds(prev, visibleIds))
+  }
 
   const handleToggle = (id: number) => {
     setSelectedRows(prev =>
@@ -210,7 +220,7 @@ const RescheduleLoan = () => {
           <Input
             placeholder={t('loans:rescheduleTable.filterByName')}
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => handleSearchChange(e.target.value)}
             className="w-full md:w-1/2"
           />
           <div className="flex gap-2">
