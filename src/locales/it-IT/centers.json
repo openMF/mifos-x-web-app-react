@@ -125,6 +125,26 @@
       "failedAttachMeeting": "Impossibile collegare la riunione al centro."
     }
   },
+  "manageGroups": {
+    "title": "Gestisci gruppi",
+    "addHeading": "Aggiungi gruppi",
+    "labelSearch": "Gruppo",
+    "placeholderSearch": "Digita per cercare gruppi…",
+    "details": "Dettagli del gruppo",
+    "name": "Nome",
+    "id": "Id",
+    "office": "Ufficio",
+    "members": "Membri del gruppo",
+    "noMembers": "Non ci sono ancora gruppi in questo centro.",
+    "backToCenter": "Torna al centro",
+    "titleAdd": "Aggiungi il gruppo al centro",
+    "titleRemove": "Rimuovi {{name}} dal centro",
+    "confirmRemove": "Rimuovere {{name}} da questo centro?",
+    "errors": {
+      "associateGroups": "Impossibile aggiungere il gruppo.",
+      "disassociateGroups": "Impossibile rimuovere il gruppo."
+    }
+  },
   "view": {
     "centerName": "Nome Centro :",
     "accountNo": "N. Conto:",

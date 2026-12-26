@@ -108,6 +108,7 @@ export const CENTER_ACTION_PERMISSIONS = {
   'assign-staff': 'ASSIGNSTAFF_GROUP',
   'attach-meeting': 'CREATE_MEETING',
   close: 'CLOSE_CENTER',
+  'manage-groups': 'ASSOCIATEGROUPS_CENTER',
 } as const
 
 interface RouteRule {

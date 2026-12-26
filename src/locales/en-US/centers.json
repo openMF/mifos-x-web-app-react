@@ -125,6 +125,26 @@
       "failedAttachMeeting": "Failed to attach meeting to center."
     }
   },
+  "manageGroups": {
+    "title": "Manage Groups",
+    "addHeading": "Add Groups",
+    "labelSearch": "Group",
+    "placeholderSearch": "Type to search groups…",
+    "details": "Group Details",
+    "name": "Name",
+    "id": "Id",
+    "office": "Office",
+    "members": "Group Members",
+    "noMembers": "No groups in this center yet.",
+    "backToCenter": "Back to Center",
+    "titleAdd": "Add group to center",
+    "titleRemove": "Remove {{name}} from center",
+    "confirmRemove": "Remove {{name}} from this center?",
+    "errors": {
+      "associateGroups": "Failed to add the group.",
+      "disassociateGroups": "Failed to remove the group."
+    }
+  },
   "view": {
     "centerName": "Center Name :",
     "accountNo": "Account #:",
