@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import {
@@ -17,6 +17,16 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 import {
   ClientApi,
@@ -27,6 +37,11 @@ import {
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
 import { isClosedAccount } from '@/lib/account-status'
+import { usePermissions } from '@/hooks/use-permissions'
+import {
+  canPayCharge,
+  canWaiveCharge,
+} from '@/pages/clients/clients-view/charges/view-charge/charge-actions'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -88,6 +103,8 @@ interface AccountRecord {
   amountPaid?: number
   amountWaived?: number
   amountOutstanding?: number
+  isPaid?: boolean
+  isWaived?: boolean
   totalApprovedShares?: number
   totalPendingForApprovalShares?: number
   lastActiveTransactionDate?: unknown
@@ -295,13 +312,38 @@ const ClientsGeneralTab = () => {
   const navigate = useNavigate()
   const { id } = useParams()
   const { t, i18n } = useTranslation('clients')
+  const { t: tc } = useTranslation('common')
+  const { can } = usePermissions()
 
   // data
   const [loanAccounts, setLoanAccounts] = useState<AccountRecord[]>([])
   const [savingsAccounts, setSavingsAccounts] = useState<AccountRecord[]>([])
   const [shareAccounts, setShareAccounts] = useState<AccountRecord[]>([])
   const [collaterals, setCollaterals] = useState<Record<string, unknown>[]>([])
-  const [upcomingCharges, setUpcomingCharges] = useState<AccountRecord[]>([])
+  // the upcoming charges with the client they belong to, so rows of the last
+  // client are never shown (or paid or waived) after a switch, and a failed
+  // load is told apart from a client with no charges
+  const [chargesState, setChargesState] = useState<{
+    clientId: string
+    items: AccountRecord[]
+    failed: boolean
+    // true from a waive until the list has loaded again
+    refreshing?: boolean
+  }>()
+  // bumped after a charge is waived from the list, to load the charges again
+  const [chargesVersion, setChargesVersion] = useState(0)
+  const [chargeToWaive, setChargeToWaive] = useState<AccountRecord | null>(null)
+  // the client whose waive is on its way, so another client's buttons and
+  // dialog are never held by it
+  const [waivingClientId, setWaivingClientId] = useState<string | null>(null)
+  const isWaiving = id !== undefined && waivingClientId === id
+  // the client on screen, so a waive that finishes after a switch is ignored
+  const currentClientId = useRef(id)
+  currentClientId.current = id
+  const [chargeFeedback, setChargeFeedback] = useState<{
+    type: 'success' | 'error'
+    message: string
+  } | null>(null)
 
   // toggles (grey rows are closed)
   const [showClosedLoans, setShowClosedLoans] = useState(false)
@@ -335,31 +377,6 @@ const ClientsGeneralTab = () => {
         setShareAccounts([])
       }
 
-      // charges
-      try {
-        const chargesRes = await chargesApi.retrieveAllClientCharges(Number(id))
-        const chargeItems: GetClientsChargesPageItems[] = chargesRes.data
-          ?.pageItems
-          ? Array.from(chargesRes.data.pageItems)
-          : []
-        if (stale) return
-        setUpcomingCharges(
-          chargeItems.map(ch => ({
-            id: ch.id,
-            name: ch.name,
-            dueDate: ch.dueDate,
-            amount: ch.amount,
-            amountPaid: ch.amountPaid,
-            amountWaived: ch.amountWaived,
-            amountOutstanding: ch.amountOutstanding,
-            currency: ch.currency,
-          }))
-        )
-      } catch {
-        if (stale) return
-        setUpcomingCharges([])
-      }
-
       // collateral rows (report). we won't re-shape; print what we get.
       try {
         const rr = await reportsApi.runReport('ClientCollateral', false, {
@@ -379,6 +396,106 @@ const ClientsGeneralTab = () => {
       stale = true
     }
   }, [id])
+
+  // Upcoming charges are the ones still to pay, as in the Angular web app.
+  // Paid and waived charges are listed on the Charges Overview page.
+  useEffect(() => {
+    if (!id) return
+    let stale = false
+    ;(async () => {
+      try {
+        const chargesRes = await chargesApi.retrieveAllClientCharges(
+          Number(id),
+          undefined,
+          true
+        )
+        const chargeItems: GetClientsChargesPageItems[] = chargesRes.data
+          ?.pageItems
+          ? Array.from(chargesRes.data.pageItems)
+          : []
+        if (stale) return
+        setChargesState({
+          clientId: id,
+          failed: false,
+          items: chargeItems.map(ch => ({
+            id: ch.id,
+            name: ch.name,
+            dueDate: ch.dueDate,
+            amount: ch.amount,
+            amountPaid: ch.amountPaid,
+            amountWaived: ch.amountWaived,
+            amountOutstanding: ch.amountOutstanding,
+            currency: ch.currency,
+            isPaid: ch.isPaid,
+            isWaived: ch.isWaived,
+          })),
+        })
+      } catch (err) {
+        if (stale) return
+        console.error("Couldn't load the upcoming charges", err)
+        setChargesState({ clientId: id, items: [], failed: true })
+      }
+    })()
+    return () => {
+      stale = true
+    }
+  }, [id, chargesVersion])
+
+  // a new client starts with no charge message or open waive dialog
+  useEffect(() => {
+    setChargeFeedback(null)
+    setChargeToWaive(null)
+  }, [id])
+
+  const waiveCharge = async () => {
+    if (!id || chargeToWaive?.id === undefined) return
+    const clientId = id
+    setWaivingClientId(clientId)
+    setChargeFeedback(null)
+    try {
+      await chargesApi.payOrWaiveClientCharge(
+        Number(clientId),
+        Number(chargeToWaive.id),
+        {},
+        'waive'
+      )
+      if (currentClientId.current !== clientId) return
+      setChargeFeedback({ type: 'success', message: t('charge.waiveSuccess') })
+      // take the waived charge off at once and keep the other buttons off
+      // until the list has loaded again
+      const waivedId = chargeToWaive.id
+      setChargesState(state =>
+        state && state.clientId === clientId
+          ? {
+              ...state,
+              refreshing: true,
+              items: state.items.filter(ch => ch.id !== waivedId),
+            }
+          : state
+      )
+      setChargesVersion(v => v + 1)
+    } catch (err) {
+      if (currentClientId.current !== clientId) return
+      console.error('Failed to waive charge', err)
+      setChargeFeedback({ type: 'error', message: t('charge.waiveError') })
+      // Fineract may have saved the waive even if its answer was lost, so load
+      // the list again, with the buttons off until it is back
+      setChargesState(state =>
+        state && state.clientId === clientId
+          ? { ...state, refreshing: true }
+          : state
+      )
+      setChargesVersion(v => v + 1)
+    } finally {
+      setWaivingClientId(current => (current === clientId ? null : current))
+      if (currentClientId.current === clientId) setChargeToWaive(null)
+    }
+  }
+
+  const chargesLoaded = id !== undefined && chargesState?.clientId === id
+  const chargesFailed = chargesLoaded && chargesState.failed
+  const upcomingCharges = chargesLoaded ? chargesState.items : []
+  const chargesRefreshing = chargesLoaded && Boolean(chargesState.refreshing)
 
   const depositType = (a: AccountRecord) => a.depositType?.code
   const plainSavings = savingsAccounts.filter(
@@ -511,15 +628,29 @@ const ClientsGeneralTab = () => {
         <h2 className="text-lg font-semibold">
           {t('general.upcomingCharges')}
         </h2>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => navigate('charges/overview')}
-          disabled
-        >
-          {t('general.chargesOverview')}
-        </Button>
+        {can('READ_CLIENTCHARGE') && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => navigate(`/clients/${id}/charges/overview`)}
+          >
+            {t('general.chargesOverview')}
+          </Button>
+        )}
       </div>
+
+      {chargeFeedback && (
+        <div
+          role={chargeFeedback.type === 'error' ? 'alert' : 'status'}
+          className={`p-4 rounded-md text-sm font-medium ${
+            chargeFeedback.type === 'success'
+              ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800'
+              : 'bg-destructive/15 text-destructive'
+          }`}
+        >
+          {chargeFeedback.message}
+        </div>
+      )}
 
       <div className="bg-white dark:bg-zinc-800 rounded-lg border shadow-sm">
         <Table>
@@ -579,36 +710,114 @@ const ClientsGeneralTab = () => {
                   className="px-6 py-4 space-x-2"
                   onClick={e => e.stopPropagation()}
                 >
-                  <Button
-                    size="icon"
-                    className="bg-[#1074b9] hover:bg-[#0662a3]"
-                    onClick={() => navigate(`charges/${ch?.id}/pay`)}
-                  >
-                    <DollarSign className="w-4 h-4 text-white" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    className="bg-[#1074b9] hover:bg-[#0662a3]"
-                    onClick={() => navigate(`charges/${ch?.id}/waive`)}
-                  >
-                    <Flag className="w-4 h-4 text-white" />
-                  </Button>
+                  {can('PAY_CLIENTCHARGE') && (
+                    <Button
+                      size="icon"
+                      className="bg-[#1074b9] hover:bg-[#0662a3]"
+                      aria-label={t('general.payChargeAction', {
+                        name: ch?.name ?? '',
+                      })}
+                      title={t('charge.buttonPay')}
+                      disabled={!canPayCharge(ch) || chargesRefreshing}
+                      onClick={() =>
+                        navigate(`/clients/${id}/charges/${ch?.id}/pay`)
+                      }
+                    >
+                      <DollarSign className="w-4 h-4 text-white" />
+                    </Button>
+                  )}
+                  {can('WAIVE_CLIENTCHARGE') && (
+                    <Button
+                      size="icon"
+                      className="bg-[#1074b9] hover:bg-[#0662a3]"
+                      aria-label={t('general.waiveChargeAction', {
+                        name: ch?.name ?? '',
+                      })}
+                      title={t('charge.buttonWaive')}
+                      disabled={
+                        !canWaiveCharge(ch) || isWaiving || chargesRefreshing
+                      }
+                      onClick={() => setChargeToWaive(ch)}
+                    >
+                      <Flag className="w-4 h-4 text-white" />
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
-            {upcomingCharges.length === 0 && (
+            {!chargesLoaded && (
               <TableRow>
                 <TableCell
                   colSpan={7}
                   className="px-6 py-6 text-center text-zinc-500"
                 >
-                  {t('general.noUpcomingCharges')}
+                  {tc('actions.loading')}
                 </TableCell>
               </TableRow>
             )}
+            {chargesFailed && (
+              <TableRow>
+                <TableCell colSpan={7} className="px-6 py-6 text-center">
+                  <span role="alert" className="text-destructive">
+                    {t('general.upcomingChargesLoadError')}
+                  </span>{' '}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setChargesVersion(v => v + 1)}
+                  >
+                    {t('general.upcomingChargesRetry')}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            )}
+            {chargesLoaded &&
+              !chargesFailed &&
+              upcomingCharges.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="px-6 py-6 text-center text-zinc-500"
+                  >
+                    {t('general.noUpcomingCharges')}
+                  </TableCell>
+                </TableRow>
+              )}
           </TableBody>
         </Table>
       </div>
+
+      {/* Waive charge confirmation */}
+      <AlertDialog
+        open={chargeToWaive !== null}
+        onOpenChange={open => {
+          if (!open && !isWaiving) setChargeToWaive(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('charge.waiveDialogTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('charge.waiveDialogDesc')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isWaiving}>
+              {tc('actions.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={e => {
+                e.preventDefault()
+                void waiveCharge()
+              }}
+              disabled={isWaiving}
+              className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
+            >
+              {isWaiving ? tc('actions.loading') : t('charge.buttonWaive')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Loan Accounts */}
       <div className="flex items-center justify-between">

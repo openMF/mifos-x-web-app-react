@@ -13,6 +13,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import i18next from 'i18next'
 import {
@@ -30,10 +31,12 @@ const {
   retrieveClientChargeMock,
   payOrWaiveClientChargeMock,
   deleteClientChargeMock,
+  undoClientTransactionMock,
 } = vi.hoisted(() => ({
   retrieveClientChargeMock: vi.fn(),
   payOrWaiveClientChargeMock: vi.fn(),
   deleteClientChargeMock: vi.fn(),
+  undoClientTransactionMock: vi.fn(),
 }))
 
 vi.mock('@/fineract-api', () => ({
@@ -42,6 +45,9 @@ vi.mock('@/fineract-api', () => ({
     retrieveClientCharge = retrieveClientChargeMock
     payOrWaiveClientCharge = payOrWaiveClientChargeMock
     deleteClientCharge = deleteClientChargeMock
+  },
+  ClientTransactionApi: class {
+    undoClientTransaction = undoClientTransactionMock
   },
 }))
 
@@ -174,5 +180,142 @@ describe('ViewCharge route-change guard', () => {
       (screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement)
         .disabled
     ).toBe(false)
+  })
+})
+
+describe('ViewCharge undo transaction', () => {
+  beforeEach(() => {
+    if (!i18next.hasResourceBundle('en-US', 'clients')) {
+      i18next.addResourceBundle('en-US', 'clients', clientsLocale)
+    }
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  const chargeWithTransactions = (reversed: boolean) => ({
+    data: {
+      id: 10,
+      name: 'Membership fee',
+      amount: 12,
+      amountPaid: reversed ? 0 : 5,
+      amountWaived: 0,
+      amountOutstanding: reversed ? 12 : 7,
+      isPaid: false,
+      isWaived: false,
+      clientTransactionDatas: [
+        {
+          id: 31,
+          officeName: 'Head Office',
+          type: {
+            code: 'clientTransactionType.payCharge',
+            value: 'Pay Charge',
+          },
+          date: [2026, 12, 18],
+          amount: 5,
+          reversed,
+        },
+      ],
+    },
+  })
+
+  const renderCharge = () =>
+    render(
+      <MemoryRouter initialEntries={['/clients/720/charges/10']}>
+        <Routes>
+          <Route
+            path="/clients/:clientId/charges/:chargeId"
+            element={<ViewCharge />}
+          />
+        </Routes>
+      </MemoryRouter>
+    )
+
+  it('undoes a transaction after confirming, then reloads the charge', async () => {
+    retrieveClientChargeMock
+      .mockResolvedValueOnce(chargeWithTransactions(false))
+      .mockResolvedValueOnce(chargeWithTransactions(true))
+    undoClientTransactionMock.mockResolvedValue({ data: {} })
+
+    renderCharge()
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Undo transaction 31' })
+    )
+    expect(undoClientTransactionMock).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+
+    await waitFor(() =>
+      expect(undoClientTransactionMock).toHaveBeenCalledWith(720, 31, 'undo')
+    )
+    expect(
+      await screen.findByText('Transaction undone successfully.')
+    ).toBeTruthy()
+    expect(retrieveClientChargeMock).toHaveBeenCalledTimes(2)
+    // the transaction is now reversed, so it can't be undone again
+    expect(
+      screen.queryByRole('button', { name: 'Undo transaction 31' })
+    ).toBeNull()
+  })
+
+  it('shows an error when the undo fails', async () => {
+    retrieveClientChargeMock.mockResolvedValue(chargeWithTransactions(false))
+    undoClientTransactionMock.mockRejectedValue(new Error('refused'))
+
+    renderCharge()
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Undo transaction 31' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+
+    expect(
+      await screen.findByText('Failed to undo the transaction.')
+    ).toBeTruthy()
+  })
+
+  it('reads the charge again after a failed undo, in case Fineract saved it', async () => {
+    retrieveClientChargeMock
+      .mockResolvedValueOnce(chargeWithTransactions(false))
+      // the undo did reach Fineract, only its answer was lost
+      .mockResolvedValueOnce(chargeWithTransactions(true))
+    undoClientTransactionMock.mockRejectedValue(new Error('timeout'))
+
+    renderCharge()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Undo transaction 31' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+
+    expect(
+      await screen.findByText('Failed to undo the transaction.')
+    ).toBeTruthy()
+    await waitFor(() =>
+      expect(retrieveClientChargeMock).toHaveBeenCalledTimes(2)
+    )
+    // what Fineract shows now: already reversed, so no second undo
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Undo transaction 31' })
+      ).toBeNull()
+    )
+  })
+
+  it('reads the charge again after a failed waive', async () => {
+    retrieveClientChargeMock.mockResolvedValue(chargeWithTransactions(false))
+    payOrWaiveClientChargeMock.mockRejectedValue(new Error('timeout'))
+
+    renderCharge()
+    fireEvent.click(await screen.findByRole('button', { name: /Waive/ }))
+    const dialog = await screen.findByRole('alertdialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: /Waive/ }))
+
+    expect(await screen.findByText('Failed to waive charge.')).toBeTruthy()
+    await waitFor(() =>
+      expect(retrieveClientChargeMock).toHaveBeenCalledTimes(2)
+    )
   })
 })

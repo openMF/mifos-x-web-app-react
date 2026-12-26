@@ -253,6 +253,8 @@
     "upcomingCharges": "Cargos Próximos",
     "chargesOverview": "Resumen de Cargos",
     "noUpcomingCharges": "No hay cargos próximos.",
+    "upcomingChargesLoadError": "No se pudieron cargar los cargos próximos.",
+    "upcomingChargesRetry": "Reintentar",
     "chargeTableName": "Nombre",
     "chargeTableDueAsOf": "Vence el",
     "chargeTableDue": "A Pagar",
@@ -299,7 +301,9 @@
     "recurringDepositAccounts": "Cuentas de depósito recurrente",
     "depositTableProduct": "Producto de depósito",
     "noDepositAccounts": "No hay cuentas de depósito.",
-    "transferFunds": "Transferir Fondos"
+    "transferFunds": "Transferir Fondos",
+    "payChargeAction": "Pagar {{name}}",
+    "waiveChargeAction": "Exonerar {{name}}"
   },
   "notes": {
     "heading": "Notas",
@@ -372,7 +376,7 @@
     "deleteSuccess": "Cargo eliminado exitosamente.",
     "deleteError": "Error al eliminar el cargo.",
     "loadError": "No se pudieron cargar los detalles del cargo.",
-    "refreshError": "El cargo fue exonerado, pero no se pudieron actualizar los detalles.",
+    "refreshError": "El cambio se guardó, pero no se pudieron actualizar los detalles del cargo.",
     "retry": "Intentar de nuevo",
     "labelCurrency": "Moneda",
     "labelChargeTimeType": "Tipo de Tiempo de Cargo",
@@ -390,7 +394,14 @@
     "transactionTypes": {
       "payCharge": "Pagar Cargo",
       "waiveCharge": "Exonerar Cargo"
-    }
+    },
+    "columnActions": "Acciones",
+    "buttonUndo": "Deshacer",
+    "undoTransactionAction": "Deshacer transacción {{id}}",
+    "undoDialogTitle": "Deshacer transacción",
+    "undoDialogDesc": "¿Seguro que desea deshacer la transacción {{id}}? El importe del cargo vuelve a quedar pendiente.",
+    "undoSuccess": "Transacción deshecha correctamente.",
+    "undoError": "No se pudo deshacer la transacción."
   },
   "identities": {
     "heading": "Identidad del Cliente",
@@ -1081,5 +1092,28 @@
   "statusTransferOnHold": "Transferencia en espera",
   "listView": "Vista de lista",
   "gridView": "Vista de cuadrícula",
-  "statusUnknown": "Desconocido"
+  "statusUnknown": "Desconocido",
+  "payCharge": {
+    "title": "Pagar Cargo",
+    "amount": "Importe",
+    "transactionDate": "Fecha de transacción",
+    "outstandingHint": "{{name}}: {{amount}} {{currency}} pendiente.",
+    "amountRequired": "El importe es obligatorio.",
+    "amountPositive": "El importe debe ser mayor que 0.",
+    "amountAboveOutstanding": "El importe no puede superar el pendiente de {{amount}}.",
+    "dateAfterBusinessDate": "La fecha de transacción no puede ser posterior a la fecha de negocio.",
+    "notPayable": "Este cargo ya está pagado o exonerado, por lo que no se puede pagar.",
+    "success": "Cargo pagado correctamente.",
+    "error": "No se pudo pagar el cargo.",
+    "changedAfterError": "El cargo cambió en Fineract, así que el pago puede haberse guardado. Revise los importes antes de intentarlo de nuevo.",
+    "dateAfterToday": "La fecha de la transacción no puede ser posterior a hoy.",
+    "businessDateFallback": "No se pudo leer la fecha de negocio, así que hoy es la fecha más tardía permitida. Fineract vuelve a comprobar la fecha al guardar.",
+    "recheckFailed": "El pago falló y no se pudo volver a leer el cargo para ver si Fineract lo guardó. Vuelva a comprobarlo antes de pagar.",
+    "checkAgain": "Comprobar de nuevo",
+    "recheckNoChange": "El cargo no ha cambiado en Fineract, así que el pago no se guardó. Puede intentarlo de nuevo."
+  },
+  "chargesOverview": {
+    "empty": "Este cliente no tiene cargos.",
+    "loadError": "No se pudieron cargar los cargos del cliente."
+  }
 }

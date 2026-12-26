@@ -274,6 +274,8 @@
     "upcomingCharges": "Upcoming Charges",
     "chargesOverview": "Charges Overview",
     "noUpcomingCharges": "No upcoming charges.",
+    "upcomingChargesLoadError": "The upcoming charges could not be loaded.",
+    "upcomingChargesRetry": "Try again",
     "chargeTableName": "Name",
     "chargeTableDueAsOf": "Due as of",
     "chargeTableDue": "Due",
@@ -320,7 +322,9 @@
     "recurringDepositAccounts": "Recurring Deposit Accounts",
     "depositTableProduct": "Deposit Product",
     "noDepositAccounts": "No deposit accounts.",
-    "transferFunds": "Transfer Funds"
+    "transferFunds": "Transfer Funds",
+    "payChargeAction": "Pay {{name}}",
+    "waiveChargeAction": "Waive {{name}}"
   },
   "notes": {
     "heading": "Notes",
@@ -393,7 +397,7 @@
     "deleteSuccess": "Charge deleted successfully.",
     "deleteError": "Failed to delete charge.",
     "loadError": "Failed to load charge details.",
-    "refreshError": "Charge was waived, but failed to refresh details.",
+    "refreshError": "The change was saved, but the charge details could not be refreshed.",
     "retry": "Try again",
     "labelCurrency": "Currency",
     "labelChargeTimeType": "Charge Time Type",
@@ -411,7 +415,14 @@
     "transactionTypes": {
       "payCharge": "Pay Charge",
       "waiveCharge": "Waive Charge"
-    }
+    },
+    "columnActions": "Actions",
+    "buttonUndo": "Undo",
+    "undoTransactionAction": "Undo transaction {{id}}",
+    "undoDialogTitle": "Undo Transaction",
+    "undoDialogDesc": "Are you sure you want to undo transaction {{id}}? The charge amount goes back to outstanding.",
+    "undoSuccess": "Transaction undone successfully.",
+    "undoError": "Failed to undo the transaction."
   },
   "identities": {
     "heading": "Client Identity",
@@ -1120,5 +1131,28 @@
   "statusTransferOnHold": "Transfer on hold",
   "listView": "List view",
   "gridView": "Grid view",
-  "statusUnknown": "Unknown"
+  "statusUnknown": "Unknown",
+  "payCharge": {
+    "title": "Pay Charge",
+    "amount": "Amount",
+    "transactionDate": "Transaction Date",
+    "outstandingHint": "{{name}}: {{amount}} {{currency}} outstanding.",
+    "amountRequired": "Amount is required.",
+    "amountPositive": "Amount must be greater than 0.",
+    "amountAboveOutstanding": "Amount can’t be more than the outstanding {{amount}}.",
+    "dateAfterBusinessDate": "Transaction date can’t be after the business date.",
+    "notPayable": "This charge is already paid or waived, so it can’t be paid.",
+    "success": "Charge paid successfully.",
+    "error": "Failed to pay the charge.",
+    "changedAfterError": "The charge changed in Fineract, so the payment may have been saved. Check the amounts before you try again.",
+    "dateAfterToday": "Transaction date can’t be after today.",
+    "businessDateFallback": "The business date couldn’t be read, so today is the latest date allowed. Fineract checks the date again when it saves.",
+    "recheckFailed": "The payment failed, and the charge couldn’t be read again to see whether Fineract saved it. Check again before you pay.",
+    "checkAgain": "Check again",
+    "recheckNoChange": "The charge hasn’t changed in Fineract, so the payment wasn’t saved. You can try again."
+  },
+  "chargesOverview": {
+    "empty": "This client has no charges.",
+    "loadError": "Failed to load the client’s charges."
+  }
 }
