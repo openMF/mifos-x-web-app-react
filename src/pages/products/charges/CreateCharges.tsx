@@ -16,6 +16,11 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 import { ChargesApi, type ChargeData, type ChargeRequest } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { datatableErrorMessage } from '@/lib/datatables-api'
+import {
+  taxGroupSelectOptions,
+  type ChargeRequestWithTaxGroup,
+} from './charge-tax-group'
 
 const chargesApi = new ChargesApi(getConfiguration())
 
@@ -38,6 +43,9 @@ const CreateCharges = () => {
     active: false,
     penalty: false,
   })
+  const [taxGroupId, setTaxGroupId] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   //api to fetch template
   useEffect(() => {
@@ -85,21 +93,30 @@ const CreateCharges = () => {
     name: o.value!,
   }))
 
+  const taxGroupOptions = taxGroupSelectOptions(template)
+
   const showPaymentMode =
     formData.chargeAppliesTo === 1 || formData.chargeAppliesTo === 5
 
   //submit form api
   const handleSubmit = async () => {
+    if (submitting) return
+    setSubmitting(true)
+    setError(null)
     try {
-      const payload: ChargeRequest = {
+      const payload: ChargeRequestWithTaxGroup = {
         ...formData,
         locale: 'en',
         monthDayFormat: 'dd MMM',
       }
+      if (taxGroupId) payload.taxGroupId = Number(taxGroupId)
       await chargesApi.createCharge(payload)
       navigate('/products/charges')
     } catch (err) {
       console.error('Failed to create charge', err)
+      setError(datatableErrorMessage(err) ?? 'Failed to create charge')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -216,10 +233,24 @@ const CreateCharges = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Tax Group</Label>
-                <div className="w-full rounded-md border border-input px-3 py-2 text-sm text-muted-foreground bg-muted/40">
-                  Missing in OpenAPI
-                </div>
+                <AppSelect
+                  selectLabel="Tax Group"
+                  selectPlaceholder="Select Tax Group"
+                  selectValue={taxGroupId}
+                  selectOnChange={setTaxGroupId}
+                  selectOptions={taxGroupOptions}
+                  selectClassname="space-y-2"
+                />
+                {taxGroupId && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0"
+                    onClick={() => setTaxGroupId('')}
+                  >
+                    Clear tax group
+                  </Button>
+                )}
               </div>
 
               <div className="flex items-center gap-8 pt-2">
@@ -257,6 +288,12 @@ const CreateCharges = () => {
             </div>
           )}
 
+          {error && (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
           <div className="flex justify-end gap-4 pt-6">
             <Button
               variant="outline"
@@ -267,9 +304,9 @@ const CreateCharges = () => {
             <Button
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
               onClick={handleSubmit}
-              disabled={!isValid}
+              disabled={!isValid || submitting}
             >
-              Submit
+              {submitting ? 'Saving...' : 'Submit'}
             </Button>
           </div>
         </div>
