@@ -109,10 +109,11 @@ const ManageExternalEvents = () => {
     }
     if (Object.keys(externalEventConfigurations).length === 0) return
 
-    const _payload = { changes: { externalEventConfigurations } } // Reserved for future use
-
     try {
       setSubmitting(true)
+      await externalEventsApi.updateExternalEventConfigurationsDetails({
+        externalEventConfigurations,
+      })
 
       // refresh baseline after success
       const newBase: Record<string, boolean> = {}
