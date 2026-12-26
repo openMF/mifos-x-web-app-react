@@ -33,6 +33,71 @@
     "calculateInterest": "Calcolare gli interessi maturati su questo conto fino a oggi? Non viene registrato nulla sul conto.",
     "postInterest": "Registrare gli interessi maturati su questo conto fino a oggi?"
   },
+  "transactions": {
+    "loading": "Caricamento...",
+    "loadFailed": "Impossibile caricare le transazioni.",
+    "loadOneFailed": "Impossibile caricare la transazione.",
+    "accountLoadFailed": "Impossibile caricare il conto di risparmio.",
+    "accountOutOfDate": "Impossibile aggiornare il conto di risparmio. I saldi mostrati potrebbero non essere aggiornati.",
+    "targetChanged": "È stato effettuato l'accesso a un altro tenant o server in un'altra scheda. Aprire di nuovo questa pagina.",
+    "empty": "Nessuna transazione",
+    "hideReversed": "Nascondi stornate",
+    "hideAccruals": "Nascondi ratei",
+    "export": "Esporta",
+    "view": "Visualizza",
+    "edit": "Modifica",
+    "back": "Torna alle transazioni",
+    "moreActions": "Altre azioni per la transazione {{id}}",
+    "viewReceipt": "Visualizza ricevuta",
+    "viewJournalEntries": "Visualizza registrazioni contabili",
+    "viewTitle": "Transazione {{id}}",
+    "editTitle": "Modifica transazione {{id}}",
+    "receiptTitle": "Ricevuta della transazione {{id}}",
+    "exportTitle": "Esporta transazioni",
+    "reversed": "Stornata",
+    "onHold": "Bloccata",
+    "onHoldTitle": "Importi bloccati",
+    "currency": "Valuta",
+    "transfer": "Trasferimento",
+    "paymentDetails": "Dettagli del pagamento",
+    "showPaymentDetails": "Mostra i dettagli del pagamento",
+    "notEditable": "Questa transazione non può essere modificata. Si possono modificare solo depositi e prelievi di un conto attivo, non stornati e non parte di un trasferimento.",
+    "receiptFailed": "Impossibile caricare la ricevuta. Il report potrebbe non essere installato sul server; contattare l'amministratore di sistema.",
+    "exportFailed": "Impossibile generare il report. Potrebbe non essere installato sul server; contattare l'amministratore di sistema.",
+    "fromDate": "Data di inizio",
+    "toDate": "Data di fine",
+    "generateReport": "Genera report",
+    "sentForApproval": "La richiesta è stata inviata per l'approvazione.",
+    "columns": {
+      "id": "Id",
+      "date": "Data della transazione",
+      "externalId": "Id esterno",
+      "type": "Tipo di transazione",
+      "debit": "Dare",
+      "credit": "Avere",
+      "balance": "Saldo",
+      "actions": "Azioni"
+    },
+    "payment": {
+      "accountNumber": "Numero di conto",
+      "checkNumber": "Numero di assegno",
+      "routingCode": "Codice di instradamento",
+      "receiptNumber": "Numero di ricevuta",
+      "bankNumber": "Numero della banca"
+    },
+    "undo": {
+      "title": "Annulla transazione",
+      "confirm": "Annullare la transazione {{id}}? La transazione verrà stornata."
+    },
+    "undoTransfer": {
+      "title": "Annulla trasferimento",
+      "confirm": "Annullare il trasferimento della transazione {{id}}? Verranno stornati entrambi i lati del trasferimento."
+    },
+    "release": {
+      "title": "Sblocca importo",
+      "confirm": "Sbloccare l'importo trattenuto dalla transazione {{id}}?"
+    }
+  },
   "fields": {
     "withdrawnOnDate": "Ritirata il",
     "closedOnDate": "Chiuso il",

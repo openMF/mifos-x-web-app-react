@@ -33,6 +33,71 @@
     "calculateInterest": "¿Calcular los intereses ganados por esta cuenta hasta hoy? No se contabiliza nada en la cuenta.",
     "postInterest": "¿Contabilizar los intereses ganados por esta cuenta hasta hoy?"
   },
+  "transactions": {
+    "loading": "Cargando...",
+    "loadFailed": "No se pudieron cargar las transacciones.",
+    "loadOneFailed": "No se pudo cargar la transacción.",
+    "accountLoadFailed": "No se pudo cargar la cuenta de ahorro.",
+    "accountOutOfDate": "No se pudo actualizar la cuenta de ahorro. Los saldos mostrados pueden estar desactualizados.",
+    "targetChanged": "Ha iniciado sesión en otro tenant o servidor en otra pestaña. Vuelva a abrir esta página.",
+    "empty": "Sin transacciones",
+    "hideReversed": "Ocultar revertidas",
+    "hideAccruals": "Ocultar devengos",
+    "export": "Exportar",
+    "view": "Ver",
+    "edit": "Editar",
+    "back": "Volver a transacciones",
+    "moreActions": "Más acciones para la transacción {{id}}",
+    "viewReceipt": "Ver recibo",
+    "viewJournalEntries": "Ver asientos contables",
+    "viewTitle": "Transacción {{id}}",
+    "editTitle": "Editar transacción {{id}}",
+    "receiptTitle": "Recibo de la transacción {{id}}",
+    "exportTitle": "Exportar transacciones",
+    "reversed": "Revertida",
+    "onHold": "Retenida",
+    "onHoldTitle": "Montos retenidos",
+    "currency": "Moneda",
+    "transfer": "Transferencia",
+    "paymentDetails": "Detalles del pago",
+    "showPaymentDetails": "Mostrar detalles del pago",
+    "notEditable": "Esta transacción no se puede editar. Solo se pueden editar depósitos y retiros de una cuenta activa que no estén revertidos ni formen parte de una transferencia.",
+    "receiptFailed": "No se pudo cargar el recibo. Es posible que el informe no esté instalado en el servidor; contacte con el administrador del sistema.",
+    "exportFailed": "No se pudo generar el informe. Es posible que no esté instalado en el servidor; contacte con el administrador del sistema.",
+    "fromDate": "Fecha desde",
+    "toDate": "Fecha hasta",
+    "generateReport": "Generar informe",
+    "sentForApproval": "La solicitud se envió para su aprobación.",
+    "columns": {
+      "id": "Id",
+      "date": "Fecha de la transacción",
+      "externalId": "Id externo",
+      "type": "Tipo de transacción",
+      "debit": "Débito",
+      "credit": "Crédito",
+      "balance": "Saldo",
+      "actions": "Acciones"
+    },
+    "payment": {
+      "accountNumber": "Número de cuenta",
+      "checkNumber": "Número de cheque",
+      "routingCode": "Código de ruta",
+      "receiptNumber": "Número de recibo",
+      "bankNumber": "Número de banco"
+    },
+    "undo": {
+      "title": "Deshacer transacción",
+      "confirm": "¿Deshacer la transacción {{id}}? La transacción se revertirá."
+    },
+    "undoTransfer": {
+      "title": "Deshacer transferencia",
+      "confirm": "¿Deshacer la transferencia entre cuentas de la transacción {{id}}? Se revertirán ambos lados de la transferencia."
+    },
+    "release": {
+      "title": "Liberar monto",
+      "confirm": "¿Liberar el monto retenido por la transacción {{id}}?"
+    }
+  },
   "fields": {
     "withdrawnOnDate": "Retirada el",
     "closedOnDate": "Cerrada el",
