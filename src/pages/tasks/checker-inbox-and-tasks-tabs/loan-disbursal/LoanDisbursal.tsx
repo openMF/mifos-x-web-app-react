@@ -40,6 +40,8 @@ import {
   buildCheckerBatchRequests,
   getApiErrorMessage,
   getBatchErrorMessage,
+  matchesNameFilter,
+  reconcileSelectedIds,
   toggleSelectAll,
 } from '../checker-batch-utils'
 
@@ -124,6 +126,16 @@ const LoanDisbursal = () => {
     void fetchData(false)
   }, [fetchData])
 
+  /** Rows the new filter hides are unticked, so an action never includes them. */
+  const handleFilterChange = (value: string) => {
+    setFilter(value)
+    const visibleIds = Object.values(groupedLoans)
+      .flat()
+      .filter(loan => matchesNameFilter(loan.clientName, value))
+      .map(loan => loan.id)
+    setSelectedIds(prev => reconcileSelectedIds(prev, visibleIds))
+  }
+
   const toggle = (id: number) => {
     setSelectedIds(prev =>
       prev.includes(id) ? prev.filter(v => v !== id) : [...prev, id]
@@ -179,10 +191,8 @@ const LoanDisbursal = () => {
   const filteredGroups = Object.keys(groupedLoans)
     .map(group => ({
       group,
-      loans: groupedLoans[group].filter(
-        loan =>
-          !filter.trim() ||
-          loan.clientName?.toLowerCase().includes(filter.toLowerCase())
+      loans: groupedLoans[group].filter(loan =>
+        matchesNameFilter(loan.clientName, filter)
       ),
     }))
     .filter(({ loans }) => loans.length > 0)
@@ -235,7 +245,7 @@ const LoanDisbursal = () => {
             <Input
               placeholder={t('loans:checkerTable.filterByClientName')}
               value={filter}
-              onChange={e => setFilter(e.target.value)}
+              onChange={e => handleFilterChange(e.target.value)}
               className="w-full sm:w-1/2"
             />
             <Button
