@@ -16,21 +16,32 @@ type FineractErrorBody = {
 const extractFineractMessage = (data: unknown): string | null => {
   if (!data || typeof data !== 'object') return null
   const err = data as FineractErrorBody
-  const nested = err.errors?.[0]?.defaultUserMessage?.trim()
+  const rawNested = Array.isArray(err.errors)
+    ? err.errors[0]?.defaultUserMessage
+    : undefined
+  const nested = typeof rawNested === 'string' ? rawNested.trim() : ''
   if (nested) return nested
-  const top = err.defaultUserMessage?.trim()
+  const top =
+    typeof err.defaultUserMessage === 'string'
+      ? err.defaultUserMessage.trim()
+      : ''
   return top || null
 }
 
 /**
  * Inspect Fineract batch responses for any non-200 item and return its user message.
- * Returns null when every item succeeded.
+ * Treats a non-array or empty response as a failure. Returns null when every item succeeded.
  */
 export function getBatchErrorMessage(
   responses: BatchResponse[] | undefined,
   fallback: string
 ): string | null {
-  if (!Array.isArray(responses)) return null
+  if (!Array.isArray(responses)) {
+    return extractFineractMessage(responses) ?? fallback
+  }
+  if (responses.length === 0) {
+    return fallback
+  }
   const failedItem = responses.find(item => item.statusCode !== 200)
   if (!failedItem) return null
 
