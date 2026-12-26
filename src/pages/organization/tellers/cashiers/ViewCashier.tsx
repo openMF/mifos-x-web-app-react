@@ -23,11 +23,18 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { TellerCashManagementApi } from '@/fineract-api'
+import { usePermissions } from '@/hooks/use-permissions'
 import { formatDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowDown,
+  faArrowUp,
+  faEye,
+  faPen,
+  faTrash,
+} from '@fortawesome/free-solid-svg-icons'
 
 import { apiErrorMessage, shiftLabel, type Cashier } from './types'
 
@@ -38,6 +45,7 @@ const ViewCashier = () => {
   const { id, cashierId } = useParams<{ id: string; cashierId: string }>()
   const { t } = useTranslation(['organization', 'common'])
   const navigate = useNavigate()
+  const { can } = usePermissions()
   const [cashier, setCashier] = useState<
     (Cashier & { tellerName?: string }) | null
   >(null)
@@ -108,9 +116,47 @@ const ViewCashier = () => {
         ]}
       />
 
-      {/* Edit and Delete only once the cashier has loaded */}
+      {/* Actions only once the cashier has loaded */}
       {cashier && (
         <div className="flex flex-wrap gap-3 mb-6">
+          {can('ALLOCATECASHTOCASHIER_TELLER') && (
+            <Button
+              className="bg-emerald-600 hover:bg-emerald-700 cursor-pointer text-white"
+              onClick={() =>
+                navigate(
+                  `/organization/tellers/${id}/cashiers/${cashierId}/allocate`
+                )
+              }
+            >
+              <FontAwesomeIcon icon={faArrowUp} className="mr-2" />
+              {t('cashiers.vault.allocateCash')}
+            </Button>
+          )}
+          {can('SETTLECASHFROMCASHIER_TELLER') && (
+            <Button
+              className="bg-amber-600 hover:bg-amber-700 cursor-pointer text-white"
+              onClick={() =>
+                navigate(
+                  `/organization/tellers/${id}/cashiers/${cashierId}/settle`
+                )
+              }
+            >
+              <FontAwesomeIcon icon={faArrowDown} className="mr-2" />
+              {t('cashiers.vault.settleCash')}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={() =>
+              navigate(
+                `/organization/tellers/${id}/cashiers/${cashierId}/transactions`
+              )
+            }
+          >
+            <FontAwesomeIcon icon={faEye} className="mr-2" />
+            {t('cashiers.vault.showTransactions')}
+          </Button>
           <Button
             className="bg-[#1074b9] hover:bg-[#1074c9] cursor-pointer text-white"
             onClick={() =>

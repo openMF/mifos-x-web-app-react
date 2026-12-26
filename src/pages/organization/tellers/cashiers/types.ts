@@ -81,3 +81,103 @@ export const shiftLabel = (c: Cashier, t: TFunction<'organization'>) =>
         start: c.startTime?.trim(),
         end: c.endTime?.trim(),
       })
+
+export type CurrencyOption = {
+  code?: string
+  name?: string
+  displayLabel?: string
+  displaySymbol?: string
+  decimalPlaces?: number
+}
+
+/** GET /tellers/{tellerId}/cashiers/{cashierId}/transactions/template */
+export type CashierTxnTemplate = {
+  officeName?: string
+  tellerId?: number
+  tellerName?: string
+  cashierId?: number
+  cashierName?: string
+  startDate?: string | number[]
+  endDate?: string | number[]
+  currencyOptions?: CurrencyOption[]
+}
+
+/** Body of POST .../allocate and POST .../settle */
+export type CashierTxnPayload = {
+  txnDate: string
+  currencyCode: string
+  txnAmount: number
+  txnNote: string
+  dateFormat: string
+  locale: string
+}
+
+export type CashierTransactionItem = {
+  id?: number
+  txnDate?: string | number[]
+  txnType?: { id?: number; value?: string }
+  txnAmount?: number
+  txnNote?: string
+  entityId?: number
+  entityType?: string
+}
+
+/** GET /tellers/{tellerId}/cashiers/{cashierId}/summaryandtransactions */
+export type CashierTransactionsSummary = {
+  officeName?: string
+  tellerId?: number
+  tellerName?: string
+  cashierId?: number
+  cashierName?: string
+  sumCashAllocation?: number
+  sumInwardCash?: number
+  sumOutwardCash?: number
+  sumCashSettlement?: number
+  netCash?: number
+  cashierTransactions?: {
+    totalFilteredRecords?: number
+    pageItems?: CashierTransactionItem[]
+  }
+}
+
+export const formatCurrencyOptionLabel = (option: CurrencyOption): string =>
+  option.displayLabel?.trim() ||
+  (option.name && option.code
+    ? `${option.name} (${option.code})`
+    : (option.code ?? ''))
+
+export const formatCashAmount = (
+  amount?: number | null,
+  decimalPlaces?: number
+): string => {
+  if (amount == null || !Number.isFinite(amount)) return '—'
+  const digits =
+    typeof decimalPlaces === 'number' &&
+    Number.isInteger(decimalPlaces) &&
+    decimalPlaces >= 0 &&
+    decimalPlaces <= 20
+      ? decimalPlaces
+      : 2
+  return amount.toLocaleString(undefined, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+}
+
+export const isCashierTxnColumn = (
+  txnType: CashierTransactionItem['txnType'],
+  column: 'allocation' | 'cashIn' | 'cashOut' | 'settlement'
+): boolean => {
+  const value = txnType?.value?.trim().toLowerCase()
+  const id = txnType?.id
+  switch (column) {
+    case 'allocation':
+      return value === 'allocate cash' || id === 101
+    case 'settlement':
+      return value === 'settle cash' || id === 102
+    case 'cashIn':
+      return value === 'cash in' || id === 103
+    case 'cashOut':
+      return value === 'cash out' || id === 104
+  }
+}
