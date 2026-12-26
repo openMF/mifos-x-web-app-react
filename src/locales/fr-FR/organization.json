@@ -283,6 +283,31 @@
   },
   "investors": "Investisseurs",
   "jobs": {
+    "tabs": {
+      "scheduler": "Tâches planifiées",
+      "workflow": "Tâches de workflow"
+    },
+    "workflow": {
+      "job": "Tâche",
+      "selectJob": "Sélectionnez une tâche",
+      "step": "Étape métier",
+      "addStep": "Ajouter une étape",
+      "allLinked": "Toutes les étapes sont déjà ajoutées",
+      "moveUp": "Monter {{name}}",
+      "moveDown": "Descendre {{name}}",
+      "remove": "Retirer {{name}}",
+      "removeTitle": "Retirer l'étape",
+      "removeBody": "« {{name}} » sera retirée de la tâche à l'application.",
+      "confirmRemove": "Retirer",
+      "apply": "Appliquer",
+      "saved": "Étapes enregistrées.",
+      "empty": "Cette tâche n'a aucune étape.",
+      "noJobs": "Il n'y a aucune tâche de workflow.",
+      "loading": "Chargement...",
+      "loadFailed": "Impossible de charger les données.",
+      "saveFailed": "Impossible d'enregistrer les étapes.",
+      "targetChanged": "Le serveur ou le locataire a changé dans un autre onglet. Rechargez la page avant d'enregistrer."
+    },
     "edit": {
       "cronExpression": "Expression cron*",
       "cronHelp": "Format Quartz : secondes minutes heures jour-du-mois mois jour-de-la-semaine [année], p. ex. <code>0 1 0 1/1 * ? *</code> s'exécute tous les jours à 00:01.",
