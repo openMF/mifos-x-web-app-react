@@ -9,6 +9,8 @@
 import { defineConfig, devices } from '@playwright/test'
 // Also sets the React defaults for the shared `E2E_*` variables.
 import { nodeProjects, sharedConfig } from './playwright.node.config'
+import { MOCKED_SPECS } from './playwright/config/mocked-specs'
+import { ROLES } from './playwright/config/roles'
 
 const isCI = !!process.env.CI
 // Set when `npm run build` has already produced dist/, as in the e2e
@@ -37,13 +39,35 @@ export default defineConfig({
     // own with `playwright.node.config.ts`, which starts no web server.
     ...nodeProjects,
     {
-      name: 'chromium',
+      // Logs in once and saves the session for the `chromium` project.
+      name: 'setup',
+      testDir: './playwright',
+      testMatch: /auth\.setup\.ts/,
+    },
+    {
+      // Browser specs that answer every Fineract call themselves (see
+      // playwright/config/mocked-specs.ts). No `setup` dependency: they
+      // seed their own session from an empty storageState.
+      name: 'mocked',
+      testMatch: MOCKED_SPECS,
       use: {
         ...devices['Desktop Chrome'],
+        storageState: { cookies: [], origins: [] },
+      },
+    },
+    {
+      name: 'chromium',
+      testIgnore: MOCKED_SPECS,
+      use: {
+        ...devices['Desktop Chrome'],
+        // Specs start logged in. A spec that needs a logged-out browser
+        // (login, logout) resets this with `test.use`.
+        storageState: ROLES.default.storageStateFile,
         launchOptions: {
           args: ['--ignore-certificate-errors'],
         },
       },
+      dependencies: ['setup'],
     },
   ],
   webServer: {
