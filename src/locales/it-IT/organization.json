@@ -290,6 +290,7 @@
       "title": "Modifica lavoro"
     },
     "errors": {
+      "alreadyRunning": "è già in esecuzione",
       "changeStatus": "Impossibile modificare lo stato dello scheduler.",
       "cronRequired": "Inserisci un'espressione cron.",
       "loadHistory": "Impossibile caricare la cronologia delle esecuzioni.",
@@ -297,6 +298,7 @@
       "loadJobs": "Impossibile caricare i lavori dello scheduler.",
       "nameRequired": "Inserisci un nome per il lavoro.",
       "notStarted": "non è stato possibile avviarlo",
+      "targetChanged": "Il server o il tenant è cambiato in un'altra scheda. Aggiorna l'elenco.",
       "updateJob": "Impossibile aggiornare il lavoro."
     },
     "history": {
@@ -306,7 +308,8 @@
         "ended": "Terminato",
         "error": "Errore",
         "started": "Avviato",
-        "trigger": "Attivazione"
+        "trigger": "Attivazione",
+        "version": "Versione"
       },
       "title": "Cronologia esecuzioni: {{name}}"
     },
@@ -336,6 +339,22 @@
       "suspendScheduler": "Sospendi scheduler",
       "suspended": "Sospeso",
       "suspendedHint": "Sospeso: nessun lavoro viene eseguito secondo la pianificazione"
+    },
+    "run": {
+      "title": "Esegui lavori",
+      "description": "Vengono avviati ora solo i lavori selezionati.",
+      "confirm": "Esegui lavori",
+      "parameterName": "Nome parametro",
+      "parameterValue": "Valore parametro",
+      "addParameter": "Aggiungi parametro",
+      "addParameterTo": "Aggiungi parametro a {{name}}",
+      "removeParameter": "Rimuovi",
+      "nameRequired": "Assegnare un nome a ogni valore di parametro."
+    },
+    "errorLog": {
+      "title": "Registro errori",
+      "open": "Visualizza registro errori",
+      "openFor": "Visualizza registro errori di {{name}}"
     }
   },
   "manageCodes": "Gestisci codici",

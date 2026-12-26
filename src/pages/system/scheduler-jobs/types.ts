@@ -16,7 +16,13 @@ export type JobRun = {
   triggerType?: string
   jobRunErrorMessage?: string
   jobRunErrorLog?: string
+  version?: number
 }
+
+export type JobParameter = { parameterName: string; parameterValue: string }
+
+/** One job to run now, with its custom parameters */
+export type JobRunRequest = { jobId: number; parameters: JobParameter[] }
 
 /** GET /jobs and GET /jobs/{id} */
 export type SchedulerJob = {
@@ -54,6 +60,7 @@ export type JobsErrorKey =
   | 'loadJob'
   | 'loadJobs'
   | 'nameRequired'
+  | 'targetChanged'
   | 'updateJob'
 
 /**
@@ -62,7 +69,7 @@ export type JobsErrorKey =
  */
 export type JobsError =
   | { key: JobsErrorKey; detail?: string }
-  | { text: string }
+  | { text: string; notSent?: string }
 
 /** Fineract sends ISO instants such as 2026-10-14T18:31:00Z */
 export const formatDateTime = (value?: string, locale?: string) => {
