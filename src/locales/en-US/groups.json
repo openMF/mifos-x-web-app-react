@@ -14,6 +14,7 @@
   "create": {
     "heading": "Create Group",
     "labelName": "Name*",
+    "labelCenter": "Center",
     "labelOffice": "Office*",
     "labelStaff": "Staff",
     "labelActive": "Active",

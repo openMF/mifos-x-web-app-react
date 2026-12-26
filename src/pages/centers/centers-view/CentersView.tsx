@@ -137,11 +137,15 @@ const CentersView = () => {
     },
 
     // Group-related actions
-    { label: t('view.menu.addGroup'), path: 'groups', disabled: true },
+    {
+      label: t('view.menu.addGroup'),
+      path: `groups/create?centerId=${center.id}`,
+      permission: 'CREATE_GROUP',
+    },
     {
       label: t('view.menu.manageGroups'),
-      path: 'centers',
-      permission: 'ASSOCIATEGROUPS_CENTER',
+      path: `centers/${center.id}/actions/manage-groups`,
+      permission: CENTER_ACTION_PERMISSIONS['manage-groups'],
     },
     {
       label: t('view.menu.centersSavingApplication'),

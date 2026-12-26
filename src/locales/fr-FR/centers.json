@@ -125,6 +125,26 @@
       "failedAttachMeeting": "Échec de l'association de la réunion au centre."
     }
   },
+  "manageGroups": {
+    "title": "Gérer les groupes",
+    "addHeading": "Ajouter des groupes",
+    "labelSearch": "Groupe",
+    "placeholderSearch": "Saisissez pour rechercher des groupes…",
+    "details": "Détails du groupe",
+    "name": "Nom",
+    "id": "Id",
+    "office": "Agence",
+    "members": "Membres du groupe",
+    "noMembers": "Aucun groupe dans ce centre pour le moment.",
+    "backToCenter": "Retour au centre",
+    "titleAdd": "Ajouter le groupe au centre",
+    "titleRemove": "Retirer {{name}} du centre",
+    "confirmRemove": "Retirer {{name}} de ce centre ?",
+    "errors": {
+      "associateGroups": "Impossible d'ajouter le groupe.",
+      "disassociateGroups": "Impossible de retirer le groupe."
+    }
+  },
   "view": {
     "centerName": "Nom du Centre :",
     "accountNo": "N° de Compte:",
