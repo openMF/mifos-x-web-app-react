@@ -290,6 +290,7 @@
       "title": "Modifica lavoro"
     },
     "errors": {
+      "alreadyRunning": "è già in esecuzione",
       "changeStatus": "Impossibile modificare lo stato dello scheduler.",
       "cronRequired": "Inserisci un'espressione cron.",
       "loadHistory": "Impossibile caricare la cronologia delle esecuzioni.",
@@ -297,6 +298,7 @@
       "loadJobs": "Impossibile caricare i lavori dello scheduler.",
       "nameRequired": "Inserisci un nome per il lavoro.",
       "notStarted": "non è stato possibile avviarlo",
+      "targetChanged": "Il server o il tenant è cambiato in un'altra scheda. Aggiorna l'elenco.",
       "updateJob": "Impossibile aggiornare il lavoro."
     },
     "history": {

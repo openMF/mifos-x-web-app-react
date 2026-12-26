@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -22,9 +22,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { SchedulerApi } from '@/fineract-api'
 import fineract from '@/lib/axios'
-import { getConfiguration } from '@/lib/fineract-openapi'
+import { captureTarget, requestTo, type RequestTarget } from '@/lib/http-client'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -42,8 +41,6 @@ import {
   type JobsError,
   type SchedulerJob,
 } from './types'
-
-const schedulerApi = new SchedulerApi(getConfiguration())
 
 /** A green or red pill */
 const Badge = ({ ok, label }: { ok: boolean; label: string }) => (
@@ -74,6 +71,9 @@ const RunStatus = ({ status }: { status: string }) => {
   )
 }
 
+const sameTarget = (a: RequestTarget | null, b: RequestTarget) =>
+  a?.server === b.server && a.tenant === b.tenant
+
 /**
  * System > Manage Jobs: the scheduler jobs of the Angular web app. Shows
  * whether the scheduler is running, every job with its last and next run,
@@ -90,19 +90,48 @@ const SchedulerJobs = () => {
   const [error, setError] = useState<JobsError | null>(null)
   const [startedCount, setStartedCount] = useState(0)
 
+  // Refreshes can overlap; only the latest one may write state
+  const latestLoad = useRef(0)
+  // Where the listed jobs came from. Changes go there too, even if another tab
+  // switches server or tenant meanwhile: the same job id can exist in both.
+  const listedFrom = useRef<RequestTarget | null>(null)
+
   const load = useCallback(async () => {
+    const request = ++latestLoad.current
+    const target = captureTarget()
+    const jobsAt = requestTo(target, 'v1/jobs')
+    const statusAt = requestTo(target, 'v1/scheduler')
     try {
       const [jobsRes, statusRes] = await Promise.all([
-        fineract.get<SchedulerJob[]>('v1/jobs'),
-        schedulerApi.retrieveStatus(),
+        fineract.get<SchedulerJob[]>(jobsAt.url, { headers: jobsAt.headers }),
+        fineract.get<{ active?: boolean }>(statusAt.url, {
+          headers: statusAt.headers,
+        }),
       ])
-      setJobs(jobsRes.data ?? [])
-      setSchedulerActive(Boolean(statusRes.data?.active))
-      // A successful refresh clears an earlier load failure, but not per-job run failures
-      setError(prev =>
-        prev && 'key' in prev && prev.key === 'loadJobs' ? null : prev
+      if (request !== latestLoad.current) return
+      const list = jobsRes.data ?? []
+      const previous = listedFrom.current
+      if (previous && !sameTarget(previous, target)) {
+        setSelected([])
+      }
+      listedFrom.current = target
+      setJobs(list)
+      // A job that started running since it was selected is no longer selectable
+      setSelected(prev =>
+        prev.filter(id => !list.some(j => j.jobId === id && j.currentlyRunning))
       )
+      setSchedulerActive(Boolean(statusRes.data?.active))
+      // A successful refresh clears an earlier load failure and the changed-target
+      // warnings, but not per-job run failures
+      setError(prev => {
+        if (!prev) return null
+        if ('key' in prev) {
+          return ['loadJobs', 'targetChanged'].includes(prev.key) ? null : prev
+        }
+        return prev.text ? { text: prev.text } : null
+      })
     } catch (err) {
+      if (request !== latestLoad.current) return
       setError({ key: 'loadJobs', detail: apiErrorDetail(err) })
     }
   }, [])
@@ -112,15 +141,28 @@ const SchedulerJobs = () => {
   }, [load])
 
   const toggleScheduler = async () => {
-    if (busy || schedulerActive === null) return
+    const target = listedFrom.current
+    if (busy || schedulerActive === null || !target) return
+    // The stored credential goes out with every request and follows the last
+    // sign-in, so nothing is sent once another tab has switched server or tenant
+    if (!sameTarget(captureTarget(), target)) {
+      setError({ key: 'targetChanged' })
+      return
+    }
     setBusy('scheduler')
     setError(null)
     try {
-      await schedulerApi.changeSchedulerStatus(
-        schedulerActive ? 'stop' : 'start'
+      const { url, headers } = requestTo(target, 'v1/scheduler')
+      await fineract.post(
+        url,
+        {},
+        { params: { command: schedulerActive ? 'stop' : 'start' }, headers }
       )
+      // A refresh meanwhile may have listed another server or tenant
+      if (!sameTarget(listedFrom.current, target)) return
       setSchedulerActive(!schedulerActive)
     } catch (err) {
+      if (!sameTarget(listedFrom.current, target)) return
       setError({ key: 'changeStatus', detail: apiErrorDetail(err) })
     } finally {
       setBusy(null)
@@ -128,53 +170,80 @@ const SchedulerJobs = () => {
   }
 
   const runSelected = async () => {
-    if (busy || selected.length === 0) return
+    const target = listedFrom.current
+    if (busy || selected.length === 0 || !target) return
     setBusy('run')
     setError(null)
     setStartedCount(0)
     const failed: string[] = []
+    // Kept apart from the failures: a refresh clears these, not those
+    const notSent: string[] = []
     // One at a time, as the Angular web app does, so a failure names its job
     for (const jobId of selected) {
+      const name = jobs.find(j => j.jobId === jobId)?.displayName ?? jobId
+      if (!sameTarget(captureTarget(), target)) {
+        notSent.push(`${name}: ${t('jobs.errors.targetChanged')}`)
+        continue
+      }
       try {
+        // The list may be stale by now: ask for the job's current status first
+        const { url, headers } = requestTo(target, `v1/jobs/${jobId}`)
+        const latest = await fineract.get<SchedulerJob>(url, { headers })
+        if (latest.data?.currentlyRunning) {
+          failed.push(`${name}: ${t('jobs.errors.alreadyRunning')}`)
+          continue
+        }
+        // Checked again: the sign-in can change while the status is loading
+        if (!sameTarget(captureTarget(), target)) {
+          notSent.push(`${name}: ${t('jobs.errors.targetChanged')}`)
+          continue
+        }
         await fineract.post(
-          `v1/jobs/${jobId}`,
+          url,
           {},
-          { params: { command: 'executeJob' } }
+          { params: { command: 'executeJob' }, headers }
         )
       } catch (err) {
-        const name = jobs.find(j => j.jobId === jobId)?.displayName ?? jobId
         failed.push(
           `${name}: ${apiErrorDetail(err) ?? t('jobs.errors.notStarted')}`
         )
       }
     }
-    const started = selected.length - failed.length
-    setStartedCount(started)
-    if (failed.length) setError({ text: failed.join(' ') })
-    setSelected([])
+    // Results for a list that has since been replaced are not shown beside it
+    if (sameTarget(listedFrom.current, target)) {
+      setStartedCount(selected.length - failed.length - notSent.length)
+      if (failed.length || notSent.length) {
+        setError({ text: failed.join(' '), notSent: notSent.join(' ') })
+      }
+      setSelected([])
+    }
     setBusy(null)
-    await load()
+    // After a change of tenant the warning stays until the user refreshes
+    if (!notSent.length) await load()
   }
 
   const errorText = (e: JobsError) =>
-    'text' in e ? e.text : (e.detail ?? t(`jobs.errors.${e.key}`))
+    'text' in e
+      ? [e.text, e.notSent].filter(Boolean).join(' ')
+      : (e.detail ?? t(`jobs.errors.${e.key}`))
 
   const term = searchTerm.toLowerCase()
   const filtered = jobs.filter(j =>
     (j.displayName ?? '').toLowerCase().includes(term)
   )
-  const allFilteredSelected =
-    filtered.length > 0 && filtered.every(j => selected.includes(j.jobId ?? -1))
+  const selectableIds = filtered
+    .filter(j => !j.currentlyRunning)
+    .map(j => j.jobId ?? -1)
+  const allSelectableSelected =
+    selectableIds.length > 0 && selectableIds.every(id => selected.includes(id))
 
   // Only the jobs shown by the filter change; hidden selections are kept
-  const toggleAll = (checked: boolean) => {
-    const ids = filtered.map(j => j.jobId ?? -1)
+  const toggleAll = (checked: boolean) =>
     setSelected(prev =>
       checked
-        ? Array.from(new Set([...prev, ...ids]))
-        : prev.filter(id => !ids.includes(id))
+        ? Array.from(new Set([...prev, ...selectableIds]))
+        : prev.filter(id => !selectableIds.includes(id))
     )
-  }
 
   const toggleOne = (jobId: number, checked: boolean) =>
     setSelected(prev =>
@@ -277,7 +346,8 @@ const SchedulerJobs = () => {
               <TableHead className="px-3 py-3 w-10">
                 <Checkbox
                   aria-label={t('jobs.list.selectAll')}
-                  checked={allFilteredSelected}
+                  checked={allSelectableSelected}
+                  disabled={selectableIds.length === 0}
                   onCheckedChange={v => toggleAll(v === true)}
                 />
               </TableHead>
@@ -314,6 +384,7 @@ const SchedulerJobs = () => {
                         name: job.displayName,
                       })}
                       checked={selected.includes(id)}
+                      disabled={job.currentlyRunning}
                       onCheckedChange={v => toggleOne(id, v === true)}
                     />
                   </TableCell>

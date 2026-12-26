@@ -54,6 +54,7 @@ export type JobsErrorKey =
   | 'loadJob'
   | 'loadJobs'
   | 'nameRequired'
+  | 'targetChanged'
   | 'updateJob'
 
 /**
@@ -62,7 +63,7 @@ export type JobsErrorKey =
  */
 export type JobsError =
   | { key: JobsErrorKey; detail?: string }
-  | { text: string }
+  | { text: string; notSent?: string }
 
 /** Fineract sends ISO instants such as 2026-10-14T18:31:00Z */
 export const formatDateTime = (value?: string, locale?: string) => {
