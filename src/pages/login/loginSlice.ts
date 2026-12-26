@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { resetHomeWarning } from '@/lib/home-warning'
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { loginFineract } from '@/pages/login/loginApi'
@@ -110,6 +111,7 @@ const storePasswordSession = (
   } else {
     clearStoredUserDetails()
   }
+  resetHomeWarning()
   return details
 }
 
