@@ -173,7 +173,10 @@
     "backToGroup": "Torna al Gruppo",
     "titleAdd": "Aggiungi cliente al gruppo",
     "titleRemove": "Rimuovi cliente dal gruppo",
-    "confirmRemove": "Rimuovere {{name}} da questo gruppo?"
+    "confirmRemove": "Rimuovere {{name}} da questo gruppo?",
+    "addFailed": "Impossibile aggiungere il cliente al gruppo.",
+    "removeFailed": "Impossibile rimuovere il cliente dal gruppo.",
+    "sentForApproval": "Inviato per approvazione. L'elenco dei membri cambierà quando un revisore lo approverà."
   },
   "transferClients": {
     "heading": "Trasferisci Clienti",
