@@ -366,14 +366,14 @@ export const getOidcPluginBaseUrl = (): string | null => {
   }
 }
 
+/** Base URL of Fineract's REST API on the server chosen at sign-in. */
 export const getApiBaseUrl = (): string => {
-  const url = envConfig.apiUrl
   const provider = envConfig.apiProvider
   const version = envConfig.apiVersion
 
   // When apiUrl is empty, build a relative URL so the request goes
   // through the same origin (nginx reverse-proxy → local Fineract)
-  const base = url ? url.replace(/\/$/, '') : ''
+  const base = envConfig.apiUrl ? getServerUrl() : ''
   return `${base}${provider}${version}`
 }
 
