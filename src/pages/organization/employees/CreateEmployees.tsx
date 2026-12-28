@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -31,6 +32,8 @@ const officesApi = new OfficesApi(getConfiguration())
 
 const CreateEmployees = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('common')
+  const [submitted, setSubmitted] = useState(false)
   const [offices, setOffices] = useState<GetOfficesResponse[]>([])
 
   // form state
@@ -57,9 +60,22 @@ const CreateEmployees = () => {
     fetchOffices()
   }, [])
 
+  const missingOffice = !formData.officeId
+  const missingFirstName = !formData.firstname.trim()
+  const missingLastName = !formData.lastname.trim()
+
+  const requiredError = (id: string) => (
+    <p id={id} role="alert" className="text-sm text-destructive">
+      {t('errors.required')}
+    </p>
+  )
+
   // handle form submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setSubmitted(true)
+    if (missingOffice || missingFirstName || missingLastName) return
+
     try {
       await staffApi.create3({
         officeId: Number(formData.officeId),
@@ -95,40 +111,62 @@ const CreateEmployees = () => {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           {/* office selection */}
-          <AppSelect
-            selectLabel="Office*"
-            selectValue={formData.officeId}
-            selectPlaceholder="Select Office"
-            selectClassname="w-full space-y-2"
-            selectOnChange={value =>
-              setFormData(prev => ({ ...prev, officeId: value }))
-            }
-            selectOptions={offices.map(o => ({
-              id: o.id?.toString() ?? '',
-              name: o.name ?? '',
-            }))}
-          />
+          <div className="space-y-2">
+            <AppSelect
+              selectLabel={`${t('fields.office')}*`}
+              selectValue={formData.officeId}
+              selectPlaceholder={t('ui.selectOffice')}
+              selectClassname="w-full space-y-2"
+              selectRequired
+              selectInvalid={submitted && missingOffice}
+              selectDescribedBy={
+                submitted && missingOffice ? 'office-error' : undefined
+              }
+              selectOnChange={value =>
+                setFormData(prev => ({ ...prev, officeId: value }))
+              }
+              selectOptions={offices.map(o => ({
+                id: o.id?.toString() ?? '',
+                name: o.name ?? '',
+              }))}
+            />
+            {submitted && missingOffice && requiredError('office-error')}
+          </div>
 
           {/* first name */}
           <div className="space-y-2">
-            <Label>First Name*</Label>
+            <Label htmlFor="firstname">{t('fields.firstName')}*</Label>
             <Input
+              id="firstname"
+              aria-required
+              aria-invalid={submitted && missingFirstName}
+              aria-describedby={
+                submitted && missingFirstName ? 'firstname-error' : undefined
+              }
               value={formData.firstname}
               onChange={e =>
                 setFormData(prev => ({ ...prev, firstname: e.target.value }))
               }
             />
+            {submitted && missingFirstName && requiredError('firstname-error')}
           </div>
 
           {/* last name */}
           <div className="space-y-2">
-            <Label>Last Name*</Label>
+            <Label htmlFor="lastname">{t('fields.lastName')}*</Label>
             <Input
+              id="lastname"
+              aria-required
+              aria-invalid={submitted && missingLastName}
+              aria-describedby={
+                submitted && missingLastName ? 'lastname-error' : undefined
+              }
               value={formData.lastname}
               onChange={e =>
                 setFormData(prev => ({ ...prev, lastname: e.target.value }))
               }
             />
+            {submitted && missingLastName && requiredError('lastname-error')}
           </div>
 
           {/* loan officer checkbox */}
