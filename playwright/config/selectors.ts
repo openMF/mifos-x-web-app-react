@@ -384,3 +384,57 @@ export const LOGOUT_SELECTORS: LogoutSelectors = {
   confirmButtonName: 'sign\\s*out',
   cancelButtonName: 'cancel',
 }
+
+// ---------------------------------------------------------------------------
+// Reports — catalogue
+// ---------------------------------------------------------------------------
+
+/**
+ * Reports catalogue (`/reports`). Same contract as the web-app's
+ * `ReportsCatalogSelectors`. The list is a table: a category is a header
+ * row with a collapse button, a report is a clickable row under it.
+ */
+export interface ReportsCatalogSelectors {
+  searchInput: string
+  engineChip: string
+  reportRow: string
+  reportRowName: string
+  reportRowEngine: string
+  emptyState: string
+}
+
+export const REPORTS_CATALOG_SELECTORS: ReportsCatalogSelectors = {
+  searchInput: 'input[placeholder="Search reports..."]',
+  engineChip: '[role="group"] button[role="radio"]',
+  reportRow: '[data-slot="table-body"] tr.cursor-pointer',
+  reportRowName: 'td:first-child div.text-base',
+  reportRowEngine: 'td:nth-child(2) span',
+  emptyState: '[data-slot="table-body"] td:text-is("No reports found.")',
+}
+
+// ---------------------------------------------------------------------------
+// Reports — run report
+// ---------------------------------------------------------------------------
+
+/**
+ * Run-report screen (`/reports/run/:reportName`). Holds only what this
+ * app's screen has so far: a title, the parameters and a run button.
+ * It has no output types and shows no results yet; see
+ * `tests/reports/known-defects-reports.spec.ts`.
+ */
+export interface RunReportSelectors {
+  heading: string
+  runReportButton: string
+  form: string
+  resultsTable: string
+  resultsRow: string
+}
+
+export const RUN_REPORT_SELECTORS: RunReportSelectors = {
+  heading: '[data-slot="card-title"]',
+  runReportButton: '[data-slot="card-content"] button:has-text("Run Report")',
+  form: '[data-slot="card-content"]',
+  // The screen has no table yet, so any table on it will be the results.
+  resultsTable: 'table',
+  resultsRow: 'table tbody tr',
+}

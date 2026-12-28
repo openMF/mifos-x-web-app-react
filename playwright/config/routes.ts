@@ -44,6 +44,13 @@ export interface AppRoutes {
   users: string
   userCreate: string
   userView: (id: number) => string
+  /** Reports catalogue. */
+  reports: string
+  /**
+   * Run-report screen. This app finds the report by its name, so the
+   * engine and id, which web-app needs in its query string, go unused.
+   */
+  reportRun: (name: string, type: string, id: number) => string
 }
 
 export const ROUTES: AppRoutes = {
@@ -75,6 +82,8 @@ export const ROUTES: AppRoutes = {
   users: '/users',
   userCreate: '/users/create',
   userView: id => `/users/${id}`,
+  reports: '/reports',
+  reportRun: name => `/reports/run/${encodeURIComponent(name)}`,
 }
 
 /**

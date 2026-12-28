@@ -1,7 +1,7 @@
 {
   "repository": "openMF/web-app",
   "ref": "dev",
-  "pendingPullRequests": [4427],
+  "pendingPullRequests": [4427, 4712],
   "files": [
     "playwright/auth-helpers.ts",
     "playwright/auth.setup.ts",
@@ -31,6 +31,7 @@
     "playwright/tests/clients/lifecycle/reject.spec.ts",
     "playwright/tests/clients/lifecycle/withdraw.spec.ts",
     "playwright/tests/loans/lifecycle/approve-disburse.spec.ts",
+    "playwright/tests/reports/reports-catalog.spec.ts",
     "playwright/tests/savings/lifecycle/approve-activate.spec.ts",
     "playwright/tests/savings/transactions/deposit-withdrawal.spec.ts",
     "playwright/types/test-data.types.ts",
