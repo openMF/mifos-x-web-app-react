@@ -1120,5 +1120,40 @@
   "statusTransferOnHold": "Transfer on hold",
   "listView": "List view",
   "gridView": "Grid view",
-  "statusUnknown": "Unknown"
+  "statusUnknown": "Unknown",
+  "sharesAccountApplication": {
+    "steps": {
+      "details": "Details",
+      "terms": "Terms",
+      "charges": "Charges",
+      "preview": "Preview"
+    },
+    "select": "Select",
+    "actions": "Actions",
+    "addCharge": "Add Charge",
+    "loadingProduct": "Loading the product details...",
+    "productFailed": "Could not load the selected product.",
+    "noChargeOptions": "No charges available for this currency",
+    "noCharges": "No charges added.",
+    "required": "{{field}} is required.",
+    "chargeAmount": "Enter an amount for the charge {{charge}}.",
+    "fields": {
+      "product": "Product",
+      "submittedOn": "Submitted On",
+      "externalId": "External ID",
+      "currency": "Currency",
+      "currentPrice": "Current Price",
+      "totalShares": "Total Number of Shares",
+      "savingsAccount": "Default Savings Account",
+      "applicationDate": "Application Date",
+      "allowDividends": "Allow dividends for inactive clients",
+      "minimumActivePeriod": "Minimum Active Period",
+      "lockinPeriod": "Lock-in Period",
+      "charge": "Charge",
+      "name": "Name",
+      "type": "Type",
+      "amount": "Amount",
+      "collectedOn": "Collected On"
+    }
+  }
 }

@@ -1081,5 +1081,40 @@
   "statusTransferOnHold": "Transferencia en espera",
   "listView": "Vista de lista",
   "gridView": "Vista de cuadrícula",
-  "statusUnknown": "Desconocido"
+  "statusUnknown": "Desconocido",
+  "sharesAccountApplication": {
+    "steps": {
+      "details": "Detalles",
+      "terms": "Condiciones",
+      "charges": "Cargos",
+      "preview": "Vista previa"
+    },
+    "select": "Seleccionar",
+    "actions": "Acciones",
+    "addCharge": "Añadir cargo",
+    "loadingProduct": "Cargando los datos del producto...",
+    "productFailed": "No se pudo cargar el producto seleccionado.",
+    "noChargeOptions": "No hay cargos disponibles para esta moneda",
+    "noCharges": "No se han añadido cargos.",
+    "required": "{{field}} es obligatorio.",
+    "chargeAmount": "Introduzca un monto para el cargo {{charge}}.",
+    "fields": {
+      "product": "Producto",
+      "submittedOn": "Enviado el",
+      "externalId": "ID externo",
+      "currency": "Moneda",
+      "currentPrice": "Precio actual",
+      "totalShares": "Número total de acciones",
+      "savingsAccount": "Cuenta de ahorro predeterminada",
+      "applicationDate": "Fecha de solicitud",
+      "allowDividends": "Permitir dividendos para clientes inactivos",
+      "minimumActivePeriod": "Período activo mínimo",
+      "lockinPeriod": "Período de bloqueo",
+      "charge": "Cargo",
+      "name": "Nombre",
+      "type": "Tipo",
+      "amount": "Monto",
+      "collectedOn": "Cobrado en"
+    }
+  }
 }
