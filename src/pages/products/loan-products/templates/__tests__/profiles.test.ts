@@ -32,6 +32,8 @@ const PROFILES: TemplateProfile[] = [
   'agriculture',
   'gold',
   'loanAgainstSecurities',
+  'home',
+  'mortgage',
 ]
 
 /** The templates that start on the Progressive schedule. */
@@ -42,6 +44,8 @@ const PROGRESSIVE_PROFILES: TemplateProfile[] = [
   'consumerDurable',
   'gold',
   'loanAgainstSecurities',
+  'home',
+  'mortgage',
 ]
 
 /** Every field a template can show, with every dependent field showing. */
@@ -98,7 +102,7 @@ describe.each(PROGRESSIVE_PROFILES)('the %s profile', profile => {
   })
 })
 
-describe.each(['gold', 'loanAgainstSecurities'] as const)(
+describe.each(['gold', 'loanAgainstSecurities', 'home', 'mortgage'] as const)(
   'the %s profile',
   profile => {
     it('starts on a Progressive schedule with 360/30 days, and no ticket size of its own', () => {
@@ -200,7 +204,9 @@ describe('profileForRoute', () => {
     ['agriculture-loan', 'agriculture'],
     ['gold-loan', 'gold'],
     ['loan-against-securities', 'loanAgainstSecurities'],
-    ['home-loan', null],
+    ['home-loan', 'home'],
+    ['mortgage-loan', 'mortgage'],
+    ['jlg-loan', null],
     ['toString', null],
     [undefined, null],
   ])('opens %s as %s', (route, profile) => {

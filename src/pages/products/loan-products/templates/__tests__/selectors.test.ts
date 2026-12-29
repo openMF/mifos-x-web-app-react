@@ -245,6 +245,14 @@ describe('fieldError', () => {
     ['graceOnInterestPayment', 12, 'repayments'],
     ['interestFreePeriod', 12, null],
     ['interestFreePeriod', 13, 'repayments'],
+    // Kept as typed: a number would turn these into another amount
+    ['principal', '9000000000000.9999', 'precision'],
+    ['principal', '12345678901234567890', 'precision'],
+    ['inArrearsTolerance', '9000000000000.9999', 'precision'],
+    ['inArrearsTolerance', '9000000000000.9999999', 'decimals'],
+    ['inArrearsTolerance', '99999999999999.9999', 'max'],
+    // Text is no number to check
+    ['externalId', '12345678901234567890', null],
   ])('%s = %s gives %s', (key, value, error) => {
     expect(fieldError(field(key), filled({ [key]: value }))).toBe(error)
   })
@@ -1004,3 +1012,104 @@ describe('fieldOptions', () => {
     ).toEqual([1, 2, 3])
   })
 })
+
+describe.each(['home', 'mortgage'] as const)(
+  'the tranche settings of the %s template',
+  profile => {
+    const property = (changes: Partial<FormState> = {}): WizardValues =>
+      values({
+        profile,
+        form: {
+          ...filled(),
+          ...initialStateFor(profile),
+          name: 'Property Loan',
+          shortName: 'PRL',
+          currencyCode: 'USD',
+          principal: 2_500_000,
+          interestRatePerPeriod: 9,
+          ...changes,
+        },
+      })
+    const errorOf = (key: FormKey, changes: Partial<FormState>) =>
+      fieldError(field(key), property(changes).form)
+    const cumulative: Partial<FormState> = {
+      loanScheduleType: 'Cumulative',
+      transactionProcessingStrategyCode: 'mifos-standard-strategy',
+      interestCalculationPeriodType: 1,
+      allowPartialPeriodInterestCalculation: false,
+    }
+
+    it('lets the starting setup through', () => {
+      expect(submitBlockers(TEMPLATE_STEPS, property())).toEqual([])
+    })
+
+    it('refuses tranches with equal amortization, on the switch', () => {
+      const equal = { isEqualAmortization: true }
+
+      expect(errorOf('multiDisburseLoan', equal)).toBe(
+        'tranchesWithEqualAmortization'
+      )
+      expect(submitBlockers(TEMPLATE_STEPS, property(equal))).toEqual([
+        'settings',
+      ])
+      expect(
+        submitBlockers(
+          TEMPLATE_STEPS,
+          property({ ...equal, multiDisburseLoan: false })
+        )
+      ).toEqual([])
+    })
+
+    it.each<[string, Partial<FormState>, string | null]>([
+      ['interest for the whole period', {}, 'tranchesPeriod'],
+      ['daily interest', { interestCalculationPeriodType: 0 }, null],
+      [
+        'interest for exact days',
+        { allowPartialPeriodInterestCalculation: true },
+        null,
+      ],
+      ['one disbursement', { multiDisburseLoan: false }, null],
+      [
+        'a Progressive schedule',
+        {
+          loanScheduleType: 'Progressive',
+          transactionProcessingStrategyCode: ADVANCED,
+        },
+        null,
+      ],
+    ])('checks Cumulative tranches with %s', (_name, changes, error) => {
+      expect(errorOf('multiDisburseLoan', { ...cumulative, ...changes })).toBe(
+        error
+      )
+    })
+
+    it.each<[FormState[FormKey], string | null]>([
+      ['', null],
+      [0, null],
+      [-1, 'min'],
+      [1.123456, null],
+      [1.1234567, 'decimals'],
+      ['9000000000000.9999', 'precision'],
+      // DECIMAL(19, 6): 13 digits before the point
+      [9_999_999_999_999, null],
+      [10_000_000_000_000, 'max'],
+    ])('checks a balance cap of %j: %s', (cap, error) => {
+      expect(
+        errorOf('outstandingLoanBalance', { outstandingLoanBalance: cap })
+      ).toBe(error)
+    })
+
+    it('ignores the tranche settings while they are hidden', () => {
+      expect(
+        submitBlockers(
+          TEMPLATE_STEPS,
+          property({
+            multiDisburseLoan: false,
+            maxTrancheCount: '',
+            outstandingLoanBalance: -1,
+          })
+        )
+      ).toEqual([])
+    })
+  }
+)

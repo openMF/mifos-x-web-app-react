@@ -166,6 +166,14 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
         return repaymentDaysHint(form)
       case 'maxTrancheCount':
         return t('loanProductTemplates.wizard.hints.maxTrancheCount')
+      case 'allowFullTermForTranche':
+        return t('loanProductTemplates.wizard.hints.allowFullTermForTranche')
+      case 'outstandingLoanBalance':
+        return t('loanProductTemplates.wizard.hints.outstandingLoanBalance')
+      case 'disallowExpectedDisbursements':
+        return t(
+          'loanProductTemplates.wizard.hints.disallowExpectedDisbursements'
+        )
       case 'overdueDaysForNPA':
         return t('loanProductTemplates.wizard.hints.overdueDaysForNPA')
       case 'inArrearsTolerance':
@@ -201,6 +209,12 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
             })
       case 'guaranteeSum':
         return t('loanProductTemplates.wizard.errors.guaranteeSum')
+      case 'tranchesWithEqualAmortization':
+        return t(
+          'loanProductTemplates.wizard.errors.tranchesWithEqualAmortization'
+        )
+      case 'tranchesPeriod':
+        return t('loanProductTemplates.wizard.errors.tranchesPeriod')
       case 'recalculationWithEqualAmortization':
         return t(
           'loanProductTemplates.wizard.errors.recalculationWithEqualAmortization'
@@ -226,6 +240,8 @@ export const useWizardText = (template: GetLoanProductsTemplateResponse) => {
               places: field.decimals,
             })
           : t('loanProductTemplates.wizard.errors.wholeNumber')
+      case 'precision':
+        return t('loanProductTemplates.wizard.errors.precision')
     }
   }
 

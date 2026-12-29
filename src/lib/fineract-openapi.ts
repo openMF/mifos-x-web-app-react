@@ -11,7 +11,11 @@ import { Configuration } from '@/fineract-api'
 import { getAllHeaders, getApiBaseUrl } from '@/lib/http-client'
 
 export const getConfiguration = () => {
-  const configuration = new Configuration({ basePath: getApiBaseUrl() })
+  const configuration = new Configuration()
+
+  // Read on every request, like baseOptions below: the server is chosen at
+  // sign-in, after most clients have been built.
+  Object.defineProperty(configuration, 'basePath', { get: getApiBaseUrl })
 
   // The generated clients read baseOptions on every request. Most pages build
   // their client once, when the module loads, and every route is imported

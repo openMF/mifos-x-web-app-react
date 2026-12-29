@@ -767,13 +767,17 @@
         "isArrearsBasedOnOriginalSchedule": "Reconocimiento de atrasos basado en el calendario original",
         "disallowInterestCalculationOnPastDue": "No calcular intereses sobre saldos de capital vencidos",
         "delinquencyBucketId": "Cubo de morosidad",
+        "multiDisburseLoan": "Permitir múltiples desembolsos",
         "maxTrancheCount": "Número máximo de tramos",
+        "allowFullTermForTranche": "Permitir plazo completo para cada tramo",
         "overdueDaysForNPA": "Días de mora antes de NPA",
         "inArrearsTolerance": "Tolerancia de mora",
         "holdGuaranteeFunds": "Retener fondos de garantía",
         "mandatoryGuarantee": "Garantía obligatoria (%)",
         "minimumGuaranteeFromOwnFunds": "Garantía mínima de fondos propios (%)",
         "minimumGuaranteeFromGuarantor": "Garantía mínima del garante (%)",
+        "outstandingLoanBalance": "Saldo pendiente máximo permitido",
+        "disallowExpectedDisbursements": "No permitir desembolsos previstos",
         "enableDownPayment": "Habilitar pago inicial",
         "disbursedAmountPercentageForDownPayment": "Porcentaje del importe desembolsado para el pago inicial",
         "enableAutoRepaymentForDownPayment": "Habilitar el pago automático para el pago inicial"
@@ -879,6 +883,9 @@
         "recalculationInterval": "Contado en la unidad de la frecuencia ({{unit}})",
         "compoundingInterval": "Contado en la unidad de la frecuencia ({{unit}}), como múltiplo de Pago cada ({{every}})",
         "maxTrancheCount": "En cuántos desembolsos separados se puede pagar un préstamo",
+        "allowFullTermForTranche": "Cada tramo se reembolsa en el número completo de cuotas, contado desde su propio desembolso",
+        "outstandingLoanBalance": "Se rechaza un desembolso que lleve el préstamo por encima de este importe. Déjelo en blanco para no fijar límite",
+        "disallowExpectedDisbursements": "Las solicitudes de préstamo no pueden incluir tramos previstos. Si está desactivado, deben incluirlos",
         "overdueDaysForNPA": "Días que un pago puede estar vencido antes de que el préstamo se considere improductivo",
         "inArrearsTolerance": "Importe que un préstamo puede atrasarse antes de considerarse en mora",
         "mandatoryGuarantee": "Parte del préstamo que debe cubrir la garantía, al menos la suma de los dos mínimos"
@@ -887,10 +894,13 @@
         "min": "Debe ser al menos {{min}}",
         "wholeNumber": "Debe ser un número entero",
         "decimals": "Hasta {{places}} decimales",
+        "precision": "Demasiados dígitos para guardarse con exactitud",
         "belowRepayments": "Debe ser menor que el número de reembolsos ({{repayments}})",
         "atMostRepayments": "No puede superar el número de reembolsos ({{repayments}})",
         "max": "Debe ser como máximo {{max}}",
         "guaranteeSum": "Debe ser al menos la suma de las dos garantías mínimas",
+        "tranchesWithEqualAmortization": "Fineract no permite múltiples desembolsos con amortizaciones iguales",
+        "tranchesPeriod": "En un calendario acumulativo, los desembolsos múltiples requieren intereses diarios o intereses por días exactos en un período parcial",
         "recalculationWithEqualAmortization": "Fineract no permite el recálculo de intereses con amortizaciones iguales",
         "recalculationPeriod": "El recálculo de intereses requiere intereses diarios o intereses por días exactos en un período parcial",
         "compoundingFrequency": "Debe ser igual a la frecuencia de reembolso ({{frequency}})",
@@ -1286,5 +1296,46 @@
       "edit": "Editar",
       "clone": "Clonar"
     }
+  },
+  "breachConfigurations": {
+    "title": "Configuración de incumplimientos",
+    "create": "Crear incumplimiento",
+    "edit": "Editar incumplimiento",
+    "fields": {
+      "id": "Id",
+      "name": "Nombre",
+      "frequency": "Frecuencia",
+      "frequencyType": "Tipo de frecuencia",
+      "calculationType": "Tipo de cálculo",
+      "amount": "Monto",
+      "actions": "Acciones"
+    },
+    "list": {
+      "pageSize": "Elementos por página",
+      "showing": "Mostrando {{shown}} de {{total}} elementos • Página {{page}} de {{pages}}",
+      "loadFailed": "No se pudieron cargar los incumplimientos."
+    },
+    "view": {
+      "loadFailed": "No se pudo cargar el incumplimiento."
+    },
+    "form": {
+      "loadFailed": "No se pudo cargar el formulario del incumplimiento.",
+      "saveFailed": "No se pudo guardar el incumplimiento.",
+      "duplicateName": "Ya existe un incumplimiento llamado \"{{name}}\"."
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "nameTooLong": "Use como máximo 100 caracteres.",
+      "wholeNumber": "Introduzca un número entero igual o mayor que 1.",
+      "amount": "Introduzca un monto de al menos 0,01, con un máximo de 13 dígitos y 6 decimales."
+    },
+    "delete": {
+      "button": "Eliminar {{name}}",
+      "title": "¿Eliminar el incumplimiento?",
+      "confirm": "Se eliminará \"{{name}}\". Esta acción no se puede deshacer.",
+      "inUse": "No se puede eliminar \"{{name}}\" porque está en uso, por ejemplo en un producto de capital de trabajo.",
+      "failed": "No se pudo eliminar el incumplimiento."
+    },
+    "tenantChanged": "Ha iniciado sesión en otro tenant o servidor en otra pestaña. Recargue esta página antes de hacer cambios."
   }
 }

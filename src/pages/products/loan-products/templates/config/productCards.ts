@@ -121,14 +121,14 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'home',
     icon: House,
-    status: 'upcoming',
+    status: 'active',
     category: 'secured',
     route: 'home-loan',
   },
   {
     id: 'mortgage',
     icon: Building2,
-    status: 'upcoming',
+    status: 'active',
     category: 'secured',
     route: 'mortgage-loan',
   },

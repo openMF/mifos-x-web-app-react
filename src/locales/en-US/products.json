@@ -767,13 +767,17 @@
         "isArrearsBasedOnOriginalSchedule": "Arrears recognition based on original schedule",
         "disallowInterestCalculationOnPastDue": "Do not calculate interest on past due principal balances",
         "delinquencyBucketId": "Delinquency bucket",
+        "multiDisburseLoan": "Allow multiple disbursements",
         "maxTrancheCount": "Maximum number of tranches",
+        "allowFullTermForTranche": "Allow full term for each tranche",
         "overdueDaysForNPA": "Days overdue before NPA",
         "inArrearsTolerance": "In arrears tolerance",
         "holdGuaranteeFunds": "Place guarantee funds on hold",
         "mandatoryGuarantee": "Mandatory guarantee (%)",
         "minimumGuaranteeFromOwnFunds": "Minimum guarantee from own funds (%)",
         "minimumGuaranteeFromGuarantor": "Minimum guarantee from guarantor (%)",
+        "outstandingLoanBalance": "Maximum allowed outstanding balance",
+        "disallowExpectedDisbursements": "Disallow expected disbursements",
         "enableDownPayment": "Enable down payment",
         "disbursedAmountPercentageForDownPayment": "Disbursed amount percentage for down payment",
         "enableAutoRepaymentForDownPayment": "Enable auto repayment for down payment"
@@ -879,6 +883,9 @@
         "recalculationInterval": "Counted in the frequency's unit ({{unit}})",
         "compoundingInterval": "Counted in the frequency's unit ({{unit}}), as a multiple of Repaid every ({{every}})",
         "maxTrancheCount": "How many separate disbursements one loan can be paid out in",
+        "allowFullTermForTranche": "Each tranche is repaid over the full number of repayments, counted from its own disbursement",
+        "outstandingLoanBalance": "A disbursement that takes a loan above this is refused. Leave blank for no limit",
+        "disallowExpectedDisbursements": "Loan applications can't list planned tranches. When off, they must",
         "overdueDaysForNPA": "Days a repayment can stay overdue before the loan counts as non-performing",
         "inArrearsTolerance": "Amount a loan can be behind before it counts as in arrears",
         "mandatoryGuarantee": "Share of the loan the guarantee must cover, at least the two minimums together"
@@ -887,10 +894,13 @@
         "min": "Must be at least {{min}}",
         "wholeNumber": "Must be a whole number",
         "decimals": "Up to {{places}} decimal places",
+        "precision": "Too many digits to be saved exactly",
         "belowRepayments": "Must be less than the number of repayments ({{repayments}})",
         "atMostRepayments": "Can't be more than the number of repayments ({{repayments}})",
         "max": "Must be at most {{max}}",
         "guaranteeSum": "Must be at least the sum of the two minimum guarantees",
+        "tranchesWithEqualAmortization": "Fineract doesn't allow multiple disbursements with equal amortization",
+        "tranchesPeriod": "On a Cumulative schedule, multiple disbursements need daily interest, or interest for exact days in a partial period",
         "recalculationWithEqualAmortization": "Fineract doesn't allow interest recalculation with equal amortization",
         "recalculationPeriod": "Interest recalculation needs daily interest, or interest for exact days in a partial period",
         "compoundingFrequency": "Must be the same as the repayment frequency ({{frequency}})",
@@ -1286,5 +1296,46 @@
       "edit": "Edit",
       "clone": "Clone"
     }
+  },
+  "breachConfigurations": {
+    "title": "Breach Configuration",
+    "create": "Create Breach",
+    "edit": "Edit Breach",
+    "fields": {
+      "id": "Id",
+      "name": "Name",
+      "frequency": "Frequency",
+      "frequencyType": "Frequency type",
+      "calculationType": "Calculation type",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "list": {
+      "pageSize": "Items per page",
+      "showing": "Showing {{shown}} of {{total}} items • Page {{page}} of {{pages}}",
+      "loadFailed": "The breaches could not be loaded."
+    },
+    "view": {
+      "loadFailed": "The breach could not be loaded."
+    },
+    "form": {
+      "loadFailed": "The breach form could not be loaded.",
+      "saveFailed": "The breach could not be saved.",
+      "duplicateName": "A breach named \"{{name}}\" already exists."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "nameTooLong": "Use at most 100 characters.",
+      "wholeNumber": "Enter a whole number of 1 or more.",
+      "amount": "Enter an amount of at least 0.01, with up to 13 digits and 6 decimals."
+    },
+    "delete": {
+      "button": "Delete {{name}}",
+      "title": "Delete breach?",
+      "confirm": "\"{{name}}\" will be deleted. This can't be undone.",
+      "inUse": "\"{{name}}\" can't be deleted because it is in use, for example by a working capital product.",
+      "failed": "The breach could not be deleted."
+    },
+    "tenantChanged": "You have signed in to another tenant or server in another tab. Reload this page before you change anything."
   }
 }

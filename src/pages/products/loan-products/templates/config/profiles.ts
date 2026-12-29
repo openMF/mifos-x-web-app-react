@@ -28,6 +28,8 @@ export type TemplateProfile =
   | 'agriculture'
   | 'gold'
   | 'loanAgainstSecurities'
+  | 'home'
+  | 'mortgage'
 
 /** The wizard's path segment for each template, as on the landing cards. */
 const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
@@ -39,6 +41,8 @@ const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
   'agriculture-loan': 'agriculture',
   'gold-loan': 'gold',
   'loan-against-securities': 'loanAgainstSecurities',
+  'home-loan': 'home',
+  'mortgage-loan': 'mortgage',
 }
 
 /**
@@ -53,10 +57,19 @@ export const forcesProgressiveStack = (profile: TemplateProfile) =>
 /**
  * Whether the request carries the multi-disburse fields, ported from
  * Angular's `sendsMultiDisburseFields`. Education disburses in tranches paid to
- * the institution each semester; the other templates leave the fields out.
+ * the institution each semester, Home and Mortgage as a property is built or
+ * paid for; the other templates leave the fields out.
  */
 export const sendsMultiDisburseFields = (profile: TemplateProfile) =>
-  profile === 'education'
+  profile === 'education' || sendsOutstandingLoanBalance(profile)
+
+/**
+ * Whether the request carries the balance cap, ported from Angular's
+ * `sendsOutstandingLoanBalance`: only Home and Mortgage show it. The others
+ * hold the form's 100000, which none of them wants as a cap.
+ */
+export const sendsOutstandingLoanBalance = (profile: TemplateProfile) =>
+  profile === 'home' || profile === 'mortgage'
 
 /** The template a path segment opens, or `null` for one no wizard has. */
 export const profileForRoute = (route: string | undefined) =>
@@ -177,6 +190,32 @@ const SCHEDULE_CHOICE_FIELDS: readonly FormKey[] = [
   'delinquencyBucketId',
 ]
 
+/**
+ * The fields Home and Mortgage show of Personal's hidden ones, ported from
+ * Angular's `HOME_VISIBLE_KEYS`: the schedule choice, interest recalculation,
+ * the guarantee funds and the multi-disburse block. The two templates differ
+ * only in their description, as collateral is recorded on the loan account.
+ */
+const PROPERTY_LOAN_FIELDS: readonly FormKey[] = [
+  'isLinkedToFloatingInterestRates',
+  'allowPartialPeriodInterestCalculation',
+  'isEqualAmortization',
+  'loanScheduleType',
+  'loanScheduleProcessingType',
+  'daysInYearType',
+  'daysInYearCustomStrategy',
+  'daysInMonthType',
+  'principalThresholdForLastInstallment',
+  'holdGuaranteeFunds',
+  'isInterestRecalculationEnabled',
+  'multiDisburseLoan',
+  'maxTrancheCount',
+  'outstandingLoanBalance',
+  'disallowExpectedDisbursements',
+  'allowFullTermForTranche',
+  'delinquencyBucketId',
+]
+
 const HIDDEN_DEFAULTS: Record<TemplateProfile, HiddenDefaults> = {
   personal: PERSONAL_HIDDEN_DEFAULTS,
   // Down payment itself stays forced on: off, the product is a personal loan
@@ -283,6 +322,11 @@ const HIDDEN_DEFAULTS: Record<TemplateProfile, HiddenDefaults> = {
       'delinquencyBucketId',
     ]
   ),
+  home: hiddenDefaultsShowing('Home Loan Product', PROPERTY_LOAN_FIELDS),
+  mortgage: hiddenDefaultsShowing(
+    'Mortgage Loan Product',
+    PROPERTY_LOAN_FIELDS
+  ),
 }
 
 /** A copy of the template's hidden defaults, safe to change. */
@@ -304,6 +348,15 @@ const DOWN_PAYMENT_FIELDS: readonly FormKey[] = [
   'enableAutoRepaymentForDownPayment',
 ]
 
+/** Home and Mortgage's extra fields: the guarantee and the tranche settings. */
+const PROPERTY_LOAN_EXTRA_FIELDS: readonly FormKey[] = [
+  'isLinkedToFloatingInterestRates',
+  'holdGuaranteeFunds',
+  ...GUARANTEE_FUNDS_FIELDS,
+  'outstandingLoanBalance',
+  'disallowExpectedDisbursements',
+]
+
 const EXTRA_VISIBLE_FIELDS: Record<TemplateProfile, readonly FormKey[]> = {
   personal: [],
   twoWheeler: ['disbursedAmountPercentageForDownPayment'],
@@ -317,6 +370,8 @@ const EXTRA_VISIBLE_FIELDS: Record<TemplateProfile, readonly FormKey[]> = {
     'holdGuaranteeFunds',
     ...GUARANTEE_FUNDS_FIELDS,
   ],
+  home: PROPERTY_LOAN_EXTRA_FIELDS,
+  mortgage: PROPERTY_LOAN_EXTRA_FIELDS,
 }
 
 export const extraVisibleFieldsFor = (profile: TemplateProfile) =>
@@ -347,6 +402,17 @@ const SECURED_START: Partial<FormState> = {
   loanScheduleProcessingType: 'Horizontal',
   daysInYearType: 360,
   daysInMonthType: 30,
+}
+
+/**
+ * Where Home and Mortgage start: as the other secured templates, paid out in
+ * up to 4 tranches with a balance cap.
+ */
+const PROPERTY_LOAN_START: Partial<FormState> = {
+  ...SECURED_START,
+  multiDisburseLoan: true,
+  maxTrancheCount: 4,
+  outstandingLoanBalance: 100000,
 }
 
 /**
@@ -397,6 +463,8 @@ const INITIAL_OVERRIDES: Record<TemplateProfile, Partial<FormState>> = {
   // The form's multi-disburse value is Gold's pinned false, as in Angular
   gold: { ...SECURED_START, multiDisburseLoan: false },
   loanAgainstSecurities: SECURED_START,
+  home: PROPERTY_LOAN_START,
+  mortgage: PROPERTY_LOAN_START,
 }
 
 export const initialOverridesFor = (profile: TemplateProfile) =>
