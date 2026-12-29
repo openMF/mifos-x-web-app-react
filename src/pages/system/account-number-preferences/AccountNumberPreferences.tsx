@@ -178,13 +178,13 @@ const AccountNumberPreferences = () => {
           <TableBody>
             {paginated.map(pref => (
               <TableRow
-                key={pref.accountType?.id}
-                className="text-base hover:bg-muted cursor-pointer"
-                onClick={() =>
-                  navigate(
-                    `/system/account-number-preferences/${pref.accountType?.id}`
-                  )
-                }
+                key={pref.id ?? pref.accountType?.id}
+                className={`text-base hover:bg-muted${pref.id != null ? ' cursor-pointer' : ''}`}
+                onClick={() => {
+                  if (pref.id != null) {
+                    navigate(`/system/account-number-preferences/${pref.id}`)
+                  }
+                }}
               >
                 <TableCell className="px-6 py-4 font-medium">
                   {pref.accountType?.value}

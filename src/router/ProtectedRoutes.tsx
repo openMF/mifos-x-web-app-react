@@ -23,13 +23,21 @@ const ProtectedRoutes = () => {
       <Navigate
         to="/two-factor"
         replace
-        state={{ from: location.pathname + location.search }}
+        state={{ from: location.pathname + location.search + location.hash }}
       />
     )
   }
 
   // Either sign-in flow (Basic password login or OIDC) counts as a session.
-  return hasSession() ? <Outlet /> : <Navigate to="/login" />
+  return hasSession() ? (
+    <Outlet />
+  ) : (
+    <Navigate
+      to="/login"
+      replace
+      state={{ from: location.pathname + location.search + location.hash }}
+    />
+  )
 }
 
 export default ProtectedRoutes

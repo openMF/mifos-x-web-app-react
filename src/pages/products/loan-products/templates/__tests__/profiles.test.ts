@@ -30,6 +30,10 @@ const PROFILES: TemplateProfile[] = [
   'consumerDurable',
   'education',
   'agriculture',
+  'gold',
+  'loanAgainstSecurities',
+  'home',
+  'mortgage',
 ]
 
 /** The templates that start on the Progressive schedule. */
@@ -38,6 +42,10 @@ const PROGRESSIVE_PROFILES: TemplateProfile[] = [
   'twoWheeler',
   'auto',
   'consumerDurable',
+  'gold',
+  'loanAgainstSecurities',
+  'home',
+  'mortgage',
 ]
 
 /** Every field a template can show, with every dependent field showing. */
@@ -93,6 +101,30 @@ describe.each(PROGRESSIVE_PROFILES)('the %s profile', profile => {
     )
   })
 })
+
+describe.each(['gold', 'loanAgainstSecurities', 'home', 'mortgage'] as const)(
+  'the %s profile',
+  profile => {
+    it('starts on a Progressive schedule with 360/30 days, and no ticket size of its own', () => {
+      expect(initialStateFor(profile)).toMatchObject({
+        loanScheduleType: 'Progressive',
+        loanScheduleProcessingType: 'Horizontal',
+        daysInYearType: 360,
+        daysInMonthType: 30,
+        principal: INITIAL_FORM_STATE.principal,
+        numberOfRepayments: INITIAL_FORM_STATE.numberOfRepayments,
+        interestRatePerPeriod: INITIAL_FORM_STATE.interestRatePerPeriod,
+      })
+    })
+
+    it('lets the user choose the schedule type', () => {
+      const shown = shownFields(profile)
+
+      expect(shown).toContain('loanScheduleType')
+      expect(shown).toContain('transactionProcessingStrategyCode')
+    })
+  }
+)
 
 describe.each([
   ['education', 'mifos-standard-strategy'],
@@ -170,7 +202,11 @@ describe('profileForRoute', () => {
     ['consumer-durable-loan', 'consumerDurable'],
     ['education-loan', 'education'],
     ['agriculture-loan', 'agriculture'],
-    ['gold-loan', null],
+    ['gold-loan', 'gold'],
+    ['loan-against-securities', 'loanAgainstSecurities'],
+    ['home-loan', 'home'],
+    ['mortgage-loan', 'mortgage'],
+    ['jlg-loan', null],
     ['toString', null],
     [undefined, null],
   ])('opens %s as %s', (route, profile) => {

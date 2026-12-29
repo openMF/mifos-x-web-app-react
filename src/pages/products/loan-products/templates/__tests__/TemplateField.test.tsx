@@ -53,6 +53,24 @@ describe('TemplateField', () => {
     expect(onChange.mock.calls).toEqual([[2500.5], ['']])
   })
 
+  it('keeps a number as typed when a number would lose digits', () => {
+    const onChange = vi.fn()
+    render(
+      <TemplateField
+        field={principal}
+        value=""
+        onChange={onChange}
+        label="Principal"
+      />
+    )
+
+    fireEvent.change(screen.getByRole('spinbutton'), {
+      target: { value: '9000000000000.9999' },
+    })
+
+    expect(onChange.mock.calls).toEqual([['9000000000000.9999']])
+  })
+
   it('keeps the option’s own value, not its text', async () => {
     const onChange = vi.fn()
     render(

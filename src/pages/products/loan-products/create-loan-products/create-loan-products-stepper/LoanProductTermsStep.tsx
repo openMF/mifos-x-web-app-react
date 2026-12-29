@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,10 +15,14 @@ import type {
   PostLoanProductsRequest,
 } from '@/fineract-api'
 import AppSelect from '@/components/custom/select/AppSelect'
+import {
+  getInterestRateFieldErrors,
+  type LoanProductTermsData,
+} from '../loanProductTermsValidation'
 
 interface LoanProductTermsStepProps {
-  formData: PostLoanProductsRequest
-  onChange: (data: PostLoanProductsRequest) => void
+  formData: PostLoanProductsRequest & LoanProductTermsData
+  onChange: (data: PostLoanProductsRequest & LoanProductTermsData) => void
   template: GetLoanProductsTemplateResponse
 }
 
@@ -32,9 +36,21 @@ const LoanProductTermsStep = ({
     allowApprovedDisbursedAmountsOverApplied,
     setAllowApprovedDisbursedAmountsOverApplied,
   ] = useState(false)
-  const [isZeroInterest, setIsZeroInterest] = useState(false)
-  const [isLinkedToFloatingInterestRates, setIsLinkedToFloatingInterestRates] =
-    useState(false)
+  const isZeroInterest = Boolean(formData.isZeroInterest)
+  const isLinkedToFloatingInterestRates = Boolean(
+    formData.isLinkedToFloatingInterestRates
+  )
+  const [touchedDefault, setTouchedDefault] = useState(false)
+
+  const fieldErrors = getInterestRateFieldErrors(formData, {
+    showRequiredWhenEmpty: touchedDefault,
+  })
+
+  const preventNegativeOrExponent = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+      e.preventDefault()
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -253,7 +269,26 @@ const LoanProductTermsStep = ({
               <Checkbox
                 id="isZeroInterest"
                 checked={isZeroInterest}
-                onCheckedChange={v => setIsZeroInterest(!!v)}
+                onCheckedChange={v => {
+                  const checked = Boolean(v)
+                  if (checked) {
+                    onChange({
+                      ...formData,
+                      isZeroInterest: true,
+                      minInterestRatePerPeriod: 0,
+                      interestRatePerPeriod: 0,
+                      maxInterestRatePerPeriod: 0,
+                    })
+                  } else {
+                    onChange({
+                      ...formData,
+                      isZeroInterest: false,
+                      minInterestRatePerPeriod: undefined,
+                      interestRatePerPeriod: undefined,
+                      maxInterestRatePerPeriod: undefined,
+                    })
+                  }
+                }}
               />
               <Label
                 htmlFor="isZeroInterest"
@@ -269,10 +304,17 @@ const LoanProductTermsStep = ({
                 id="isLinkedToFloatingInterestRates"
                 checked={isLinkedToFloatingInterestRates}
                 onCheckedChange={v => {
-                  setIsLinkedToFloatingInterestRates(!!v)
+                  const checked = !!v
                   onChange({
                     ...formData,
-                    isLinkedToFloatingInterestRates: !!v,
+                    isLinkedToFloatingInterestRates: checked,
+                    ...(checked
+                      ? {
+                          minInterestRatePerPeriod: undefined,
+                          interestRatePerPeriod: undefined,
+                          maxInterestRatePerPeriod: undefined,
+                        }
+                      : {}),
                   })
                 }}
               />
@@ -291,14 +333,22 @@ const LoanProductTermsStep = ({
             <Label className="font-semibold">Nominal Interest Rate</Label>
             <div className="flex flex-col md:flex-row gap-6">
               <div className="flex-1 space-y-2">
-                <Label>Minimum</Label>
+                <Label htmlFor="minInterestRatePerPeriod">Minimum</Label>
                 <Input
+                  id="minInterestRatePerPeriod"
                   type="number"
                   min={0}
                   step={0.000001}
                   placeholder="0"
                   disabled={isZeroInterest}
+                  aria-invalid={Boolean(fieldErrors.minInterestRatePerPeriod)}
+                  aria-describedby={
+                    fieldErrors.minInterestRatePerPeriod
+                      ? 'minInterestRatePerPeriod-error'
+                      : undefined
+                  }
                   value={formData.minInterestRatePerPeriod ?? ''}
+                  onKeyDown={preventNegativeOrExponent}
                   onChange={e =>
                     onChange({
                       ...formData,
@@ -309,16 +359,34 @@ const LoanProductTermsStep = ({
                     })
                   }
                 />
+                {fieldErrors.minInterestRatePerPeriod && (
+                  <p
+                    id="minInterestRatePerPeriod-error"
+                    role="alert"
+                    className="text-xs text-red-500 mt-1"
+                  >
+                    {fieldErrors.minInterestRatePerPeriod}
+                  </p>
+                )}
               </div>
               <div className="flex-1 space-y-2">
-                <Label>Default*</Label>
+                <Label htmlFor="interestRatePerPeriod">Default*</Label>
                 <Input
+                  id="interestRatePerPeriod"
                   type="number"
                   min={0}
                   step={0.000001}
                   placeholder="0"
                   disabled={isZeroInterest}
+                  aria-invalid={Boolean(fieldErrors.interestRatePerPeriod)}
+                  aria-describedby={
+                    fieldErrors.interestRatePerPeriod
+                      ? 'interestRatePerPeriod-error'
+                      : undefined
+                  }
                   value={formData.interestRatePerPeriod ?? ''}
+                  onKeyDown={preventNegativeOrExponent}
+                  onBlur={() => setTouchedDefault(true)}
                   onChange={e =>
                     onChange({
                       ...formData,
@@ -329,16 +397,33 @@ const LoanProductTermsStep = ({
                     })
                   }
                 />
+                {fieldErrors.interestRatePerPeriod && (
+                  <p
+                    id="interestRatePerPeriod-error"
+                    role="alert"
+                    className="text-xs text-red-500 mt-1"
+                  >
+                    {fieldErrors.interestRatePerPeriod}
+                  </p>
+                )}
               </div>
               <div className="flex-1 space-y-2">
-                <Label>Maximum</Label>
+                <Label htmlFor="maxInterestRatePerPeriod">Maximum</Label>
                 <Input
+                  id="maxInterestRatePerPeriod"
                   type="number"
                   min={0}
                   step={0.000001}
                   placeholder="0"
                   disabled={isZeroInterest}
+                  aria-invalid={Boolean(fieldErrors.maxInterestRatePerPeriod)}
+                  aria-describedby={
+                    fieldErrors.maxInterestRatePerPeriod
+                      ? 'maxInterestRatePerPeriod-error'
+                      : undefined
+                  }
                   value={formData.maxInterestRatePerPeriod ?? ''}
+                  onKeyDown={preventNegativeOrExponent}
                   onChange={e =>
                     onChange({
                       ...formData,
@@ -349,6 +434,15 @@ const LoanProductTermsStep = ({
                     })
                   }
                 />
+                {fieldErrors.maxInterestRatePerPeriod && (
+                  <p
+                    id="maxInterestRatePerPeriod-error"
+                    role="alert"
+                    className="text-xs text-red-500 mt-1"
+                  >
+                    {fieldErrors.maxInterestRatePerPeriod}
+                  </p>
+                )}
               </div>
               <AppSelect
                 selectLabel="Frequency*"

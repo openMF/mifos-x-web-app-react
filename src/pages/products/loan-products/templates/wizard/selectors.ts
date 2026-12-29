@@ -17,6 +17,7 @@ import {
   allocationProblems,
   type AllocationState,
 } from '../../shared-steps/payment-allocation/allocationModel'
+import { holdsExactly } from '../config/exactNumber'
 import type { FormKey, FormState } from '../config/formState'
 import {
   isRecalculationField,
@@ -32,6 +33,7 @@ import {
   type TemplateProfile,
 } from '../config/profiles'
 import {
+  isProgressive,
   processingTypeCode,
   strategyChoices,
   usesAdvancedStrategy,
@@ -39,6 +41,7 @@ import {
 import { isSemiMonthly, secondRepaymentDayOptions } from '../config/semiMonthly'
 import {
   CUSTOM_ONLY_FIELDS,
+  TEMPLATE_STEPS,
   type StepId,
   type TemplateField,
   type TemplateStep,
@@ -73,6 +76,8 @@ const DOWN_PAYMENT_DEPENDENTS: readonly FormKey[] = [
 
 /** Interest calculation period id of "Same as repayment period". */
 const SAME_AS_REPAYMENT_PERIOD = 1
+/** Interest calculation period id of "Daily". */
+const DAILY_INTEREST_PERIOD = 0
 /** Days in year id of "Actual". */
 const ACTUAL_DAYS_IN_YEAR = 1
 
@@ -87,9 +92,19 @@ const conditionHolds = (key: FormKey, form: FormState) => {
     return isSemiMonthly(form.repaymentFrequencyType)
   }
   switch (key) {
-    // Classic shows the tranche count only for a multi-disburse product
+    // Classic shows the tranche settings only for a multi-disburse product
     case 'maxTrancheCount':
+    case 'outstandingLoanBalance':
+    case 'disallowExpectedDisbursements':
       return !!form.multiDisburseLoan
+    // Fineract takes it only for tranches on a Progressive schedule
+    case 'allowFullTermForTranche':
+      return !!form.multiDisburseLoan && isProgressive(form.loanScheduleType)
+    // Fineract takes the guarantee amounts only while funds are held
+    case 'mandatoryGuarantee':
+    case 'minimumGuaranteeFromOwnFunds':
+    case 'minimumGuaranteeFromGuarantor':
+      return !!form.holdGuaranteeFunds
     // Fineract takes the flag only for "Same as repayment period"
     case 'allowPartialPeriodInterestCalculation':
       return (
@@ -148,8 +163,12 @@ export type FieldError =
   | 'min'
   | 'max'
   | 'decimals'
+  | 'precision'
   | 'maxLength'
   | 'repayments'
+  | 'guaranteeSum'
+  | 'tranchesWithEqualAmortization'
+  | 'tranchesPeriod'
   | RecalculationError
 
 /** Classic's decimal pattern: digits, then up to `decimals` places. */
@@ -181,10 +200,68 @@ const exceedsRepayments = (
   return field.repaymentsLimit === 'below' ? value >= count : value > count
 }
 
+/** The decimal places of a guarantee percentage (DECIMAL(19, 5) columns). */
+const GUARANTEE_DECIMALS = 5
+
+/**
+ * A guarantee amount in whole units of the last decimal place, worked out from
+ * its digits: a scaled number past 2^53 would lose the smallest unit. Only for
+ * a blank or a value that passed its own checks (digits with up to 5 decimals).
+ */
+const guaranteeUnits = (value: FormState[FormKey]) => {
+  if (value === null || value === '') return 0n
+  const [whole, fraction = ''] = String(value).replace(',', '.').split('.')
+  return BigInt(whole + fraction.padEnd(GUARANTEE_DECIMALS, '0'))
+}
+
+/** The minimums the mandatory guarantee has to cover together. */
+const GUARANTEE_MINIMUMS = [
+  'minimumGuaranteeFromOwnFunds',
+  'minimumGuaranteeFromGuarantor',
+] as const satisfies readonly FormKey[]
+
+/**
+ * Whether the mandatory guarantee is less than the two minimums together,
+ * which Fineract refuses (LoanProductDataValidator.validateGuaranteeParams).
+ * A blank minimum counts as 0. Angular leaves the check to Fineract. The
+ * minimums are compared only once each passes its own checks, so a value past
+ * what a number holds never reaches the arithmetic.
+ */
+const belowGuaranteeMinimums = (form: FormState) =>
+  GUARANTEE_MINIMUMS.every(
+    key =>
+      fieldError(
+        TEMPLATE_STEPS.flatMap(step => step.fields).find(
+          field => field.key === key
+        )!,
+        form
+      ) === null
+  ) &&
+  guaranteeUnits(form.mandatoryGuarantee) <
+    guaranteeUnits(form.minimumGuaranteeFromOwnFunds) +
+      guaranteeUnits(form.minimumGuaranteeFromGuarantor)
+
+/**
+ * What Fineract refuses about multi-disburse that the Angular wizard lets
+ * through (LoanProductDataValidator): tranches with equal amortization; and
+ * on a Cumulative schedule, tranches unless interest is daily or calculated
+ * for the exact days of a partial period.
+ */
+const multiDisburseError = (form: FormState): FieldError | null => {
+  if (!form.multiDisburseLoan) return null
+  if (form.isEqualAmortization) return 'tranchesWithEqualAmortization'
+  return !isProgressive(form.loanScheduleType) &&
+    Number(form.interestCalculationPeriodType) !== DAILY_INTEREST_PERIOD &&
+    !form.allowPartialPeriodInterestCalculation
+    ? 'tranchesPeriod'
+    : null
+}
+
 /**
  * The first rule a value breaks, in Angular's order (required, min, max,
- * pattern, maxlength), then the repayments limit, or `null`. Visibility is the
- * caller's: a hidden field is never checked.
+ * pattern, maxlength), with digits a number would lose after the pattern, then
+ * the repayments limit, or `null`. Visibility is the caller's: a hidden field
+ * is never checked.
  */
 export const fieldError = (
   field: TemplateField,
@@ -202,10 +279,17 @@ export const fieldError = (
   ) {
     return 'decimals'
   }
+  if (field.type === 'number' && !holdsExactly(String(value))) {
+    return 'precision'
+  }
   if (field.maxLength !== undefined && String(value).length > field.maxLength) {
     return 'maxLength'
   }
   if (exceedsRepayments(field, Number(value), form)) return 'repayments'
+  if (field.key === 'mandatoryGuarantee' && belowGuaranteeMinimums(form)) {
+    return 'guaranteeSum'
+  }
+  if (field.key === 'multiDisburseLoan') return multiDisburseError(form)
   return recalculationError(field.key, form)
 }
 

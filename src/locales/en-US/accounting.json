@@ -32,5 +32,11 @@
     "noProvisioningCriteria": "No provisioning criteria definitions were found.",
     "provisioningEntryCreated": "Provisioning entry created.",
     "provisioningEntryCreateFailed": "Couldn't create the provisioning entry."
+  },
+  "frequentPostingLines": {
+    "addDebit": "Add debit line",
+    "addCredit": "Add credit line",
+    "removeDebit": "Remove debit line {{number}}",
+    "removeCredit": "Remove credit line {{number}}"
   }
 }

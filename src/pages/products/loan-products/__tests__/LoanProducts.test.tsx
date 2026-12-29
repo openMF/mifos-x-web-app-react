@@ -152,10 +152,23 @@ describe('LoanProducts Create menu', () => {
     expect(location()).toBe('/products/loan-products/create/classic')
   })
 
+  it('opens the working capital form', () => {
+    openCreateMenu()
+
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Create Working Capital Product' })
+    )
+
+    expect(location()).toBe(
+      '/products/loan-products/create/classic?productType=working-capital'
+    )
+  })
+
   it('hides the templates while none can be opened', () => {
     openCreateMenu()
 
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1)
+    // Classic and working capital
+    expect(screen.getAllByRole('menuitem')).toHaveLength(2)
     expect(
       screen.queryByRole('menuitem', {
         name: 'Create Loan Product (Convenient)',

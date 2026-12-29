@@ -117,6 +117,17 @@ const FINERACT_INT_MAX = 2_147_483_647
  * repayments, so they stay within it too.
  */
 const FINERACT_SMALLINT_MAX = 32_767
+/**
+ * The largest whole part of a guarantee percentage: its columns are
+ * DECIMAL(19, 5), so 14 digits fit before the point. The other two guarantee
+ * amounts are held below it by the sum rule.
+ */
+const FINERACT_GUARANTEE_MAX = 99_999_999_999_999
+/**
+ * The largest whole part of an amount in a DECIMAL(19, 6) column: the arrears
+ * tolerance and the outstanding balance cap.
+ */
+const FINERACT_AMOUNT_MAX = 9_999_999_999_999
 /** The fewest tranches a multi-disburse product takes, as in Angular. */
 const MIN_TRANCHE_COUNT = 2
 
@@ -373,6 +384,7 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         type: 'select',
         optionsFrom: 'delinquencyBucketOptions',
       },
+      { key: 'multiDisburseLoan', type: 'checkbox' },
       // Shown only while multi-disburse is on. Fineract takes any count above
       // 0; Angular sends 2 for less, as a multi-disburse loan needs two
       {
@@ -383,6 +395,16 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         max: FINERACT_INT_MAX,
         decimals: 0,
       },
+      // Multi-disburse on a Progressive schedule only
+      { key: 'allowFullTermForTranche', type: 'checkbox' },
+      // Fineract takes zero or more, with up to 6 decimals (arrearstolerance_amount)
+      {
+        key: 'inArrearsTolerance',
+        type: 'number',
+        min: 0,
+        max: FINERACT_AMOUNT_MAX,
+        decimals: 6,
+      },
       {
         key: 'overdueDaysForNPA',
         type: 'number',
@@ -391,6 +413,41 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         max: FINERACT_SMALLINT_MAX,
         decimals: 0,
       },
+      { key: 'holdGuaranteeFunds', type: 'checkbox' },
+      // Shown only while guarantee funds are held. Fineract refuses a mandatory
+      // guarantee below the two minimums together, which the selectors check
+      // (DECIMAL(19, 5) columns)
+      {
+        key: 'mandatoryGuarantee',
+        type: 'number',
+        required: true,
+        min: 0,
+        max: FINERACT_GUARANTEE_MAX,
+        decimals: 5,
+      },
+      {
+        key: 'minimumGuaranteeFromOwnFunds',
+        type: 'number',
+        min: 0,
+        decimals: 5,
+      },
+      {
+        key: 'minimumGuaranteeFromGuarantor',
+        type: 'number',
+        min: 0,
+        decimals: 5,
+      },
+      // This and the next show only while multi-disburse is on. Blank is no cap;
+      // Fineract refuses a disbursement that takes a loan above it
+      // (max_outstanding_loan_balance)
+      {
+        key: 'outstandingLoanBalance',
+        type: 'number',
+        min: 0,
+        max: FINERACT_AMOUNT_MAX,
+        decimals: 6,
+      },
+      { key: 'disallowExpectedDisbursements', type: 'checkbox' },
       { key: 'enableDownPayment', type: 'checkbox' },
       // Fineract takes 1 to 100 with up to 6 decimals while down payment is on
       // (LoanProductDataValidator.validateDownPaymentPercentage)

@@ -471,3 +471,43 @@ describe('wizardReducer with interest recalculation', () => {
     expect(form.rescheduleStrategyMethod).toBe('')
   })
 })
+
+describe('wizardReducer for Home and Mortgage', () => {
+  const load = (changes: Partial<WizardTemplate> = {}) =>
+    wizardReducer(initialWizardState({ profile: 'home', step: 'details' }), {
+      type: 'templateLoaded',
+      template: { ...template, ...changes },
+    })
+
+  it('starts with tranches on, whatever the template says', () => {
+    expect(
+      load({ multiDisburseLoan: false, maxTrancheCount: 9 }).form
+    ).toMatchObject({
+      multiDisburseLoan: true,
+      maxTrancheCount: 4,
+      outstandingLoanBalance: 100000,
+      disallowExpectedDisbursements: true,
+      allowFullTermForTranche: false,
+    })
+  })
+
+  it('takes the template’s full term for tranches', () => {
+    expect(
+      load({ allowFullTermForTranche: true }).form.allowFullTermForTranche
+    ).toBe(true)
+  })
+
+  it('keeps the tranche count and the cap for when tranches come back on', () => {
+    const { form } = [
+      set('maxTrancheCount', 6),
+      set('outstandingLoanBalance', 5_000_000),
+      set('multiDisburseLoan', false),
+      set('multiDisburseLoan', true),
+    ].reduce(wizardReducer, load())
+
+    expect(form).toMatchObject({
+      maxTrancheCount: 6,
+      outstandingLoanBalance: 5_000_000,
+    })
+  })
+})
