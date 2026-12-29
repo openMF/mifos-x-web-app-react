@@ -32,5 +32,11 @@
     "noProvisioningCriteria": "Aucune définition de critères de provisionnement trouvée.",
     "provisioningEntryCreated": "Écriture de provisionnement créée.",
     "provisioningEntryCreateFailed": "Impossible de créer l'écriture de provisionnement."
+  },
+  "frequentPostingLines": {
+    "addDebit": "Ajouter une ligne de débit",
+    "addCredit": "Ajouter une ligne de crédit",
+    "removeDebit": "Supprimer la ligne de débit {{number}}",
+    "removeCredit": "Supprimer la ligne de crédit {{number}}"
   }
 }
