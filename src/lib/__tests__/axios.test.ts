@@ -182,6 +182,22 @@ describe('request interceptor headers and bearer HTTPS guard', () => {
     expect(sent).toHaveLength(0)
   })
 
+  it('lets a password sign-in through when an OIDC token is left in storage', async () => {
+    const { fineract, sent, sentAuthHeaders } = await setup({
+      env: { FINERACT_API_URL: 'http://fineract.example.org' },
+      stored: { mifosOidcAccessToken: 'stale-jwt' },
+    })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await fineract.post(
+      'http://fineract.example.org/fineract-provider/api/v1/authentication',
+      { username: 'mifos', password: 'password' }
+    )
+
+    expect(sent).toHaveLength(1)
+    expect(sentAuthHeaders[0]).toBeUndefined()
+  })
+
   it('refuses to send a caller-supplied Bearer token to an absolute non-HTTPS request URL', async () => {
     const { fineract, sent } = await setup({
       env: { FINERACT_API_URL: 'https://safe.example.org' },
