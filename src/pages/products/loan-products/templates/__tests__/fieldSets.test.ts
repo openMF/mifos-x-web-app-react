@@ -92,11 +92,25 @@ const EDITS: Record<string, Partial<FormState>[]> = {
     { minimumGuaranteeFromGuarantor: 30 },
   ],
   toleranceEdited: [{ inArrearsTolerance: 25 }],
+  tranchesEdited: [
+    { outstandingLoanBalance: 5_000_000 },
+    { allowFullTermForTranche: true },
+    { disallowExpectedDisbursements: false },
+  ],
+  fullTermThenOffAndOn: [
+    { allowFullTermForTranche: true },
+    { multiDisburseLoan: false },
+    { multiDisburseLoan: true },
+  ],
+  fullTermThenCumulative: [
+    { allowFullTermForTranche: true },
+    { loanScheduleType: 'Cumulative' },
+  ],
 }
 
 /**
  * A field Angular shows that the port leaves to a later PR: the floating rates
- * link, which Auto and Loan vs Securities show.
+ * link, which Auto, Loan vs Securities, Home and Mortgage show.
  */
 const NOT_YET_PORTED = ['isLinkedToFloatingInterestRates']
 
@@ -153,6 +167,8 @@ describe('what each template shows', () => {
     'agriculture',
     'gold',
     'loanAgainstSecurities',
+    'home',
+    'mortgage',
   ] as const)('the %s template', profile => {
     it.each(Object.keys(EDITS))('matches Angular for %s', scenario => {
       const angular = angularFieldSets[profile][scenario as AngularScenario]

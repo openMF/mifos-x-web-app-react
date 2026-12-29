@@ -14,12 +14,13 @@ import {
   faArrowDown,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { usePermissions } from '@/hooks/use-permissions'
 
 const Products = () => {
-  const navigate = useNavigate()
   const { t } = useTranslation(['products', 'organization', 'common'])
+  const { can } = usePermissions()
 
   // menu items (label + route)
   const productItems = [
@@ -70,10 +71,16 @@ const Products = () => {
       name: t('delinquencyBucket'),
       path: '/products/delinquency-bucket-configurations',
     },
+    ...(can('READ_WORKINGCAPITALBREACH')
+      ? [
+          {
+            icon: faBriefcase,
+            name: t('breachConfigurations.title'),
+            path: '/products/breach-configurations',
+          },
+        ]
+      : []),
   ]
-
-  // push to selected route
-  const handleClick = (path: string) => navigate(path)
 
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
@@ -90,10 +97,10 @@ const Products = () => {
       <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm mt-6">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {productItems.map(option => (
-            <div
+            <Link
               key={option.path}
-              onClick={() => handleClick(option.path)}
-              className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 border-b border-zinc-200 dark:border-zinc-700 transition-all"
+              to={option.path}
+              className="flex items-center justify-between px-6 py-4 hover:bg-zinc-100 dark:hover:bg-zinc-700 border-b border-zinc-200 dark:border-zinc-700 transition-all"
             >
               <div className="flex items-center gap-4">
                 <FontAwesomeIcon
@@ -108,7 +115,7 @@ const Products = () => {
                 icon={faArrowDown}
                 className="text-zinc-500 dark:text-zinc-300 w-3 h-3"
               />
-            </div>
+            </Link>
           ))}
         </div>
       </div>

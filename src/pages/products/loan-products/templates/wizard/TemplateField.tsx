@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { holdsExactly } from '../config/exactNumber'
 import type { FormValue } from '../config/formState'
 import type { TemplateField as TemplateFieldConfig } from '../config/steps'
 
@@ -50,7 +51,8 @@ const itemValue = (option: string | number) =>
 /**
  * One field of a template step. A number is kept as a number (or '' while
  * empty) and a select keeps the option's own value, as the Angular form does,
- * so the request matches Angular's.
+ * so the request matches Angular's. Only a number with more digits than a
+ * number can hold stays as typed, for `fieldError` to refuse.
  */
 const TemplateField = ({
   field,
@@ -170,8 +172,9 @@ const TemplateField = ({
               onChange(event.target.value)
               return
             }
-            const number = event.target.valueAsNumber
-            onChange(Number.isNaN(number) ? '' : number)
+            const { value: text, valueAsNumber: number } = event.target
+            if (Number.isNaN(number)) onChange('')
+            else onChange(holdsExactly(text) ? number : text)
           }}
           onBlur={onBlur}
         />

@@ -244,35 +244,40 @@ const ClientsView = () => {
                   path: `clients/${id}/edit`,
                   permission: 'UPDATE_CLIENT',
                 },
-                {
-                  label: t('view.menu.applications'),
-                  children: [
-                    {
-                      label: t('view.menu.newLoanAccount'),
-                      path: `clients/${id}/loans-accounts/create`,
-                    },
-                    {
-                      label: t('view.menu.newSavingsAccount'),
-                      path: `clients/${id}/savings-accounts/create`,
-                      permission: 'CREATE_SAVINGSACCOUNT',
-                    },
-                    {
-                      label: t('view.menu.newShareAccount'),
-                      path: `clients/${id}/shares-accounts/create`,
-                      permission: 'CREATE_SHAREACCOUNT',
-                    },
-                    {
-                      label: t('view.menu.newRecurringDepositAccount'),
-                      path: `clients/${id}/recurring-deposits-accounts/create`,
-                      permission: 'CREATE_RECURRINGDEPOSITACCOUNT',
-                    },
-                    {
-                      label: t('view.menu.newFixedDepositAccount'),
-                      path: `clients/${id}/fixed-deposits-accounts/create`,
-                      permission: 'CREATE_FIXEDDEPOSITACCOUNT',
-                    },
-                  ],
-                },
+                // Fineract only accepts account applications for active clients
+                ...(isActive
+                  ? [
+                      {
+                        label: t('view.menu.applications'),
+                        children: [
+                          {
+                            label: t('view.menu.newLoanAccount'),
+                            path: `clients/${id}/loans-accounts/create`,
+                          },
+                          {
+                            label: t('view.menu.newSavingsAccount'),
+                            path: `clients/${id}/savings-accounts/create`,
+                            permission: 'CREATE_SAVINGSACCOUNT',
+                          },
+                          {
+                            label: t('view.menu.newShareAccount'),
+                            path: `clients/${id}/shares-accounts/create`,
+                            permission: 'CREATE_SHAREACCOUNT',
+                          },
+                          {
+                            label: t('view.menu.newRecurringDepositAccount'),
+                            path: `clients/${id}/recurring-deposits-accounts/create`,
+                            permission: 'CREATE_RECURRINGDEPOSITACCOUNT',
+                          },
+                          {
+                            label: t('view.menu.newFixedDepositAccount'),
+                            path: `clients/${id}/fixed-deposits-accounts/create`,
+                            permission: 'CREATE_FIXEDDEPOSITACCOUNT',
+                          },
+                        ],
+                      },
+                    ]
+                  : []),
                 {
                   label: t('view.menu.actions'),
                   children: [

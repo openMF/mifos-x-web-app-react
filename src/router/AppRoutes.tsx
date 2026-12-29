@@ -139,6 +139,9 @@ import Collaterals from '@/pages/products/collaterals/Collaterals'
 import CreateCollaterals from '@/pages/products/collaterals/CreateCollaterals'
 import ViewCollaterals from '@/pages/products/collaterals/ViewCollaterals'
 import EditCollaterals from '@/pages/products/collaterals/EditCollaterals'
+import BreachConfigurations from '@/pages/products/breach-configurations/BreachConfigurations'
+import BreachFormPage from '@/pages/products/breach-configurations/BreachFormPage'
+import ViewBreach from '@/pages/products/breach-configurations/ViewBreach'
 import ManageDeliquencyBuckets from '@/pages/products/manage-delinquency-buckets/ManageDeliquencyBuckets'
 import CreateDelinquencyRange from '@/pages/products/manage-delinquency-buckets/delinquency-range/CreateDelinquencyRange'
 import DelinquencyRange from '@/pages/products/manage-delinquency-buckets/delinquency-range/DelinquencyRange'
@@ -292,6 +295,7 @@ import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTa
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
 import LoansRepaymentScheduleTab from '@/pages/loans/loans-view/repayment-schedule-tab/LoansRepaymentScheduleTab'
 import LoansTransactions from '@/pages/loans/loans-view/transactions/LoansTransactions'
+import ViewLoanTransaction from '@/pages/loans/loans-view/transactions/ViewLoanTransaction'
 import LoansCollateralTab from '@/pages/loans/loans-view/loan-collateral-tab/LoansCollateralTab'
 import LoansTermVariationsTab from '@/pages/loans/loans-view/loan-term-variations-tab/LoansTermVariationsTab'
 import LoansDocumentsTab from '@/pages/loans/loans-view/loan-documents-tab/LoansDocumentsTab'
@@ -917,6 +921,24 @@ const AppRoutes = () => {
           <Route
             path="/products/delinquency-bucket-configurations/buckets/:id/edit"
             element={<EditDelinquencyBucket />}
+          />
+
+          {/* Working capital breaches */}
+          <Route
+            path="/products/breach-configurations"
+            element={<BreachConfigurations />}
+          />
+          <Route
+            path="/products/breach-configurations/create"
+            element={<BreachFormPage />}
+          />
+          <Route
+            path="/products/breach-configurations/:id"
+            element={<ViewBreach />}
+          />
+          <Route
+            path="/products/breach-configurations/:id/edit"
+            element={<BreachFormPage />}
           />
 
           {/* Products Mix */}
@@ -1808,6 +1830,14 @@ const AppRoutes = () => {
           })}
 
           {/* Loans */}
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/transactions/:transactionId"
+            element={<ViewLoanTransaction />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/transactions/:transactionId"
+            element={<ViewLoanTransaction />}
+          />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId"
             element={<LoansView />}

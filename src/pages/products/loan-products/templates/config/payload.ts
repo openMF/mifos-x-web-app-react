@@ -19,6 +19,7 @@ import {
   forcesProgressiveStack,
   hiddenDefaultsFor,
   sendsMultiDisburseFields,
+  sendsOutstandingLoanBalance,
   type TemplateProfile,
 } from './profiles'
 import { recalculationFieldShows } from './interestRecalculation'
@@ -61,15 +62,6 @@ const MULTI_DISBURSE_FIELDS = [
   'maxTrancheCount',
   'allowFullTermForTranche',
   'disallowExpectedDisbursements',
-] as const
-
-/**
- * Fields no template sends: the form's balance cap of 100000 is no cap any
- * template wants, and no template offers variable installments.
- */
-const NEVER_SENT = [
-  'outstandingLoanBalance',
-  'allowVariableInstallments',
 ] as const
 
 /**
@@ -238,8 +230,25 @@ export const buildPayload = (
 
   if (!sendsMultiDisburseFields(profile)) {
     for (const field of MULTI_DISBURSE_FIELDS) delete payload[field]
+  } else if (!payload.multiDisburseLoan) {
+    // Fineract refuses both flags for a loan paid out at once
+    delete payload.maxTrancheCount
+    payload.disallowExpectedDisbursements = false
+    payload.allowFullTermForTranche = false
+  } else if (!isProgressive(payload.loanScheduleType)) {
+    // Fineract takes it for a Progressive schedule only
+    payload.allowFullTermForTranche = false
   }
-  for (const field of NEVER_SENT) delete payload[field]
+  // A blank cap is no cap, so it is left out
+  if (
+    !sendsOutstandingLoanBalance(profile) ||
+    !payload.multiDisburseLoan ||
+    isBlank(payload.outstandingLoanBalance)
+  ) {
+    delete payload.outstandingLoanBalance
+  }
+  // No template offers variable installments
+  delete payload.allowVariableInstallments
   // UI only: the due and overdue day values are sent instead
   delete payload.useGlobalConfigForRepaymentEvent
 
