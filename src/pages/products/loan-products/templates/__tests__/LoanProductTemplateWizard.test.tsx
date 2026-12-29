@@ -914,3 +914,228 @@ describe(
     })
   }
 )
+
+describe(
+  'LoanProductTemplateWizard for Gold Loan and Loan vs Securities',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const GOLD = '/products/loan-products/create/gold-loan'
+    const SECURITIES = '/products/loan-products/create/loan-against-securities'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const fillIn = (shortName: string) => {
+      type('Loan product name', `${shortName} – React`)
+      type('Short name', shortName)
+      goTo(/^Terms/)
+      type('Principal amount', '50000')
+      type('Nominal interest rate', '12')
+    }
+
+    const checkbox = (name: string) =>
+      within(openStep()).getByRole('checkbox', { name })
+
+    const MANDATORY = 'Mandatory guarantee (%)'
+    const OWN_FUNDS = 'Minimum guarantee from own funds (%)'
+    const SUM_ERROR = 'Must be at least the sum of the two minimum guarantees'
+
+    it('runs Gold with an arrears tolerance, and sends the guarantee it holds', async () => {
+      await renderWizard(GOLD)
+      expect(
+        screen.getByRole('heading', { name: 'Create Gold Loan product' })
+      ).toBeTruthy()
+      fillIn('GOLD')
+      goTo(/^Settings/)
+      expect(input('In arrears tolerance').value).toBe('50')
+      expect(within(openStep()).queryByText('Recalculate interest')).toBeNull()
+      expect(within(openStep()).queryByText(MANDATORY)).toBeNull()
+
+      fireEvent.click(checkbox('Place guarantee funds on hold'))
+      const mandatory = input(MANDATORY)
+      fireEvent.change(mandatory, { target: { value: '10' } })
+      type(OWN_FUNDS, '11')
+      fireEvent.blur(mandatory)
+      expect(screen.getByText(SUM_ERROR)).toBeTruthy()
+
+      type(OWN_FUNDS, '4')
+      expect(screen.queryByText(SUM_ERROR)).toBeNull()
+      type('In arrears tolerance', '25')
+      goTo(/^Review/)
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Gold Loan Product',
+        loanScheduleType: 'PROGRESSIVE',
+        transactionProcessingStrategyCode: ADVANCED,
+        holdGuaranteeFunds: true,
+        mandatoryGuarantee: 10,
+        minimumGuaranteeFromOwnFunds: 4,
+        inArrearsTolerance: 25,
+        isInterestRecalculationEnabled: false,
+      })
+      expect(request).not.toHaveProperty('minimumGuaranteeFromGuarantor')
+      expect(request).not.toHaveProperty('multiDisburseLoan')
+    })
+
+    it('runs Loan vs Securities with recalculation and no arrears tolerance', async () => {
+      await renderWizard(SECURITIES)
+      expect(
+        screen.getByRole('heading', {
+          name: 'Create Loan vs Securities / FD product',
+        })
+      ).toBeTruthy()
+      fillIn('LAS')
+      goTo(/^Settings/)
+      expect(within(openStep()).queryByText('In arrears tolerance')).toBeNull()
+      expect(checkbox('Recalculate interest')).toBeTruthy()
+      expect(within(openStep()).queryByText(MANDATORY)).toBeNull()
+      goTo(/^Review/)
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Loan vs Securities / FD Product',
+        holdGuaranteeFunds: false,
+        inArrearsTolerance: 50,
+      })
+      expect(request).not.toHaveProperty('mandatoryGuarantee')
+    })
+  }
+)
+
+describe(
+  'LoanProductTemplateWizard for Home Loan and Mortgage Loan',
+  { timeout: PAGE_TIMEOUT },
+  () => {
+    const HOME = '/products/loan-products/create/home-loan'
+    const MORTGAGE = '/products/loan-products/create/mortgage-loan'
+
+    beforeAll(() => {
+      if (!i18next.hasResourceBundle('en-US', 'products')) {
+        i18next.addResourceBundle('en-US', 'products', productsLocale)
+      }
+    })
+
+    beforeEach(() => {
+      retrieveTemplateMock.mockReset()
+      retrieveTemplateMock.mockResolvedValue({ data: template })
+      createLoanProductMock.mockReset()
+      createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+    })
+
+    afterEach(() => {
+      cleanup()
+    })
+
+    const fillIn = (shortName: string) => {
+      type('Loan product name', `${shortName} – React`)
+      type('Short name', shortName)
+      goTo(/^Terms/)
+      type('Principal amount', '2500000')
+      type('Nominal interest rate', '9')
+    }
+
+    const checkbox = (name: string) =>
+      within(openStep()).getByRole('checkbox', { name })
+
+    const TRANCHES = 'Allow multiple disbursements'
+    const FULL_TERM = 'Allow full term for each tranche'
+    const BALANCE = 'Maximum allowed outstanding balance'
+    const DISALLOW = 'Disallow expected disbursements'
+    const EQUAL_ERROR =
+      "Fineract doesn't allow multiple disbursements with equal amortization"
+
+    it('runs Home with its tranche settings, and sends them', async () => {
+      await renderWizard(HOME)
+      expect(
+        screen.getByRole('heading', { name: 'Create Home Loan product' })
+      ).toBeTruthy()
+      fillIn('HOME')
+      goTo(/^Settings/)
+      expect(checkbox(TRANCHES).getAttribute('aria-checked')).toBe('true')
+      expect(input(BALANCE).value).toBe('100000')
+
+      fireEvent.click(checkbox('Equal amortization'))
+      fireEvent.blur(checkbox(TRANCHES))
+      expect(screen.getByText(EQUAL_ERROR)).toBeTruthy()
+      fireEvent.click(checkbox('Equal amortization'))
+      expect(screen.queryByText(EQUAL_ERROR)).toBeNull()
+
+      type('Maximum number of tranches', '6')
+      type(BALANCE, '5000000')
+      fireEvent.click(checkbox(FULL_TERM))
+      fireEvent.click(checkbox(DISALLOW))
+      goTo(/^Review/)
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      expect(createLoanProductMock.mock.calls[0][0]).toMatchObject({
+        description: 'Home Loan Product',
+        multiDisburseLoan: true,
+        maxTrancheCount: 6,
+        outstandingLoanBalance: 5000000,
+        disallowExpectedDisbursements: false,
+        allowFullTermForTranche: true,
+      })
+    })
+
+    it('hides Mortgage’s tranche settings once tranches are off, and leaves them out', async () => {
+      await renderWizard(MORTGAGE)
+      expect(
+        screen.getByRole('heading', {
+          name: 'Create Mortgage Loan (LAP) product',
+        })
+      ).toBeTruthy()
+      fillIn('LAP')
+      goTo(/^Settings/)
+      fireEvent.click(checkbox(TRANCHES))
+      for (const label of [
+        'Maximum number of tranches',
+        FULL_TERM,
+        BALANCE,
+        DISALLOW,
+      ]) {
+        expect(within(openStep()).queryByText(label), label).toBeNull()
+      }
+      goTo(/^Review/)
+      create()
+
+      await waitFor(() =>
+        expect(createLoanProductMock).toHaveBeenCalledTimes(1)
+      )
+      const request = createLoanProductMock.mock.calls[0][0]
+      expect(request).toMatchObject({
+        description: 'Mortgage Loan Product',
+        multiDisburseLoan: false,
+        disallowExpectedDisbursements: false,
+        allowFullTermForTranche: false,
+      })
+      expect(request).not.toHaveProperty('maxTrancheCount')
+      expect(request).not.toHaveProperty('outstandingLoanBalance')
+    })
+  }
+)

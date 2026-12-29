@@ -37,6 +37,7 @@ import {
   buildCheckerBatchRequests,
   getApiErrorMessage,
   getBatchErrorMessage,
+  matchesNameFilter,
   reconcileSelectedIds,
   toggleSelectAll,
 } from '../checker-batch-utils'
@@ -62,6 +63,8 @@ const ClientApproval = () => {
     message: string
   } | null>(null)
   const fetchIdRef = useRef(0)
+  /** The current filter, so a reload can read it without depending on it. */
+  const filterRef = useRef('')
 
   const fetchData = useCallback(
     async (isRefresh = false): Promise<boolean> => {
@@ -97,7 +100,11 @@ const ClientApproval = () => {
         setSelected(prev =>
           reconcileSelectedIds(
             prev,
-            pageItems.map(client => client.id)
+            pageItems
+              .filter(client =>
+                matchesNameFilter(client.displayName, filterRef.current)
+              )
+              .map(client => client.id)
           )
         )
         setGroupedClients(grouped)
@@ -122,6 +129,17 @@ const ClientApproval = () => {
   useEffect(() => {
     void fetchData(false)
   }, [fetchData])
+
+  /** Rows the new filter hides are unticked, so an action never includes them. */
+  const handleFilterChange = (value: string) => {
+    setFilter(value)
+    filterRef.current = value
+    const visibleIds = Object.values(groupedClients)
+      .flat()
+      .filter(client => matchesNameFilter(client.displayName, value))
+      .map(client => client.id)
+    setSelected(prev => reconcileSelectedIds(prev, visibleIds))
+  }
 
   const toggle = (id: number) => {
     setSelected(prev =>
@@ -178,10 +196,8 @@ const ClientApproval = () => {
   const filteredGroups = Object.keys(groupedClients)
     .map(group => ({
       group,
-      clients: groupedClients[group].filter(
-        c =>
-          !filter.trim() ||
-          c.displayName?.toLowerCase().includes(filter.toLowerCase())
+      clients: groupedClients[group].filter(client =>
+        matchesNameFilter(client.displayName, filter)
       ),
     }))
     .filter(({ clients }) => clients.length > 0)
@@ -234,7 +250,7 @@ const ClientApproval = () => {
             <Input
               placeholder={t('clients:checkerTable.filterByName')}
               value={filter}
-              onChange={e => setFilter(e.target.value)}
+              onChange={e => handleFilterChange(e.target.value)}
               className="sm:w-1/2"
             />
             <Button

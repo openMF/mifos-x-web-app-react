@@ -1,0 +1,166 @@
+{
+  "id": 2,
+  "name": "WC demo full product",
+  "shortName": "WCDF",
+  "description": "Every optional Working Capital setting filled in (MXWAR-418 check)",
+  "fundId": 1,
+  "fundName": "WC demo fund",
+  "startDate": "2026-12-01",
+  "closeDate": "2027-12-31",
+  "externalId": "wc-demo-full",
+  "status": "loanProduct.active",
+  "currency": {
+    "code": "USD",
+    "decimalPlaces": 2,
+    "inMultiplesOf": 1,
+    "displayLabel": "[USD]"
+  },
+  "amortizationType": {
+    "id": "EIR",
+    "code": "EIR",
+    "value": "Effective Interest Rate"
+  },
+  "delinquencyBucket": {
+    "id": 2,
+    "name": "WC demo bucket",
+    "ranges": [
+      {
+        "id": 2,
+        "classification": "WC demo 1-30",
+        "minimumAgeDays": 1,
+        "maximumAgeDays": 30
+      }
+    ],
+    "bucketType": "WORKING_CAPITAL"
+  },
+  "breach": {
+    "id": 1,
+    "name": "WC demo breach",
+    "breachFrequency": 30,
+    "breachFrequencyType": {
+      "id": "DAYS",
+      "code": "DAYS",
+      "value": "DAYS"
+    },
+    "breachAmountCalculationType": {
+      "id": "PERCENTAGE",
+      "code": "PERCENTAGE",
+      "value": "Percentage"
+    },
+    "breachAmount": 5.0
+  },
+  "npvDayCount": 365,
+  "paymentAllocation": [
+    {
+      "transactionType": "REPAYMENT",
+      "paymentAllocationOrder": [
+        {
+          "paymentAllocationRule": "IN_ADVANCE_PRINCIPAL",
+          "order": 1
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_FEE",
+          "order": 2
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_PENALTY",
+          "order": 3
+        },
+        {
+          "paymentAllocationRule": "DUE_PRINCIPAL",
+          "order": 4
+        },
+        {
+          "paymentAllocationRule": "DUE_FEE",
+          "order": 5
+        },
+        {
+          "paymentAllocationRule": "DUE_PENALTY",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "transactionType": "DEFAULT",
+      "paymentAllocationOrder": [
+        {
+          "paymentAllocationRule": "DUE_PENALTY",
+          "order": 1
+        },
+        {
+          "paymentAllocationRule": "DUE_FEE",
+          "order": 2
+        },
+        {
+          "paymentAllocationRule": "DUE_PRINCIPAL",
+          "order": 3
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_PENALTY",
+          "order": 4
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_FEE",
+          "order": 5
+        },
+        {
+          "paymentAllocationRule": "IN_ADVANCE_PRINCIPAL",
+          "order": 6
+        }
+      ]
+    }
+  ],
+  "nearBreach": {
+    "id": 1,
+    "name": "WC demo near breach",
+    "frequency": 7,
+    "frequencyType": {
+      "id": "DAYS",
+      "code": "DAYS",
+      "value": "DAYS"
+    },
+    "threshold": 80.0
+  },
+  "minPrincipal": 1000.0,
+  "principal": 50000.0,
+  "maxPrincipal": 250000.0,
+  "minAnnualEir": 5.0,
+  "maxAnnualEir": 24.75,
+  "discount": 250.0,
+  "repaymentEvery": 1,
+  "repaymentFrequencyType": {
+    "id": "MONTHS",
+    "code": "MONTHS",
+    "value": "Months"
+  },
+  "paymentAmountCalculationStrategy": {
+    "id": "ANNUAL_EIR",
+    "code": "ANNUAL_EIR",
+    "value": "Annual EIR"
+  },
+  "annualEir": 12.5,
+  "delinquencyGraceDays": 3,
+  "delinquencyStartType": {
+    "id": "LOAN_CREATION",
+    "code": "LOAN_CREATION",
+    "value": "Loan Creation"
+  },
+  "breachGraceDays": 5,
+  "breachStartType": {
+    "id": "DISBURSEMENT",
+    "code": "DISBURSEMENT",
+    "value": "Disbursement"
+  },
+  "allowAttributeOverrides": {
+    "delinquencyBucketClassification": true,
+    "breach": true,
+    "discountDefault": false,
+    "periodPaymentFrequency": true,
+    "periodPaymentFrequencyType": false
+  },
+  "accountingRule": {
+    "id": "NONE",
+    "code": "wcAccountingRuleType.none",
+    "value": "No accounting"
+  }
+}

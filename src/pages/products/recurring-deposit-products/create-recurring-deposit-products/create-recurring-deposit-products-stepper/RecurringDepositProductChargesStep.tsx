@@ -48,8 +48,10 @@ const RecurringDepositProductChargesStep = ({
   const availableOptions = charges
     .filter(charge => !form.chargeIds.includes(charge.id!))
     .map(charge => ({ id: charge.id!.toString(), name: charge.name ?? '' }))
-  const addedCharges = charges.filter(charge =>
-    form.chargeIds.includes(charge.id!)
+  // Every charge the product will be saved with is listed, so each one can be
+  // removed, including one in another currency
+  const addedCharges = (template?.chargeOptions ?? []).filter(
+    charge => charge.id !== undefined && form.chargeIds.includes(charge.id)
   )
 
   const handleAdd = () => {

@@ -29,13 +29,15 @@ const FixedDepositProductChargesStep = ({
   const { t: tc } = useTranslation('common')
   const [selectedChargeId, setSelectedChargeId] = useState('')
 
+  const chargeOptions = template?.chargeOptions ?? []
   // A charge can only be added to a product in the same currency
-  const charges = (template?.chargeOptions ?? []).filter(
+  const charges = chargeOptions.filter(
     charge =>
       !charge.currency?.code || charge.currency.code === formData.currencyCode
   )
+  // Every charge the product will be saved with is listed, so each one can be removed
   const addedCharges = formData.chargeIds
-    .map(id => charges.find(charge => charge.id === id))
+    .map(id => chargeOptions.find(charge => charge.id === id))
     .filter(charge => charge !== undefined)
   const availableCharges = charges
     .filter(charge => !formData.chargeIds.includes(charge.id))

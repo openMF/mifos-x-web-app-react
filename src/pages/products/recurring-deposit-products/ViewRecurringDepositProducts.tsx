@@ -17,6 +17,9 @@ import {
   type GetRecurringDepositProductsProductIdResponse,
 } from '@/fineract-api'
 import { Separator } from '@radix-ui/react-separator'
+import { Button } from '@/components/ui/button'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 
 // The generated enum types have only id and code, but Fineract also returns the display value
 const enumLabel = (e?: { code?: string }) =>
@@ -31,11 +34,12 @@ type RecurringDepositProduct = GetRecurringDepositProductsProductIdResponse & {
 }
 
 const ViewRecurringDepositProducts = () => {
-  const _navigate = useNavigate() // Reserved for future use
+  const navigate = useNavigate()
   const { id } = useParams() // get product id from URL
   const [recurrProduct, setRecurrProduct] = useState<RecurringDepositProduct>()
 
   const { i18n } = useTranslation()
+  const { t: tc } = useTranslation('common')
 
   /** An amount in the product's currency, e.g. $1,250.00, or "—". */
   const money = (value?: number) => {
@@ -87,6 +91,18 @@ const ViewRecurringDepositProducts = () => {
       />
 
       <RouteSuccessMessage className="mb-4" />
+
+      {/* Action buttons */}
+      <div className="flex my-4">
+        <Button
+          className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
+          onClick={() =>
+            navigate(`/products/recurring-deposit-products/${id}/edit`)
+          }
+        >
+          <FontAwesomeIcon icon={faPenToSquare} /> {tc('actions.edit')}
+        </Button>
+      </div>
 
       {/* Main card */}
       <div className="bg-white dark:bg-zinc-800 rounded-md border border-zinc-200 dark:border-zinc-700 shadow-sm">

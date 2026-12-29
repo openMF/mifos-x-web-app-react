@@ -75,6 +75,7 @@ export type WizardTemplate = GetLoanProductsTemplateResponse & {
   interestFreePeriod?: number | null
   multiDisburseLoan?: boolean | null
   maxTrancheCount?: number | null
+  allowFullTermForTranche?: boolean | null
   overdueDaysForNPA?: number | null
   /** The bucket the template assigns; an id of 0 or less means none. */
   delinquencyBucket?: { id?: number } | null
@@ -215,6 +216,9 @@ const seededFields = (
   multiDisburseLoan: seededMultiDisburse(template, profile),
   maxTrancheCount:
     template.maxTrancheCount ?? INITIAL_FORM_STATE.maxTrancheCount,
+  allowFullTermForTranche:
+    template.allowFullTermForTranche ??
+    INITIAL_FORM_STATE.allowFullTermForTranche,
   overdueDaysForNPA:
     template.overdueDaysForNPA ?? INITIAL_FORM_STATE.overdueDaysForNPA,
 })
@@ -235,7 +239,9 @@ type TemplateChoices = Pick<WizardState, 'strategies' | 'recalculationOptions'>
  * the form is left alone. The reschedule strategy is always kept to one the
  * schedule type takes, which Angular checks only on a type change. Leaving
  * "Same as repayment period" turns off the partial period flag, which
- * Fineract takes for no other period type. Then each interest recalculation
+ * Fineract takes for no other period type. Turning multi-disburse off turns off
+ * the two flags only a loan in tranches has, and leaving Progressive turns off
+ * the full term for tranches. Then each interest recalculation
  * select that shows and is empty starts on its first option
  * (`seedInterestRecalculationDefaults`).
  */
@@ -256,6 +262,16 @@ const withScheduleRules = (
     ) {
       form.transactionProcessingStrategyCode = choices[0]
     }
+  }
+  if (previous.multiDisburseLoan && !form.multiDisburseLoan) {
+    form.disallowExpectedDisbursements = false
+    form.allowFullTermForTranche = false
+  }
+  if (
+    isProgressive(previous.loanScheduleType) &&
+    !isProgressive(form.loanScheduleType)
+  ) {
+    form.allowFullTermForTranche = false
   }
   if (
     Number(form.interestCalculationPeriodType) !== SAME_AS_REPAYMENT_PERIOD &&

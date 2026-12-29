@@ -32,5 +32,11 @@
     "noProvisioningCriteria": "No se encontraron definiciones de criterios de provisión.",
     "provisioningEntryCreated": "Entrada de provisión creada.",
     "provisioningEntryCreateFailed": "No se pudo crear la entrada de provisión."
+  },
+  "frequentPostingLines": {
+    "addDebit": "Agregar línea de débito",
+    "addCredit": "Agregar línea de crédito",
+    "removeDebit": "Eliminar línea de débito {{number}}",
+    "removeCredit": "Eliminar línea de crédito {{number}}"
   }
 }
