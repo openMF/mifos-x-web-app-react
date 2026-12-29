@@ -11,6 +11,7 @@ import {
   getApiBaseUrl,
   getAuthHeaders,
   getDefaultHeaders,
+  getOidcToken,
   getServerUrl,
   TWO_FACTOR_HEADER,
 } from '@/lib/http-client'
@@ -67,7 +68,14 @@ fineract.interceptors.request.use(config => {
   const authorization = String(
     suppliedAuth ?? authHeaders['Authorization'] ?? ''
   )
-  const usingBearer = authorization.startsWith('Bearer ')
+  // getAuthHeaders leaves the bearer out for a cleartext server; such a
+  // request is still refused below rather than sent without a credential. A
+  // password sign-in is let through: its credential is in the body, and it
+  // replaces any OIDC token left in storage.
+  const isPasswordSignIn = /\/v1\/authentication$/.test(config.url ?? '')
+  const usingBearer =
+    authorization.startsWith('Bearer ') ||
+    (!suppliedAuth && !isPasswordSignIn && !!getOidcToken())
 
   // Only override baseURL from localStorage when NOT running behind the
   // Docker/nginx reverse-proxy.  In Docker, envConfig.apiUrl is empty and
