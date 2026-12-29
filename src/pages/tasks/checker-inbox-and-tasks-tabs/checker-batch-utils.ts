@@ -88,6 +88,18 @@ export function reconcileSelectedIds(
 }
 
 /**
+ * Whether a client name matches the filter text, ignoring case and the spaces
+ * around the text. A blank filter matches every row, also one without a name.
+ */
+export function matchesNameFilter(
+  name: string | null | undefined,
+  filter: string
+): boolean {
+  const term = filter.trim().toLowerCase()
+  return !term || Boolean(name?.toLowerCase().includes(term))
+}
+
+/**
  * Format a Date object to dd MMMM yyyy string (e.g. 24 November 2026).
  */
 export function getFormattedDate(date: Date = new Date()): string {

@@ -41,6 +41,8 @@ import {
   buildCheckerBatchRequests,
   getApiErrorMessage,
   getBatchErrorMessage,
+  matchesNameFilter,
+  reconcileSelectedIds,
   toggleSelectAll,
 } from '../checker-batch-utils'
 
@@ -64,6 +66,8 @@ const LoanApproval = () => {
     message: string
   } | null>(null)
   const fetchIdRef = useRef(0)
+  /** The current filter, so a reload can read it without depending on it. */
+  const filterRef = useRef('')
 
   const fetchData = useCallback(
     async (isRefresh = false): Promise<boolean> => {
@@ -110,14 +114,11 @@ const LoanApproval = () => {
             }
           })
 
-        const pendingIds = new Set(
-          groups.flatMap(group =>
-            group.loans
-              .map(loan => loan.id)
-              .filter((id): id is number => id !== undefined)
-          )
-        )
-        setSelectedIds(prev => prev.filter(id => pendingIds.has(id)))
+        const visibleIds = groups
+          .flatMap(group => group.loans)
+          .filter(loan => matchesNameFilter(loan.clientName, filterRef.current))
+          .map(loan => loan.id)
+        setSelectedIds(prev => reconcileSelectedIds(prev, visibleIds))
         setGroupedLoans(groups)
         return true
       } catch (err) {
@@ -138,6 +139,17 @@ const LoanApproval = () => {
   useEffect(() => {
     void fetchData(false)
   }, [fetchData])
+
+  /** Rows the new filter hides are unticked, so an action never includes them. */
+  const handleFilterChange = (value: string) => {
+    setFilter(value)
+    filterRef.current = value
+    const visibleIds = groupedLoans
+      .flatMap(group => group.loans)
+      .filter(loan => matchesNameFilter(loan.clientName, value))
+      .map(loan => loan.id)
+    setSelectedIds(prev => reconcileSelectedIds(prev, visibleIds))
+  }
 
   const toggle = (id: number) => {
     setSelectedIds(prev =>
@@ -194,11 +206,7 @@ const LoanApproval = () => {
   const filteredGroups = groupedLoans
     .map(({ officeName, loans }) => ({
       officeName,
-      loans: loans.filter(
-        loan =>
-          !filter.trim() ||
-          loan.clientName?.toLowerCase().includes(filter.toLowerCase())
-      ),
+      loans: loans.filter(loan => matchesNameFilter(loan.clientName, filter)),
     }))
     .filter(group => group.loans.length > 0)
 
@@ -250,7 +258,7 @@ const LoanApproval = () => {
             <Input
               placeholder={t('loans:checkerTable.filterByClientName')}
               value={filter}
-              onChange={e => setFilter(e.target.value)}
+              onChange={e => handleFilterChange(e.target.value)}
               className="w-full sm:w-1/2"
             />
             <Button
