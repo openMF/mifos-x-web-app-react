@@ -49,6 +49,10 @@ const AppSelect = ({
 }: SelectProps) => {
   const { t } = useTranslation('common')
   const selectId = useId()
+  const validOptions = selectOptions.filter(
+    opt =>
+      opt.id !== undefined && opt.id !== null && String(opt.id).trim() !== ''
+  )
 
   return (
     <div className={`${selectClassname}`}>
@@ -68,13 +72,13 @@ const AppSelect = ({
           <SelectValue placeholder={selectPlaceholder} />
         </SelectTrigger>
         <SelectContent>
-          {selectOptions.length === 0 ? (
+          {validOptions.length === 0 ? (
             <p className="text-muted-foreground px-2 py-1.5 text-sm">
               {selectEmptyMessage ?? t('ui.noOptions')}
             </p>
           ) : (
             <SelectGroup>
-              {selectOptions.map(opt => (
+              {validOptions.map(opt => (
                 <SelectItem key={opt.id} value={opt.id.toString()}>
                   {opt.name}
                 </SelectItem>
@@ -86,5 +90,4 @@ const AppSelect = ({
     </div>
   )
 }
-
 export default AppSelect

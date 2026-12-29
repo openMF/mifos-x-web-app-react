@@ -206,10 +206,15 @@ const CheckerInboxContent = () => {
   }
 
   const userOptions = withAny(
-    ((template.appUsers ?? []) as AuditAppUser[]).map(user => ({
-      id: user.id?.toString() ?? '',
-      name: user.username ?? '',
-    }))
+    ((template.appUsers ?? []) as AuditAppUser[])
+      .filter(
+        (user): user is AuditAppUser & { id: number } =>
+          user.id !== undefined && user.id !== null
+      )
+      .map(user => ({
+        id: user.id.toString(),
+        name: user.username || user.id.toString(),
+      }))
   )
 
   const actionButton = (action: CheckerAction) => (
@@ -242,7 +247,9 @@ const CheckerInboxContent = () => {
             selectOnChange={value => setFilter('actionName', value)}
             selectClassname="w-full space-y-2"
             selectOptions={withAny(
-              (template.actionNames ?? []).map(name => ({ id: name, name }))
+              (template.actionNames ?? [])
+                .filter(name => name.trim() !== '')
+                .map(name => ({ id: name, name }))
             )}
           />
           <AppSelect
@@ -252,7 +259,9 @@ const CheckerInboxContent = () => {
             selectOnChange={value => setFilter('entityName', value)}
             selectClassname="w-full space-y-2"
             selectOptions={withAny(
-              (template.entityNames ?? []).map(name => ({ id: name, name }))
+              (template.entityNames ?? [])
+                .filter(name => name.trim() !== '')
+                .map(name => ({ id: name, name }))
             )}
           />
           <div className="w-full space-y-2">
