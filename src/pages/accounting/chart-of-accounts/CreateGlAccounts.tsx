@@ -18,13 +18,16 @@ import AppSelect from '@/components/custom/select/AppSelect'
 
 import {
   GeneralLedgerAccountApi,
-  type GetGLAccountsTemplateResponse,
   type GLAccountData,
   type CodeValueData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
+import {
+  getGlAccountTypeOptions,
+  type ExtendedGLAccountsTemplateResponse,
+} from './glAccountTemplateOptions'
 
 //gl accounts base api
 const glApi = new GeneralLedgerAccountApi(getConfiguration())
@@ -36,7 +39,7 @@ const CreateGlAccounts = () => {
 
   //state to store the gl account template
   const [template, setTemplate] =
-    useState<GetGLAccountsTemplateResponse | null>(null)
+    useState<ExtendedGLAccountsTemplateResponse | null>(null)
 
   //state to maintain the form data
   const [formData, setFormData] = useState({
@@ -71,54 +74,32 @@ const CreateGlAccounts = () => {
   //tests for the subledger accounts
   const handleAccountTypeChange = useCallback(
     (value: string) => {
-      const id = parseInt(value)
-
-      switch (id) {
-        case 1:
-          setParentOptions(template?.assetHeaderAccountOptions || [])
-          setTagOptions(template?.allowedAssetsTagOptions || [])
-          break
-        case 2:
-          setParentOptions(template?.liabilityHeaderAccountOptions || [])
-          setTagOptions(template?.allowedLiabilitiesTagOptions || [])
-          break
-        case 3:
-          setParentOptions(template?.equityHeaderAccountOptions || [])
-          setTagOptions(template?.allowedEquityTagOptions || [])
-          break
-        case 4:
-          // setParentOptions(template?.incomeHeaderAccountOptions || []);
-          setTagOptions(template?.allowedIncomeTagOptions || [])
-          break
-        case 5:
-          setParentOptions(template?.expenseHeaderAccountOptions || [])
-          setTagOptions(template?.allowedExpensesTagOptions || [])
-          break
-        default:
-          setParentOptions([])
-          setTagOptions([])
-      }
+      const { parentOptions: nextParents, tagOptions: nextTags } =
+        getGlAccountTypeOptions(template, value)
+      setParentOptions(nextParents)
+      setTagOptions(nextTags)
     },
     [template]
   )
 
-  // Handle sub-ledger parameters (parent + accountType)
+  // Handle sub-ledger parameters (parent + accountType) once template options are ready
   useEffect(() => {
-    const parent = searchParams.get('parent')
-    const accountType = searchParams.get('accountType')
+    if (!template) {
+      return
+    }
+    const parent = searchParams.get('parent') || ''
+    const accountType = searchParams.get('accountType') || ''
+    const { parentOptions: nextParents, tagOptions: nextTags } =
+      getGlAccountTypeOptions(template, accountType)
 
+    setParentOptions(nextParents)
+    setTagOptions(nextTags)
     setFormData(prev => ({
       ...prev,
-      parentId: parent || '',
-      type: accountType || '',
+      parentId: parent,
+      type: accountType,
     }))
-  }, [searchParams])
-
-  useEffect(() => {
-    if (template && formData.type) {
-      handleAccountTypeChange(formData.type)
-    }
-  }, [template, formData.type, handleAccountTypeChange])
+  }, [template, searchParams])
 
   //Function to post a gl account form
   const handleSubmit = async (e: React.FormEvent) => {
@@ -177,8 +158,14 @@ const CreateGlAccounts = () => {
               selectLabel="Account Type *"
               selectValue={formData.type}
               selectOnChange={value => {
+                if (!value) return
                 handleAccountTypeChange(value)
-                setFormData(prev => ({ ...prev, type: value }))
+                setFormData(prev => ({
+                  ...prev,
+                  type: value,
+                  parentId: value === prev.type ? prev.parentId : '',
+                  tagId: value === prev.type ? prev.tagId : '',
+                }))
               }}
               selectPlaceholder="Select Type"
               selectOptions={(template?.accountTypeOptions || [])
@@ -236,6 +223,7 @@ const CreateGlAccounts = () => {
               selectLabel="Parent"
               selectValue={formData.parentId}
               selectOnChange={value => {
+                if (!value) return
                 setFormData(prev => ({ ...prev, parentId: value }))
               }}
               selectPlaceholder="Select parent (optional)"
@@ -256,6 +244,7 @@ const CreateGlAccounts = () => {
               selectLabel="Tag"
               selectValue={formData.tagId}
               selectOnChange={value => {
+                if (!value) return
                 setFormData(prev => ({ ...prev, tagId: value }))
               }}
               selectPlaceholder="Select tag (optional)"

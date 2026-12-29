@@ -167,6 +167,7 @@ import ManageTaxGroups from '@/pages/products/manage-tax-configurations/manage-t
 import FloatingRates from '@/pages/products/floating-rates/FloatingRates'
 import ViewFloatingRates from '@/pages/products/floating-rates/ViewFloatingRates'
 import CreateFloatingRate from '@/pages/products/floating-rates/CreateFloatingRate'
+import EditFloatingRate from '@/pages/products/floating-rates/EditFloatingRate'
 import System from '@/pages/system/System'
 import ManageDataTables from '@/pages/system/manage-data-tables/ManageDataTables'
 import CreateDataTable from '@/pages/system/manage-data-tables/CreateDataTable'
@@ -295,6 +296,7 @@ import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTa
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
 import LoansRepaymentScheduleTab from '@/pages/loans/loans-view/repayment-schedule-tab/LoansRepaymentScheduleTab'
 import LoansTransactions from '@/pages/loans/loans-view/transactions/LoansTransactions'
+import ViewLoanTransaction from '@/pages/loans/loans-view/transactions/ViewLoanTransaction'
 import LoansCollateralTab from '@/pages/loans/loans-view/loan-collateral-tab/LoansCollateralTab'
 import LoansTermVariationsTab from '@/pages/loans/loans-view/loan-term-variations-tab/LoansTermVariationsTab'
 import LoansDocumentsTab from '@/pages/loans/loans-view/loan-documents-tab/LoansDocumentsTab'
@@ -1030,6 +1032,10 @@ const AppRoutes = () => {
           <Route
             path="/products/floating-rates/:id"
             element={<ViewFloatingRates />}
+          />
+          <Route
+            path="/products/floating-rates/:id/edit"
+            element={<EditFloatingRate />}
           />
 
           {/* Products */}
@@ -1829,6 +1835,14 @@ const AppRoutes = () => {
           })}
 
           {/* Loans */}
+          <Route
+            path="/groups/:groupId/loans-accounts/:loanId/transactions/:transactionId"
+            element={<ViewLoanTransaction />}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/transactions/:transactionId"
+            element={<ViewLoanTransaction />}
+          />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId"
             element={<LoansView />}

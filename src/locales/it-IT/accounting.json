@@ -32,5 +32,11 @@
     "noProvisioningCriteria": "Nessuna definizione dei criteri di accantonamento trovata.",
     "provisioningEntryCreated": "Registrazione di accantonamento creata.",
     "provisioningEntryCreateFailed": "Impossibile creare la registrazione di accantonamento."
+  },
+  "frequentPostingLines": {
+    "addDebit": "Aggiungi riga di addebito",
+    "addCredit": "Aggiungi riga di accredito",
+    "removeDebit": "Rimuovi riga di addebito {{number}}",
+    "removeCredit": "Rimuovi riga di accredito {{number}}"
   }
 }
