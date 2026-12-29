@@ -23,12 +23,15 @@ import {
   type CodeValueData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 //gl accounts base api
 const glApi = new GeneralLedgerAccountApi(getConfiguration())
 
 const CreateGlAccounts = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
   const [searchParams] = useSearchParams()
 
   //state to store the gl account template
@@ -127,7 +130,7 @@ const CreateGlAccounts = () => {
       !formData.usage ||
       !formData.glCode
     ) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
       return
     }
 
@@ -142,10 +145,11 @@ const CreateGlAccounts = () => {
         parentId: formData.parentId ? parseInt(formData.parentId) : undefined,
         tagId: formData.tagId ? parseInt(formData.tagId) : undefined,
       })
-      alert('GL Account created successfully!')
-      navigate('/accounting/chart-of-accounts')
+      navigate('/accounting/chart-of-accounts', {
+        state: { successMessage: t('messages.glAccountCreated') },
+      })
     } catch (err) {
-      alert('Failed to create GL account')
+      toast.error(t('messages.glAccountCreateFailed'))
       console.error('Failed to create GL account', err)
     }
   }

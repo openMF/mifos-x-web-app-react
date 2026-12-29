@@ -167,14 +167,41 @@ const ROUTE_RULES: RouteRule[] = [
       SHARES_ACTION_PERMISSIONS
     ),
   ]),
+
+  {
+    pattern: '/products/breach-configurations/create',
+    permission: 'CREATE_WORKINGCAPITALBREACH',
+  },
+  {
+    pattern: '/products/breach-configurations/:id/edit',
+    permission: 'UPDATE_WORKINGCAPITALBREACH',
+  },
 ]
+
+/**
+ * The path as the router compares it: each segment decoded, so an encoded
+ * spelling of a URL (/clients/cre%61te) needs what the plain one does.
+ */
+const decodePathname = (pathname: string): string => {
+  try {
+    return pathname
+      .split('/')
+      .map(segment => decodeURIComponent(segment).replace(/\//g, '%2F'))
+      .join('/')
+  } catch {
+    // Malformed encoding, which the router leaves undecoded too
+    return pathname
+  }
+}
 
 /**
  * The permission the page at `pathname` needs, or undefined when it needs no
  * more than a signed-in session. Matched case-insensitively, as the router
  * matches these paths.
  */
-export const routePermission = (pathname: string): string | undefined =>
-  ROUTE_RULES.find(rule =>
-    matchPath({ path: rule.pattern, end: true }, pathname)
+export const routePermission = (pathname: string): string | undefined => {
+  const decoded = decodePathname(pathname)
+  return ROUTE_RULES.find(rule =>
+    matchPath({ path: rule.pattern, end: true }, decoded)
   )?.permission
+}

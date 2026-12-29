@@ -7,6 +7,7 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -136,8 +137,8 @@ const renderPage = (owner = 'groups') =>
   )
 
 // picks office, client, account type and account, then types the amount
-const fillForm = async () => {
-  await screen.findByText('Saving usd - 000225')
+const fillForm = async (fromAccount = 'Saving usd - 000225') => {
+  await screen.findByText(fromAccount)
   fireEvent.change(screen.getByLabelText('Office*'), {
     target: { value: '1' },
   })
@@ -568,5 +569,111 @@ describe('TransferFunds', () => {
     expect(
       createMock.mock.calls[0][1].headers['Fineract-Platform-TenantId']
     ).toBe(tenant)
+  })
+})
+
+describe('TransferFunds from an overpaid loan', () => {
+  // the loan template also says how much was overpaid
+  const fakeLoanTemplate = (...args: (number | undefined)[]) =>
+    fakeTemplate(...args).then(({ data }) => ({
+      data: {
+        ...data,
+        fromAccount: { accountNo: '000151', productName: 'Personal Loan' },
+        transferAmount: 50,
+      },
+    }))
+
+  const renderLoanPage = () =>
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/clients/720/loans-accounts/151/actions/TransferFunds',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/clients/:clientId/general"
+            element={<div>Client page</div>}
+          />
+          <Route
+            path="/clients/:clientId/loans-accounts/:loanId/actions/TransferFunds"
+            element={<TransferFunds />}
+          />
+        </Routes>
+      </MemoryRouter>
+    )
+
+  beforeEach(() => {
+    templateMock.mockImplementation(fakeLoanTemplate)
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.clearAllMocks()
+  })
+
+  it('loads the loan and fills in the overpaid amount', async () => {
+    renderLoanPage()
+
+    expect(await screen.findByText('Personal Loan - 000151')).toBeTruthy()
+    expect(templateMock).toHaveBeenCalledWith(
+      undefined,
+      undefined,
+      151,
+      1,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Fineract-Platform-TenantId': getTenantId() } }
+    )
+    await waitFor(() =>
+      expect(screen.getByLabelText('Transfer Amount*')).toHaveProperty(
+        'value',
+        '50'
+      )
+    )
+  })
+
+  it('keeps an amount typed before the loan is loaded', async () => {
+    // the first template request waits until the test answers it
+    let answer: () => void = () => {}
+    templateMock.mockImplementationOnce(
+      (...args: (number | undefined)[]) =>
+        new Promise(resolve => {
+          answer = () => resolve(fakeLoanTemplate(...args))
+        })
+    )
+    renderLoanPage()
+
+    fireEvent.change(screen.getByLabelText('Transfer Amount*'), {
+      target: { value: '5' },
+    })
+    await act(async () => answer())
+
+    expect(await screen.findByText('Personal Loan - 000151')).toBeTruthy()
+    expect(screen.getByLabelText('Transfer Amount*')).toHaveProperty(
+      'value',
+      '5'
+    )
+  })
+
+  it('sends the transfer from the loan and goes back to the client', async () => {
+    createMock.mockResolvedValue({ data: { resourceId: 1 } })
+    renderLoanPage()
+
+    await fillForm('Personal Loan - 000151')
+    await screen.findByDisplayValue('2026-12-04')
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(await screen.findByText('Client page')).toBeTruthy()
+    expect(createMock.mock.calls[0][0]).toMatchObject({
+      fromClientId: 720,
+      fromAccountType: 1,
+      fromAccountId: 151,
+      toAccountType: 2,
+      toAccountId: 216,
+      transferAmount: 5,
+    })
   })
 })

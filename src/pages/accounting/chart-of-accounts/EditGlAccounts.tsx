@@ -23,12 +23,15 @@ import {
   type CodeValueData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 //gl accounts base api
 const glApi = new GeneralLedgerAccountApi(getConfiguration())
 
 const EditGlAccounts = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
   const { id } = useParams()
 
   //gives a template for editing
@@ -140,7 +143,7 @@ const EditGlAccounts = () => {
     e.preventDefault()
 
     if (!formData.name || !formData.glCode) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
       return
     }
 
@@ -155,11 +158,12 @@ const EditGlAccounts = () => {
         parentId: formData.parentId ? Number(formData.parentId) : undefined,
         tagId: formData.tagId ? Number(formData.tagId) : undefined,
       })
-      alert('GL Account updated successfully!')
-      navigate('/accounting/chart-of-accounts')
+      navigate('/accounting/chart-of-accounts', {
+        state: { successMessage: t('messages.glAccountUpdated') },
+      })
     } catch (err) {
       console.error('Error in updating GL account', err)
-      alert('Failed to update GL account.')
+      toast.error(t('messages.glAccountUpdateFailed'))
     }
   }
 

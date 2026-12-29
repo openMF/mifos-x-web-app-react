@@ -9,6 +9,7 @@ import { useState, type Dispatch } from 'react'
 
 import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import type { FormKey, FormState } from '../config/formState'
+import type { TemplateProfile } from '../config/profiles'
 import type { TemplateStep } from '../config/steps'
 import { fieldError, fieldOptions, isLocked, visibleFields } from './selectors'
 import TemplateField from './TemplateField'
@@ -16,6 +17,7 @@ import { useWizardText } from './useWizardText'
 import type { WizardAction } from './wizardReducer'
 
 interface FieldsStepProps {
+  profile: TemplateProfile
   step: TemplateStep
   form: FormState
   dispatch: Dispatch<WizardAction>
@@ -29,6 +31,7 @@ interface FieldsStepProps {
  * focus, or as soon as the whole step shows its errors.
  */
 const FieldsStep = ({
+  profile,
   step,
   form,
   dispatch,
@@ -41,7 +44,7 @@ const FieldsStep = ({
 
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-      {visibleFields(step, form).map(field => {
+      {visibleFields(step, form, profile).map(field => {
         const error = fieldError(field, form)
         const shown = error && (showErrors || touched.has(field.key))
         return (

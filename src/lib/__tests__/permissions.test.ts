@@ -64,6 +64,8 @@ describe('routePermission', () => {
     ['/groups/3/actions/transfer-clients', 'TRANSFERCLIENTS_GROUP'],
     ['/centers/4/actions/assign-staff', 'ASSIGNSTAFF_GROUP'],
     ['/centers/4/edit', 'UPDATE_CENTER'],
+    ['/products/breach-configurations/create', 'CREATE_WORKINGCAPITALBREACH'],
+    ['/products/breach-configurations/4/edit', 'UPDATE_WORKINGCAPITALBREACH'],
   ])('%s needs %s', (pathname, permission) => {
     expect(routePermission(pathname)).toBe(permission)
   })
@@ -75,6 +77,14 @@ describe('routePermission', () => {
     expect(
       routePermission('/clients/1/loans-accounts/7/general')
     ).toBeUndefined()
+  })
+
+  it('needs the same for an encoded spelling of the path', () => {
+    expect(routePermission('/products/breach-configurations/cre%61te')).toBe(
+      'CREATE_WORKINGCAPITALBREACH'
+    )
+    expect(routePermission('/clients/1%2F2/edit')).toBe('UPDATE_CLIENT')
+    expect(routePermission('/clients/%E0%A4%A/edit')).toBe('UPDATE_CLIENT')
   })
 
   it('matches paths case-insensitively and in full, as the router does', () => {

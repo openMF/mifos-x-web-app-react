@@ -17,10 +17,17 @@ import {
 } from '../config/productCards'
 import { TEMPLATE_STEPS } from '../config/steps'
 import {
+  ON_DAY,
+  RECALCULATION_OPTION_SOURCES,
+} from '../config/interestRecalculation'
+import {
   fieldLabelKey,
   optionLabelKey,
+  recalculationOptionKey,
   stepTitleKey,
 } from '../wizard/wizardText'
+// tenant2's interest recalculation options
+import recalculationOptions from './fixtures/interestRecalculationOptions.json'
 
 /** Every key path that holds text, e.g. "landing.title". */
 function keys(value: unknown, prefix = ''): string[] {
@@ -93,11 +100,37 @@ describe('loan product template translations', () => {
     for (const field of TEMPLATE_STEPS.flatMap(step => step.fields)) {
       expect(lookup(en, fieldLabelKey(field.key)), field.key).toBeTruthy()
       // Day numbers are shown as they are
-      if (field.key.endsWith('RepaymentDayOfMonth')) continue
+      if (
+        field.key.endsWith('RepaymentDayOfMonth') ||
+        field.key.endsWith('OnDayType')
+      ) {
+        continue
+      }
       for (const value of field.options ?? []) {
         const key = optionLabelKey(field.key, value)
         expect(lookup(en, key), key).toBeTruthy()
       }
     }
   })
+  // Fineract's ids; a later one reads as the template names it
+  it('names every interest recalculation option Fineract lists, and "on day"', () => {
+    for (const source of RECALCULATION_OPTION_SOURCES) {
+      const ids = recalculationOptions[source].map(option => option.id)
+      for (const id of source === 'interestRecalculationNthDayTypeOptions'
+        ? [...ids, ON_DAY]
+        : ids) {
+        const key = recalculationOptionKey(source, id)
+        expect(lookup(en, key), key).toBeTruthy()
+      }
+    }
+  })
+  // Fineract's DaysInYearCustomStrategyType; a later one reads as the
+  // template names it
+  it.each(['FULL_LEAP_YEAR', 'FEB_29_PERIOD_ONLY'])(
+    'names the custom days in year strategy %s',
+    strategy => {
+      const key = optionLabelKey('daysInYearCustomStrategy', strategy)
+      expect(lookup(en, key), key).toBeTruthy()
+    }
+  )
 })

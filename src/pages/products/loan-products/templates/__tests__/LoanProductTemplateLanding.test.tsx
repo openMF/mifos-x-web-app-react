@@ -90,7 +90,7 @@ describe('LoanProductTemplateLanding', () => {
     renderLanding()
 
     const upcoming = screen
-      .getByRole('heading', { name: 'Gold Loan' })
+      .getByRole('heading', { name: 'JLG Loan' })
       .closest('[data-slot="card"]') as HTMLElement
     expect(upcoming.getAttribute('aria-disabled')).toBe('true')
     expect(within(upcoming).getByText('Upcoming')).toBeTruthy()
@@ -100,6 +100,21 @@ describe('LoanProductTemplateLanding', () => {
       screen.getByRole('button', { name: 'Create: Personal Loan' })
     )
     expect(location()).toBe('/products/loan-products/create/personal-loan')
+  })
+
+  it.each([
+    ['Education Loan', 'education-loan'],
+    ['Agriculture Loan', 'agriculture-loan'],
+    ['Auto Loan', 'auto-loan'],
+    ['Consumer Durable Loan', 'consumer-durable-loan'],
+    ['Gold Loan', 'gold-loan'],
+    ['Loan vs Securities / FD', 'loan-against-securities'],
+  ])('opens the %s template', (name, path) => {
+    renderLanding()
+
+    fireEvent.click(screen.getByRole('button', { name: `Create: ${name}` }))
+
+    expect(location()).toBe(`/products/loan-products/create/${path}`)
   })
 
   it('filters by search and keeps the search in the URL', () => {

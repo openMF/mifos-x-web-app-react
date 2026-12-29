@@ -114,6 +114,8 @@ export type LoanDetails = {
 export type LoanViewContext = {
   loan?: LoanDetails
   canDetachOriginator?: boolean
+  /** Whether the user may pause and resume the delinquency classification */
+  canCreateDelinquencyAction?: boolean
   /** Loads the loan again, after a tab changed it */
   reload?: () => void
 }

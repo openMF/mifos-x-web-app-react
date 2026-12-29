@@ -30,6 +30,8 @@ import {
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCirclePlus, faMinusCircle } from '@fortawesome/free-solid-svg-icons'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 interface glAccounts {
   id: number
@@ -45,6 +47,7 @@ const glApi = new GeneralLedgerAccountApi(getConfiguration())
 
 const CreateJournalEntry = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   const [offices, setOffices] = useState<GetOfficesResponse[] | null>(null)
   const [currencies, setCurrencies] = useState<CurrencyData[] | null>(null)
@@ -154,7 +157,7 @@ const CreateJournalEntry = () => {
       credits.length === 0 ||
       !formData.date
     ) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
       return
     }
 
@@ -186,10 +189,11 @@ const CreateJournalEntry = () => {
 
     try {
       await journalEntryApi.createGLJournalEntry(undefined, payload)
-      alert('Journal entry created successfully!')
-      navigate('/accounting/chart-of-accounts')
+      navigate('/accounting/chart-of-accounts', {
+        state: { successMessage: t('messages.journalEntryCreated') },
+      })
     } catch (err) {
-      alert('Failed to create journal entry')
+      toast.error(t('messages.journalEntryCreateFailed'))
       console.error('Failed to create journal entry', err)
     }
   }

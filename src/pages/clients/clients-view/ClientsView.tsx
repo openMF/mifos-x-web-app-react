@@ -249,8 +249,7 @@ const ClientsView = () => {
                   children: [
                     {
                       label: t('view.menu.newLoanAccount'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/loans-accounts/create`,
                     },
                     {
                       label: t('view.menu.newSavingsAccount'),
@@ -340,8 +339,7 @@ const ClientsView = () => {
                     },
                     {
                       label: t('view.menu.survey'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/actions/survey`,
                     },
                     {
                       label: t('view.menu.uploadDefaultSavings'),

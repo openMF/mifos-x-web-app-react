@@ -11,11 +11,13 @@ import { AuthProvider } from 'react-oidc-context'
 import { store } from '@/app/store'
 import { getOidcProviderProps, isOidcUsable } from '@/lib/oidc-config'
 import AppRoutes from './router/AppRoutes'
+import { Toaster } from '@/components/ui/sonner'
 
 const App = () => {
   const routes = (
     <BrowserRouter>
       <AppRoutes />
+      <Toaster />
     </BrowserRouter>
   )
 

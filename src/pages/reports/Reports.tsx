@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,7 +31,13 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import { ReportsApi, type GetReportsResponse } from '@/fineract-api'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Play, Table2 } from 'lucide-react'
+import { ChevronDown, Pin, Play, Table2 } from 'lucide-react'
+
+import {
+  pinnedReportsOwner,
+  usePinnedReports,
+} from '@/hooks/use-pinned-reports'
+import PinnedReports, { PinButton } from '@/pages/reports/PinnedReports'
 
 const reportsApi = new ReportsApi(getConfiguration())
 
@@ -65,13 +71,46 @@ const Reports = () => {
   const [itemsPerPage, setItemsPerPage] = useState(10)
   const [loading, setLoading] = useState(true)
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const { pinnedIds, isPinned, togglePin, keepOnly, limitReached } =
+    usePinnedReports()
+  const searchRef = useRef<HTMLInputElement>(null)
+  const pinnedRef = useRef<HTMLDivElement>(null)
+  const refocusAfterUnpin = useRef(false)
+
+  // Unpinning from a card removes the focused button, so keyboard focus moves
+  // to a remaining card, or to the search when no pin is left.
+  useEffect(() => {
+    if (!refocusAfterUnpin.current) return
+    refocusAfterUnpin.current = false
+    const nextPin = pinnedRef.current?.querySelector<HTMLElement>(
+      '[data-pinned-card] [aria-pressed]'
+    )
+    ;(nextPin ?? searchRef.current)?.focus()
+  }, [pinnedIds])
+
+  const unpinFromCard = (id?: number) => {
+    refocusAfterUnpin.current = true
+    togglePin(id)
+  }
 
   useEffect(() => {
     const fetchReports = async () => {
       setLoading(true) // Start the spinner
+      // Whose list the answer is for, in case another tab signs in meanwhile.
+      const owner = pinnedReportsOwner()
       try {
         const response = await reportsApi.retrieveReportList()
         const details = response.data ?? []
+
+        // The request returns every report, also on a category page, so it
+        // tells which pins belong to reports that were deleted. An empty list
+        // proves nothing, so it never clears the pins.
+        if (details.length > 0) {
+          keepOnly(
+            details.flatMap(report => report.id ?? []),
+            owner
+          )
+        }
 
         if (!category) {
           setReports(details)
@@ -90,7 +129,7 @@ const Reports = () => {
       }
     }
     fetchReports()
-  }, [category])
+  }, [category, keepOnly])
 
   const isEngine = (report: GetReportsResponse, name: string) =>
     report.reportType?.toLowerCase() === name.toLowerCase()
@@ -117,6 +156,13 @@ const Reports = () => {
     const key = report.reportCategory ?? ''
     groups.set(key, [...(groups.get(key) ?? []), report])
   }
+
+  // Pinned reports ignore the search, engine filter and paging, as in the
+  // web app. A category page only loaded its own reports, so only shows the
+  // pins in that category.
+  const pinnedReports = pinnedIds.flatMap(id =>
+    reports.filter(report => report.id === id).slice(0, 1)
+  )
 
   const runReport = (reportName?: string) => {
     if (!reportName) return
@@ -154,6 +200,7 @@ const Reports = () => {
       {/* Search + Pagination Controls */}
       <div className="flex flex-wrap justify-between items-center gap-6 mb-6">
         <Input
+          ref={searchRef}
           placeholder="Search reports..."
           value={search}
           onChange={e => {
@@ -239,6 +286,17 @@ const Reports = () => {
         </span>
       </div>
 
+      <div ref={pinnedRef}>
+        {!loading && (
+          <PinnedReports
+            reports={pinnedReports}
+            pinnedCount={pinnedIds.length}
+            onRun={runReport}
+            onUnpin={unpinFromCard}
+          />
+        )}
+      </div>
+
       {/* Table */}
       <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm">
         <Table>
@@ -251,7 +309,7 @@ const Reports = () => {
             <TableRow className="text-base">
               <TableHead className="px-6 py-4">Name</TableHead>
               <TableHead className="px-6 py-4 w-40">Type</TableHead>
-              <TableHead className="px-6 py-4 w-28" />
+              <TableHead className="px-6 py-4 w-40" />
             </TableRow>
           </TableHeader>
 
@@ -304,8 +362,14 @@ const Reports = () => {
                                 <Table2 className="h-5 w-5" />
                               </div>
                               <div>
-                                <div className="text-base group-hover:text-blue-700 dark:group-hover:text-blue-300">
+                                <div className="flex items-center gap-2 text-base group-hover:text-blue-700 dark:group-hover:text-blue-300">
                                   {report.reportName}
+                                  {isPinned(report.id) && (
+                                    <Pin
+                                      aria-hidden
+                                      className="size-3 fill-current text-blue-700 dark:text-blue-300"
+                                    />
+                                  )}
                                 </div>
                                 <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                   {report.reportCategory}
@@ -318,19 +382,27 @@ const Reports = () => {
                               {report.reportType}
                             </span>
                           </TableCell>
-                          <TableCell className="px-6 py-4 text-right">
-                            {/* Shown while the row is hovered or the button has keyboard focus. */}
-                            <Button
-                              size="sm"
-                              className="rounded-full bg-blue-700 px-4 text-white opacity-0 transition-opacity hover:bg-blue-800 focus-visible:opacity-100 group-hover:opacity-100"
-                              onClick={e => {
-                                e.stopPropagation()
-                                runReport(report.reportName)
-                              }}
-                            >
-                              {t('common:reports.run')}
-                              <Play className="size-2.5 fill-current" />
-                            </Button>
+                          <TableCell className="px-6 py-4">
+                            <div className="flex items-center justify-end gap-2">
+                              <PinButton
+                                reportName={report.reportName}
+                                pinned={isPinned(report.id)}
+                                limitReached={limitReached}
+                                onToggle={() => togglePin(report.id)}
+                              />
+                              {/* Shown while the row is hovered or the button has keyboard focus. */}
+                              <Button
+                                size="sm"
+                                className="rounded-full bg-blue-700 px-4 text-white opacity-0 transition-opacity hover:bg-blue-800 focus-visible:opacity-100 group-hover:opacity-100"
+                                onClick={e => {
+                                  e.stopPropagation()
+                                  runReport(report.reportName)
+                                }}
+                              >
+                                {t('common:reports.run')}
+                                <Play className="size-2.5 fill-current" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))),

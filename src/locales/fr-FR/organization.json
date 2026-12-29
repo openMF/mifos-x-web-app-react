@@ -112,6 +112,25 @@
       "downloadFile": "Échec du téléchargement du fichier d'importation."
     }
   },
+  "bulkLoan": {
+    "office": "Agence*",
+    "selectOffice": "Sélectionner une agence",
+    "assignmentDate": "Date d'affectation*",
+    "fromLoanOfficer": "Agent de crédit d'origine*",
+    "toLoanOfficer": "Agent de crédit de destination*",
+    "selectLoanOfficer": "Sélectionner un agent de crédit",
+    "clients": "Clients",
+    "groups": "Groupes",
+    "noClientLoans": "Aucun prêt client disponible à réaffecter.",
+    "noGroupLoans": "Aucun prêt de groupe disponible à réaffecter.",
+    "errors": {
+      "loadOffices": "Échec du chargement des agences.",
+      "loadLoanOfficers": "Échec du chargement des agents de crédit.",
+      "loadTemplate": "Échec du chargement du modèle de réaffectation.",
+      "reassign": "Échec de la réaffectation des prêts.",
+      "sameOfficer": "Les agents de crédit d'origine et de destination doivent être différents."
+    }
+  },
   "bulkLoanReassignment": "Réaffectation massive des prêts",
   "cashiers": {
     "breadcrumbs": {
@@ -234,6 +253,33 @@
       "updated": "Fonds mis à jour avec succès"
     },
     "title": "Gérer les fonds"
+  },
+  "instructionsHistory": {
+    "clientName": "Nom du client",
+    "clientId": "Identifiant du client",
+    "transferType": "Type de transfert",
+    "accountTransfer": "Transfert de compte",
+    "loanRepayment": "Remboursement de prêt",
+    "accountType": "Type de compte",
+    "savingsAccount": "Compte d'épargne",
+    "loanAccount": "Compte de prêt",
+    "fromAccountId": "Identifiant du compte source",
+    "idTooLarge": "{{field}} est trop grand pour être un identifiant.",
+    "fromDate": "Date de début",
+    "toDate": "Date de fin",
+    "search": "Rechercher les instructions",
+    "columns": {
+      "fromClient": "Client source",
+      "fromAccount": "Compte Source",
+      "toClient": "Client de destination",
+      "toAccount": "Compte de Destination",
+      "executionTime": "Date d'exécution",
+      "amount": "Montant",
+      "status": "Statut",
+      "errorLog": "Journal des erreurs"
+    },
+    "empty": "Aucune exécution d'instruction permanente ne correspond à cette recherche.",
+    "searchFailed": "Impossible de rechercher l'historique des instructions permanentes."
   },
   "investors": "Investisseurs",
   "jobs": {

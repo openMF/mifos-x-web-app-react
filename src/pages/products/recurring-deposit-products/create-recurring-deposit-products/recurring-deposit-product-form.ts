@@ -66,6 +66,8 @@ export interface RecurringDepositProductTemplate {
 }
 
 export interface ChartSlabForm {
+  /** Set for a slab the product already has, so an update keeps it */
+  id?: number
   periodType?: number
   fromPeriod?: number
   toPeriod?: number
@@ -76,6 +78,8 @@ export interface ChartSlabForm {
 }
 
 export interface InterestRateChartForm {
+  /** Set when editing a product, so the update changes the existing chart */
+  id?: number
   name: string
   description: string
   fromDate: string
@@ -402,6 +406,7 @@ export const buildRecurringDepositProductPayload = (
     ...(form.withHoldTax && { taxGroupId: form.taxGroupId }),
     charts: [
       {
+        id: form.chart.id,
         name: form.chart.name.trim() || undefined,
         description: form.chart.description.trim() || undefined,
         fromDate: form.chart.fromDate,
@@ -420,4 +425,241 @@ export const buildRecurringDepositProductPayload = (
     accountingRule: form.accountingRule,
     ...glMappings,
   }
+}
+
+type IdOf = { id?: number }
+
+type ChartResponse = {
+  id?: number
+  name?: string
+  description?: string
+  fromDate?: number[] | string
+  endDate?: number[] | string
+  isPrimaryGroupingByAmount?: boolean
+  chartSlabs?: (Omit<ChartSlabForm, 'periodType' | 'description'> & {
+    periodType?: IdOf
+    description?: string
+  })[]
+}
+
+/**
+ * GET /recurringdepositproducts/{id}. The generated type leaves out most of
+ * these fields, so the shape is described here.
+ */
+export interface RecurringDepositProductResponse {
+  name?: string
+  shortName?: string
+  description?: string
+  currency?: { code?: string; decimalPlaces?: number; inMultiplesOf?: number }
+  minDepositAmount?: number
+  depositAmount?: number
+  maxDepositAmount?: number
+  interestCompoundingPeriodType?: IdOf
+  interestPostingPeriodType?: IdOf
+  interestCalculationType?: IdOf
+  interestCalculationDaysInYearType?: IdOf
+  isMandatoryDeposit?: boolean
+  adjustAdvanceTowardsFuturePayments?: boolean
+  allowWithdrawal?: boolean
+  lockinPeriodFrequency?: number
+  lockinPeriodFrequencyType?: IdOf
+  minDepositTerm?: number
+  minDepositTermType?: IdOf
+  inMultiplesOfDepositTerm?: number
+  inMultiplesOfDepositTermType?: IdOf
+  maxDepositTerm?: number
+  maxDepositTermType?: IdOf
+  preClosurePenalApplicable?: boolean
+  preClosurePenalInterest?: number
+  preClosurePenalInterestOnType?: IdOf
+  minBalanceForInterestCalculation?: number
+  withHoldTax?: boolean
+  taxGroup?: IdOf
+  activeChart?: ChartResponse
+  interestRateCharts?: ChartResponse[]
+  charges?: ChargeOption[]
+  accountingRule?: IdOf
+  accountingMappings?: Record<string, IdOf | undefined>
+}
+
+/** GET names some GL accounts differently from the request fields */
+const MAPPING_RESPONSE_NAMES: Partial<Record<GlMappingKey, string>> = {
+  feesReceivableAccountId: 'feeReceivableAccount',
+  penaltiesReceivableAccountId: 'penaltyReceivableAccount',
+}
+
+/** Fineract returns dates as [year, month, day] unless a format is given */
+const toDateInput = (date?: number[] | string) => {
+  if (!Array.isArray(date)) return date ?? ''
+  const [year, month, day] = date
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/**
+ * The form values of an existing product, for the edit page. The form holds
+ * one interest rate chart, so it takes the active chart; the product's other
+ * charts are left out of the update and keep their values.
+ */
+export const toRecurringDepositProductForm = (
+  product: RecurringDepositProductResponse
+): RecurringDepositProductForm => {
+  const chart = product.activeChart ?? product.interestRateCharts?.[0]
+  const glMappings = Object.fromEntries(
+    [...CASH_GL_MAPPINGS, ...ACCRUAL_GL_MAPPINGS]
+      .map(({ key }) => {
+        const name = MAPPING_RESPONSE_NAMES[key] ?? key.replace(/Id$/, '')
+        return [key, product.accountingMappings?.[name]?.id] as const
+      })
+      .filter(([, id]) => id !== undefined)
+  ) as RecurringDepositProductForm['glMappings']
+  const slabs = (chart?.chartSlabs ?? []).map(slab => ({
+    id: slab.id,
+    periodType: slab.periodType?.id,
+    fromPeriod: slab.fromPeriod,
+    toPeriod: slab.toPeriod,
+    amountRangeFrom: slab.amountRangeFrom,
+    amountRangeTo: slab.amountRangeTo,
+    annualInterestRate: slab.annualInterestRate,
+    description: slab.description ?? '',
+  }))
+
+  return {
+    name: product.name ?? '',
+    shortName: product.shortName ?? '',
+    description: product.description ?? '',
+    currencyCode: product.currency?.code,
+    digitsAfterDecimal: product.currency?.decimalPlaces,
+    // Fineract stores 0 for no multiple; an empty field is left out of the
+    // update, so the stored value stays as it is
+    inMultiplesOf: product.currency?.inMultiplesOf || undefined,
+    minDepositAmount: product.minDepositAmount,
+    depositAmount: product.depositAmount,
+    maxDepositAmount: product.maxDepositAmount,
+    interestCompoundingPeriodType: product.interestCompoundingPeriodType?.id,
+    interestPostingPeriodType: product.interestPostingPeriodType?.id,
+    interestCalculationType: product.interestCalculationType?.id,
+    interestCalculationDaysInYearType:
+      product.interestCalculationDaysInYearType?.id,
+    isMandatoryDeposit: product.isMandatoryDeposit ?? false,
+    adjustAdvanceTowardsFuturePayments:
+      product.adjustAdvanceTowardsFuturePayments ?? false,
+    allowWithdrawal: product.allowWithdrawal ?? false,
+    lockinPeriodFrequency: product.lockinPeriodFrequency,
+    lockinPeriodFrequencyType: product.lockinPeriodFrequencyType?.id,
+    minDepositTerm: product.minDepositTerm,
+    minDepositTermTypeId: product.minDepositTermType?.id,
+    inMultiplesOfDepositTerm: product.inMultiplesOfDepositTerm,
+    inMultiplesOfDepositTermTypeId: product.inMultiplesOfDepositTermType?.id,
+    maxDepositTerm: product.maxDepositTerm,
+    maxDepositTermTypeId: product.maxDepositTermType?.id,
+    preClosurePenalApplicable: product.preClosurePenalApplicable ?? false,
+    preClosurePenalInterest: product.preClosurePenalInterest,
+    preClosurePenalInterestOnTypeId: product.preClosurePenalInterestOnType?.id,
+    minBalanceForInterestCalculation: product.minBalanceForInterestCalculation,
+    withHoldTax: product.withHoldTax ?? false,
+    taxGroupId: product.taxGroup?.id,
+    chart: {
+      id: chart?.id,
+      name: chart?.name ?? '',
+      description: chart?.description ?? '',
+      fromDate: toDateInput(chart?.fromDate),
+      endDate: toDateInput(chart?.endDate),
+      isPrimaryGroupingByAmount: chart?.isPrimaryGroupingByAmount ?? false,
+      chartSlabs: slabs.length > 0 ? slabs : [emptyChartSlab()],
+    },
+    chargeIds: (product.charges ?? [])
+      .map(charge => charge.id)
+      .filter((id): id is number => id !== undefined),
+    accountingRule: product.accountingRule?.id ?? ACCOUNTING_RULE.none,
+    glMappings,
+  }
+}
+
+/**
+ * Builds the PUT /recurringdepositproducts/{id} body. Slabs keep their ids, so
+ * Fineract updates them; a slab the user removed has to be sent as
+ * { id, delete: true }, since a slab left out of the list is kept. New slabs
+ * go last: Fineract looks up each slab with an id among the chart's slabs, and
+ * can fail with a 500 when a slab added earlier in the request (which has no
+ * id yet) is among them (FINERACT-3575).
+ *
+ * Charges are sent only when the user changed them: Fineract replaces the
+ * product's charges with the list it gets, but its GET leaves out inactive
+ * charges, so sending the loaded list would detach them.
+ */
+export const buildRecurringDepositProductUpdatePayload = (
+  form: RecurringDepositProductForm,
+  originalSlabIds: number[],
+  originalChargeIds: number[]
+) => {
+  const { charges, ...payload } = buildRecurringDepositProductPayload(form)
+  const keptIds = new Set(form.chart.chartSlabs.map(slab => slab.id))
+  const removedSlabs = originalSlabIds
+    .filter(id => !keptIds.has(id))
+    .map(id => ({ id, delete: true }))
+  const [chart] = payload.charts
+  // Fineract keeps a chart or slab field that the request leaves out, so on an
+  // existing chart or slab a field the user cleared is sent as null
+  const existingSlabs = chart.chartSlabs
+    .filter(slab => slab.id !== undefined)
+    .map(slab => ({
+      ...slab,
+      fromPeriod: slab.fromPeriod ?? null,
+      toPeriod: slab.toPeriod ?? null,
+      amountRangeFrom: slab.amountRangeFrom ?? null,
+      amountRangeTo: slab.amountRangeTo ?? null,
+      description: slab.description ?? null,
+    }))
+  const newSlabs = chart.chartSlabs.filter(slab => slab.id === undefined)
+  const clearedChartFields =
+    chart.id === undefined
+      ? {}
+      : {
+          description: chart.description ?? null,
+          endDate: chart.endDate ?? null,
+        }
+  const chargesChanged =
+    form.chargeIds.length !== originalChargeIds.length ||
+    form.chargeIds.some(id => !originalChargeIds.includes(id))
+  return {
+    ...payload,
+    ...(chargesChanged && { charges }),
+    // Fineract only updates the multiple when the request includes it, so a
+    // cleared multiple is sent as 0, which it stores as "no multiple"
+    inMultiplesOf: form.inMultiplesOf ?? 0,
+    // Fineract keeps a field the request leaves out, so optional settings the
+    // user cleared are sent as null, which clears them. The minimum and
+    // maximum deposit amounts can't be cleared this way: Fineract rejects null
+    lockinPeriodFrequency: form.lockinPeriodFrequency ?? null,
+    maxDepositTerm: form.maxDepositTerm ?? null,
+    inMultiplesOfDepositTerm: form.inMultiplesOfDepositTerm ?? null,
+    minBalanceForInterestCalculation:
+      form.minBalanceForInterestCalculation ?? null,
+    charts: [
+      {
+        ...chart,
+        ...clearedChartFields,
+        chartSlabs: [...existingSlabs, ...removedSlabs, ...newSlabs],
+      },
+    ],
+  }
+}
+
+/**
+ * The template with the product's attached charges added to its charge
+ * options. The template lists fee charges only, so without this a penalty
+ * attached to the product would be missing from the Charges step: still sent
+ * on save, but not shown and not removable.
+ */
+export const withAttachedCharges = (
+  template: RecurringDepositProductTemplate,
+  attached: ChargeOption[] = []
+): RecurringDepositProductTemplate => {
+  const options = template.chargeOptions ?? []
+  const missing = attached.filter(
+    charge => !options.some(option => option.id === charge.id)
+  )
+  return missing.length
+    ? { ...template, chargeOptions: [...options, ...missing] }
+    : template
 }

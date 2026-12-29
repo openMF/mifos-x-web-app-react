@@ -112,6 +112,25 @@
       "downloadFile": "Error al descargar el archivo de importación."
     }
   },
+  "bulkLoan": {
+    "office": "Oficina*",
+    "selectOffice": "Seleccionar oficina",
+    "assignmentDate": "Fecha de asignación*",
+    "fromLoanOfficer": "De oficial de crédito*",
+    "toLoanOfficer": "A oficial de crédito*",
+    "selectLoanOfficer": "Seleccionar oficial de crédito",
+    "clients": "Clientes",
+    "groups": "Grupos",
+    "noClientLoans": "No hay préstamos de clientes disponibles para reasignar.",
+    "noGroupLoans": "No hay préstamos de grupos disponibles para reasignar.",
+    "errors": {
+      "loadOffices": "Error al cargar las oficinas.",
+      "loadLoanOfficers": "Error al cargar los oficiales de crédito.",
+      "loadTemplate": "Error al cargar la plantilla de reasignación.",
+      "reassign": "Error al reasignar los préstamos.",
+      "sameOfficer": "El oficial de origen y destino deben ser diferentes."
+    }
+  },
   "bulkLoanReassignment": "Reasignación masiva de préstamos",
   "cashiers": {
     "breadcrumbs": {
@@ -234,6 +253,33 @@
       "updated": "Fondo actualizado exitosamente"
     },
     "title": "Gestionar fondos"
+  },
+  "instructionsHistory": {
+    "clientName": "Nombre del cliente",
+    "clientId": "Id del cliente",
+    "transferType": "Tipo de transferencia",
+    "accountTransfer": "Transferencia de cuenta",
+    "loanRepayment": "Pago de préstamo",
+    "accountType": "Tipo de cuenta",
+    "savingsAccount": "Cuenta de ahorros",
+    "loanAccount": "Cuenta de préstamo",
+    "fromAccountId": "Id de la cuenta de origen",
+    "idTooLarge": "{{field}} es demasiado grande para ser un id.",
+    "fromDate": "Desde",
+    "toDate": "Hasta",
+    "search": "Buscar instrucciones",
+    "columns": {
+      "fromClient": "Cliente de origen",
+      "fromAccount": "Cuenta de Origen",
+      "toClient": "Cliente de destino",
+      "toAccount": "Cuenta de Destino",
+      "executionTime": "Fecha de ejecución",
+      "amount": "Monto",
+      "status": "Estado",
+      "errorLog": "Registro de errores"
+    },
+    "empty": "Ninguna ejecución de instrucción permanente coincide con esta búsqueda.",
+    "searchFailed": "No se pudo buscar el historial de instrucciones permanentes."
   },
   "investors": "Inversores",
   "jobs": {

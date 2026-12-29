@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
+import AppMultiSelect from '@/components/custom/select/AppMultiSelect'
 
 import {
   PasswordPreferencesApi,
@@ -30,6 +31,7 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 
 const userApi = new UsersApi(getConfiguration())
 const staffApi = new StaffApi(getConfiguration())
+const emailPattern = /^[^\s@.]+(?:\.[^\s@.]+)*@(?:[^\s@.]+\.)+[^\s@.]+$/
 const passwordPreferencesApi = new PasswordPreferencesApi(getConfiguration())
 
 type UserApiErrorResponse = {
@@ -40,6 +42,9 @@ type UserApiErrorResponse = {
     developerMessage?: string
   }>
 }
+
+// Radix Select does not allow an empty item, so "None" has its own value
+const NO_STAFF = 'none'
 
 const parseId = (value: string) => {
   const parsed = parseInt(value, 10)
@@ -64,6 +69,7 @@ const CreateUsers = () => {
   const { t } = useTranslation('auth')
   const [users, setUsers] = useState<GetUsersTemplateResponse>()
   const [staff, setStaff] = useState<StaffData[] | null>(null)
+  const [emailError, setEmailError] = useState('')
 
   const [formData, setFormData] = useState({
     username: '',
@@ -74,7 +80,7 @@ const CreateUsers = () => {
     sendPasswordToEmail: false,
     office: '',
     staff: '',
-    roles: '',
+    roles: [] as string[],
     password: '',
     repeatPassword: '',
   })
@@ -135,11 +141,12 @@ const CreateUsers = () => {
   )
 
   const navigate = useNavigate()
+  const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    const requiresStaff = staffOptions.length > 0
+    if (submitting) return
 
     if (
       !formData.username.trim() ||
@@ -147,10 +154,14 @@ const CreateUsers = () => {
       !formData.firstName.trim() ||
       !formData.lastName.trim() ||
       !formData.office ||
-      !formData.roles ||
-      (requiresStaff && !formData.staff)
+      formData.roles.length === 0
     ) {
       alert('Please fill all required fields.')
+      return
+    }
+
+    if (!emailPattern.test(formData.email.trim())) {
+      setEmailError('Please enter a valid email address.')
       return
     }
 
@@ -166,10 +177,17 @@ const CreateUsers = () => {
     }
 
     const officeId = parseId(formData.office)
-    const roleId = parseId(formData.roles)
+    const roleIds = formData.roles
+      .map(parseId)
+      .filter((roleId): roleId is number => roleId !== undefined)
+    // An empty Staff is left out: create rejects a null staffId
     const staffId = formData.staff ? parseId(formData.staff) : undefined
 
-    if (!officeId || !roleId || (formData.staff && !staffId)) {
+    if (
+      !officeId ||
+      roleIds.length !== formData.roles.length ||
+      (formData.staff && !staffId)
+    ) {
       alert('Please select valid office, role, and staff values.')
       return
     }
@@ -180,7 +198,7 @@ const CreateUsers = () => {
       firstname: formData.firstName.trim(),
       lastname: formData.lastName.trim(),
       officeId,
-      roles: [roleId],
+      roles: roleIds,
       staffId,
       passwordNeverExpires: formData.passwordNeverExpiers,
       sendPasswordToEmail: formData.sendPasswordToEmail,
@@ -188,6 +206,7 @@ const CreateUsers = () => {
       repeatPassword: showPassword ? formData.repeatPassword : undefined,
     }
 
+    setSubmitting(true)
     try {
       await userApi.create15(payload)
       alert('User created successfully!')
@@ -195,6 +214,7 @@ const CreateUsers = () => {
     } catch (err) {
       console.error('Failed to create user', err)
       alert(getUserErrorMessage(err))
+      setSubmitting(false)
     }
   }
   return (
@@ -209,7 +229,7 @@ const CreateUsers = () => {
 
       <div className="p-8 bg-white dark:bg-zinc-900 rounded-md shadow border max-w-5xl mx-auto">
         <h2 className="text-2xl font-semibold mb-6">Create User</h2>
-        <form className="space-y-6" onSubmit={handleSubmit}>
+        <form className="space-y-6" noValidate onSubmit={handleSubmit}>
           <div className="flex flex-wrap gap-6">
             <div className="w-full md:w-[48%] space-y-2">
               <Label>Username *</Label>
@@ -226,18 +246,28 @@ const CreateUsers = () => {
               />
             </div>
             <div className="w-full md:w-[48%] space-y-2">
-              <Label>Email *</Label>
+              <Label htmlFor="user-email">Email *</Label>
               <Input
+                id="user-email"
+                type="email"
                 placeholder="Enter email"
-                className="w-full"
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? 'user-email-error' : undefined}
+                className={`w-full ${emailError ? 'border-red-500' : ''}`}
                 value={formData.email}
-                onChange={e =>
+                onChange={e => {
+                  setEmailError('')
                   setFormData(prev => ({
                     ...prev,
                     email: e.target.value,
                   }))
-                }
+                }}
               />
+              {emailError && (
+                <p id="user-email-error" className="text-sm text-red-500">
+                  {emailError}
+                </p>
+              )}
             </div>
           </div>
 
@@ -364,27 +394,37 @@ const CreateUsers = () => {
                 }))}
             />
             <AppSelect
-              selectLabel="Staff *"
+              selectLabel="Staff"
               selectValue={formData.staff}
+              // "None" clears a picked staff member; with no staff to pick,
+              // the select shows its empty message instead
               selectOnChange={value =>
-                setFormData(prev => ({ ...prev, staff: value }))
+                setFormData(prev => ({
+                  ...prev,
+                  staff: value === NO_STAFF ? '' : value,
+                }))
               }
               selectPlaceholder="Select staff"
-              selectOptions={staffOptions.map(option => ({
-                id: option.id!,
-                name: option.displayName!,
-              }))}
+              selectOptions={[
+                ...(staffOptions.length > 0 || formData.staff
+                  ? [{ id: NO_STAFF, name: 'None' }]
+                  : []),
+                ...staffOptions.map(option => ({
+                  id: option.id!,
+                  name: option.displayName!,
+                })),
+              ]}
             />
           </div>
 
           <div className="flex flex-wrap gap-6">
-            <AppSelect
+            <AppMultiSelect
               selectLabel="Roles *"
-              selectValue={formData.roles}
-              selectOnChange={value =>
-                setFormData(prev => ({ ...prev, roles: value }))
+              selectValues={formData.roles}
+              selectOnChange={values =>
+                setFormData(prev => ({ ...prev, roles: values }))
               }
-              selectPlaceholder="Select role"
+              selectPlaceholder="Select roles"
               selectOptions={(users?.availableRoles || [])
                 .filter(option => option.id !== undefined)
                 .map(option => ({
@@ -405,9 +445,10 @@ const CreateUsers = () => {
             </Button>
             <Button
               type="submit"
+              disabled={submitting}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
             >
-              Submit
+              {submitting ? 'Submitting...' : 'Submit'}
             </Button>
           </div>
         </form>

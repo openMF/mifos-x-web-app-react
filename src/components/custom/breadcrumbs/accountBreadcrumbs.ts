@@ -67,6 +67,7 @@ const ACCOUNT_TAB_LABELS: Record<string, TabLabelKey> = {
   dashboard: 'breadcrumbs.tabs.dashboard',
   'interest-rate-chart': 'breadcrumbs.tabs.interestRateChart',
   'standing-instructions': 'breadcrumbs.tabs.standingInstructions',
+  'delinquency-tags': 'breadcrumbs.tabs.delinquencyTags',
 }
 
 const translate = (key: LabelKey) => i18next.t(key, { ns: 'common' })

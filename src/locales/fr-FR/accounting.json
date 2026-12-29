@@ -11,5 +11,26 @@
   "fundMapping": "Mappage des fonds",
   "migrateOpeningBalances": "Migrer les soldes d'ouverture",
   "searchAccounts": "Rechercher des comptes",
-  "title": "Comptabilité"
+  "title": "Comptabilité",
+  "messages": {
+    "requiredFields": "Veuillez remplir tous les champs obligatoires.",
+    "glAccountCreated": "Compte GL créé.",
+    "glAccountCreateFailed": "Impossible de créer le compte GL.",
+    "glAccountUpdated": "Compte GL mis à jour.",
+    "glAccountUpdateFailed": "Impossible de mettre à jour le compte GL.",
+    "closureCreated": "Clôture créée.",
+    "closureCreateFailed": "Impossible de créer la clôture.",
+    "closureUpdated": "Clôture mise à jour.",
+    "closureUpdateFailed": "Impossible de mettre à jour la clôture.",
+    "journalEntryCreated": "Écriture comptable créée.",
+    "journalEntryCreateFailed": "Impossible de créer l'écriture comptable.",
+    "selectBothFields": "Sélectionnez les deux champs.",
+    "mappingCreated": "Correspondance créée.",
+    "mappingCreateFailed": "Impossible de créer la correspondance.",
+    "frequentPostingCreated": "Écriture fréquente créée.",
+    "selectDate": "Veuillez sélectionner une date.",
+    "noProvisioningCriteria": "Aucune définition de critères de provisionnement trouvée.",
+    "provisioningEntryCreated": "Écriture de provisionnement créée.",
+    "provisioningEntryCreateFailed": "Impossible de créer l'écriture de provisionnement."
+  }
 }

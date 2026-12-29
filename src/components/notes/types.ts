@@ -7,7 +7,7 @@
  */
 
 /** Supported entity types for notes in Fineract. */
-export type NoteEntityType = 'clients' | 'groups' | 'loans'
+export type NoteEntityType = 'clients' | 'groups' | 'loans' | 'savings'
 
 export interface EntityNotesTabProps {
   entityType: NoteEntityType

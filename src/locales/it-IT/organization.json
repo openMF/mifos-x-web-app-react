@@ -112,6 +112,25 @@
       "downloadFile": "Impossibile scaricare il file di importazione."
     }
   },
+  "bulkLoan": {
+    "office": "Ufficio*",
+    "selectOffice": "Seleziona ufficio",
+    "assignmentDate": "Data di assegnazione*",
+    "fromLoanOfficer": "Da responsabile prestiti*",
+    "toLoanOfficer": "A responsabile prestiti*",
+    "selectLoanOfficer": "Seleziona responsabile prestiti",
+    "clients": "Clienti",
+    "groups": "Gruppi",
+    "noClientLoans": "Nessun prestito cliente disponibile per la riassegnazione.",
+    "noGroupLoans": "Nessun prestito di gruppo disponibile per la riassegnazione.",
+    "errors": {
+      "loadOffices": "Impossibile caricare gli uffici.",
+      "loadLoanOfficers": "Impossibile caricare i responsabili prestiti.",
+      "loadTemplate": "Impossibile caricare il modello di riassegnazione.",
+      "reassign": "Impossibile riassegnare i prestiti.",
+      "sameOfficer": "Il responsabile prestiti di origine e destinazione devono essere diversi."
+    }
+  },
   "bulkLoanReassignment": "Riassegnazione massiva dei prestiti",
   "cashiers": {
     "breadcrumbs": {
@@ -234,6 +253,33 @@
       "updated": "Fondo aggiornato con successo"
     },
     "title": "Gestisci fondi"
+  },
+  "instructionsHistory": {
+    "clientName": "Nome cliente",
+    "clientId": "ID cliente",
+    "transferType": "Tipo di trasferimento",
+    "accountTransfer": "Trasferimento tra conti",
+    "loanRepayment": "Rimborso prestito",
+    "accountType": "Tipo di conto",
+    "savingsAccount": "Conto di risparmio",
+    "loanAccount": "Conto prestito",
+    "fromAccountId": "ID conto di origine",
+    "idTooLarge": "{{field}} è troppo grande per essere un ID.",
+    "fromDate": "Dalla data",
+    "toDate": "Alla data",
+    "search": "Cerca istruzioni",
+    "columns": {
+      "fromClient": "Cliente di origine",
+      "fromAccount": "Conto di Origine",
+      "toClient": "Cliente di destinazione",
+      "toAccount": "Conto di Destinazione",
+      "executionTime": "Data di esecuzione",
+      "amount": "Importo",
+      "status": "Stato",
+      "errorLog": "Registro degli errori"
+    },
+    "empty": "Nessuna esecuzione di istruzione permanente corrisponde a questa ricerca.",
+    "searchFailed": "Impossibile cercare lo storico delle istruzioni permanenti."
   },
   "investors": "Investitori",
   "jobs": {
