@@ -17,6 +17,7 @@ import AppSelect from '@/components/custom/select/AppSelect'
 import EntryLines from '@/pages/accounting/frequent-postings/EntryLines'
 import {
   newEntryLine,
+  parseAmount,
   type EntryLine,
 } from '@/pages/accounting/frequent-postings/journal-lines'
 
@@ -41,14 +42,6 @@ const currencyApi = new CurrencyApi(getConfiguration())
 const paymentApi = new PaymentTypeApi(getConfiguration())
 const accRuleApi = new AccountingRulesApi(getConfiguration())
 const journalEntryApi = new JournalEntriesApi(getConfiguration())
-
-/**
- * The amount as a number, or NaN unless the whole text is a plain decimal
- * such as 40, 40.50, .5 or 40. (trailing point). parseFloat alone would read
- * 40,50 as 40 and post a different amount from the one typed.
- */
-const parseAmount = (value: string) =>
-  /^(\d+(\.\d*)?|\.\d+)$/.test(value.trim()) ? Number(value.trim()) : NaN
 
 const toJournalLine = (line: EntryLine) => ({
   glAccountId: parseInt(line.glAccountId),

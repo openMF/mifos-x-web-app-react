@@ -24,6 +24,7 @@
     "closureUpdateFailed": "Impossibile aggiornare la chiusura.",
     "journalEntryCreated": "Registrazione contabile creata.",
     "journalEntryCreateFailed": "Impossibile creare la registrazione contabile.",
+    "journalEntryAmountInvalid": "Inserisci ogni importo come numero semplice maggiore di zero, ad esempio 1000.50.",
     "selectBothFields": "Seleziona entrambi i campi.",
     "mappingCreated": "Associazione creata.",
     "mappingCreateFailed": "Impossibile creare l'associazione.",
