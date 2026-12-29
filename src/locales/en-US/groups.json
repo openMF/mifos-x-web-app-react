@@ -173,7 +173,10 @@
     "backToGroup": "Back to Group",
     "titleAdd": "Add client to group",
     "titleRemove": "Remove client from group",
-    "confirmRemove": "Remove {{name}} from this group?"
+    "confirmRemove": "Remove {{name}} from this group?",
+    "addFailed": "Could not add the client to the group.",
+    "removeFailed": "Could not remove the client from the group.",
+    "sentForApproval": "Sent for approval. The member list changes once a checker approves it."
   },
   "transferClients": {
     "heading": "Transfer Clients",

@@ -19,13 +19,18 @@ import {
   type ClientSearchData,
   type GetGroupsGroupIdResponse,
   type PageClientSearchData,
-  type PostGroupsGroupIdClients,
-  type PostGroupsGroupIdRequest,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { isPendingApproval } from '@/pages/loans/create-loan-account/loan-account-form'
+import {
+  fineractErrorMessage,
+  memberCommandBody,
+  type MemberCommand,
+} from './group-members'
 
 import { Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 const groupsApi = new GroupsApi(getConfiguration())
 const clientSearchApi = new ClientSearchV2Api(getConfiguration())
@@ -107,26 +112,39 @@ const ManageGroupMembers = () => {
       .slice(0, 8)
   }, [clientsData, search])
 
+  /** Sends the command; returns true when it waits for a checker, so the list is left as it is */
+  const runMemberCommand = async (
+    clientId: number | undefined,
+    command: MemberCommand
+  ) => {
+    const res = await groupsApi.activateOrGenerateCollectionSheet(
+      Number(id),
+      memberCommandBody(clientId),
+      command
+    )
+    const pending = isPendingApproval(res.data)
+    if (pending) toast.info(t('manageMembers.sentForApproval'))
+    return pending
+  }
+
   const addClient = async () => {
     if (!selectedClient || !id) return
     setBusy(true)
     try {
-      const requestBody: PostGroupsGroupIdRequest = {
-        clients: new Set<PostGroupsGroupIdClients>([{ id: selectedClient.id }]),
-      }
-      await groupsApi.activateOrGenerateCollectionSheet(
-        Number(id),
-        requestBody,
+      const pending = await runMemberCommand(
+        selectedClient.id,
         'associateClients'
       )
-      setClientMembers(prev => {
-        if (prev.find(c => c.id === selectedClient.id)) return prev // no dupes
-        return [...prev, selectedClient]
-      })
+      if (!pending) {
+        setClientMembers(prev => {
+          if (prev.find(c => c.id === selectedClient.id)) return prev // no dupes
+          return [...prev, selectedClient]
+        })
+      }
       setSelectedClient(null)
       setSearch('')
     } catch (e) {
-      console.error('Failed to add client', e)
+      toast.error(fineractErrorMessage(e) ?? t('manageMembers.addFailed'))
     } finally {
       setBusy(false)
     }
@@ -140,17 +158,12 @@ const ManageGroupMembers = () => {
       return
     setBusy(true)
     try {
-      const requestBody: PostGroupsGroupIdRequest = {
-        clients: new Set<PostGroupsGroupIdClients>([{ id: client.id }]),
+      const pending = await runMemberCommand(client.id, 'disassociateClients')
+      if (!pending) {
+        setClientMembers(prev => prev.filter(c => c.id !== client.id))
       }
-      await groupsApi.activateOrGenerateCollectionSheet(
-        Number(id),
-        requestBody,
-        'disassociateClients'
-      )
-      setClientMembers(prev => prev.filter(c => c.id !== client.id))
     } catch (e) {
-      console.error('Failed to remove client', e)
+      toast.error(fineractErrorMessage(e) ?? t('manageMembers.removeFailed'))
     } finally {
       setBusy(false)
     }

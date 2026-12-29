@@ -24,15 +24,26 @@ export async function currentBusinessDate(): Promise<string | null> {
   const setting = await new GlobalConfigurationApi(
     configuration
   ).retrieveOneByName('enable-business-date')
-  if (!setting.data?.enabled) return null
+  if (setting.data?.enabled === false) return null
+  if (setting.data?.enabled !== true)
+    throw new Error('Missing business date setting')
   const businessDate = await new BusinessDateManagementApi(
     configuration
   ).getBusinessDate('BUSINESS_DATE')
-  // Fineract sends the date as [year, month, day], though the SDK types it as a string.
-  return (
-    dateArrayToInputValue(businessDate.data?.date as unknown as number[]) ||
-    null
+  // An unreadable date must not be mistaken for the setting being off.
+  const raw = businessDate.data?.date
+  const date =
+    Array.isArray(raw) && raw.length === 3 && raw.every(Number.isInteger)
+      ? dateArrayToInputValue(raw)
+      : raw
+  if (
+    typeof date !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !Number.isFinite(Date.parse(date)) ||
+    new Date(date).toISOString().slice(0, 10) !== date
   )
+    throw new Error('Invalid business date')
+  return date
 }
 
 /**
