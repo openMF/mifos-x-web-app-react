@@ -30,6 +30,14 @@ import {
   isAdvancedStrategy,
   templateScheduleDefaults,
 } from '../loanScheduleRules'
+import { useCycleLabels } from '../shared-steps/borrower-cycle/cycleLabels'
+import {
+  cycleReducer,
+  cycleTermsFor,
+  firstCycleProblem,
+  NO_CYCLES,
+  withLoanCycles,
+} from '../shared-steps/borrower-cycle/cycleModel'
 import PaymentAllocationStep from '../shared-steps/payment-allocation/PaymentAllocationStep'
 import {
   allocationProblems,
@@ -49,6 +57,11 @@ const CreateLoanProducts = () => {
   // The advanced payment allocation; sent only with that strategy
   const [allocations, dispatchAllocation] = useReducer(allocationReducer, [])
   const allocationLabels = useAllocationLabels(loanProducts ?? {})
+  // The loan cycle variations; sent only while the terms vary by loan cycle
+  const [cycles, dispatchCycles] = useReducer(cycleReducer, NO_CYCLES)
+  const cycleLabels = useCycleLabels()
+  // Every loan cycle error shows once one of them stopped the form
+  const [showCycleErrors, setShowCycleErrors] = useState(false)
 
   //fetch inital data
   useEffect(() => {
@@ -87,7 +100,11 @@ const CreateLoanProducts = () => {
         ? floatingPayload
         : rest
       await loanProductApi.createLoanProduct(
-        withAllocations(payload, allocations)
+        withLoanCycles(
+          withAllocations(payload, allocations),
+          cycles,
+          cycleTermsFor(formData)
+        )
       )
       navigate(`/products/loan-products`)
     } catch (error) {
@@ -107,15 +124,21 @@ const CreateLoanProducts = () => {
     dateFormat: 'dd MMMM yyyy',
     isInterestRecalculationEnabled: false,
     accountingRule: 1,
-    interestRateVariationsForBorrowerCycle: [],
-    numberOfRepaymentVariationsForBorrowerCycle: [],
-    principalVariationsForBorrowerCycle: [],
   })
 
   if (!loanProducts) {
     return (
       <div className="text-center py-10">Loading loan product template...</div>
     )
+  }
+
+  const validateTerms = () => {
+    const termsError = validateLoanProductTerms(formData)
+    if (termsError || !formData.useBorrowerCycle) return termsError
+    const problem = firstCycleProblem(cycles, cycleTermsFor(formData))
+    if (!problem) return null
+    setShowCycleErrors(true)
+    return cycleLabels.problem(problem)
   }
 
   const steps: MultiStepFormStep[] = [
@@ -180,9 +203,12 @@ const CreateLoanProducts = () => {
           formData={formData}
           onChange={setFormData}
           template={loanProducts}
+          cycles={cycles}
+          onCyclesChange={dispatchCycles}
+          showCycleErrors={showCycleErrors}
         />
       ),
-      validate: () => validateLoanProductTerms(formData),
+      validate: validateTerms,
     },
     {
       id: 'charges',

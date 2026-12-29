@@ -8,6 +8,10 @@
 import { describe, expect, it } from 'vitest'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import {
+  cycleReducer,
+  NO_CYCLES,
+} from '../../shared-steps/borrower-cycle/cycleModel'
+import {
   initialAllocations,
   type AllocationTemplate,
 } from '../../shared-steps/payment-allocation/allocationModel'
@@ -29,6 +33,7 @@ describe('toCreateRequest', () => {
   it('adds the allocations with the advanced strategy', () => {
     const request = toCreateRequest(payloadWith(ADVANCED), {
       allocations,
+      cycles: NO_CYCLES,
       accounting: {},
     })
 
@@ -40,6 +45,7 @@ describe('toCreateRequest', () => {
   it('leaves the allocations out with any other strategy', () => {
     const request = toCreateRequest(payloadWith('mifos-standard-strategy'), {
       allocations,
+      cycles: NO_CYCLES,
       accounting: {},
     })
 
@@ -57,7 +63,11 @@ describe('toCreateRequest', () => {
       'auto'
     )
 
-    const request = toCreateRequest(payload, { allocations, accounting: {} })
+    const request = toCreateRequest(payload, {
+      allocations,
+      cycles: NO_CYCLES,
+      accounting: {},
+    })
 
     expect(request.loanScheduleType).toBe('CUMULATIVE')
     expect(request).not.toHaveProperty('paymentAllocation')
@@ -68,6 +78,7 @@ describe('toCreateRequest', () => {
   it('takes the accounting rule and accounts from the Accounting step', () => {
     const request = toCreateRequest(payloadWith(ADVANCED), {
       allocations,
+      cycles: NO_CYCLES,
       accounting: { accountingRule: 3, fundSourceAccountId: 7 },
     })
 
@@ -78,10 +89,50 @@ describe('toCreateRequest', () => {
   it('writes the request in the locale and date format Classic uses', () => {
     const request = toCreateRequest(payloadWith(ADVANCED), {
       allocations,
+      cycles: NO_CYCLES,
       accounting: {},
     })
 
     expect(request.locale).toBe('en')
     expect(request.dateFormat).toBe('dd MMMM yyyy')
+  })
+
+  describe('the loan cycle variations', () => {
+    const twoLoans = cycleReducer(NO_CYCLES, { type: 'add', term: 'principal' })
+    const cycles = ['100', '200'].reduce(
+      (state, text, index) =>
+        cycleReducer(state, {
+          type: 'change',
+          term: 'principal',
+          id: twoLoans.rows.principal[index].id,
+          value: 'default',
+          text,
+        }),
+      twoLoans
+    )
+    const jlg = (useBorrowerCycle: boolean) =>
+      toCreateRequest(
+        buildPayload({ ...initialStateFor('jlg'), useBorrowerCycle }, 'jlg'),
+        { allocations, cycles, accounting: {} }
+      )
+
+    it('go with a JLG Loan whose terms vary by loan cycle', () => {
+      expect(jlg(true)).toMatchObject({
+        useBorrowerCycle: true,
+        principalVariationsForBorrowerCycle: [
+          { valueConditionType: 2, borrowerCycleNumber: 1, defaultValue: 100 },
+          { valueConditionType: 3, borrowerCycleNumber: 1, defaultValue: 200 },
+        ],
+        numberOfRepaymentVariationsForBorrowerCycle: [],
+        interestRateVariationsForBorrowerCycle: [],
+      })
+    })
+
+    it('go empty once the terms no longer vary', () => {
+      expect(jlg(false)).toMatchObject({
+        useBorrowerCycle: false,
+        principalVariationsForBorrowerCycle: [],
+      })
+    })
   })
 })

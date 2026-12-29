@@ -106,6 +106,7 @@ const EDITS: Record<string, Partial<FormState>[]> = {
     { allowFullTermForTranche: true },
     { loanScheduleType: 'Cumulative' },
   ],
+  loanCycleOff: [{ useBorrowerCycle: false }],
 }
 
 /**
@@ -145,17 +146,31 @@ const shownAfter = (profile: TemplateProfile, edits: Partial<FormState>[]) => {
 
 type AngularScenario = keyof (typeof angularFieldSets)['personal']
 
-const withoutUnported = (
+/**
+ * What Angular shows, less what the port leaves to a later PR, and with the
+ * loan cycle option at the end of Terms: Angular has it on Currency, away from
+ * the step it opens.
+ */
+const asPorted = (
   angular: (typeof angularFieldSets)[TemplateProfile][AngularScenario]
-) => ({
-  ...angular,
-  fields: Object.fromEntries(
-    Object.entries(angular.fields).map(([step, keys]) => [
-      step,
-      keys.filter(key => !NOT_YET_PORTED.includes(key)),
-    ])
-  ),
-})
+) => {
+  const { currency, terms } = angular.fields
+  const cycleOption = currency.filter(key => key === 'useBorrowerCycle')
+  const fields = {
+    ...angular.fields,
+    currency: currency.filter(key => key !== 'useBorrowerCycle'),
+    terms: [...terms, ...cycleOption],
+  }
+  return {
+    ...angular,
+    fields: Object.fromEntries(
+      Object.entries(fields).map(([step, keys]) => [
+        step,
+        keys.filter(key => !NOT_YET_PORTED.includes(key)),
+      ])
+    ),
+  }
+}
 
 describe('what each template shows', () => {
   describe.each([
@@ -169,13 +184,12 @@ describe('what each template shows', () => {
     'loanAgainstSecurities',
     'home',
     'mortgage',
+    'jlg',
   ] as const)('the %s template', profile => {
     it.each(Object.keys(EDITS))('matches Angular for %s', scenario => {
       const angular = angularFieldSets[profile][scenario as AngularScenario]
 
-      expect(shownAfter(profile, EDITS[scenario])).toEqual(
-        withoutUnported(angular)
-      )
+      expect(shownAfter(profile, EDITS[scenario])).toEqual(asPorted(angular))
     })
   })
 })

@@ -30,6 +30,11 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import LoanProductAccountingStep from '../../create-loan-products/create-loan-products-stepper/LoanProductAccountingStep'
 import LoanProductChargesStep from '../../create-loan-products/create-loan-products-stepper/LoanProductChargesStep'
 import { ACCOUNTING_RULE } from '../../loanProductAccounting'
+import BorrowerCycleStep from '../../shared-steps/borrower-cycle/BorrowerCycleStep'
+import {
+  cycleReducer,
+  NO_CYCLES,
+} from '../../shared-steps/borrower-cycle/cycleModel'
 import PaymentAllocationStep from '../../shared-steps/payment-allocation/PaymentAllocationStep'
 import { allocationReducer } from '../../shared-steps/payment-allocation/allocationModel'
 import { toCreateRequest } from '../config/createRequest'
@@ -100,6 +105,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
     initialWizardState
   )
   const [allocations, dispatchAllocation] = useReducer(allocationReducer, [])
+  const [cycles, dispatchCycles] = useReducer(cycleReducer, NO_CYCLES)
   // What the Classic Charges and Accounting steps set, kept as they keep it
   const [shared, setShared] = useState<PostLoanProductsRequest>({
     accountingRule: ACCOUNTING_RULE.none,
@@ -165,7 +171,8 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
     [searchParams, setSearchParams]
   )
 
-  // Payment Allocation shows only with the advanced strategy
+  // Payment Allocation shows only with the advanced strategy, and the loan
+  // cycle step only while the terms vary by loan cycle
   const steps = visibleSteps(TEMPLATE_STEPS, state.form)
   // A step that stopped showing gives way to the nearest one before it
   const currentStep = shownStep(state.currentStep, TEMPLATE_STEPS, steps)
@@ -177,15 +184,17 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
     profile,
     form: state.form,
     allocations,
+    cycles,
     shared,
   }
   // Shown until the user changes what was refused. Every edit gives the form,
-  // the allocations or the shared steps' values a new object; opening another
-  // step does not, so the message survives a look around.
+  // the allocations, the loan cycles or the shared steps' values a new object;
+  // opening another step does not, so the message survives a look around.
   const submitError =
     refusal &&
     refusal.values.form === state.form &&
     refusal.values.allocations === allocations &&
+    refusal.values.cycles === cycles &&
     refusal.values.shared === shared
       ? refusal.message
       : null
@@ -205,7 +214,7 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
       await loanProductApi.createLoanProduct(
         toCreateRequest(
           buildPayload(state.form, profile, template, chargeIds),
-          { allocations, accounting }
+          { allocations, cycles, accounting }
         )
       )
       navigate('/products/loan-products')
@@ -281,6 +290,14 @@ const TemplateWizard = ({ profile }: { profile: TemplateProfile }) => {
             form={state.form}
             dispatch={dispatch}
             template={template}
+            showErrors={showsStepErrors(step.id, state)}
+          />
+        )
+      case 'borrowerCycle':
+        return (
+          <BorrowerCycleStep
+            cycles={cycles}
+            dispatch={dispatchCycles}
             showErrors={showsStepErrors(step.id, state)}
           />
         )

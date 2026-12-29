@@ -12,6 +12,8 @@ import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import { ruleLabel } from '../../loanProductAccounting'
+import { useCycleLabels } from '../../shared-steps/borrower-cycle/cycleLabels'
+import { CYCLE_TERMS } from '../../shared-steps/borrower-cycle/cycleModel'
 import { useAllocationLabels } from '../../shared-steps/payment-allocation/allocationLabels'
 import type { FormValue } from '../config/formState'
 import type { StepId, TemplateField, TemplateStep } from '../config/steps'
@@ -71,7 +73,8 @@ const ReviewStep = ({ steps, values, template, onEdit }: ReviewStepProps) => {
   const { t: tc } = useTranslation('common')
   const text = useWizardText(template)
   const allocationLabels = useAllocationLabels(template)
-  const { profile, form, allocations, shared } = values
+  const cycleLabels = useCycleLabels()
+  const { profile, form, allocations, cycles, shared } = values
   const empty = t('loanProductTemplates.wizard.review.empty')
   const none = t('loanProductTemplates.wizard.review.none')
 
@@ -108,6 +111,18 @@ const ReviewStep = ({ steps, values, template, onEdit }: ReviewStepProps) => {
                     key={field.key}
                     label={text.label(field)}
                     value={display(field, form[field.key])}
+                  />
+                ))}
+              </ReviewGroup>
+            )
+          case 'borrowerCycle':
+            return (
+              <ReviewGroup key={step.id} id={step.id} onEdit={onEdit}>
+                {CYCLE_TERMS.map(term => (
+                  <Entry
+                    key={term}
+                    label={cycleLabels.list(term)}
+                    value={cycleLabels.summary(cycles.rows[term])}
                   />
                 ))}
               </ReviewGroup>

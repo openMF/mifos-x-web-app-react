@@ -34,6 +34,7 @@ const PROFILES: TemplateProfile[] = [
   'loanAgainstSecurities',
   'home',
   'mortgage',
+  'jlg',
 ]
 
 /** The templates that start on the Progressive schedule. */
@@ -46,6 +47,7 @@ const PROGRESSIVE_PROFILES: TemplateProfile[] = [
   'loanAgainstSecurities',
   'home',
   'mortgage',
+  'jlg',
 ]
 
 /** Every field a template can show, with every dependent field showing. */
@@ -102,29 +104,32 @@ describe.each(PROGRESSIVE_PROFILES)('the %s profile', profile => {
   })
 })
 
-describe.each(['gold', 'loanAgainstSecurities', 'home', 'mortgage'] as const)(
-  'the %s profile',
-  profile => {
-    it('starts on a Progressive schedule with 360/30 days, and no ticket size of its own', () => {
-      expect(initialStateFor(profile)).toMatchObject({
-        loanScheduleType: 'Progressive',
-        loanScheduleProcessingType: 'Horizontal',
-        daysInYearType: 360,
-        daysInMonthType: 30,
-        principal: INITIAL_FORM_STATE.principal,
-        numberOfRepayments: INITIAL_FORM_STATE.numberOfRepayments,
-        interestRatePerPeriod: INITIAL_FORM_STATE.interestRatePerPeriod,
-      })
+describe.each([
+  'gold',
+  'loanAgainstSecurities',
+  'home',
+  'mortgage',
+  'jlg',
+] as const)('the %s profile', profile => {
+  it('starts on a Progressive schedule with 360/30 days, and no ticket size of its own', () => {
+    expect(initialStateFor(profile)).toMatchObject({
+      loanScheduleType: 'Progressive',
+      loanScheduleProcessingType: 'Horizontal',
+      daysInYearType: 360,
+      daysInMonthType: 30,
+      principal: INITIAL_FORM_STATE.principal,
+      numberOfRepayments: INITIAL_FORM_STATE.numberOfRepayments,
+      interestRatePerPeriod: INITIAL_FORM_STATE.interestRatePerPeriod,
     })
+  })
 
-    it('lets the user choose the schedule type', () => {
-      const shown = shownFields(profile)
+  it('lets the user choose the schedule type', () => {
+    const shown = shownFields(profile)
 
-      expect(shown).toContain('loanScheduleType')
-      expect(shown).toContain('transactionProcessingStrategyCode')
-    })
-  }
-)
+    expect(shown).toContain('loanScheduleType')
+    expect(shown).toContain('transactionProcessingStrategyCode')
+  })
+})
 
 describe.each([
   ['education', 'mifos-standard-strategy'],
@@ -175,6 +180,23 @@ describe('Two Wheeler profile', () => {
   })
 })
 
+describe('JLG profile', () => {
+  it('starts with every loan counted, and terms that vary by loan cycle', () => {
+    expect(initialStateFor('jlg')).toMatchObject({
+      includeInBorrowerCycle: true,
+      useBorrowerCycle: true,
+    })
+  })
+
+  it('leaves the variations to the loan cycle step', () => {
+    expect(
+      Object.keys(hiddenDefaultsFor('jlg')).filter(key =>
+        key.endsWith('VariationsForBorrowerCycle')
+      )
+    ).toEqual([])
+  })
+})
+
 describe.each(PROFILES)(
   'the %s profile, against the Angular web app',
   profile => {
@@ -206,7 +228,8 @@ describe('profileForRoute', () => {
     ['loan-against-securities', 'loanAgainstSecurities'],
     ['home-loan', 'home'],
     ['mortgage-loan', 'mortgage'],
-    ['jlg-loan', null],
+    ['jlg-loan', 'jlg'],
+    ['bnpl-loan', null],
     ['toString', null],
     [undefined, null],
   ])('opens %s as %s', (route, profile) => {

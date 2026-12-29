@@ -13,11 +13,15 @@ import {
   incompleteMappings,
   missingAccounts,
 } from '../../loanProductAccounting'
+import { decimalPattern, holdsExactly } from '../../numberRules'
+import {
+  firstCycleProblem,
+  type CycleState,
+} from '../../shared-steps/borrower-cycle/cycleModel'
 import {
   allocationProblems,
   type AllocationState,
 } from '../../shared-steps/payment-allocation/allocationModel'
-import { holdsExactly } from '../config/exactNumber'
 import type { FormKey, FormState } from '../config/formState'
 import {
   isRecalculationField,
@@ -59,6 +63,8 @@ export interface WizardValues {
   profile: TemplateProfile
   form: FormState
   allocations: AllocationState
+  /** The loan cycle step's rows. */
+  cycles: CycleState
   /** The Charges and Accounting steps' values. */
   shared: PostLoanProductsRequest
 }
@@ -147,12 +153,21 @@ export const visibleFields = (
 
 /**
  * The steps the wizard shows, as Angular's `computeVisibleSteps` decides:
- * Payment Allocation only with the advanced payment allocation strategy.
+ * Payment Allocation only with the advanced payment allocation strategy, and
+ * the loan cycle step only while the terms vary by loan cycle, which just JLG
+ * lets the user turn on.
  */
 export const visibleSteps = (steps: readonly TemplateStep[], form: FormState) =>
-  steps.filter(
-    step => step.kind !== 'paymentAllocation' || usesAdvancedStrategy(form)
-  )
+  steps.filter(step => {
+    switch (step.kind) {
+      case 'paymentAllocation':
+        return usesAdvancedStrategy(form)
+      case 'borrowerCycle':
+        return !!form.useBorrowerCycle
+      default:
+        return true
+    }
+  })
 
 /** Shown but not editable: semi-monthly always repays every 1. */
 export const isLocked = (field: TemplateField, form: FormState) =>
@@ -170,10 +185,6 @@ export type FieldError =
   | 'tranchesWithEqualAmortization'
   | 'tranchesPeriod'
   | RecalculationError
-
-/** Classic's decimal pattern: digits, then up to `decimals` places. */
-const decimalPattern = (decimals: number) =>
-  decimals === 0 ? /^\d+$/ : new RegExp(`^\\d+([.,]\\d{1,${decimals}})?$`)
 
 /** The number of repayments, once it is a number. */
 export const repaymentCount = (form: FormState): number | null => {
@@ -296,7 +307,7 @@ export const fieldError = (
 /** Whether nothing on the step would stop Create. */
 export const stepIsValid = (
   step: TemplateStep,
-  { profile, form, allocations, shared }: WizardValues
+  { profile, form, allocations, cycles, shared }: WizardValues
 ): boolean => {
   switch (step.kind) {
     case 'fields':
@@ -307,6 +318,8 @@ export const stepIsValid = (
       return (
         allocationProblems(allocations, processingTypeCode(form)).length === 0
       )
+    case 'borrowerCycle':
+      return firstCycleProblem(cycles) === null
     case 'accounting': {
       const values = shared as Record<string, unknown>
       return (

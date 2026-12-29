@@ -54,6 +54,9 @@ import homeOneDisbursement from './fixtures/home-multi-disburse-off.json'
 import homeCumulative from './fixtures/home-cumulative.json'
 import mortgageDefaults from './fixtures/mortgage-wizard-defaults.json'
 import mortgageRecalculation from './fixtures/mortgage-recalculation-guarantee.json'
+import jlgDefaults from './fixtures/jlg-wizard-defaults.json'
+import jlgCycleOff from './fixtures/jlg-loan-cycle-off.json'
+import jlgCumulative from './fixtures/jlg-cumulative.json'
 
 /** A template in the shape Angular's own tests use: options as `{ id }`. */
 const ANGULAR_SPEC_TEMPLATE = {
@@ -1032,5 +1035,19 @@ describe('buildPayload for Home and Mortgage, against the Angular web app', () =
         'mortgage'
       ).outstandingLoanBalance
     ).toBe(0)
+  })
+})
+
+// The variations are not among these: the loan cycle step adds them, held to
+// Angular's in cycleModel.test.ts
+describe('buildPayload for JLG, against the Angular web app', () => {
+  it.each([
+    ['the wizard defaults', jlgDefaults],
+    ['terms that do not vary, on a loan that is not counted', jlgCycleOff],
+    ['a weekly Cumulative schedule', jlgCumulative],
+  ])('matches Angular for %s', (_case, golden) => {
+    expect(buildPayload(golden.state as FormState, 'jlg', template)).toEqual(
+      golden.payload
+    )
   })
 })

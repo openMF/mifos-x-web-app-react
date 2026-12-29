@@ -709,6 +709,7 @@
         "details": "Détails",
         "currency": "Devise",
         "terms": "Conditions",
+        "borrowerCycle": "Les conditions varient en fonction du cycle de prêt",
         "settings": "Paramètres",
         "paymentAllocation": "Allocation de paiement",
         "charges": "Frais",
@@ -725,6 +726,7 @@
         "name": "Nom du produit de prêt",
         "shortName": "Nom court",
         "externalId": "ID externe",
+        "includeInBorrowerCycle": "Inclure dans le compteur de prêts du client",
         "currencyCode": "Devise",
         "principal": "Montant du principal",
         "numberOfRepayments": "Nombre de remboursements",
@@ -734,6 +736,7 @@
         "repaymentFrequencyType": "Remboursement tous les – période",
         "firstRepaymentDayOfMonth": "Premier jour de remboursement du mois",
         "secondRepaymentDayOfMonth": "Deuxième jour de remboursement du mois",
+        "useBorrowerCycle": "Les conditions varient en fonction du cycle de prêt",
         "amortizationType": "Type d'amortissement",
         "interestType": "Méthode d'intérêt",
         "allowPartialPeriodInterestCalculation": "Calculer les intérêts pour les jours exacts d'une période partielle",
@@ -1007,6 +1010,38 @@
     "strategies": {
       "RULE_BASED": "Basée sur des règles",
       "PRINCIPAL_ONLY": "Principal uniquement"
+    }
+  },
+  "loanProductBorrowerCycle": {
+    "intro": "Le premier prêt d'un client pour ce produit utilise les conditions normales. Définissez les valeurs de départ du deuxième et des suivants.",
+    "empty": "Tous les prêts utilisent les conditions normales.",
+    "sameForAll": "Identique pour tous les prêts",
+    "loan": "Prêt {{number}}",
+    "loanOnwards": "Prêt {{number}} et suivants",
+    "input": "{{list}}, {{loan}}, {{column}}",
+    "add": "Ajouter un cycle de prêt",
+    "addTo": "Ajouter un cycle de prêt : {{list}}",
+    "clear": "Vider",
+    "clearList": "Vider : {{list}}",
+    "cleared": "{{list}} : liste vidée",
+    "remove": "Supprimer {{loan}} : {{list}}",
+    "removed": "{{list}} : {{loan}} supprimé",
+    "lists": {
+      "principal": "Principal par cycle de prêt",
+      "numberOfRepayments": "Nombre de remboursements par cycle de prêt",
+      "interestRate": "Taux d'intérêt nominal par cycle de prêt"
+    },
+    "columns": {
+      "loan": "Prêt",
+      "min": "Minimum",
+      "default": "Par défaut",
+      "max": "Maximum"
+    },
+    "errors": {
+      "zeroMaximum": "Doit être supérieur à 0. Laisser vide pour ne pas fixer de limite",
+      "aboveDefault": "Ne peut pas dépasser la valeur par défaut",
+      "belowDefault": "Ne peut pas être inférieur à la valeur par défaut",
+      "belowMinimum": "Ne peut pas être inférieur au minimum"
     }
   },
   "workingCapitalProducts": {

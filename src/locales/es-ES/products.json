@@ -709,6 +709,7 @@
         "details": "Detalles",
         "currency": "Moneda",
         "terms": "Términos",
+        "borrowerCycle": "Los términos varían según el ciclo del préstamo",
         "settings": "Ajustes",
         "paymentAllocation": "Prelación de pagos",
         "charges": "Cargos",
@@ -725,6 +726,7 @@
         "name": "Nombre del producto de préstamo",
         "shortName": "Nombre corto",
         "externalId": "ID externo",
+        "includeInBorrowerCycle": "Incluir en el contador de préstamos del cliente",
         "currencyCode": "Moneda",
         "principal": "Importe del principal",
         "numberOfRepayments": "Número de reembolsos",
@@ -734,6 +736,7 @@
         "repaymentFrequencyType": "Pago cada – período",
         "firstRepaymentDayOfMonth": "Primer día de pago del mes",
         "secondRepaymentDayOfMonth": "Segundo día de pago del mes",
+        "useBorrowerCycle": "Los términos varían según el ciclo del préstamo",
         "amortizationType": "Tipo de amortización",
         "interestType": "Método de interés",
         "allowPartialPeriodInterestCalculation": "Calcular intereses por días exactos en período parcial",
@@ -1007,6 +1010,38 @@
     "strategies": {
       "RULE_BASED": "Basada en reglas",
       "PRINCIPAL_ONLY": "Solo capital"
+    }
+  },
+  "loanProductBorrowerCycle": {
+    "intro": "El primer préstamo de un cliente con este producto usa los términos normales. Defina de qué valores parten el segundo y los siguientes.",
+    "empty": "Todos los préstamos usan los términos normales.",
+    "sameForAll": "Igual para todos los préstamos",
+    "loan": "Préstamo {{number}}",
+    "loanOnwards": "Préstamo {{number}} en adelante",
+    "input": "{{list}}, {{loan}}, {{column}}",
+    "add": "Añadir ciclo de préstamo",
+    "addTo": "Añadir ciclo de préstamo: {{list}}",
+    "clear": "Vaciar",
+    "clearList": "Vaciar: {{list}}",
+    "cleared": "{{list}}: lista vaciada",
+    "remove": "Quitar {{loan}}: {{list}}",
+    "removed": "{{list}}: {{loan}} quitado",
+    "lists": {
+      "principal": "Principal por ciclo de préstamo",
+      "numberOfRepayments": "Número de reembolsos por ciclo de préstamo",
+      "interestRate": "Tasa de interés nominal por ciclo de préstamo"
+    },
+    "columns": {
+      "loan": "Préstamo",
+      "min": "Mínimo",
+      "default": "Predeterminado",
+      "max": "Máximo"
+    },
+    "errors": {
+      "zeroMaximum": "Debe ser mayor que 0. Déjelo en blanco para no fijar límite",
+      "aboveDefault": "No puede superar el valor predeterminado",
+      "belowDefault": "No puede ser menor que el valor predeterminado",
+      "belowMinimum": "No puede ser menor que el mínimo"
     }
   },
   "workingCapitalProducts": {

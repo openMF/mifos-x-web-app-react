@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { holdsExactly } from '../config/exactNumber'
+import { holdsExactly } from '../../numberRules'
 import type { FormValue } from '../config/formState'
 import type { TemplateField as TemplateFieldConfig } from '../config/steps'
 

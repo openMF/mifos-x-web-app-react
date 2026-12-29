@@ -1,0 +1,74 @@
+{
+  "valid": true,
+  "typed": {
+    "principalVariationsForBorrowerCycle": [
+      [2, "1", "5000", "10000", "20000"],
+      [2, "2", "", "20000.5", "40000"],
+      [3, "2", "20000", "40000", ""]
+    ],
+    "numberOfRepaymentVariationsForBorrowerCycle": [
+      [2, "1", "", "12", ""],
+      [3, "1", "6", "24", "36"]
+    ],
+    "interestRateVariationsForBorrowerCycle": [
+      [2, "1", "0", "24.123456", "30"],
+      [3, "1", "", "0", ""]
+    ]
+  },
+  "on": {
+    "principalVariationsForBorrowerCycle": [
+      {
+        "valueConditionType": 2,
+        "borrowerCycleNumber": 1,
+        "defaultValue": 10000,
+        "minValue": 5000,
+        "maxValue": 20000
+      },
+      {
+        "valueConditionType": 2,
+        "borrowerCycleNumber": 2,
+        "defaultValue": 20000.5,
+        "maxValue": 40000
+      },
+      {
+        "valueConditionType": 3,
+        "borrowerCycleNumber": 2,
+        "defaultValue": 40000,
+        "minValue": 20000
+      }
+    ],
+    "numberOfRepaymentVariationsForBorrowerCycle": [
+      {
+        "valueConditionType": 2,
+        "borrowerCycleNumber": 1,
+        "defaultValue": 12
+      },
+      {
+        "valueConditionType": 3,
+        "borrowerCycleNumber": 1,
+        "defaultValue": 24,
+        "minValue": 6,
+        "maxValue": 36
+      }
+    ],
+    "interestRateVariationsForBorrowerCycle": [
+      {
+        "valueConditionType": 2,
+        "borrowerCycleNumber": 1,
+        "defaultValue": 24.123456,
+        "minValue": 0,
+        "maxValue": 30
+      },
+      {
+        "valueConditionType": 3,
+        "borrowerCycleNumber": 1,
+        "defaultValue": 0
+      }
+    ]
+  },
+  "off": {
+    "principalVariationsForBorrowerCycle": [],
+    "numberOfRepaymentVariationsForBorrowerCycle": [],
+    "interestRateVariationsForBorrowerCycle": []
+  }
+}
