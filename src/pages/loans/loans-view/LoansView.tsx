@@ -332,6 +332,11 @@ const LoansView = () => {
       'floating-interest-rates'
     ),
     ...tab(loan?.charges?.length, 'Charges', 'charges'),
+    ...tab(
+      s.active || s.closed || s.overpaid,
+      'Loan Reschedules',
+      'loan-reschedules'
+    ),
     { label: 'Loan Documents', href: `${base}/loan-documents` },
     { label: 'Notes', href: `${base}/notes` },
     ...tab(loan?.clientId, 'Standing Instructions', 'standing-instructions'),
