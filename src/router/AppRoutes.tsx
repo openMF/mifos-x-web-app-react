@@ -326,6 +326,7 @@ import ClientsDocumentsTab from '@/pages/clients/clients-view/documents-tab/Clie
 import ClientDatatableTab from '@/pages/clients/clients-view/datatables-tab/ClientDatatableTab'
 import LoanDatatableTab from '@/pages/loans/loans-view/datatables-tab/LoanDatatableTab'
 import GroupDatatableTab from '@/pages/groups/groups-view/datatables-tab/GroupDatatableTab'
+import CenterDatatableTab from '@/pages/centers/centers-view/datatables-tab/CenterDatatableTab'
 import ClientsIdentitiesTab from '@/pages/clients/clients-view/Identities-tab/ClientsidentitiesTab'
 import ClientsGeneralDataTab from '@/pages/clients/clients-view/general-data-tab/ClientsGeneralDataTab'
 import ClientsPersonalDataTab from '@/pages/clients/clients-view/personal-data-tab/ClientsPersonalDataTab'
@@ -1772,6 +1773,10 @@ const AppRoutes = () => {
           <Route path="/centers/:id" element={<CentersView />}>
             <Route path="general" element={<CentersGeneralTab />} />
             <Route path="notes" element={<CentersNotesTab />} />
+            <Route
+              path="datatables/:datatableName"
+              element={<CenterDatatableTab />}
+            />
           </Route>
 
           {/* Savings Product */}
