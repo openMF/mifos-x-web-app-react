@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import type {
+  CalendarData,
   GetGroupsGroupIdResponse,
   PostGroupsGroupIdRequest,
 } from '@/fineract-api'
@@ -32,12 +33,14 @@ export interface ExtendedGroupResponse extends Omit<
   'timeline'
 > {
   active?: boolean
+  accountNo?: string
   staffId?: number
   staffName?: string
   staffOptions?: StaffOption[]
   clientMembers?: ClientMember[]
-  collectionMeetingCalendar?: Record<string, unknown>
+  collectionMeetingCalendar?: CalendarData
   centerId?: number
+  centerName?: string
   status?: GroupStatus
   staff?: { displayName?: string }
   timeline?: ExtendedGroupTimeline
@@ -58,6 +61,21 @@ export interface StaffOption {
   id?: number
   displayName?: string
   name?: string
+}
+
+/**
+ * The GroupSummaryCounts report is run with `genericResultSet` false, so it
+ * returns a plain list of rows. The column names are lower case on PostgreSQL
+ * and camel case on MySQL, so they are read here in lower case.
+ */
+export interface GroupSummaryRow {
+  activeclients?: number
+  activeclientloans?: number
+  activeclientborrowers?: number
+  overdueclientloans?: number
+  activegrouploans?: number
+  activegroupborrowers?: number
+  overduegrouploans?: number
 }
 
 export interface ClientMember {

@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest'
 import {
   buildGroupCalendarPayload,
   getAttachMeetingErrorMessage,
+  getFrequencyTranslationKey,
+  getMeetingFrequencyKey,
   getRepetitionIntervals,
 } from '../attach-meeting-utils'
 
@@ -105,6 +107,63 @@ describe('attach-meeting-utils', () => {
       expect(getAttachMeetingErrorMessage(new Error('fail'), 'Fallback')).toBe(
         'Fallback'
       )
+    })
+  })
+
+  describe('getFrequencyTranslationKey', () => {
+    it('gives a key for the frequency id Fineract sends', () => {
+      expect(getFrequencyTranslationKey({ id: 1 })).toBe(
+        'attachMeeting.frequency.daily'
+      )
+      expect(getFrequencyTranslationKey({ id: 2 })).toBe(
+        'attachMeeting.frequency.weekly'
+      )
+      expect(getFrequencyTranslationKey({ id: 3 })).toBe(
+        'attachMeeting.frequency.monthly'
+      )
+      expect(getFrequencyTranslationKey({ id: 4 })).toBe(
+        'attachMeeting.frequency.yearly'
+      )
+    })
+
+    it('gives a key when only the value or the code is sent', () => {
+      // the meeting calendar sends no id, only the value
+      expect(getFrequencyTranslationKey({ value: 'Weekly' })).toBe(
+        'attachMeeting.frequency.weekly'
+      )
+      expect(
+        getFrequencyTranslationKey({ code: 'calendarFrequencyType.daily' })
+      ).toBe('attachMeeting.frequency.daily')
+    })
+
+    it('gives nothing for a frequency it does not know', () => {
+      expect(getFrequencyTranslationKey({ value: 'Hourly' })).toBeUndefined()
+      expect(getFrequencyTranslationKey(undefined)).toBeUndefined()
+      expect(getFrequencyTranslationKey({})).toBeUndefined()
+    })
+  })
+
+  describe('getMeetingFrequencyKey', () => {
+    it('gives the plain frequency for every 1 week or no interval', () => {
+      expect(getMeetingFrequencyKey({ value: 'Weekly' }, 1)).toBe(
+        'attachMeeting.frequency.weekly'
+      )
+      expect(getMeetingFrequencyKey({ value: 'Weekly' })).toBe(
+        'attachMeeting.frequency.weekly'
+      )
+    })
+
+    it('gives the every N key when the interval is more than one', () => {
+      expect(getMeetingFrequencyKey({ value: 'Weekly' }, 2)).toBe(
+        'view.meetingEvery.weekly'
+      )
+      expect(getMeetingFrequencyKey({ id: 3 }, 3)).toBe(
+        'view.meetingEvery.monthly'
+      )
+    })
+
+    it('gives nothing for a frequency it does not know', () => {
+      expect(getMeetingFrequencyKey({ value: 'Hourly' }, 2)).toBeUndefined()
     })
   })
 })

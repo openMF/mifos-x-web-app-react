@@ -18,8 +18,12 @@ import {
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
 import { isClosedAccount } from '@/lib/account-status'
-import type { ExtendedGroupResponse } from '@/pages/groups/types'
+import type {
+  ExtendedGroupResponse,
+  GroupSummaryRow,
+} from '@/pages/groups/types'
 import { useTranslation } from 'react-i18next'
+import { readGroupSummary } from '@/pages/groups/groups-view/general-tab/group-summary'
 
 import {
   Table,
@@ -91,7 +95,7 @@ const GroupsGeneralTab = () => {
   const { t: tc } = useTranslation('common')
 
   // State for summary data and accounts
-  const [summary, setSummary] = useState<Record<string, unknown>>({})
+  const [summary, setSummary] = useState<GroupSummaryRow>({})
   const [accounts, setAccounts] =
     useState<GetGroupsGroupIdAccountsResponse | null>(null)
 
@@ -116,10 +120,7 @@ const GroupsGeneralTab = () => {
           accountApi.retrieveAccounts(Number(id)),
         ])
         if (stale) return
-        setSummary(
-          (summaryRes.data?.data?.[0] as unknown as Record<string, unknown>) ??
-            {}
-        )
+        setSummary(readGroupSummary(summaryRes.data))
         setAccounts(accountsRes.data)
       } catch (e) {
         console.error('Failed to load group details', e)
@@ -213,32 +214,31 @@ const GroupsGeneralTab = () => {
       <div>
         <h2 className="text-lg font-semibold">{t('general.groupDetails')}</h2>
         <div>
-          {t('general.activeClients')}{' '}
-          {String(summary?.['Active Clients'] ?? 0)}
+          {t('general.activeClients')} {String(summary.activeclients ?? 0)}
         </div>
         <div>
           {t('general.activeGroupBorrowers')}{' '}
-          {String(summary?.['Active Group Borrowers'] ?? 0)}
+          {String(summary.activegroupborrowers ?? 0)}
         </div>
         <div>
           {t('general.activeGroupLoans')}{' '}
-          {String(summary?.['Active Group Loans'] ?? 0)}
+          {String(summary.activegrouploans ?? 0)}
         </div>
         <div>
           {t('general.activeClientBorrowers')}{' '}
-          {String(summary?.['Active Client Borrowers'] ?? 0)}
+          {String(summary.activeclientborrowers ?? 0)}
         </div>
         <div>
           {t('general.activeClientLoans')}{' '}
-          {String(summary?.['Active Client Loans'] ?? 0)}
+          {String(summary.activeclientloans ?? 0)}
         </div>
         <div>
           {t('general.activeOverdueClientLoans')}{' '}
-          {String(summary?.['Active Overdue Client Loans'] ?? 0)}
+          {String(summary.overdueclientloans ?? 0)}
         </div>
         <div>
           {t('general.activeOverdueGroupLoans')}{' '}
-          {String(summary?.['Active Overdue Group Loans'] ?? 0)}
+          {String(summary.overduegrouploans ?? 0)}
         </div>
       </div>
 

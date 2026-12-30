@@ -29,6 +29,7 @@ import {
   DEFAULT_DAY_OPTIONS,
   DEFAULT_FREQUENCY_OPTIONS,
   getAttachMeetingErrorMessage,
+  getFrequencyTranslationKey,
   getRepetitionIntervals,
   type CalendarOptionItem,
 } from './attach-meeting-utils'
@@ -121,17 +122,8 @@ const AttachMeeting = () => {
   }, [groupId, isValidId])
 
   const getFrequencyLabel = (opt: CalendarOptionItem): string => {
-    const val = (opt.value || opt.code || '').toUpperCase()
-    const optId = opt.id
-    if (optId === 1 || val.includes('DAILY'))
-      return t('attachMeeting.frequency.daily')
-    if (optId === 2 || val.includes('WEEKLY'))
-      return t('attachMeeting.frequency.weekly')
-    if (optId === 3 || val.includes('MONTHLY'))
-      return t('attachMeeting.frequency.monthly')
-    if (optId === 4 || val.includes('YEARLY'))
-      return t('attachMeeting.frequency.yearly')
-    return opt.value || String(optId ?? '')
+    const key = getFrequencyTranslationKey(opt)
+    return key ? t(key) : opt.value || String(opt.id ?? '')
   }
 
   const getDayLabel = (opt: CalendarOptionItem): string => {
