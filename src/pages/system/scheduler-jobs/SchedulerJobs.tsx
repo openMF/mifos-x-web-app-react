@@ -45,6 +45,7 @@ import {
   type JobsError,
   type SchedulerJob,
 } from './types'
+import JobsTabs from './JobsTabs'
 
 /** A green or red pill */
 const Badge = ({ ok, label }: { ok: boolean; label: string }) => (
@@ -260,6 +261,8 @@ const SchedulerJobs = () => {
           { label: t('manageJobs'), current: true },
         ]}
       />
+
+      <JobsTabs />
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
