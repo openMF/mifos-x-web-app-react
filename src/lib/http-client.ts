@@ -8,6 +8,12 @@
 
 import { envConfig } from './env-config'
 import { isSecureUrl } from './secure-url'
+import {
+  credentialStore,
+  removeSignInItem,
+  SESSION_ID,
+  signInStore,
+} from './sign-in-store'
 
 const TOKEN_KEY = 'mifosToken'
 /** Tenant chosen on the sign-in page. */
@@ -23,7 +29,7 @@ const OIDC_TOKEN_KEY = 'mifosOidcAccessToken'
 const OIDC_EXPIRES_AT_KEY = 'mifosOidcExpiresAt'
 
 export const getAuthToken = (): string | null => {
-  return localStorage.getItem(TOKEN_KEY)
+  return credentialStore().getItem(TOKEN_KEY)
 }
 
 /**
@@ -123,9 +129,22 @@ export const setBasicCredentials = (username: string, password: string) => {
   setBasicToken(encodeBasicCredential(username, password))
 }
 
-/** Stores an already encoded Basic credential (base64 of username:password). */
-export const setBasicToken = (token: string): void => {
-  localStorage.setItem(TOKEN_KEY, token)
+/**
+ * Stores an already encoded Basic credential (base64 of username:password).
+ * A new sign-in passes its "Remember me" choice; without one, as after a
+ * password change, the credential stays where the current one is.
+ */
+export const setBasicToken = (token: string, remember?: boolean): void => {
+  const store =
+    remember === undefined ? credentialStore() : signInStore(remember)
+  removeSignInItem(TOKEN_KEY)
+  removeSignInItem(SESSION_ID)
+  if (store !== localStorage) {
+    const id = crypto.getRandomValues(new Uint32Array(4)).join('-')
+    store.setItem(SESSION_ID, id)
+    localStorage.setItem(SESSION_ID, id)
+  }
+  store.setItem(TOKEN_KEY, token)
 }
 
 /** The username a Basic credential (base64 of username:password) is for. */
@@ -140,7 +159,8 @@ export const usernameFromBasicToken = (token: string): string | null => {
 }
 
 export const clearAuthToken = (): void => {
-  localStorage.removeItem(TOKEN_KEY)
+  removeSignInItem(SESSION_ID)
+  removeSignInItem(TOKEN_KEY)
   clearSignedInUser()
   clearTwoFactorState()
 }
@@ -267,11 +287,13 @@ export interface SignedInUser {
 }
 
 export const setSignedInUser = (user: SignedInUser): void => {
-  localStorage.setItem(USER_KEY, JSON.stringify(user))
+  const store = credentialStore()
+  removeSignInItem(USER_KEY)
+  store.setItem(USER_KEY, JSON.stringify(user))
 }
 
 export const getSignedInUser = (): SignedInUser | null => {
-  const raw = localStorage.getItem(USER_KEY)
+  const raw = credentialStore().getItem(USER_KEY)
   if (!raw) return null
   try {
     const user = JSON.parse(raw) as SignedInUser
@@ -282,7 +304,7 @@ export const getSignedInUser = (): SignedInUser | null => {
 }
 
 export const clearSignedInUser = (): void => {
-  localStorage.removeItem(USER_KEY)
+  removeSignInItem(USER_KEY)
 }
 
 /** True when either sign-in flow has produced a credential for Fineract. */

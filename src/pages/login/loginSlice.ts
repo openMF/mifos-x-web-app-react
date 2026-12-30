@@ -75,17 +75,19 @@ const NEXT_STEP = [RENEW_PASSWORD, TWO_FACTOR]
  * Stores what a finished password sign-in needs. It replaces whatever the
  * browser held before, two-factor state and permissions included, so a token
  * or the permissions of a previous user are never applied to this user.
- * Returns who signed in, with their permissions.
+ * With "Remember me" it survives closing the browser; without it, it lasts
+ * for this browser session. Returns who signed in, with their permissions.
  */
 const storePasswordSession = (
   authKey: string,
   username: string,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  rememberMe: boolean
 ): UserDetails | null => {
   clearPendingRenewal()
   clearPendingVerification()
   clearTwoFactorState()
-  setBasicToken(authKey)
+  setBasicToken(authKey, rememberMe)
   if (typeof data.userId === 'number') {
     setSignedInUser({
       userId: data.userId,
@@ -169,7 +171,7 @@ export const loginUser = createAsyncThunk(
       return thunkAPI.rejectWithValue(TWO_FACTOR)
     }
 
-    return storePasswordSession(authKey, username, data)
+    return storePasswordSession(authKey, username, data, rememberMe)
   }
 )
 
@@ -213,7 +215,8 @@ export const completeTwoFactor = createAsyncThunk(
       details = storePasswordSession(
         verification.authKey,
         verification.username,
-        verification.user ?? {}
+        verification.user ?? {},
+        verification.rememberMe
       )
     } else if (getAuthToken() !== verification.authKey) {
       // Signed out, or signed in as someone else in another tab, while the

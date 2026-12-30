@@ -10,6 +10,7 @@ import {
   getStoredTwoFactorToken,
   setTwoFactorToken,
 } from '@/lib/http-client'
+import { SESSION_ID } from '@/lib/sign-in-store'
 import { clearPendingVerification } from '@/lib/two-factor'
 
 /**
@@ -72,7 +73,12 @@ export const startTwoFactorSync = (): void => {
   // localStorage and changes there by itself. A sign-in waiting here for its
   // code is cancelled too, so it cannot sign the browser back in.
   window.addEventListener('storage', event => {
-    if (event.key !== CREDENTIAL_KEY && event.key !== null) return
+    if (
+      event.key !== CREDENTIAL_KEY &&
+      event.key !== SESSION_ID &&
+      event.key !== null
+    )
+      return
     clearPendingVerification()
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.removeItem(TOKEN_KEY)
