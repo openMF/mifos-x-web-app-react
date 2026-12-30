@@ -9,13 +9,90 @@ Only the `SELECTORS` block inside each page object changes between Angular and R
 
 ## Structure
 
-- `config/`: the React values for the shared contracts: selectors, routes and behaviour flags
-- `pages/`: page objects (`BasePage.ts`, `login.page.ts`)
-- `tests/`: browser specs (`login.spec.ts`, `template-editor.spec.ts`)
-- `fixtures/`: the Fineract REST client and the `test` fixtures (`fineractApi`, `apiSetup`, `cleanupGuard`)
+- `config/`: the React values for the shared contracts: selectors, routes, behaviour flags and the login accounts
+- `pages/`: page objects, one folder per area: clients, KYC, charges, groups, loans, savings, accounting, organization, products, system, tasks and the Copilot panel
+- `tests/`: browser specs
+- `fixtures/`: the Fineract REST client, the `test` fixtures (`fineractApi`, `apiSetup`, `cleanupGuard`), and for the mocked specs `mocked-session.ts` and their mock data
 - `factories/`: create clients, groups, loans, savings accounts, charges and users through the API
 - `utils/`: retry, readiness, naming, cleanup and sleep helpers
 - `types/`: shared test data types
+- `auth.setup.ts`, `auth-helpers.ts`: log in once and save the session
+
+## Logged-in Session
+
+The `setup` project logs in through the login page and saves the session to
+`playwright/.auth/user.json`. The `chromium` project loads it, so a spec starts
+logged in. A spec that needs the login page resets it:
+
+```ts
+test.use({ storageState: { cookies: [], origins: [] } })
+```
+
+## Files Shared With openMF/web-app
+
+The test data layer and the specs listed in `shared-with-web-app.json` are the
+same files as in the Angular suite. A spec there calls page object methods
+only, and each app has its own page objects with the same method names. What
+differs between the apps lives in `config/` and `pages/`.
+
+- Change a shared file in both repos. While the web-app pull request is not
+  merged yet, put its number under `pendingPullRequests` in
+  `shared-with-web-app.json`: the check then accepts a file that matches
+  that pull request. Take the number out once it is merged.
+- `npm run check:e2e-shared` compares them with openMF/web-app on GitHub.
+  `npm run check:e2e-shared -- --web-app ../web-app` compares with a local
+  checkout. The `e2e-shared-files` workflow runs it on pull requests that
+  touch `playwright/`.
+- To bring over one more spec from web-app: copy it, add the page object
+  methods it calls, and add the file to `shared-with-web-app.json`.
+
+## Mocked Specs
+
+The `mocked` project runs browser specs that need no backend and no login.
+Such a spec seeds a signed-in session and answers every Fineract call itself,
+with the two helpers of `fixtures/mocked-session.ts`:
+
+```ts
+await seedMockedSession(page)
+const fineract = await mockFineract(page, [
+  { path: '/audits/searchtemplate', answer: { json: template } },
+  { path: /^\/audits/, answer: { json: page1 } },
+])
+await page.goto(ROUTES.auditTrails)
+```
+
+A call that no route answers gets a 404 and is listed in
+`fineract.unmatched`, so it never reaches a real Fineract.
+
+- The specs of this project are listed in `config/mocked-specs.ts`. The
+  `chromium` project ignores the same list, so a spec runs in exactly one of
+  the two.
+- Run them: `npm run test:e2e:mocked`
+- These specs are React versions of web-app specs for screens that differ
+  between the two apps, so they are not shared with openMF/web-app. Each one
+  names in its header the web-app tests it leaves out and why.
+
+## Smoke Tests
+
+Tests tagged `@smoke` are the short set over the critical paths: login,
+logout, the home page, create, activate and close a client, add a client
+identifier, approve and disburse a loan, create, approve and activate a
+savings account, deposit and withdraw, close a savings account, journal
+entries and the chart of accounts, a user with a read-only role, create an
+office and an employee, create a loan product and a savings product.
+
+- Run them: `npm run test:e2e:smoke`
+
+## Known Defects
+
+`tests/known-defects.spec.ts` lists defects of the app that the shared specs
+had to step around. Each test there states what the app should do and is
+marked `test.fail()`. When a defect is fixed its test starts to pass, which
+Playwright reports as a failure: remove the test and the workaround it names.
+
+A React version of a web-app spec keeps a test that a defect of the app makes
+fail in its own file, marked the same way, with the ticket and the defect named
+in the mark.
 
 ## SelectorMap Pattern
 
@@ -59,7 +136,7 @@ The app is not part of the stack: Playwright's `webServer` starts it.
 
 ## CI
 
-`.github/workflows/e2e.yml` runs the `integration` and `chromium` projects on
+`.github/workflows/e2e.yml` runs the `integration`, `mocked` and `chromium` projects on
 every pull request to `dev` and `main`, as the **Playwright E2E** check. It
 starts the stack above, builds the app, serves the build with `vite preview`
 and runs `npm run test:e2e:ci`. The HTML report is uploaded as the
