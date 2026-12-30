@@ -316,6 +316,7 @@
       "title": "Modifier la tâche"
     },
     "errors": {
+      "alreadyRunning": "est déjà en cours d'exécution",
       "changeStatus": "Échec de la modification du statut du planificateur.",
       "cronRequired": "Veuillez saisir une expression cron.",
       "loadHistory": "Échec du chargement de l'historique d'exécution.",
@@ -323,6 +324,7 @@
       "loadJobs": "Échec du chargement des tâches planifiées.",
       "nameRequired": "Veuillez saisir un nom de tâche.",
       "notStarted": "n'a pas pu être lancée",
+      "targetChanged": "Le serveur ou le tenant a changé dans un autre onglet. Actualisez la liste.",
       "updateJob": "Échec de la mise à jour de la tâche."
     },
     "history": {

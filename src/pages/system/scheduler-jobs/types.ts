@@ -54,6 +54,7 @@ export type JobsErrorKey =
   | 'loadJob'
   | 'loadJobs'
   | 'nameRequired'
+  | 'targetChanged'
   | 'updateJob'
 
 /**
