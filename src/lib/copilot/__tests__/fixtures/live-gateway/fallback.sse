@@ -1,0 +1,102 @@
+event:token
+data:{"delta":"I "}
+
+event:token
+data:{"delta":"am "}
+
+event:token
+data:{"delta":"running "}
+
+event:token
+data:{"delta":"in "}
+
+event:token
+data:{"delta":"**mock-LLM "}
+
+event:token
+data:{"delta":"mode** "}
+
+event:token
+data:{"delta":"(no "}
+
+event:token
+data:{"delta":"API "}
+
+event:token
+data:{"delta":"key "}
+
+event:token
+data:{"delta":"configured). "}
+
+event:token
+data:{"delta":"I "}
+
+event:token
+data:{"delta":"can "}
+
+event:token
+data:{"delta":"still "}
+
+event:token
+data:{"delta":"run "}
+
+event:token
+data:{"delta":"real "}
+
+event:token
+data:{"delta":"Mifos "}
+
+event:token
+data:{"delta":"X "}
+
+event:token
+data:{"delta":"operations "}
+
+event:token
+data:{"delta":"with "}
+
+event:token
+data:{"delta":"your "}
+
+event:token
+data:{"delta":"own "}
+
+event:token
+data:{"delta":"login. "}
+
+event:token
+data:{"delta":"Try: "}
+
+event:token
+data:{"delta":"\"show "}
+
+event:token
+data:{"delta":"client "}
+
+event:token
+data:{"delta":"1\", "}
+
+event:token
+data:{"delta":"\"show "}
+
+event:token
+data:{"delta":"loan "}
+
+event:token
+data:{"delta":"1\", "}
+
+event:token
+data:{"delta":"or "}
+
+event:token
+data:{"delta":"\"approve "}
+
+event:token
+data:{"delta":"loan "}
+
+event:token
+data:{"delta":"1\"."}
+
+event:done
+data:{"conversation_id":"conv-af9ed040-6c4f-48ea-8f77-5839dee6aa26"}
+

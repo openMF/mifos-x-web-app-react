@@ -331,6 +331,77 @@ describe('copilotReducer', () => {
   })
 })
 
+describe('copilotReducer, after a decision', () => {
+  const waiting = run(
+    initialThread,
+    send,
+    { type: 'RunStarted' },
+    { type: 'RunFinished', outcome: { type: 'interrupt', approval } }
+  )
+  const decide = (decision: 'approve' | 'reject'): CopilotAction => ({
+    type: 'decide',
+    decision,
+    assistantMessageId: 'd1',
+    decidedAt: 1_700_000_000_000,
+  })
+
+  it('records what was decided, on which card, on the answer it raises', () => {
+    const deciding = run(waiting, decide('approve'))
+    expect(last(deciding).decision).toEqual({
+      decision: 'approve',
+      approval,
+    })
+    expect(last(deciding).createdAt).toBe(1_700_000_000_000)
+    expect(deciding.pendingApproval).toBeNull()
+  })
+
+  it('never offers to ask again, even when the gateway says it may', () => {
+    // "Executed", then the summary turn fails with a retryable error: asking
+    // again would resend the question and could raise a second card.
+    const failed = run(waiting, decide('approve'), {
+      type: 'RunError',
+      code: 'LLM_UNAVAILABLE',
+      retryable: true,
+    })
+    expect(last(failed).error?.retryable).toBe(false)
+  })
+
+  it('still lets an ordinary question be asked again', () => {
+    const failed = run(initialThread, send, {
+      type: 'RunError',
+      code: 'LLM_UNAVAILABLE',
+      retryable: true,
+    })
+    expect(last(failed).error?.retryable).toBe(true)
+  })
+
+  it('treats stopping an approval as an unknown outcome, since the write may still run', () => {
+    const stopped = run(waiting, decide('approve'), { type: 'cancel' })
+    expect(stopped.phase).toBe('idle')
+    expect(last(stopped).error).toEqual({
+      code: 'INTERNAL',
+      retryable: false,
+      outcomeUnknown: true,
+    })
+    expect(stopped.decidedApproval).toBeNull()
+  })
+
+  it('never reports a lost rejection as a possible change', () => {
+    const lost = run(waiting, decide('reject'), {
+      type: 'RunError',
+      code: 'INTERNAL',
+      retryable: false,
+      outcomeUnknown: true,
+    })
+    expect(last(lost).error?.outcomeUnknown).toBeUndefined()
+
+    const stopped = run(waiting, decide('reject'), { type: 'cancel' })
+    expect(stopped.phase).toBe('idle')
+    expect(last(stopped).decision?.decision).toBe('reject')
+    expect(last(stopped)?.error).toBeUndefined()
+  })
+})
+
 describe('parseSuggestions', () => {
   it('reads one suggestion per line and strips list markers', () => {
     expect(

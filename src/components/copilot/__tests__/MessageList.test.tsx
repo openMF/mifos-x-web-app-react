@@ -7,13 +7,16 @@
  */
 
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import { MessageList } from '@/components/copilot/MessageList'
+import { RecordDetails } from '@/components/copilot/RecordDetails'
 import { copilotReducer, type CopilotThread } from '@/lib/copilot'
 import {
   approved,
   loanSummary,
+  rejected,
   modelRefused,
   rateLimited,
   replay,
@@ -72,17 +75,85 @@ describe('MessageList', () => {
     expect(screen.queryByRole('button', { name: 'Ask again' })).toBeNull()
   })
 
-  it('says what is waiting for confirmation, and offers no way to run it yet', () => {
-    renderThread(
-      turns({ ask: REPAY, frames: writeCard('repayment', 'card-1') })
+  it('asks for a decision on a waiting write, with every value it will send', () => {
+    const onDecide = vi.fn()
+    render(
+      <MessageList
+        thread={turns({ ask: REPAY, frames: writeCard('repayment', 'card-1') })}
+        onAsk={vi.fn()}
+        onDecide={onDecide}
+      />
     )
 
-    expect(screen.getByRole('status').textContent).toContain(
-      'Record repayment on Small Business Loan for Rajesh Kumar'
+    const card = screen.getByRole('region', {
+      name: 'Record repayment on Small Business Loan for Rajesh Kumar',
+    })
+    // The amount is the value that must not be misread.
+    const amounts = [...card.querySelectorAll('[data-money]')].map(
+      row => row.textContent
     )
+    expect(amounts.some(text => /1,500/.test(text ?? ''))).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(onDecide).toHaveBeenCalledWith('approve')
+  })
+
+  it('offers a new decision when the gateway restores the card after expired auth', () => {
+    const sent = replay(
+      [
+        { ask: REPAY, frames: writeCard('repayment', 'card-1') },
+        { decide: 'approve', frames: [] },
+      ],
+      { last: 0 }
+    )
+    const restored = copilotReducer(sent, {
+      type: 'event',
+      event: { type: 'RunError', code: 'AUTH_EXPIRED', retryable: false },
+    })
+    expect(restored.phase).toBe('error')
+    const onDecide = vi.fn()
+    render(
+      <MessageList thread={restored} onAsk={vi.fn()} onDecide={onDecide} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(onDecide).toHaveBeenCalledWith('approve')
+  })
+
+  it('keeps large JSON identifiers exact', () => {
+    const { rerender } = render(
+      <RecordDetails
+        code={'{"id":9007199254740991}'}
+        isIncomplete={false}
+        language="json"
+      />
+    )
+    expect(screen.getByText('9007199254740991')).toBeTruthy()
+    rerender(
+      <RecordDetails
+        code={'{"id":9007199254740993}'}
+        isIncomplete={false}
+        language="json"
+      />
+    )
+    expect(screen.queryByText('9007199254740992')).toBeNull()
+    expect(screen.queryByText('Record details')).toBeNull()
+  })
+
+  it('shows the decision where the question would be, as its own step', () => {
+    renderThread(
+      turns(
+        { ask: REPAY, frames: writeCard('repayment', 'card-1') },
+        { decide: 'reject', frames: rejected() }
+      )
+    )
+
     expect(
-      screen.queryByRole('button', { name: /confirm|approve/i })
-    ).toBeNull()
+      screen.getByText(
+        'Rejected: Record repayment on Small Business Loan for Rajesh Kumar'
+      )
+    ).toBeTruthy()
+    expect(screen.getByText('Nothing was changed.')).toBeTruthy()
+    // Not "2 of 2" answers to the question that raised the card.
+    expect(screen.queryByText(/2 of 2/)).toBeNull()
   })
 
   it('shows the receipt the gateway sends after a confirmed write', () => {
@@ -93,9 +164,11 @@ describe('MessageList', () => {
       )
     )
 
-    const receipt = screen.getByRole('heading', {
-      name: 'Loan updated',
-    }).parentElement!
+    const receipt = screen
+      .getByRole('heading', {
+        name: 'Loan updated',
+      })
+      .closest('section')!
     expect(receipt.textContent).toContain('Loan account')
     expect(receipt.textContent).toContain('000004521')
     expect(screen.queryByRole('status')).toBeNull()
@@ -146,5 +219,43 @@ describe('MessageList', () => {
     renderThread(turns({ ask: ASK, frames: loanSummary() }))
 
     expect(screen.queryByRole('separator', { name: 'New' })).toBeNull()
+  })
+
+  it('checks Fineract when an approval got no answer, and says what it found', async () => {
+    const sent = replay(
+      [
+        { ask: REPAY, frames: writeCard('repayment', 'card-1') },
+        { decide: 'approve', frames: [] },
+      ],
+      { last: 0 }
+    )
+    const lost = copilotReducer(sent, {
+      type: 'event',
+      event: {
+        type: 'RunError',
+        code: 'INTERNAL',
+        retryable: false,
+        outcomeUnknown: true,
+      },
+    })
+    const verify = vi.fn().mockResolvedValue({ status: 'notRun', clientId: 12 })
+    const onAsk = vi.fn()
+    render(
+      <MemoryRouter>
+        <MessageList thread={lost} onAsk={onAsk} verifyDecision={verify} />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText(/It may still go through/)).toBeTruthy()
+    expect(verify).toHaveBeenCalledWith(
+      expect.objectContaining({ cardId: 'card-1' })
+    )
+    expect(
+      screen.getByRole('link', { name: 'Open the client' }).getAttribute('href')
+    ).toBe('/clients/12/general')
+    expect(screen.queryByRole('button', { name: 'Ask again' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }))
+    expect(verify).toHaveBeenCalledTimes(2)
+    expect(onAsk).not.toHaveBeenCalled()
   })
 })

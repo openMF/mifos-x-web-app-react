@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -20,10 +20,12 @@ import {
   type SizePresets,
 } from '@/components/ui/dynamic-island'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useNow } from '@/hooks/use-now'
 import type { CopilotThread } from '@/lib/copilot'
 import { cn } from '@/lib/utils'
 import { CopilotOrb } from '../CopilotOrb'
 import {
+  APPROVAL_LIFETIME_SECONDS,
   formatCountdown,
   replyPreview,
   secondsLeft,
@@ -37,14 +39,6 @@ export const READY_SHOWN_MS = 8000
 
 /** Below this many seconds a confirmation's countdown turns red. */
 const URGENT_SECONDS = 60
-
-/**
- * How long the gateway holds a confirmation: the full ring. The ring is
- * measured against this, not against whenever the pill first saw the card,
- * so a confirmation that arrived while the panel was open is not drawn as
- * partly gone.
- */
-const APPROVAL_LIFETIME_SECONDS = 300
 
 /** What the pill can show; the rest of the time it is folded away. */
 type PillContent = 'working' | 'replying' | 'ready' | 'approval'
@@ -271,20 +265,4 @@ function Pill({ status, thread, hidden, onOpen, inline }: StatusPillProps) {
       )}
     </DynamicIsland>
   )
-}
-
-/**
- * The clock, read once a second while `active`, and again the moment it
- * becomes active: what it returns is never a reading from before then.
- */
-function useNow(active: boolean): number {
-  const [tick, setTick] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    const timer = setInterval(() => setTick(count => count + 1), 1000)
-    return () => clearInterval(timer)
-  }, [active])
-  // `tick` and `active` are what make this a new reading.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => Date.now(), [tick, active])
 }

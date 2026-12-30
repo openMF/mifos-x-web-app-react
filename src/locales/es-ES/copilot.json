@@ -76,6 +76,42 @@
     "counter": "{{count}} de {{max}} caracteres"
   },
   "disclaimer": "Mifos X Copilot le ayuda a encontrar respuestas. Todo lo que mueve dinero sigue necesitando su aprobación.",
+  "record": {
+    "title": "Detalles del registro",
+    "empty": "Vacío",
+    "loading": "Cargando el registro…"
+  },
+  "approval": {
+    "expiredTitle": "Confirmación caducada",
+    "eyebrow": "Se necesita su confirmación",
+    "timeLeft": "Quedan {{time}}",
+    "reference": "Referencia {{reference}}",
+    "expired": "Esta confirmación ha caducado. No se ha cambiado nada.",
+    "askAgain": "Preguntar de nuevo",
+    "confirm": "Confirmar",
+    "reject": "Rechazar",
+    "note": "No cambia nada hasta que confirme. Se ejecutará exactamente lo que se muestra aquí.",
+    "discard": {
+      "title": "¿Enviar un mensaje nuevo?",
+      "text": "Hay una confirmación pendiente. Enviar un mensaje nuevo la cancela.",
+      "send": "Enviar de todos modos",
+      "keep": "Mantener la confirmación"
+    }
+  },
+  "decision": {
+    "confirmed": "Confirmado: {{summary}}",
+    "rejected": "Rechazado: {{summary}}",
+    "nothingChanged": "No se ha cambiado nada."
+  },
+  "outcome": {
+    "checking": "Comprobando en Fineract…",
+    "ran": "Encontrado en Fineract: este cambio se ha realizado. No vuelva a preguntar, o podría hacerse dos veces.",
+    "notRun": "El cambio aún no aparece en Fineract. Todavía podría realizarse. Revise la cuenta antes de volver a intentarlo.",
+    "unknown": "No se ha podido comprobar automáticamente. Revise la cuenta antes de volver a intentarlo.",
+    "detail": "Referencia en Fineract: {{id}}",
+    "openClient": "Abrir el cliente",
+    "checkAgain": "Comprobar de nuevo"
+  },
   "a11y": {
     "working": "Trabajando en su pregunta",
     "replyReady": "Respuesta lista",
@@ -93,10 +129,6 @@
     "notes": "Notas de trabajo",
     "notesCaution": "Texto de trabajo del propio asistente. No es un registro de cómo se produjo la respuesta, ni una evaluación crediticia. Verifique cada cifra con el expediente del cliente.",
     "stepCount": "Pasos: {{count}}"
-  },
-  "approvalPending": {
-    "title": "Se necesita su confirmación: {{summary}}",
-    "body": "La confirmación de acciones desde Copilot llegará en una actualización. No se ha modificado nada."
   },
   "retry": "Preguntar de nuevo",
   "actions": {

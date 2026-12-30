@@ -6,17 +6,19 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import MifosLogo from '@/assets/images/MifosX_logo.png'
 import { AiBadge } from '@/components/copilot/AiBadge'
 import { Composer } from '@/components/copilot/Composer'
+import { DiscardApprovalDialog } from '@/components/copilot/DiscardApprovalDialog'
 import { MessageList } from '@/components/copilot/MessageList'
 import StatusPill from '@/components/copilot/launcher/StatusPill'
 import { WelcomeScreen } from '@/components/copilot/WelcomeScreen'
 import { useTheme } from '@/hooks/use-theme'
 import { isTurnActive, type CopilotThread } from '@/lib/copilot'
+import type { Verification } from '@/lib/copilot/verify-outcome'
 import { COPILOT_STATES, LAUNCHER_PILLS } from './copilot-states'
 
 /**
@@ -80,7 +82,11 @@ export default function CopilotStates() {
               </h2>
               <p className="text-xs text-muted-foreground">{state.note}</p>
             </div>
-            <StateFrame thread={state.thread} />
+            <StateFrame
+              thread={state.thread}
+              verification={state.verification}
+              newMessage={state.newMessage}
+            />
           </section>
         ))}
         <section
@@ -132,9 +138,20 @@ export default function CopilotStates() {
  * The floating panel's look, without its window behaviour. The surface
  * classes mirror CopilotPanel's; keep them in step.
  */
-function StateFrame({ thread }: { thread: CopilotThread }) {
+function StateFrame({
+  thread,
+  verification,
+  newMessage,
+}: {
+  thread: CopilotThread
+  verification?: Verification
+  newMessage?: string
+}) {
   const { t } = useTranslation('copilot')
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(newMessage ?? '')
+  const [discardOpen, setDiscardOpen] = useState(false)
+  const [discarded, setDiscarded] = useState(false)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const busy = isTurnActive(thread.phase)
   let body: ReactNode
   if (!thread.messages.length) {
@@ -144,7 +161,18 @@ function StateFrame({ thread }: { thread: CopilotThread }) {
   } else {
     body = (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-5">
-        <MessageList thread={thread} onAsk={() => undefined} />
+        <MessageList
+          thread={
+            discarded
+              ? { ...thread, phase: 'idle', pendingApproval: null }
+              : thread
+          }
+          onAsk={() => undefined}
+          onDecide={() => undefined}
+          // Several cards at once: none may take focus.
+          autoFocusCard={false}
+          verifyDecision={verification ? async () => verification : undefined}
+        />
       </div>
     )
   }
@@ -177,11 +205,25 @@ function StateFrame({ thread }: { thread: CopilotThread }) {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
       <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-2 pb-3">
+        <DiscardApprovalDialog
+          open={discardOpen}
+          onKeep={() => setDiscardOpen(false)}
+          onSend={() => {
+            setDiscardOpen(false)
+            setDiscarded(true)
+            setDraft('')
+          }}
+          restoreFocus={() => inputRef.current?.focus()}
+        />
         <Composer
+          ref={inputRef}
           text={draft}
           onTextChange={setDraft}
           busy={busy}
-          onSend={() => ({ sent: false, reason: 'busy' })}
+          onSend={() => {
+            if (newMessage && !discarded) setDiscardOpen(true)
+            return { sent: false, reason: 'busy' }
+          }}
           onStop={() => undefined}
         />
       </div>

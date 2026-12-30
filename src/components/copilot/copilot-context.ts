@@ -9,7 +9,8 @@
 import { createContext } from 'react'
 
 import type { SendResult } from '@/hooks/use-copilot-chat'
-import type { CopilotThread } from '@/lib/copilot'
+import type { ApprovalRequest, CopilotThread, Decision } from '@/lib/copilot'
+import type { Verification } from '@/lib/copilot/verify-outcome'
 
 /** The conversation and the panel around it. Changes with every word. */
 export interface CopilotState {
@@ -23,11 +24,20 @@ export interface CopilotState {
   newFrom: string | null
   /** The question being typed, kept while the panel is closed. */
   draft: string
+  /**
+   * Goes up when an approved write may have changed the record on screen;
+   * the page is keyed on it, so it is drawn afresh.
+   */
+  pageVersion: number
 }
 
 /** What can be done with the conversation. Stable across renders. */
 export interface CopilotActions {
   send: (text: string) => SendResult
+  /** Confirm or reject the write on the card; sent once only. */
+  decide: (decision: Decision) => { sent: boolean }
+  /** Ask Fineract whether an approved write ran. Never throws. */
+  verifyDecision: (approval: ApprovalRequest) => Promise<Verification>
   stop: () => void
   reset: () => void
   setOpen: (open: boolean) => void

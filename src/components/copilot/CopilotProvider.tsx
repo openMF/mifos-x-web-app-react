@@ -15,10 +15,18 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 
 import { useAppSelector } from '@/app/hook'
 import { useCopilotChat } from '@/hooks/use-copilot-chat'
-import { isTurnActive } from '@/lib/copilot'
+import { isTurnActive, type ApprovalRequest } from '@/lib/copilot'
+import { fineractOutcomeSource } from '@/lib/copilot/fineract-outcome-source'
+import {
+  needsBaseline,
+  takeBaseline,
+  verifyOutcome,
+  type Baseline,
+} from '@/lib/copilot/verify-outcome'
 import {
   CopilotActionsContext,
   CopilotStateContext,
@@ -30,6 +38,10 @@ import { firstNewAnswer, replyArrived } from './copilot-ui'
 /** Put before the tab's title while something waits in a hidden tab. */
 const TITLE_BADGE = '● '
 
+/** Pages that show one client, group or centre, and so may need redrawing. */
+const RECORD_PAGE =
+  /^\/(?:(?:clients|groups|centers)\/\d+(?:\/general)?|(?:clients|groups)\/\d+\/loans-accounts\/\d+(?:\/(?:general|transactions|repayment-schedule))?)\/?$/
+
 /**
  * Holds the Copilot conversation for the whole signed-in app, so it outlives
  * the panel: a reply keeps arriving while the panel is closed or the officer
@@ -37,7 +49,23 @@ const TITLE_BADGE = '● '
  */
 export function CopilotProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation('copilot')
-  const chat = useCopilotChat()
+  const source = useMemo(() => fineractOutcomeSource(), [])
+  const baselines = useRef(new Map<string, Promise<Baseline>>())
+  const refreshedCards = useRef(new Set<string>())
+  const conversationGeneration = useRef(0)
+  const prepareApproval = useCallback(
+    (approval: ApprovalRequest) => {
+      if (!needsBaseline(approval.tool)) return
+      let baseline = baselines.current.get(approval.cardId)
+      if (!baseline) {
+        baseline = takeBaseline(approval, source).catch(() => ({}))
+        baselines.current.set(approval.cardId, baseline)
+      }
+      return baseline
+    },
+    [source]
+  )
+  const chat = useCopilotChat(prepareApproval)
   const { thread } = chat
   const isAuthenticated = useAppSelector(state => state.auth.isAuthenticated)
 
@@ -46,7 +74,32 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   const [newFrom, setNewFrom] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [announcement, setAnnouncement] = useState('')
+  const [pageVersion, setPageVersion] = useState(0)
   const markTitle = useTitleBadge()
+  const { pathname } = useLocation()
+  const pathnameRef = useRef(pathname)
+  pathnameRef.current = pathname
+
+  const pending = thread.pendingApproval
+  useEffect(() => {
+    if (pending) prepareApproval(pending)
+  }, [pending, prepareApproval])
+
+  const refreshRecord = useCallback((cardId: string) => {
+    if (
+      !RECORD_PAGE.test(pathnameRef.current) ||
+      refreshedCards.current.has(cardId)
+    )
+      return
+    refreshedCards.current.add(cardId)
+    setPageVersion(version => version + 1)
+  }, [])
+
+  const clearVerification = useCallback(() => {
+    baselines.current.clear()
+    refreshedCards.current.clear()
+    conversationGeneration.current++
+  }, [])
 
   // The phase last seen, and how many messages there were before the
   // running turn, so its answers can be told from the ones already read.
@@ -63,6 +116,17 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
     }
     if (!replyArrived(was.phase, phase)) return
 
+    // An approved write went through: a record page behind the panel may
+    // now be out of date, so it is drawn afresh.
+    const last = messages[messages.length - 1]
+    if (
+      last?.decision?.decision === 'approve' &&
+      !last.error &&
+      phase === 'idle'
+    ) {
+      refreshRecord(last.decision.approval.cardId)
+    }
+
     const approval = phase === 'awaitingApproval' && pendingApproval !== null
     const answer = firstNewAnswer(messages, was.count)
     // A turn stopped before anything came leaves nothing to read.
@@ -73,7 +137,7 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
     setUnread(true)
     setNewFrom(current => current ?? answer ?? null)
     setAnnouncement(t(approval ? 'a11y.approvalNeeded' : 'a11y.replyReady'))
-  }, [thread, open, t, markTitle])
+  }, [thread, open, t, markTitle, refreshRecord])
 
   // Sign-out ends the conversation; nothing of it, not even an unsent
   // question, is left for the next officer on a shared machine.
@@ -84,9 +148,35 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
     setNewFrom(null)
     setDraft('')
     setAnnouncement('')
-  }, [isAuthenticated])
+    clearVerification()
+  }, [isAuthenticated, clearVerification])
 
-  const { send: chatSend, reset: chatReset, stop } = chat
+  const { send: chatSend, decide: chatDecide, reset: chatReset, stop } = chat
+
+  const decide = useCallback<CopilotActions['decide']>(
+    decision => {
+      const result = chatDecide(decision)
+      if (result.sent) setNewFrom(null)
+      return result
+    },
+    [chatDecide]
+  )
+
+  const verifyDecision = useCallback(
+    async (approval: ApprovalRequest) => {
+      const generation = conversationGeneration.current
+      const baseline = await baselines.current.get(approval.cardId)
+      const result = await verifyOutcome(approval, source, baseline)
+      if (
+        result.status === 'ran' &&
+        generation === conversationGeneration.current
+      ) {
+        refreshRecord(approval.cardId)
+      }
+      return result
+    },
+    [source, refreshRecord]
+  )
 
   const send = useCallback(
     (text: string) => {
@@ -99,9 +189,10 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     chatReset()
+    clearVerification()
     setUnread(false)
     setNewFrom(null)
-  }, [chatReset])
+  }, [chatReset, clearVerification])
 
   const setOpen = useCallback((next: boolean) => {
     setOpenState(next)
@@ -112,12 +203,12 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const actions = useMemo<CopilotActions>(
-    () => ({ send, stop, reset, setOpen, setDraft }),
-    [send, stop, reset, setOpen]
+    () => ({ send, decide, verifyDecision, stop, reset, setOpen, setDraft }),
+    [send, decide, verifyDecision, stop, reset, setOpen]
   )
   const state = useMemo<CopilotState>(
-    () => ({ thread, open, unread, newFrom, draft }),
-    [thread, open, unread, newFrom, draft]
+    () => ({ thread, open, unread, newFrom, draft, pageVersion }),
+    [thread, open, unread, newFrom, draft, pageVersion]
   )
 
   return (

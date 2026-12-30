@@ -31,8 +31,10 @@ export function Composer({
   onSend,
   onStop,
   onTypingChange,
+  externalError,
 }: {
   ref?: Ref<HTMLTextAreaElement>
+  externalError?: 'invalid_length' | 'injection_detected' | null
   /**
    * The draft. Held by the panel, which outlives this box: closing the panel
    * unmounts it, and an unsent question must still be there on reopening.
@@ -46,10 +48,11 @@ export function Composer({
   onTypingChange?: (typing: boolean) => void
 }) {
   const { t } = useTranslation('copilot')
-  const [blocked, setBlocked] = useState<
+  const [submitError, setBlocked] = useState<
     'invalid_length' | 'injection_detected' | null
   >(null)
 
+  const blocked = externalError ?? submitError
   const typing = text.trim().length > 0
   useEffect(() => onTypingChange?.(typing), [typing, onTypingChange])
 

@@ -16,7 +16,9 @@ import {
   initialThread,
   isTurnActive,
   sanitizeInput,
+  type ApprovalRequest,
   type CopilotEvent,
+  type Decision,
   type CopilotThread,
   type CopilotTransport,
   type SanitizeResult,
@@ -37,7 +39,9 @@ export type SendResult =
  * cleared on sign-out, so the next officer on a shared machine never sees
  * the previous one's questions.
  */
-export function useCopilotChat() {
+export function useCopilotChat(
+  prepareApproval?: (card: ApprovalRequest) => Promise<unknown> | undefined
+) {
   const [thread, dispatch] = useReducer(copilotReducer, initialThread)
   const { i18n } = useTranslation()
   const isAuthenticated = useAppSelector(state => state.auth.isAuthenticated)
@@ -109,6 +113,55 @@ export function useCopilotChat() {
     [consume, i18n.language]
   )
 
+  /**
+   * Confirm or reject the write waiting on the card. Sent once: the card
+   * leaves the conversation the moment it is decided, and a second press
+   * finds nothing to decide.
+   */
+  const decide = useCallback(
+    (decision: Decision): { sent: boolean } => {
+      const card = threadRef.current.pendingApproval
+      if (
+        !card ||
+        runningRef.current ||
+        isTurnActive(threadRef.current.phase)
+      ) {
+        return { sent: false }
+      }
+      controllerRef.current?.abort()
+      const controller = new AbortController()
+      controllerRef.current = controller
+      runningRef.current = true
+      const transport = (transportRef.current ??= createCopilotTransport())
+
+      const sendDecision = () => {
+        if (
+          controller.signal.aborted ||
+          (card.expiresAt && Date.parse(card.expiresAt) <= Date.now())
+        ) {
+          if (controllerRef.current === controller) runningRef.current = false
+          return
+        }
+        dispatch({
+          type: 'decide',
+          decision,
+          assistantMessageId: newId(),
+          decidedAt: Date.now(),
+        })
+        void consume(
+          transport.decide(card.cardId, decision, controller.signal),
+          controller
+        )
+      }
+      const baseline =
+        decision === 'approve' ? prepareApproval?.(card) : undefined
+      if (baseline) void baseline.then(sendDecision, sendDecision)
+      else sendDecision()
+      return { sent: true }
+    },
+    [consume, prepareApproval]
+  )
+
   const stop = useCallback(() => {
     controllerRef.current?.abort()
     controllerRef.current = null
@@ -129,7 +182,7 @@ export function useCopilotChat() {
   }, [isAuthenticated, reset])
   useEffect(() => () => controllerRef.current?.abort(), [])
 
-  return { thread, send, stop, reset }
+  return { thread, send, decide, stop, reset }
 }
 
 function newId(): string {

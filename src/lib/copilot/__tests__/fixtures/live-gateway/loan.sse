@@ -1,0 +1,909 @@
+event:tool_call
+data:{"tool":"mifos_loan_details","label":"Reading the loan account","phase":"started","read_only":true}
+
+event:tool_call
+data:{"tool":"mifos_loan_details","label":"Read the loan account","phase":"finished","read_only":true,"duration_ms":327}
+
+event:token
+data:{"delta":"Here "}
+
+event:token
+data:{"delta":"is "}
+
+event:token
+data:{"delta":"what "}
+
+event:token
+data:{"delta":"Mifos "}
+
+event:token
+data:{"delta":"X "}
+
+event:token
+data:{"delta":"returned "}
+
+event:token
+data:{"delta":"(mock-model "}
+
+event:token
+data:{"delta":"mode, "}
+
+event:token
+data:{"delta":"a "}
+
+event:token
+data:{"delta":"real "}
+
+event:token
+data:{"delta":"model "}
+
+event:token
+data:{"delta":"would "}
+
+event:token
+data:{"delta":"summarize "}
+
+event:token
+data:{"delta":"this):\n"}
+
+event:token
+data:{"delta":"\n"}
+
+event:token
+data:{"delta":"```json\n"}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"3,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"accountNo\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"000000003\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"status\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"300,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"code\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"loanStatusType.active\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"value\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Active\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"pendingApproval\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"waitingForDisbursal\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"active\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"true,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"closedObligationsMet\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"closedWrittenOff\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"closedRescheduled\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"closed\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"overpaid\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"clientId\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"3,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"clientAccountNo\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"000000003\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"clientName\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Meera "}
+
+event:token
+data:{"delta":"Copilot "}
+
+event:token
+data:{"delta":"Test\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"clientOfficeId\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"1,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"loanProductId\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"1,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"loanProductName\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Copilot "}
+
+event:token
+data:{"delta":"Test "}
+
+event:token
+data:{"delta":"Loan\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"isLoanProductLinkedToFloatingRate\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"false,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"loanType\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"1,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"code\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"accountType.individual\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"value\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Individual\"\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"currency\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"code\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"USD\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"name\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"US "}
+
+event:token
+data:{"delta":"Dollar\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"decimalPlaces\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"2,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"inMultiplesOf\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"0,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"displaySymbol\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"$\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"nameCode\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"currency.USD\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"displayLabel\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"US "}
+
+event:token
+data:{"delta":"Dollar "}
+
+event:token
+data:{"delta":"($)\"\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"principal\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"2500.0,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"approvedPrincipal\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"2500.0,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"proposedPrincipal\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"2500.0,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"netDisbursalAmount\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"2500.0,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"termFrequency\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"6,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"termPeriodFrequencyType\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"{\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"id\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"2,\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"code\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"termFrequency.periodFrequencyType.months\",\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"value\" "}
+
+event:token
+data:{"delta":": "}
+
+event:token
+data:{"delta":"\"Months\"\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"},\n"}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":" "}
+
+event:token
+data:{"delta":"\"nu\n"}
+
+event:token
+data:{"delta":"… "}
+
+event:token
+data:{"delta":"(truncated)\n"}
+
+event:token
+data:{"delta":"```"}
+
+event:done
+data:{"conversation_id":"conv-0ece3263-3fde-420a-8b20-e8718052a32c"}
+

@@ -18,6 +18,7 @@ import SessionTimeout from '@/components/custom/session/SessionTimeout'
 import { CopilotLauncher } from '@/components/copilot/CopilotLauncher'
 import { CopilotProvider } from '@/components/copilot/CopilotProvider'
 import { PermissionGuard } from '@/components/custom/permissions/PermissionGuard'
+import { useCopilotState } from '@/hooks/use-copilot'
 
 const LayoutShortcuts = () => {
   const navigate = useNavigate()
@@ -31,6 +32,16 @@ const LayoutShortcuts = () => {
   })
 
   return null
+}
+
+/**
+ * The page for the current route. After the Copilot carries out an approved
+ * write, the page is drawn afresh, so it does not show the record as it was
+ * before the change.
+ */
+const RoutedPage = () => {
+  const { pageVersion } = useCopilotState()
+  return <Outlet key={pageVersion} />
 }
 
 const Layout = () => {
@@ -49,7 +60,7 @@ const Layout = () => {
             <MfNavbar />
             <main className="min-w-0 flex-1 p-6 bg-gray-50 dark:bg-zinc-900">
               <PermissionGuard>
-                <Outlet />
+                <RoutedPage />
               </PermissionGuard>
             </main>
           </div>
