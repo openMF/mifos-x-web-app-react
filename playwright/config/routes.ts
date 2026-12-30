@@ -26,6 +26,18 @@ export interface AppRoutes {
   clientCreate: string
   clientView: (id: number) => string
   clientAction: (id: number, action: string) => string
+  savingsAccountView: (clientId: number, savingsId: number) => string
+  savingsAccountAction: (
+    clientId: number,
+    savingsId: number,
+    action: string
+  ) => string
+  loanAccountView: (clientId: number, loanId: number) => string
+  loanAccountAction: (
+    clientId: number,
+    loanId: number,
+    action: string
+  ) => string
   groups: string
   groupCreate: string
   groupView: (id: number) => string
@@ -39,12 +51,37 @@ export const ROUTES: AppRoutes = {
   home: '/home',
   clients: '/clients',
   clientCreate: '/clients/create',
-  clientView: id => `/clients/${id}`,
-  clientAction: (id, action) => `/clients/${id}/actions/${action}`,
+  clientView: id => `/clients/${id}/general`,
+  // The specs name an action as its menu label ("Activate", "Transfer
+  // Client"). The client action routes are that label in kebab-case.
+  clientAction: (id, action) =>
+    `/clients/${id}/actions/${action.trim().toLowerCase().replace(/\s+/g, '-')}`,
+  savingsAccountView: (clientId, savingsId) =>
+    `/clients/${clientId}/savings-accounts/${savingsId}/general`,
+  savingsAccountAction: (clientId, savingsId, action) =>
+    `/clients/${clientId}/savings-accounts/${savingsId}/actions/${encodeURIComponent(action)}`,
+  // A client's loan account has no view page in this app yet (only
+  // /groups/:id/loans-accounts/:loanId is routed). The client page lists
+  // the loan, so that is where the loan "view" lives for now. See
+  // `pages/loans/loan-account-view.page.ts`.
+  loanAccountView: clientId => `/clients/${clientId}/general`,
+  // The loan action routes are the menu label without spaces
+  // ("Undo Approval" -> "UndoApproval").
+  loanAccountAction: (clientId, loanId, action) =>
+    `/clients/${clientId}/loans-accounts/${loanId}/actions/${action.replace(/\s+/g, '')}`,
   groups: '/groups',
   groupCreate: '/groups/create',
   groupView: id => `/groups/${id}`,
   users: '/users',
   userCreate: '/users/create',
   userView: id => `/users/${id}`,
+}
+
+/**
+ * The app route of `url`, without the query string. This app uses
+ * history routing, so that is the pathname. Same helper as in
+ * `openMF/web-app:playwright/config/routes.ts`, where it reads the hash.
+ */
+export function appRoutePath(url: URL): string {
+  return url.pathname
 }
