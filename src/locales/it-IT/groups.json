@@ -1,8 +1,11 @@
 {
   "title": "Gruppi",
   "addGroup": "Aggiungi Gruppo",
-  "searchPlaceholder": "Cerca per Nome o ID Esterno...",
-  "showPending": "Mostra Gruppi in Attesa",
+  "importGroup": "Importa Gruppo",
+  "searchPlaceholder": "Cerca per Nome...",
+  "searchExternalId": "Cerca per ID Esterno...",
+  "showClosed": "Mostra Gruppi Chiusi",
+  "allClosedOnPage": "Tutti i gruppi di questa pagina sono chiusi. Seleziona Mostra Gruppi Chiusi per vederli.",
   "failedToLoad": "Impossibile caricare i gruppi. Riprova.",
   "table": {
     "name": "Nome",
