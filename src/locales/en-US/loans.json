@@ -288,6 +288,22 @@
       "failedAssign": "Failed to assign loan officer. Please try again."
     }
   },
+  "screenReports": {
+    "selectLabel": "Loan Screen Reports",
+    "selectPlaceholder": "Select a screen report",
+    "noTemplates": "No loan screen reports available.",
+    "generateReport": "Generate Report",
+    "generating": "Generating...",
+    "outputTitle": "Report Output",
+    "print": "Print",
+    "emptyOutput": "Please select a screen report.",
+    "errors": {
+      "failedLoad": "Failed to load loan screen reports. Please try again.",
+      "failedGenerate": "Failed to generate the loan screen report. Please try again.",
+      "emptyResponse": "The selected screen report returned no content.",
+      "popupBlocked": "Unable to open the print window. Please allow pop-ups and try again."
+    }
+  },
   "dashboard": {
     "title": "Loan Dashboard",
     "loading": "Loading...",
