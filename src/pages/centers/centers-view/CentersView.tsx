@@ -32,6 +32,7 @@ import AppTabs from '@/components/custom/tabs/AppTabs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import type { DropdownOption } from '@/components/custom/navbar/dropdown-options'
 import { CENTER_ACTION_PERMISSIONS } from '@/lib/route-permissions'
+import { isCenterClosed, isCenterPending } from '@/pages/centers/center-types'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
 
@@ -95,15 +96,8 @@ const CentersView = () => {
     center.status?.description === 'Active' ||
     (center.status as { value?: string } | undefined)?.value === 'Active' ||
     center.status?.id === 300
-  const isClosed =
-    statusVal === 'groupingStatusType.closed' ||
-    center.status?.description === 'Closed' ||
-    (center.status as { value?: string } | undefined)?.value === 'Closed' ||
-    center.status?.id === 600
-  const isPending =
-    statusVal === 'groupingStatusType.pending' ||
-    center.status?.description === 'Pending' ||
-    center.status?.id === 100
+  const isClosed = isCenterClosed(center)
+  const isPending = isCenterPending(center)
   const hasCal = !!center?.collectionMeetingCalendar // calendar check
   const hasStaff = !!center?.staffId // staff check
 
@@ -196,8 +190,8 @@ const CentersView = () => {
             ]
           : []),
 
-        // Close only if active and not already closed
-        ...(isActive && !isClosed
+        // Close if not already closed (both Active and Pending)
+        ...(!isClosed
           ? [
               {
                 label: t('view.menu.close'),

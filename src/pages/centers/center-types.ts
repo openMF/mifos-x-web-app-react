@@ -49,6 +49,40 @@ export type CenterApiErrorResponse = {
   errors?: Array<{ defaultUserMessage?: string }>
 }
 
+export const isCenterPending = (center?: {
+  status?: {
+    id?: number
+    code?: string
+    description?: string
+    value?: string
+  }
+}): boolean => {
+  const status = center?.status
+  return (
+    status?.code === 'groupingStatusType.pending' ||
+    status?.description === 'Pending' ||
+    status?.value === 'Pending' ||
+    status?.id === 100
+  )
+}
+
+export const isCenterClosed = (center?: {
+  status?: {
+    id?: number
+    code?: string
+    description?: string
+    value?: string
+  }
+}): boolean => {
+  const status = center?.status
+  return (
+    status?.code === 'groupingStatusType.closed' ||
+    status?.description === 'Closed' ||
+    status?.value === 'Closed' ||
+    status?.id === 600
+  )
+}
+
 export const toDateInput = (val?: unknown): string => {
   if (Array.isArray(val)) return dateArrayToInputValue(val as number[])
   if (typeof val === 'string') return val.split('T')[0]
