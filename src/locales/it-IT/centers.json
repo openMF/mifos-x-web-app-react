@@ -24,7 +24,13 @@
     "labelSubmittedOn": "Inviato Il*",
     "selectOffice": "Seleziona Ufficio",
     "selectStaff": "Seleziona Personale",
-    "errorCreate": "Impossibile creare il centro"
+    "errorCreate": "Impossibile creare il centro",
+    "labelGroups": "Seleziona e aggiungi gruppi",
+    "selectGroup": "Seleziona Gruppo",
+    "selectedGroups": "Gruppi selezionati",
+    "removeGroup": "Rimuovi {{name}}",
+    "errorLoadStaff": "Impossibile caricare il personale",
+    "errorLoadGroups": "Impossibile caricare i gruppi"
   },
   "edit": {
     "heading": "Modifica Centro",
