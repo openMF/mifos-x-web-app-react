@@ -290,6 +290,7 @@
       "title": "Editar trabajo"
     },
     "errors": {
+      "alreadyRunning": "ya se está ejecutando",
       "changeStatus": "No se pudo cambiar el estado del planificador.",
       "cronRequired": "Por favor, introduzca una expresión cron.",
       "loadHistory": "Error al cargar el historial de ejecuciones.",
@@ -297,6 +298,7 @@
       "loadJobs": "Error al cargar los trabajos del planificador.",
       "nameRequired": "Por favor, introduzca un nombre para el trabajo.",
       "notStarted": "no se pudo iniciar",
+      "targetChanged": "El servidor o el inquilino cambió en otra pestaña. Actualice la lista.",
       "updateJob": "No se pudo actualizar el trabajo."
     },
     "history": {
