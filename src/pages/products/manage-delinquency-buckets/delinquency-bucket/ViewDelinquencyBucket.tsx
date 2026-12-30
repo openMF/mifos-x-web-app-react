@@ -19,6 +19,14 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 
 import { getConfiguration } from '@/lib/fineract-openapi'
@@ -141,22 +149,30 @@ const ViewDelinquencyBucket = () => {
           <div className="text-zinc-600 dark:text-zinc-400">
             {buckets?.name}
           </div>
-
-          <div className="font-medium">Classification Name </div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            {buckets?.ranges?.[0]?.classification || '-'}
-          </div>
-
-          <div className="font-medium">Days From</div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            {buckets?.ranges?.[0]?.minimumAgeDays || '-'}
-          </div>
-
-          <div className="font-medium">Days Till</div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            {buckets?.ranges?.[0]?.maximumAgeDays || '-'}
-          </div>
         </div>
+
+        {/* Every range of the bucket */}
+        <h3 className="text-base font-semibold mt-8 mb-2 text-zinc-800 dark:text-zinc-100">
+          Delinquency Ranges
+        </h3>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Classification</TableHead>
+              <TableHead>Days From</TableHead>
+              <TableHead>Days Till</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {buckets?.ranges?.map(range => (
+              <TableRow key={range.id}>
+                <TableCell>{range.classification ?? '-'}</TableCell>
+                <TableCell>{range.minimumAgeDays ?? '-'}</TableCell>
+                <TableCell>{range.maximumAgeDays ?? '-'}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
 
         {/* Back button */}
         <div className="flex justify-center mt-8">
