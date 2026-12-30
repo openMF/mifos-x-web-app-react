@@ -17,6 +17,11 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
 import { ChargesApi, type ChargeData } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import {
+  taxGroupSelectOptions,
+  type ChargeRequestWithTaxGroup,
+  type ChargeTaxGroup,
+} from './charge-tax-group'
 
 // API instance
 const chargesApi = new ChargesApi(getConfiguration())
@@ -43,12 +48,19 @@ const EditCharges = () => {
     isPenalty: false,
   })
 
+  // Tax group the charge had when it loaded, to tell whether it was changed
+  const [savedTaxGroup, setSavedTaxGroup] = useState('')
+
   // Fetch existing charge details to populate form
   useEffect(() => {
     const fetchCharge = async () => {
       try {
         const response = await chargesApi.retrieveCharge(Number(id))
         const data = response.data
+        const loadedTaxGroup = (data as { taxGroup?: ChargeTaxGroup }).taxGroup
+        const taxGroup =
+          loadedTaxGroup?.id !== undefined ? String(loadedTaxGroup.id) : ''
+        setSavedTaxGroup(taxGroup)
 
         setFormData({
           id: data.id?.toString() ?? '',
@@ -59,7 +71,7 @@ const EditCharges = () => {
           chargeCalculation: data.chargeCalculationType?.id?.toString() ?? '',
           chargePaymentMode: data.chargePaymentMode?.id?.toString() ?? '',
           amount: data.amount?.toString() ?? '',
-          taxGroup: '',
+          taxGroup,
           active: !!data.active,
           isPenalty: data.penalty ?? false,
         })
@@ -106,7 +118,7 @@ const EditCharges = () => {
 
     try {
       // Build API payload
-      const payload: Record<string, unknown> = {
+      const payload: ChargeRequestWithTaxGroup & Record<string, unknown> = {
         name: formData.name,
         amount: Number(formData.amount),
         currencyCode: formData.currency,
@@ -123,6 +135,13 @@ const EditCharges = () => {
         template?.chargePaymetModeOptions?.length
       ) {
         payload.chargePaymentMode = Number(formData.chargePaymentMode)
+      }
+
+      // null clears the tax group; it is left out when it did not change
+      if (formData.taxGroup !== savedTaxGroup) {
+        payload.taxGroupId = formData.taxGroup
+          ? Number(formData.taxGroup)
+          : null
       }
 
       // Call update API
@@ -264,8 +283,18 @@ const EditCharges = () => {
                 setFormData(prev => ({ ...prev, taxGroup: value }))
               }
               selectPlaceholder="Select tax group"
-              selectOptions={[]}
+              selectOptions={taxGroupSelectOptions(template)}
             />
+            {formData.taxGroup && (
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0 self-end"
+                onClick={() => setFormData(prev => ({ ...prev, taxGroup: '' }))}
+              >
+                Clear tax group
+              </Button>
+            )}
           </div>
 
           {/*Active & Penalty flags */}
