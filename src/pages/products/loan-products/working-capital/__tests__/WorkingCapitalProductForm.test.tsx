@@ -25,7 +25,7 @@ import {
   ADVANCED_TABLES,
   OVERRIDE_KEYS,
   formFromProduct,
-} from '../workingCapitalProductForm'
+} from '../workingCapitalProductFormUtils'
 import type {
   WorkingCapitalProduct,
   WorkingCapitalProductTemplate,

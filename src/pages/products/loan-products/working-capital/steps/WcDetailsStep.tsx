@@ -14,7 +14,7 @@ import {
   MIN_DATE,
   maxDate,
   type WorkingCapitalFormState,
-} from '../workingCapitalProductForm'
+} from '../workingCapitalProductFormUtils'
 import { ChoiceField, TextField } from './FormField'
 
 export interface StepProps {

@@ -23,7 +23,7 @@ import {
   type AccountList,
   type AccountingRule,
   type AdvancedTableKey,
-} from '../workingCapitalProductForm'
+} from '../workingCapitalProductFormUtils'
 import type { WorkingCapitalProductTemplate } from '../workingCapitalProductsApi'
 import type { StepProps } from './WcDetailsStep'
 
