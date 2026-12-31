@@ -17,6 +17,10 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table'
+import { ShareAccountApi } from '@/fineract-api'
+import { getConfiguration } from '@/lib/fineract-openapi'
+
+const shareApi = new ShareAccountApi(getConfiguration())
 
 interface ShareCharge {
   id?: number
@@ -31,33 +35,45 @@ interface ShareCharge {
 }
 
 const SharesAccountChargesTab = () => {
-  const { accountId } = useParams()
+  const { sharesAccountId } = useParams()
   const navigate = useNavigate()
 
   const [loading, setLoading] = useState(true) // loading state
   const [charges, setCharges] = useState<ShareCharge[]>([]) // list of charges
   const [accountStatus, setAccountStatus] = useState<string>('') // account status text
 
-  // fetch share account charges when accountId changes
+  // fetch share account charges when sharesAccountId changes
   useEffect(() => {
-    if (!accountId) return
+    if (!sharesAccountId) return
+    let cancelled = false
     ;(async () => {
+      setLoading(true)
       try {
-        const res = await fetch(
-          `/api/v1/accounts/share/${accountId}?template=false`
+        const res = await shareApi.retrieveAccount(
+          Number(sharesAccountId),
+          'share',
+          { params: { template: false } }
         )
-        const data = await res.json()
+        if (cancelled) return
+        const data = res.data as {
+          charges?: ShareCharge[]
+          status?: { value?: string }
+        }
         const list = Array.isArray(data?.charges) ? data.charges : []
         setCharges(list)
         setAccountStatus(String(data?.status?.value || ''))
       } catch (e) {
+        if (cancelled) return
         console.error('Failed to load share account charges', e)
         setCharges([])
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     })()
-  }, [accountId])
+    return () => {
+      cancelled = true
+    }
+  }, [sharesAccountId])
 
   // action handlers
   const onPay = (id: number) => alert(`Pay charge ${id}`)

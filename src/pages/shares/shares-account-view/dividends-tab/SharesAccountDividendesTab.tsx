@@ -16,14 +16,16 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table'
+import { ShareAccountApi } from '@/fineract-api'
+import { getConfiguration } from '@/lib/fineract-openapi'
+
+const shareApi = new ShareAccountApi(getConfiguration())
 
 interface Dividend {
   id?: number
-  transactionDate?: unknown
-  date?: unknown
+  postedDate?: unknown
   amount?: number
-  transactionReference?: string
-  referenceNumber?: string
+  savingsTransactionId?: number
   status?: Record<string, unknown>
 }
 
@@ -39,30 +41,43 @@ const fmtDate = (d: unknown) => {
 }
 
 const SharesAccountDividendesTab = () => {
-  const { accountId } = useParams() // get accountId from URL
+  const { sharesAccountId } = useParams() // get sharesAccountId from URL
   const [loading, setLoading] = useState(true)
   const [dividends, setDividends] = useState<Dividend[]>([])
   const [currencyCode, setCurrencyCode] = useState<string>('')
 
   // fetch dividends for this shares account
   useEffect(() => {
-    if (!accountId) return
+    if (!sharesAccountId) return
+    let cancelled = false
     ;(async () => {
+      setLoading(true)
       try {
-        const res = await fetch(
-          `/api/v1/accounts/share/${accountId}?template=false`
+        const res = await shareApi.retrieveAccount(
+          Number(sharesAccountId),
+          'share',
+          { params: { template: false } }
         )
-        const data = await res.json()
+        if (cancelled) return
+        const data = res.data as {
+          dividends?: Dividend[]
+          currency?: { code?: string }
+          currencyCode?: string
+        }
         setDividends(Array.isArray(data?.dividends) ? data.dividends : [])
         setCurrencyCode(data?.currency?.code || data?.currencyCode || '')
       } catch (e) {
+        if (cancelled) return
         console.error('Failed to load dividends', e)
         setDividends([])
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     })()
-  }, [accountId])
+    return () => {
+      cancelled = true
+    }
+  }, [sharesAccountId])
 
   // helper: format money with currency
   const fmtMoney = (n: unknown) => {
@@ -108,13 +123,9 @@ const SharesAccountDividendesTab = () => {
             ) : (
               dividends.map((d, idx) => (
                 <TableRow key={d?.id ?? idx}>
-                  <TableCell>
-                    {fmtDate(d?.transactionDate ?? d?.date)}
-                  </TableCell>
+                  <TableCell>{fmtDate(d?.postedDate)}</TableCell>
                   <TableCell>{String(fmtMoney(d?.amount))}</TableCell>
-                  <TableCell>
-                    {d?.transactionReference ?? d?.referenceNumber ?? '—'}
-                  </TableCell>
+                  <TableCell>{d?.savingsTransactionId ?? '—'}</TableCell>
                   <TableCell>{String(d?.status?.value ?? '—')}</TableCell>
                 </TableRow>
               ))
