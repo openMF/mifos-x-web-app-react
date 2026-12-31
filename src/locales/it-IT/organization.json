@@ -283,6 +283,32 @@
   },
   "investors": "Investitori",
   "jobs": {
+    "tabs": {
+      "scheduler": "Processi pianificati",
+      "workflow": "Processi di workflow"
+    },
+    "workflow": {
+      "job": "Processo",
+      "selectJob": "Selezionare un processo",
+      "step": "Fase di business",
+      "addStep": "Aggiungi fase",
+      "allLinked": "Tutte le fasi sono già state aggiunte",
+      "moveUp": "Sposta su {{name}}",
+      "moveDown": "Sposta giù {{name}}",
+      "remove": "Rimuovi {{name}}",
+      "removeTitle": "Rimuovi fase",
+      "removeBody": "\"{{name}}\" sarà rimossa dal processo quando si applica.",
+      "confirmRemove": "Rimuovi",
+      "apply": "Applica",
+      "saved": "Fasi salvate.",
+      "empty": "Questo processo non ha fasi.",
+      "noJobs": "Non ci sono processi di workflow.",
+      "loading": "Caricamento...",
+      "loadFailed": "Impossibile caricare i dati.",
+      "targetChanged": "Il server o il tenant è cambiato in un'altra scheda. Ricarica la pagina prima di applicare le modifiche.",
+      "saveFailed": "Impossibile salvare le fasi.",
+      "discard": "Annullare le modifiche non salvate di questo processo?"
+    },
     "edit": {
       "cronExpression": "Espressione cron*",
       "cronHelp": "Formato Quartz: secondi minuti ore giorno-del-mese mese giorno-della-settimana [anno], ad es. <code>0 1 0 1/1 * ? *</code> viene eseguito ogni giorno alle 00:01.",
@@ -290,6 +316,7 @@
       "title": "Modifica lavoro"
     },
     "errors": {
+      "alreadyRunning": "è già in esecuzione",
       "changeStatus": "Impossibile modificare lo stato dello scheduler.",
       "cronRequired": "Inserisci un'espressione cron.",
       "loadHistory": "Impossibile caricare la cronologia delle esecuzioni.",
@@ -297,6 +324,7 @@
       "loadJobs": "Impossibile caricare i lavori dello scheduler.",
       "nameRequired": "Inserisci un nome per il lavoro.",
       "notStarted": "non è stato possibile avviarlo",
+      "targetChanged": "Il server o il tenant è cambiato in un'altra scheda. Aggiorna l'elenco.",
       "updateJob": "Impossibile aggiornare il lavoro."
     },
     "history": {
@@ -466,6 +494,24 @@
   "manageTaxConfigurations": "Gestisci configurazioni fiscali",
   "nav": {
     "funds": "Fondi"
+  },
+  "officePicker": {
+    "cascadeNote": "Selezionando un ufficio si selezionano anche i suoi sotto-uffici.",
+    "clear": "Cancella",
+    "headOffice": "Sede centrale",
+    "loadFailed": "Impossibile caricare gli uffici.",
+    "loading": "Caricamento degli uffici…",
+    "noMatches": "Nessun ufficio corrisponde a \"{{query}}\".",
+    "required": "Seleziona almeno un ufficio.",
+    "retry": "Riprova",
+    "searchLabel": "Cerca uffici",
+    "searchPlaceholder": "Cerca per nome dell'ufficio o ID esterno",
+    "selectAll": "Seleziona tutto",
+    "selectedCount": "{{selected}} di {{total}} uffici selezionati",
+    "selectedOffices": "Uffici selezionati",
+    "subOffices_one": "{{count}} sotto-ufficio",
+    "subOffices_other": "{{count}} sotto-uffici",
+    "title": "Seleziona gli uffici interessati"
   },
   "offices": {
     "collapseAll": "Comprimi tutto",

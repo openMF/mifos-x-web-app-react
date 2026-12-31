@@ -283,6 +283,32 @@
   },
   "investors": "Investisseurs",
   "jobs": {
+    "tabs": {
+      "scheduler": "Tâches planifiées",
+      "workflow": "Tâches de workflow"
+    },
+    "workflow": {
+      "job": "Tâche",
+      "selectJob": "Sélectionnez une tâche",
+      "step": "Étape métier",
+      "addStep": "Ajouter une étape",
+      "allLinked": "Toutes les étapes sont déjà ajoutées",
+      "moveUp": "Monter {{name}}",
+      "moveDown": "Descendre {{name}}",
+      "remove": "Retirer {{name}}",
+      "removeTitle": "Retirer l'étape",
+      "removeBody": "« {{name}} » sera retirée de la tâche à l'application.",
+      "confirmRemove": "Retirer",
+      "apply": "Appliquer",
+      "saved": "Étapes enregistrées.",
+      "empty": "Cette tâche n'a aucune étape.",
+      "noJobs": "Il n'y a aucune tâche de workflow.",
+      "loading": "Chargement...",
+      "loadFailed": "Impossible de charger les données.",
+      "targetChanged": "Le serveur ou le tenant a changé dans un autre onglet. Rechargez la page avant d'appliquer les modifications.",
+      "saveFailed": "Impossible d'enregistrer les étapes.",
+      "discard": "Abandonner les modifications non enregistrées de cette tâche ?"
+    },
     "edit": {
       "cronExpression": "Expression cron*",
       "cronHelp": "Format Quartz : secondes minutes heures jour-du-mois mois jour-de-la-semaine [année], p. ex. <code>0 1 0 1/1 * ? *</code> s'exécute tous les jours à 00:01.",
@@ -290,6 +316,7 @@
       "title": "Modifier la tâche"
     },
     "errors": {
+      "alreadyRunning": "est déjà en cours d'exécution",
       "changeStatus": "Échec de la modification du statut du planificateur.",
       "cronRequired": "Veuillez saisir une expression cron.",
       "loadHistory": "Échec du chargement de l'historique d'exécution.",
@@ -297,6 +324,7 @@
       "loadJobs": "Échec du chargement des tâches planifiées.",
       "nameRequired": "Veuillez saisir un nom de tâche.",
       "notStarted": "n'a pas pu être lancée",
+      "targetChanged": "Le serveur ou le tenant a changé dans un autre onglet. Actualisez la liste.",
       "updateJob": "Échec de la mise à jour de la tâche."
     },
     "history": {
@@ -466,6 +494,24 @@
   "manageTaxConfigurations": "Gérer les configurations fiscales",
   "nav": {
     "funds": "Fonds"
+  },
+  "officePicker": {
+    "cascadeNote": "Sélectionner une agence sélectionne aussi ses sous-agences.",
+    "clear": "Effacer",
+    "headOffice": "Siège",
+    "loadFailed": "Impossible de charger les agences.",
+    "loading": "Chargement des agences…",
+    "noMatches": "Aucune agence ne correspond à « {{query}} ».",
+    "required": "Sélectionnez au moins une agence.",
+    "retry": "Réessayer",
+    "searchLabel": "Rechercher des agences",
+    "searchPlaceholder": "Rechercher par nom d'agence ou identifiant externe",
+    "selectAll": "Tout sélectionner",
+    "selectedCount": "Agences sélectionnées : {{selected}} sur {{total}}",
+    "selectedOffices": "Agences sélectionnées",
+    "subOffices_one": "{{count}} sous-agence",
+    "subOffices_other": "{{count}} sous-agences",
+    "title": "Sélectionnez les agences concernées"
   },
   "offices": {
     "collapseAll": "Tout réduire",
