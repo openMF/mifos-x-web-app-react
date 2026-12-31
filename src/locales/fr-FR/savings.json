@@ -47,6 +47,27 @@
     "paymentType": "Type de paiement",
     "paymentTypePlaceholder": "Sélectionnez le type de paiement"
   },
+  "accountTransfer": {
+    "title": "Virement entre comptes",
+    "back": "Retour aux transactions",
+    "active": "Actif",
+    "reversed": "Annulé",
+    "loading": "Chargement...",
+    "loadFailed": "Impossible de charger le virement entre comptes.",
+    "transactionDetails": "Détails de la transaction",
+    "transferredFrom": "Transféré depuis",
+    "transferredTo": "Transféré vers",
+    "amount": "Montant de la transaction",
+    "description": "Description",
+    "office": "Agence",
+    "client": "Client",
+    "accountType": "Type de compte",
+    "accountNo": "N° de compte",
+    "accountTypes": {
+      "loan": "Compte de prêt",
+      "savings": "Compte d'épargne"
+    }
+  },
   "buttons": {
     "cancel": "Annuler",
     "submit": "Envoyer",

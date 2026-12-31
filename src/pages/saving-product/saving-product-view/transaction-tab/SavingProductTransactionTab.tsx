@@ -21,6 +21,8 @@ interface TransactionRecord {
   amount?: number
   runningBalance?: number
   note?: string
+  /** Set when the transaction is one side of an account transfer. */
+  transfer?: { id?: number }
 }
 
 import { Button } from '@/components/ui/button'
@@ -158,7 +160,13 @@ const SavingProductTransactionTab = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate(String(t.id))}
+                      onClick={() =>
+                        navigate(
+                          t.transfer?.id != null
+                            ? `../transfer-funds/account-transfers/${t.transfer.id}`
+                            : String(t.id)
+                        )
+                      }
                     >
                       View
                     </Button>
