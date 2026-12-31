@@ -6,7 +6,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { describe, expect, it } from 'vitest'
-import { formatTags, formatAccounts } from '../accounting-rules.utils'
+import {
+  buildRulePayload,
+  formatAccounts,
+  formatTags,
+  hasBothRuleSides,
+  tagOptionsWithSaved,
+} from '../accounting-rules.utils'
 
 describe('accounting-rules.utils', () => {
   describe('formatTags', () => {
@@ -62,6 +68,101 @@ describe('accounting-rules.utils', () => {
     it('filters out accounts without names', () => {
       const mockAccounts = [{ id: 1, name: 'Petty Cash' }, { id: 2 }]
       expect(formatAccounts(mockAccounts)).toBe('Petty Cash')
+    })
+  })
+
+  describe('buildRulePayload', () => {
+    const form = {
+      name: 'Rule',
+      officeId: 1,
+      accountToDebit: 10,
+      accountToCredit: 11,
+      debitTags: [21],
+      creditTags: [31],
+      allowMultipleDebitEntries: true,
+      allowMultipleCreditEntries: true,
+    }
+
+    it('keeps only the accounts for fixed account sides and turns their multiple entries off', () => {
+      expect(buildRulePayload(form, 'fixedAccount', 'fixedAccount')).toEqual({
+        name: 'Rule',
+        officeId: 1,
+        accountToDebit: 10,
+        accountToCredit: 11,
+        allowMultipleDebitEntries: false,
+        allowMultipleCreditEntries: false,
+      })
+    })
+
+    it('keeps only the tags for tag sides', () => {
+      expect(
+        buildRulePayload(form, 'listOfAccounts', 'listOfAccounts')
+      ).toEqual({
+        name: 'Rule',
+        officeId: 1,
+        debitTags: [21],
+        creditTags: [31],
+        allowMultipleDebitEntries: true,
+        allowMultipleCreditEntries: true,
+      })
+    })
+  })
+
+  describe('hasBothRuleSides', () => {
+    it('needs at least one tag on each tag side', () => {
+      expect(
+        hasBothRuleSides(
+          { accountToCredit: 11 },
+          'listOfAccounts',
+          'fixedAccount'
+        )
+      ).toBe(false)
+      expect(
+        hasBothRuleSides(
+          { debitTags: [21], accountToCredit: 11 },
+          'listOfAccounts',
+          'fixedAccount'
+        )
+      ).toBe(true)
+    })
+
+    it('needs the account on each fixed account side', () => {
+      expect(hasBothRuleSides({}, 'fixedAccount', 'fixedAccount')).toBe(false)
+      expect(
+        hasBothRuleSides({ accountToDebit: 10 }, 'fixedAccount', 'fixedAccount')
+      ).toBe(false)
+      expect(
+        hasBothRuleSides(
+          { accountToDebit: 10, accountToCredit: 11 },
+          'fixedAccount',
+          'fixedAccount'
+        )
+      ).toBe(true)
+    })
+  })
+
+  describe('tagOptionsWithSaved', () => {
+    it('adds saved tags that are missing from the options', () => {
+      expect(
+        tagOptionsWithSaved(
+          [{ id: 21, name: 'Loan Asset' }],
+          [
+            { id: 1, tag: { id: 21, name: 'Loan Asset' } },
+            { id: 2, tag: { id: 22, name: 'Old Tag' } },
+          ]
+        )
+      ).toEqual([
+        { id: 21, name: 'Loan Asset' },
+        { id: 22, name: 'Old Tag' },
+      ])
+    })
+
+    it('returns the saved tags when there are no options', () => {
+      expect(
+        tagOptionsWithSaved(undefined, [
+          { id: 1, tag: { id: 21, name: 'Loan Asset' } },
+        ])
+      ).toEqual([{ id: 21, name: 'Loan Asset' }])
     })
   })
 })
