@@ -47,6 +47,7 @@ export interface CellFormat {
   date: (value: Date, withTime?: boolean) => string
   yesNo: (value: boolean) => string
   officeName: (officeId?: number) => string
+  statusLabel: (status?: LoanRow['source']['status']) => string
   datatableRow: (table: string, loanId: number) => DatatableRow | undefined
 }
 
@@ -62,6 +63,8 @@ export interface ColumnDef {
   mono?: boolean
   /** The values a select filter offers */
   options?: string[]
+  /** Optional display label for a select option, keeping its value stable */
+  optionLabel?: (option: string) => string
   cell: (loan: LoanRow, format: CellFormat) => Cell
 }
 
@@ -120,7 +123,13 @@ const LOAN_FIELD_SPECS: LoanFieldSpec[] = [
     id: 'status',
     labelKey: 'list.status',
     filterType: 'select',
-    cell: loan => textCell(loan.statusValue),
+    cell: (loan, f) => {
+      const label = f.statusLabel(loan.source.status).trim()
+      const raw = loan.statusValue.trim().toLowerCase()
+      return raw
+        ? { text: label || loan.statusValue.trim(), value: raw }
+        : EMPTY
+    },
   },
   {
     id: 'accountNo',
@@ -270,13 +279,15 @@ const LOAN_FIELD_SPECS: LoanFieldSpec[] = [
 /** The built-in and optional loan columns, labelled in the current language */
 export const loanFieldColumns = (
   label: (key: ParseKeys<'loans'>) => string,
-  statusOptions: string[]
+  statusOptions: string[],
+  statusOptionLabel?: (option: string) => string
 ): ColumnDef[] =>
   LOAN_FIELD_SPECS.map(({ labelKey, filterable = true, ...spec }) => ({
     ...spec,
     label: label(labelKey),
     filterable,
     options: spec.id === 'status' ? statusOptions : undefined,
+    optionLabel: spec.id === 'status' ? statusOptionLabel : undefined,
   }))
 
 /** One datatable registered against loans, with the columns it can show */

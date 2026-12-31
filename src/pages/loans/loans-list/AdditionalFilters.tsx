@@ -208,7 +208,7 @@ const AdditionalFilters = ({
                     }
                   />
                   <Label htmlFor={optionId} className="font-normal">
-                    {option}
+                    {column.optionLabel ? column.optionLabel(option) : option}
                   </Label>
                 </li>
               )
