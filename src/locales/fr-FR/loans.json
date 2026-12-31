@@ -121,6 +121,20 @@
     "searchPlaceholder": "Rechercher par numéro de compte, emprunteur ou produit",
     "showClosedAccounts": "Afficher les comptes clôturés",
     "status": "Statut",
+    "statuses": {
+      "invalid": "Invalide",
+      "submittedAndPendingApproval": "Soumis et en attente d'approbation",
+      "approved": "Approuvé",
+      "active": "Actif",
+      "transferInProgress": "Transfert en cours",
+      "transferOnHold": "Transfert en attente",
+      "withdrawnByApplicant": "Retiré par le demandeur",
+      "rejected": "Rejeté",
+      "closedObligationsMet": "Clôturé (obligations remplies)",
+      "closedWrittenOff": "Clôturé (passé en perte)",
+      "closedRescheduled": "Clôturé (reprogrammé)",
+      "overpaid": "Surpayé"
+    },
     "to": "Au",
     "visibleColumns": "Colonnes affichées"
   },

@@ -121,6 +121,20 @@
     "searchPlaceholder": "Search by account number, borrower, or product",
     "showClosedAccounts": "Show Closed Accounts",
     "status": "Status",
+    "statuses": {
+      "invalid": "Invalid",
+      "submittedAndPendingApproval": "Submitted and pending approval",
+      "approved": "Approved",
+      "active": "Active",
+      "transferInProgress": "Transfer in progress",
+      "transferOnHold": "Transfer on hold",
+      "withdrawnByApplicant": "Withdrawn by applicant",
+      "rejected": "Rejected",
+      "closedObligationsMet": "Closed (obligations met)",
+      "closedWrittenOff": "Closed (written off)",
+      "closedRescheduled": "Closed (rescheduled)",
+      "overpaid": "Overpaid"
+    },
     "to": "To",
     "visibleColumns": "Visible columns"
   },

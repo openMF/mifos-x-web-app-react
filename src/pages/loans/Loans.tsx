@@ -50,6 +50,7 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import { formatDate } from '@/lib/date-utils'
 
 import {
+  loanStatusKey,
   toRow,
   type LoanCurrency,
   type LoanRow,
@@ -327,14 +328,25 @@ const Loans = () => {
     neededTables
   )
 
+  const statusText = useCallback(
+    (status?: LoansListItem['status']) => {
+      const key = loanStatusKey(status)
+      return key ? t(key) : (status?.value ?? '')
+    },
+    [t]
+  )
+  const statusOptionLabel = useCallback(
+    (value: string) => statusText({ value }),
+    [statusText]
+  )
   const statusOptions = useMemo(
     () =>
       [...new Set(loans.map(loan => loan.statusValue).filter(Boolean))].sort(),
     [loans]
   )
   const loanFields = useMemo(
-    () => loanFieldColumns(key => t(key), statusOptions),
-    [t, statusOptions]
+    () => loanFieldColumns(key => t(key), statusOptions, statusOptionLabel),
+    [t, statusOptions, statusOptionLabel]
   )
   const columnsById = useMemo(() => {
     const all = [
@@ -408,9 +420,10 @@ const Loans = () => {
       },
       yesNo: value => tc(value ? 'actions.yes' : 'actions.no'),
       officeName: id => (id === undefined ? '' : (officeNames.get(id) ?? '')),
+      statusLabel: statusText,
       datatableRow: (table, loanId) => datatables.rows[table]?.get(loanId),
     }
-  }, [i18n.language, tc, officeNames, datatables.rows])
+  }, [i18n.language, tc, officeNames, statusText, datatables.rows])
 
   // a sort on a column that has since been hidden no longer applies
   const activeSort =
@@ -608,6 +621,7 @@ const Loans = () => {
 
   const renderCell = (loan: LoanRow, column: ColumnDef) => {
     if (column.id === 'status') {
+      const label = statusText(loan.source.status)
       return (
         <TableCell key={column.id} className="px-3 py-3 min-w-[11rem]">
           <span
@@ -615,8 +629,8 @@ const Loans = () => {
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
             {loan.severity === 'arrears'
-              ? `${loan.statusValue} · ${tc('status.inArrears')}`
-              : loan.statusValue || '—'}
+              ? `${label} · ${tc('status.inArrears')}`
+              : label || '—'}
           </span>
         </TableCell>
       )

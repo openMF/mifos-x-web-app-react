@@ -121,6 +121,20 @@
     "searchPlaceholder": "Cerca per numero di conto, mutuatario o prodotto",
     "showClosedAccounts": "Mostra conti chiusi",
     "status": "Stato",
+    "statuses": {
+      "invalid": "Non valido",
+      "submittedAndPendingApproval": "Presentato e in attesa di approvazione",
+      "approved": "Approvato",
+      "active": "Attivo",
+      "transferInProgress": "Trasferimento in corso",
+      "transferOnHold": "Trasferimento in sospeso",
+      "withdrawnByApplicant": "Ritirato dal richiedente",
+      "rejected": "Rifiutato",
+      "closedObligationsMet": "Chiuso (obblighi soddisfatti)",
+      "closedWrittenOff": "Chiuso (cancellato)",
+      "closedRescheduled": "Chiuso (riprogrammato)",
+      "overpaid": "Pagato in eccesso"
+    },
     "to": "Al",
     "visibleColumns": "Colonne visibili"
   },

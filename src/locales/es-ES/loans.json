@@ -121,6 +121,20 @@
     "searchPlaceholder": "Buscar por número de cuenta, prestatario o producto",
     "showClosedAccounts": "Mostrar cuentas cerradas",
     "status": "Estado",
+    "statuses": {
+      "invalid": "Inválido",
+      "submittedAndPendingApproval": "Presentado y pendiente de aprobación",
+      "approved": "Aprobado",
+      "active": "Activo",
+      "transferInProgress": "Transferencia en curso",
+      "transferOnHold": "Transferencia en espera",
+      "withdrawnByApplicant": "Retirado por el solicitante",
+      "rejected": "Rechazado",
+      "closedObligationsMet": "Cerrado (obligaciones cumplidas)",
+      "closedWrittenOff": "Cerrado (castigado)",
+      "closedRescheduled": "Cerrado (reprogramado)",
+      "overpaid": "Pagado en exceso"
+    },
     "to": "Hasta",
     "visibleColumns": "Columnas visibles"
   },

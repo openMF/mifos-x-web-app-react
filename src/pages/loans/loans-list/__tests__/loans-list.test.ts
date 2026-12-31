@@ -12,6 +12,7 @@ import type { Cell } from '../columns'
 import { parseFineractDate } from '../dates'
 import { matchesFilter, newFilter } from '../filters'
 import { buildCsv, exportFileName, sanitizeCsvValue } from '../export-csv'
+import { loanStatusKey } from '../loan-row'
 
 const at = (y: number, m: number, d: number, h = 0, min = 0) =>
   new Date(y, m - 1, d, h, min).getTime()
@@ -127,5 +128,37 @@ describe('CSV export', () => {
     expect(exportFileName(new Date(2026, 9, 14, 9, 5))).toBe(
       'Loans_2026-10-14_0905.csv'
     )
+  })
+})
+
+describe('loanStatusKey', () => {
+  it('maps Fineract status codes to translation keys', () => {
+    expect(loanStatusKey({ code: 'loanStatusType.active' })).toBe(
+      'list.statuses.active'
+    )
+    expect(
+      loanStatusKey({ code: 'loanStatusType.submitted.and.pending.approval' })
+    ).toBe('list.statuses.submittedAndPendingApproval')
+    expect(
+      loanStatusKey({ code: 'loanStatusType.closed.obligations.met' })
+    ).toBe('list.statuses.closedObligationsMet')
+  })
+
+  it('falls back to status id and value when code is absent', () => {
+    expect(loanStatusKey({ id: 300 })).toBe('list.statuses.active')
+    expect(loanStatusKey({ id: 100 })).toBe(
+      'list.statuses.submittedAndPendingApproval'
+    )
+    expect(loanStatusKey({ value: 'Active' })).toBe('list.statuses.active')
+    expect(loanStatusKey({ value: 'Submitted and pending approval' })).toBe(
+      'list.statuses.submittedAndPendingApproval'
+    )
+  })
+
+  it('returns undefined for missing or unknown statuses', () => {
+    expect(loanStatusKey(undefined)).toBeUndefined()
+    expect(
+      loanStatusKey({ code: 'loanStatusType.custom', value: 'Custom' })
+    ).toBeUndefined()
   })
 })
