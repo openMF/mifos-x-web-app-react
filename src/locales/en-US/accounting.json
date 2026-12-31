@@ -11,6 +11,47 @@
   "fundMapping": "Fund Mapping",
   "migrateOpeningBalances": "Migrate Opening Balances (Office-wise)",
   "searchAccounts": "Search accounts",
+  "financialActivityMap": {
+    "summary": "{{mapped}} of {{total}} activities configured",
+    "description": "The GL account each financial activity posts to.",
+    "define": "Define New Mapping",
+    "defineFor": "Define New Mapping: {{name}}",
+    "configure": "Configure",
+    "search": "Search by activity or account",
+    "status": "Status",
+    "filters": {
+      "all": "All",
+      "mapped": "Configured",
+      "unmapped": "Not configured"
+    },
+    "clearFilters": "Clear filters",
+    "noMatch": "No activities match the search and filter.",
+    "empty": "No financial activities were found.",
+    "loadFailed": "Couldn't load the financial activity mappings.",
+    "retry": "Try again",
+    "view": "View",
+    "accountName": "Account Name",
+    "accountCode": "Account Code",
+    "accountType": "Account Type",
+    "manualEntries": "Manual Entries Allowed",
+    "accountDescription": "Description",
+    "types": {
+      "ASSET": "Asset",
+      "LIABILITY": "Liability",
+      "EQUITY": "Equity",
+      "INCOME": "Income",
+      "EXPENSE": "Expense"
+    },
+    "activities": {
+      "assetTransfer": "Asset Transfer",
+      "cashAtMainVault": "Cash at Main Vault",
+      "cashAtTeller": "Cash at Teller",
+      "fundSource": "Fund Source",
+      "liabilityTransfer": "Liability Transfer",
+      "payableDividends": "Payable Dividends",
+      "openingBalancesTransferContra": "Opening Balances Transfer Contra"
+    }
+  },
   "title": "Accounting",
   "messages": {
     "requiredFields": "Please fill in all required fields.",

@@ -11,6 +11,47 @@
   "fundMapping": "Mappage des fonds",
   "migrateOpeningBalances": "Migrer les soldes d'ouverture",
   "searchAccounts": "Rechercher des comptes",
+  "financialActivityMap": {
+    "summary": "{{mapped}} activités configurées sur {{total}}",
+    "description": "Le compte comptable sur lequel chaque activité financière est enregistrée.",
+    "define": "Définir une correspondance",
+    "defineFor": "Définir une correspondance : {{name}}",
+    "configure": "Configurer",
+    "search": "Rechercher une activité ou un compte",
+    "status": "Statut",
+    "filters": {
+      "all": "Toutes",
+      "mapped": "Configurées",
+      "unmapped": "Non configurées"
+    },
+    "clearFilters": "Effacer les filtres",
+    "noMatch": "Aucune activité ne correspond à la recherche et au filtre.",
+    "empty": "Aucune activité financière trouvée.",
+    "loadFailed": "Impossible de charger les correspondances des activités financières.",
+    "retry": "Réessayer",
+    "view": "Afficher",
+    "accountName": "Nom du compte",
+    "accountCode": "Code du compte",
+    "accountType": "Type de compte",
+    "manualEntries": "Écritures manuelles autorisées",
+    "accountDescription": "Description",
+    "types": {
+      "ASSET": "Actif",
+      "LIABILITY": "Passif",
+      "EQUITY": "Capitaux propres",
+      "INCOME": "Produits",
+      "EXPENSE": "Charges"
+    },
+    "activities": {
+      "assetTransfer": "Transfert d'actifs",
+      "cashAtMainVault": "Espèces au coffre principal",
+      "cashAtTeller": "Espèces au guichet",
+      "fundSource": "Source de financement",
+      "liabilityTransfer": "Transfert de passifs",
+      "payableDividends": "Dividendes à payer",
+      "openingBalancesTransferContra": "Contrepartie des soldes d'ouverture"
+    }
+  },
   "title": "Comptabilité",
   "messages": {
     "requiredFields": "Veuillez remplir tous les champs obligatoires.",
