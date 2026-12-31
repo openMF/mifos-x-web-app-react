@@ -14,11 +14,10 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 
 import {
-  ClientSearchV2Api,
+  ClientApi,
   GroupsApi,
   type ClientSearchData,
   type GetGroupsGroupIdResponse,
-  type PageClientSearchData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { isPendingApproval } from '@/pages/loans/create-loan-account/loan-account-form'
@@ -33,7 +32,9 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 const groupsApi = new GroupsApi(getConfiguration())
-const clientSearchApi = new ClientSearchV2Api(getConfiguration())
+const clientApi = new ClientApi(getConfiguration())
+
+const MAX_SUGGESTIONS = 8
 
 const ManageGroupMembers = () => {
   const navigate = useNavigate()
@@ -78,22 +79,34 @@ const ManageGroupMembers = () => {
     })()
   }, [id])
 
+  const officeId = group?.officeId
+  const memberCount = clientMembers.length
+
+  // Fineract only takes clients of the group's office
   useEffect(() => {
     let cancel = false
     ;(async () => {
-      if (!search.trim()) {
+      const name = search.trim()
+      if (!name || officeId === undefined) {
         setClientsData([])
         return
       }
       try {
-        const res = await clientSearchApi.searchByText({
-          request: { text: search },
-          page: 0,
-          size: 8,
-        })
+        const res = await clientApi.retrieveAll21(
+          officeId,
+          undefined, // externalId
+          name,
+          undefined, // firstName
+          undefined, // lastName
+          undefined, // status
+          undefined, // underHierarchy
+          0,
+          MAX_SUGGESTIONS + memberCount, // members are left out of the suggestions
+          'displayName',
+          'ASC'
+        )
         if (!cancel) {
-          const data: PageClientSearchData = res.data ?? {}
-          setClientsData(data.content ?? [])
+          setClientsData((res.data.pageItems ?? []) as ClientSearchData[])
         }
       } catch (e) {
         console.error('Client search failed', e)
@@ -102,15 +115,18 @@ const ManageGroupMembers = () => {
     return () => {
       cancel = true
     }
-  }, [search])
+  }, [search, officeId, memberCount])
 
   // compute what to show in the dropdown (client list)
   const filteredClients = useMemo(() => {
-    const q = search.toLowerCase()
+    const q = search.trim().toLowerCase()
+    const memberIds = new Set(clientMembers.map(c => c.id))
     return clientsData
-      .filter(c => c.displayName?.toLowerCase().includes(q))
-      .slice(0, 8)
-  }, [clientsData, search])
+      .filter(
+        c => c.displayName?.toLowerCase().includes(q) && !memberIds.has(c.id)
+      )
+      .slice(0, MAX_SUGGESTIONS)
+  }, [clientsData, clientMembers, search])
 
   /** Sends the command; returns true when it waits for a checker, so the list is left as it is */
   const runMemberCommand = async (

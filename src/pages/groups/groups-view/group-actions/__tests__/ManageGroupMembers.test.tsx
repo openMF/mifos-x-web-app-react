@@ -33,8 +33,8 @@ vi.mock('@/fineract-api', () => ({
     retrieveOne15 = retrieveOne15Mock
     activateOrGenerateCollectionSheet = commandMock
   },
-  ClientSearchV2Api: class {
-    searchByText = searchMock
+  ClientApi: class {
+    retrieveAll21 = searchMock
   },
 }))
 
@@ -75,14 +75,45 @@ describe('ManageGroupMembers', () => {
     }
     vi.clearAllMocks()
     retrieveOne15Mock.mockResolvedValue({
-      data: { name: 'Test Group', clientMembers: [member] },
+      data: { name: 'Test Group', officeId: 3, clientMembers: [member] },
     })
-    searchMock.mockResolvedValue({ data: { content: [client] } })
+    searchMock.mockResolvedValue({ data: { pageItems: [client] } })
     vi.spyOn(window, 'confirm').mockReturnValue(true)
   })
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('searches only the clients of the office of the group', async () => {
+    renderPage()
+    await screen.findByText(member.displayName)
+    fireEvent.change(
+      screen.getByPlaceholderText(groupsLocale.manageMembers.placeholderSearch),
+      { target: { value: 'Rosa' } }
+    )
+    await screen.findByRole('button', { name: /Rosa Diaz/ })
+
+    const [officeId, , displayName] = searchMock.mock.calls[0]
+    expect(officeId).toBe(3)
+    expect(displayName).toBe('Rosa')
+  })
+
+  it('does not offer a client that is already a member', async () => {
+    searchMock.mockResolvedValue({
+      data: { pageItems: [member, { id: 8, displayName: 'Djikam Rosa' }] },
+    })
+    renderPage()
+    await screen.findByText(member.displayName)
+    fireEvent.change(
+      screen.getByPlaceholderText(groupsLocale.manageMembers.placeholderSearch),
+      { target: { value: 'Djikam' } }
+    )
+
+    await screen.findByRole('button', { name: 'Djikam Rosa' })
+    expect(
+      screen.queryByRole('button', { name: member.displayName })
+    ).toBeNull()
   })
 
   it('adds a client with the clientMembers body Fineract takes', async () => {
