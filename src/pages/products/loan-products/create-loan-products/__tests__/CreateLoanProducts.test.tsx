@@ -349,3 +349,133 @@ describe('CreateLoanProducts schedule type and payment allocation', () => {
     WALK_TIMEOUT
   )
 })
+
+describe('CreateLoanProducts terms that vary by loan cycle', () => {
+  const OPTION = 'Terms vary based on loan cycle'
+  const PRINCIPAL = 'Principal by loan cycle'
+  const RATE = 'Nominal interest rate by loan cycle'
+
+  beforeAll(() => {
+    if (!i18next.hasResourceBundle('en-US', 'products')) {
+      i18next.addResourceBundle('en-US', 'products', productsLocale)
+    }
+  })
+
+  beforeEach(() => {
+    createLoanProductMock.mockReset()
+    createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  const list = (name: string) => screen.queryByRole('group', { name })
+  const tick = (name: string) =>
+    fireEvent.click(screen.getByRole('checkbox', { name }))
+  /** Two loans in a list, with these defaults. */
+  const addLoans = (name: string, defaults: [string, string]) => {
+    fireEvent.click(
+      screen.getByRole('button', { name: `Add loan cycle: ${name}` })
+    )
+    for (const [index, loan] of ['Loan 2', 'Loan 3 onwards'].entries()) {
+      typeDefault(name, loan, defaults[index])
+    }
+  }
+  const typeDefault = (name: string, loan: string, value: string) =>
+    fireEvent.change(
+      screen.getByRole('spinbutton', { name: `${name}, ${loan}, Default` }),
+      { target: { value } }
+    )
+  const rows = (first: number, later: number) => [
+    { valueConditionType: 2, borrowerCycleNumber: 1, defaultValue: first },
+    { valueConditionType: 3, borrowerCycleNumber: 1, defaultValue: later },
+  ]
+
+  it(
+    'shows the lists only once ticked, and sends their rows',
+    async () => {
+      await renderPage()
+      expect(list(PRINCIPAL)).toBeNull()
+
+      tick(OPTION)
+      addLoans(PRINCIPAL, ['100', '200'])
+      addLoans(RATE, ['12', '10'])
+
+      expect(await submitAll()).toMatchObject({
+        useBorrowerCycle: true,
+        principalVariationsForBorrowerCycle: rows(100, 200),
+        numberOfRepaymentVariationsForBorrowerCycle: [],
+        interestRateVariationsForBorrowerCycle: rows(12, 10),
+      })
+    },
+    WALK_TIMEOUT
+  )
+
+  it(
+    'sends empty lists once unticked, and is not held up by their rows',
+    async () => {
+      await renderPage()
+      tick(OPTION)
+      addLoans(PRINCIPAL, ['100', ''])
+      tick(OPTION)
+
+      expect(await submitAll()).toMatchObject({
+        useBorrowerCycle: false,
+        principalVariationsForBorrowerCycle: [],
+        numberOfRepaymentVariationsForBorrowerCycle: [],
+        interestRateVariationsForBorrowerCycle: [],
+      })
+    },
+    WALK_TIMEOUT
+  )
+
+  it(
+    'stops at Terms for a row with a problem, naming it and marking every one',
+    async () => {
+      await renderPage()
+      tick(OPTION)
+      addLoans(PRINCIPAL, ['100', ''])
+      addLoans(RATE, ['', '10'])
+
+      walkToLastStep()
+
+      expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull()
+      expect(
+        screen.getAllByText(
+          `${PRINCIPAL}, Loan 3 onwards, Default: This field is required`
+        ).length
+      ).toBeGreaterThan(0)
+      expect(screen.getAllByText('This field is required')).toHaveLength(2)
+
+      typeDefault(PRINCIPAL, 'Loan 3 onwards', '200')
+      typeDefault(RATE, 'Loan 2', '12')
+
+      expect((await submitAll()).principalVariationsForBorrowerCycle).toEqual(
+        rows(100, 200)
+      )
+    },
+    WALK_TIMEOUT
+  )
+
+  it.each(['Is Zero Interest Rate?', 'Is Linked to floating interest rates?'])(
+    'leaves the interest rate list out for "%s"',
+    async rateOption => {
+      await renderPage()
+      tick(OPTION)
+      addLoans(PRINCIPAL, ['100', '200'])
+      // A row left behind, with a problem, that must not count
+      addLoans(RATE, ['12', ''])
+
+      tick(rateOption)
+      expect(list(RATE)).toBeNull()
+      expect(list(PRINCIPAL)).toBeTruthy()
+
+      expect(await submitAll()).toMatchObject({
+        principalVariationsForBorrowerCycle: rows(100, 200),
+        interestRateVariationsForBorrowerCycle: [],
+      })
+    },
+    WALK_TIMEOUT
+  )
+})

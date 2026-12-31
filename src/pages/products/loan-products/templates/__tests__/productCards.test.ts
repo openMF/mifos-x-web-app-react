@@ -95,6 +95,7 @@ describe('loan product template cards', () => {
       ).toEqual([
         'personal',
         'twoWheeler',
+        'jlg',
         'education',
         'home',
         'mortgage',

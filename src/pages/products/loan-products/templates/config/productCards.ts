@@ -107,7 +107,7 @@ export const PRODUCT_CARDS: readonly ProductCard[] = [
   {
     id: 'jlg',
     icon: Users,
-    status: 'upcoming',
+    status: 'active',
     category: 'groupAgri',
     route: 'jlg-loan',
   },

@@ -721,6 +721,7 @@
         "details": "Details",
         "currency": "Currency",
         "terms": "Terms",
+        "borrowerCycle": "Terms vary based on loan cycle",
         "settings": "Settings",
         "paymentAllocation": "Payment Allocation",
         "charges": "Charges",
@@ -737,6 +738,7 @@
         "name": "Loan product name",
         "shortName": "Short name",
         "externalId": "External ID",
+        "includeInBorrowerCycle": "Include in customer loan counter",
         "currencyCode": "Currency",
         "principal": "Principal amount",
         "numberOfRepayments": "Number of repayments",
@@ -746,6 +748,7 @@
         "repaymentFrequencyType": "Repaid every – period",
         "firstRepaymentDayOfMonth": "First repayment day of month",
         "secondRepaymentDayOfMonth": "Second repayment day of month",
+        "useBorrowerCycle": "Terms vary based on loan cycle",
         "amortizationType": "Amortization type",
         "interestType": "Interest method",
         "allowPartialPeriodInterestCalculation": "Calculate interest for exact days in partial period",
@@ -1019,6 +1022,38 @@
     "strategies": {
       "RULE_BASED": "Rule based",
       "PRINCIPAL_ONLY": "Principal only"
+    }
+  },
+  "loanProductBorrowerCycle": {
+    "intro": "A borrower's first loan of this product uses the normal terms. Set what their second and later loans start from.",
+    "empty": "Every loan uses the normal terms.",
+    "sameForAll": "The same for every loan",
+    "loan": "Loan {{number}}",
+    "loanOnwards": "Loan {{number}} onwards",
+    "input": "{{list}}, {{loan}}, {{column}}",
+    "add": "Add loan cycle",
+    "addTo": "Add loan cycle: {{list}}",
+    "clear": "Clear",
+    "clearList": "Clear: {{list}}",
+    "cleared": "{{list}}: cleared",
+    "remove": "Remove {{loan}}: {{list}}",
+    "removed": "{{list}}: {{loan}} removed",
+    "lists": {
+      "principal": "Principal by loan cycle",
+      "numberOfRepayments": "Number of repayments by loan cycle",
+      "interestRate": "Nominal interest rate by loan cycle"
+    },
+    "columns": {
+      "loan": "Loan",
+      "min": "Minimum",
+      "default": "Default",
+      "max": "Maximum"
+    },
+    "errors": {
+      "zeroMaximum": "Must be more than 0. Leave blank for no limit",
+      "aboveDefault": "Can't be more than the default",
+      "belowDefault": "Can't be less than the default",
+      "belowMinimum": "Can't be less than the minimum"
     }
   },
   "workingCapitalProducts": {

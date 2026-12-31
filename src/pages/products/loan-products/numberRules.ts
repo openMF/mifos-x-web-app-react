@@ -25,3 +25,22 @@ const canonical = (text: string) => {
  */
 export const holdsExactly = (text: string) =>
   canonical(String(Number(text))) === canonical(text)
+
+/** Classic's decimal pattern: digits, then up to `decimals` places. */
+export const decimalPattern = (decimals: number) =>
+  decimals === 0 ? /^\d+$/ : new RegExp(`^\\d+([.,]\\d{1,${decimals}})?$`)
+
+/**
+ * The largest whole number Fineract stores in a SMALLINT column: the number
+ * of repayments, how often they fall, the recalculation intervals and the
+ * days overdue before NPA. A larger one passes Fineract's checks but fails
+ * when the product is saved. Grace periods are below the number of
+ * repayments, so they stay within it too.
+ */
+export const FINERACT_SMALLINT_MAX = 32_767
+
+/**
+ * The largest whole part of an amount in a DECIMAL(19, 6) column: the arrears
+ * tolerance, the outstanding balance cap and the loan cycle variations.
+ */
+export const FINERACT_AMOUNT_MAX = 9_999_999_999_999

@@ -7,6 +7,10 @@
  */
 import type { PostLoanProductsRequest } from '@/fineract-api'
 import {
+  withLoanCycles,
+  type CycleState,
+} from '../../shared-steps/borrower-cycle/cycleModel'
+import {
   withAllocations,
   type AllocationState,
 } from '../../shared-steps/payment-allocation/allocationModel'
@@ -19,6 +23,8 @@ const REQUEST_DATE_FORMAT = 'dd MMMM yyyy'
 export interface SharedStepValues {
   /** The Payment Allocation step's state. */
   allocations: AllocationState
+  /** The loan cycle step's rows. */
+  cycles: CycleState
   /** What the Accounting step set: the accounting rule and its GL accounts. */
   accounting: PostLoanProductsRequest
 }
@@ -26,18 +32,22 @@ export interface SharedStepValues {
 /**
  * The `POST /loanproducts` request: the template's fields plus what the shared
  * steps collected. The accounting step's rule replaces the template's, and the
- * allocations go only with the advanced payment allocation strategy.
+ * allocations go only with the advanced payment allocation strategy, the loan
+ * cycle variations only while the terms vary by loan cycle.
  */
 export const toCreateRequest = (
   payload: LoanProductPayload,
-  { allocations, accounting }: SharedStepValues
+  { allocations, cycles, accounting }: SharedStepValues
 ): PostLoanProductsRequest =>
-  withAllocations(
-    {
-      ...(payload as PostLoanProductsRequest),
-      ...accounting,
-      locale: REQUEST_LOCALE,
-      dateFormat: REQUEST_DATE_FORMAT,
-    },
-    allocations
+  withLoanCycles(
+    withAllocations(
+      {
+        ...(payload as PostLoanProductsRequest),
+        ...accounting,
+        locale: REQUEST_LOCALE,
+        dateFormat: REQUEST_DATE_FORMAT,
+      },
+      allocations
+    ),
+    cycles
   )

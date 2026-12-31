@@ -90,7 +90,7 @@ describe('LoanProductTemplateLanding', () => {
     renderLanding()
 
     const upcoming = screen
-      .getByRole('heading', { name: 'JLG Loan' })
+      .getByRole('heading', { name: 'BNPL' })
       .closest('[data-slot="card"]') as HTMLElement
     expect(upcoming.getAttribute('aria-disabled')).toBe('true')
     expect(within(upcoming).getByText('Upcoming')).toBeTruthy()
@@ -103,6 +103,7 @@ describe('LoanProductTemplateLanding', () => {
   })
 
   it.each([
+    ['JLG Loan', 'jlg-loan'],
     ['Education Loan', 'education-loan'],
     ['Agriculture Loan', 'agriculture-loan'],
     ['Auto Loan', 'auto-loan'],

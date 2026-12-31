@@ -1139,3 +1139,170 @@ describe(
     })
   }
 )
+
+describe('LoanProductTemplateWizard for JLG', { timeout: PAGE_TIMEOUT }, () => {
+  const JLG = '/products/loan-products/create/jlg-loan'
+  const STEP = /^Terms vary based on loan cycle/
+  const OPTION = 'Terms vary based on loan cycle'
+  const PRINCIPAL = 'Principal by loan cycle'
+
+  beforeAll(() => {
+    if (!i18next.hasResourceBundle('en-US', 'products')) {
+      i18next.addResourceBundle('en-US', 'products', productsLocale)
+    }
+  })
+
+  beforeEach(() => {
+    retrieveTemplateMock.mockReset()
+    retrieveTemplateMock.mockResolvedValue({ data: template })
+    createLoanProductMock.mockReset()
+    createLoanProductMock.mockResolvedValue({ data: { resourceId: 1 } })
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  const checkbox = (name: string) =>
+    within(openStep()).getByRole('checkbox', { name })
+  const press = (name: string) =>
+    fireEvent.click(within(openStep()).getByRole('button', { name }))
+  const cycleInput = (loan: string, column: string) =>
+    within(openStep()).getByRole('spinbutton', {
+      name: `${PRINCIPAL}, ${loan}, ${column}`,
+    }) as HTMLInputElement
+  const typeCycle = (loan: string, column: string, value: string) =>
+    fireEvent.change(cycleInput(loan, column), { target: { value } })
+
+  /** Every required field, and a principal for loan 2 and for later loans. */
+  const fillIn = () => {
+    type('Loan product name', 'JLG – React')
+    type('Short name', 'JLG')
+    goTo(/^Terms(?! vary)/)
+    type('Principal amount', '10000')
+    type('Nominal interest rate', '2')
+    goTo(STEP)
+    press(`Add loan cycle: ${PRINCIPAL}`)
+    typeCycle('Loan 2', 'Minimum', '5000')
+    typeCycle('Loan 2', 'Default', '10000')
+    typeCycle('Loan 2', 'Maximum', '20000')
+    typeCycle('Loan 3 onwards', 'Default', '20000')
+  }
+
+  const PRINCIPAL_ROWS = [
+    {
+      valueConditionType: 2,
+      borrowerCycleNumber: 1,
+      minValue: 5000,
+      defaultValue: 10000,
+      maxValue: 20000,
+    },
+    { valueConditionType: 3, borrowerCycleNumber: 1, defaultValue: 20000 },
+  ]
+
+  const sent = async () => {
+    await waitFor(() => expect(createLoanProductMock).toHaveBeenCalledTimes(1))
+    return createLoanProductMock.mock.calls[0][0]
+  }
+
+  it('collects the terms of each loan, reviews them and sends them', async () => {
+    await renderWizard(JLG)
+    expect(
+      screen.getByRole('heading', { name: 'Create JLG Loan product' })
+    ).toBeTruthy()
+    expect(
+      checkbox('Include in customer loan counter').getAttribute('aria-checked')
+    ).toBe('true')
+
+    fillIn()
+    goTo(/^Review/)
+    const review = screen.getByRole('region', { name: 'Review' })
+    expect(
+      within(review).getByText(
+        'Loan 2: 10000 (5000–20000) · Loan 3 onwards: 20000'
+      )
+    ).toBeTruthy()
+    expect(within(review).getAllByText('The same for every loan')).toHaveLength(
+      2
+    )
+    create()
+
+    expect(await sent()).toMatchObject({
+      description: 'JLG Loan Product',
+      includeInBorrowerCycle: true,
+      useBorrowerCycle: true,
+      principalVariationsForBorrowerCycle: PRINCIPAL_ROWS,
+      numberOfRepaymentVariationsForBorrowerCycle: [],
+      interestRateVariationsForBorrowerCycle: [],
+    })
+  })
+
+  it('hides the step and sends no rows while the option is off, and brings the rows back with it', async () => {
+    await renderWizard(JLG)
+    fillIn()
+    goTo(/^Terms(?! vary)/)
+    fireEvent.click(checkbox(OPTION))
+    expect(screen.queryByRole('button', { name: STEP })).toBeNull()
+
+    fireEvent.click(checkbox(OPTION))
+    goTo(STEP)
+    expect(cycleInput('Loan 2', 'Default').value).toBe('10000')
+
+    goTo(/^Terms(?! vary)/)
+    fireEvent.click(checkbox(OPTION))
+    goTo(/^Review/)
+    create()
+
+    expect(await sent()).toMatchObject({
+      useBorrowerCycle: false,
+      principalVariationsForBorrowerCycle: [],
+    })
+  })
+
+  it('does not send a row with problems, and marks it', async () => {
+    await renderWizard(JLG)
+    fillIn()
+    typeCycle('Loan 2', 'Maximum', '9000')
+    goTo(/^Review/)
+    create()
+
+    const alert = await screen.findByRole('alert')
+    expect(createLoanProductMock).not.toHaveBeenCalled()
+    fireEvent.click(
+      within(alert).getByRole('button', { name: `Go to ${OPTION}` })
+    )
+
+    expect(screen.getByText("Can't be less than the default")).toBeTruthy()
+    expect(cycleInput('Loan 2', 'Maximum').getAttribute('aria-invalid')).toBe(
+      'true'
+    )
+  })
+
+  it('keeps Fineract’s refusal until a loan’s terms change', async () => {
+    createLoanProductMock.mockRejectedValue({
+      isAxiosError: true,
+      response: {
+        data: { errors: [{ defaultUserMessage: 'Refused by Fineract' }] },
+      },
+    })
+    await renderWizard(JLG)
+    fillIn()
+    goTo(/^Review/)
+    create()
+    expect(await screen.findByText('Refused by Fineract')).toBeTruthy()
+
+    goTo(STEP)
+    typeCycle('Loan 3 onwards', 'Default', '30000')
+    goTo(/^Review/)
+
+    expect(screen.queryByText('Refused by Fineract')).toBeNull()
+  })
+
+  it('has neither the option nor the step on another template', async () => {
+    await renderWizard(
+      '/products/loan-products/create/personal-loan?step=terms'
+    )
+
+    expect(screen.queryByText(OPTION)).toBeNull()
+  })
+})

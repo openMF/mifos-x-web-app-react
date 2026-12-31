@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { FINERACT_AMOUNT_MAX, FINERACT_SMALLINT_MAX } from '../../numberRules'
 import { GUARANTEE_FUNDS_FIELDS, type FormKey } from './formState'
 import {
   SEMI_MONTHLY_FREQUENCY_TYPE,
@@ -70,6 +71,7 @@ export type StepId =
   | 'details'
   | 'currency'
   | 'terms'
+  | 'borrowerCycle'
   | 'settings'
   | 'paymentAllocation'
   | 'charges'
@@ -78,6 +80,7 @@ export type StepId =
 
 export type StepKind =
   | 'fields'
+  | 'borrowerCycle'
   | 'paymentAllocation'
   | 'charges'
   | 'accounting'
@@ -110,24 +113,11 @@ const DAYS_IN_MONTH_TYPES = [1, 30]
 /** The largest whole number Fineract stores in an INT column. */
 const FINERACT_INT_MAX = 2_147_483_647
 /**
- * The largest whole number Fineract stores in a SMALLINT column: the number
- * of repayments, how often they fall, the recalculation intervals and the
- * days overdue before NPA. A larger one passes Fineract's checks but fails
- * when the product is saved. Grace periods are below the number of
- * repayments, so they stay within it too.
- */
-const FINERACT_SMALLINT_MAX = 32_767
-/**
  * The largest whole part of a guarantee percentage: its columns are
  * DECIMAL(19, 5), so 14 digits fit before the point. The other two guarantee
  * amounts are held below it by the sum rule.
  */
 const FINERACT_GUARANTEE_MAX = 99_999_999_999_999
-/**
- * The largest whole part of an amount in a DECIMAL(19, 6) column: the arrears
- * tolerance and the outstanding balance cap.
- */
-const FINERACT_AMOUNT_MAX = 9_999_999_999_999
 /** The fewest tranches a multi-disburse product takes, as in Angular. */
 const MIN_TRANCHE_COUNT = 2
 
@@ -146,6 +136,7 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
       { key: 'name', type: 'text', required: true, maxLength: 100 },
       { key: 'shortName', type: 'text', required: true, maxLength: 4 },
       { key: 'externalId', type: 'text' },
+      { key: 'includeInBorrowerCycle', type: 'checkbox' },
     ],
   },
   {
@@ -213,8 +204,12 @@ export const TEMPLATE_STEPS: readonly TemplateStep[] = [
         required: true,
         options: secondRepaymentDayOptions(null),
       },
+      // Angular shows it on Currency; here it sits before the step it opens
+      { key: 'useBorrowerCycle', type: 'checkbox' },
     ],
   },
+  // The terms of a borrower's second and later loans
+  { id: 'borrowerCycle', kind: 'borrowerCycle', fields: [] },
   {
     id: 'settings',
     kind: 'fields',

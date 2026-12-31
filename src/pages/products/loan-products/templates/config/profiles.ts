@@ -30,6 +30,7 @@ export type TemplateProfile =
   | 'loanAgainstSecurities'
   | 'home'
   | 'mortgage'
+  | 'jlg'
 
 /** The wizard's path segment for each template, as on the landing cards. */
 const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
@@ -43,6 +44,7 @@ const PROFILE_ROUTES: Readonly<Record<string, TemplateProfile>> = {
   'loan-against-securities': 'loanAgainstSecurities',
   'home-loan': 'home',
   'mortgage-loan': 'mortgage',
+  'jlg-loan': 'jlg',
 }
 
 /**
@@ -157,7 +159,7 @@ const PERSONAL_HIDDEN_DEFAULTS: HiddenDefaults = {
  */
 const hiddenDefaultsShowing = (
   description: string,
-  shown: readonly FormKey[],
+  shown: readonly string[],
   pinned: Partial<Record<FormKey, FormValue>> = {}
 ): HiddenDefaults =>
   Object.fromEntries(
@@ -165,7 +167,7 @@ const hiddenDefaultsShowing = (
       ...PERSONAL_HIDDEN_DEFAULTS,
       description,
       ...pinned,
-    }).filter(([key]) => !shown.includes(key as FormKey))
+    }).filter(([key]) => !shown.includes(key))
   )
 
 /**
@@ -327,6 +329,30 @@ const HIDDEN_DEFAULTS: Record<TemplateProfile, HiddenDefaults> = {
     'Mortgage Loan Product',
     PROPERTY_LOAN_FIELDS
   ),
+  // JLG, from Angular's `JLG_VISIBLE_KEYS`: the schedule choice, and terms that
+  // grow with each loan a group member repays. The variations are the loan
+  // cycle step's to send. No down payment and no floating rates.
+  jlg: hiddenDefaultsShowing(
+    'JLG Loan Product',
+    [
+      'includeInBorrowerCycle',
+      'useBorrowerCycle',
+      'principalVariationsForBorrowerCycle',
+      'numberOfRepaymentVariationsForBorrowerCycle',
+      'interestRateVariationsForBorrowerCycle',
+      'allowPartialPeriodInterestCalculation',
+      'isEqualAmortization',
+      'loanScheduleType',
+      'loanScheduleProcessingType',
+      'daysInYearType',
+      'daysInYearCustomStrategy',
+      'daysInMonthType',
+      'principalThresholdForLastInstallment',
+      'isInterestRecalculationEnabled',
+      'delinquencyBucketId',
+    ],
+    { enableDownPayment: false }
+  ),
 }
 
 /** A copy of the template's hidden defaults, safe to change. */
@@ -372,6 +398,7 @@ const EXTRA_VISIBLE_FIELDS: Record<TemplateProfile, readonly FormKey[]> = {
   ],
   home: PROPERTY_LOAN_EXTRA_FIELDS,
   mortgage: PROPERTY_LOAN_EXTRA_FIELDS,
+  jlg: ['includeInBorrowerCycle', 'useBorrowerCycle'],
 }
 
 export const extraVisibleFieldsFor = (profile: TemplateProfile) =>
@@ -393,10 +420,10 @@ const SCHEDULE_CHOICE_START: Partial<FormState> = {
 }
 
 /**
- * Where Gold and Loan vs Securities start: Progressive with the advanced
- * strategy and 360/30 days. Neither seeds a ticket size, rate or tenure.
+ * Where Gold, Loan vs Securities and JLG start: Progressive with the advanced
+ * strategy and 360/30 days. None seeds a ticket size, rate or tenure.
  */
-const SECURED_START: Partial<FormState> = {
+const PROGRESSIVE_START: Partial<FormState> = {
   loanScheduleType: 'Progressive',
   transactionProcessingStrategyCode: ADVANCED_PAYMENT_ALLOCATION_STRATEGY,
   loanScheduleProcessingType: 'Horizontal',
@@ -409,7 +436,7 @@ const SECURED_START: Partial<FormState> = {
  * up to 4 tranches with a balance cap.
  */
 const PROPERTY_LOAN_START: Partial<FormState> = {
-  ...SECURED_START,
+  ...PROGRESSIVE_START,
   multiDisburseLoan: true,
   maxTrancheCount: 4,
   outstandingLoanBalance: 100000,
@@ -461,10 +488,16 @@ const INITIAL_OVERRIDES: Record<TemplateProfile, Partial<FormState>> = {
       'principal-interest-penalties-fees-order-strategy',
   },
   // The form's multi-disburse value is Gold's pinned false, as in Angular
-  gold: { ...SECURED_START, multiDisburseLoan: false },
-  loanAgainstSecurities: SECURED_START,
+  gold: { ...PROGRESSIVE_START, multiDisburseLoan: false },
+  loanAgainstSecurities: PROGRESSIVE_START,
   home: PROPERTY_LOAN_START,
   mortgage: PROPERTY_LOAN_START,
+  // Every loan counts toward the borrower's cycle, and the terms follow it
+  jlg: {
+    ...PROGRESSIVE_START,
+    useBorrowerCycle: true,
+    includeInBorrowerCycle: true,
+  },
 }
 
 export const initialOverridesFor = (profile: TemplateProfile) =>

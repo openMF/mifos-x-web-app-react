@@ -5,7 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useState, type KeyboardEvent } from 'react'
+import { useState, type Dispatch, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,6 +16,12 @@ import type {
   PostLoanProductsRequest,
 } from '@/fineract-api'
 import AppSelect from '@/components/custom/select/AppSelect'
+import BorrowerCycleStep from '../../shared-steps/borrower-cycle/BorrowerCycleStep'
+import {
+  cycleTermsFor,
+  type CycleAction,
+  type CycleState,
+} from '../../shared-steps/borrower-cycle/cycleModel'
 import {
   getInterestRateFieldErrors,
   type LoanProductTermsData,
@@ -24,13 +31,20 @@ interface LoanProductTermsStepProps {
   formData: PostLoanProductsRequest & LoanProductTermsData
   onChange: (data: PostLoanProductsRequest & LoanProductTermsData) => void
   template: GetLoanProductsTemplateResponse
+  cycles: CycleState
+  onCyclesChange: Dispatch<CycleAction>
+  showCycleErrors: boolean
 }
 
 const LoanProductTermsStep = ({
   formData,
   onChange,
   template,
+  cycles,
+  onCyclesChange,
+  showCycleErrors,
 }: LoanProductTermsStepProps) => {
+  const { t } = useTranslation('products')
   //local UI state
   const [
     allowApprovedDisbursedAmountsOverApplied,
@@ -487,9 +501,29 @@ const LoanProductTermsStep = ({
 
       <div className="flex flex-col gap-4">
         <Label className="text-base font-semibold">Variations</Label>
-        <div className="w-full rounded-md border border-input px-3 py-2 text-sm text-muted-foreground bg-muted/40">
-          Broken in web app
+        <div className="flex items-center gap-3">
+          <Checkbox
+            id="useBorrowerCycle"
+            checked={Boolean(formData.useBorrowerCycle)}
+            onCheckedChange={checked =>
+              onChange({ ...formData, useBorrowerCycle: checked === true })
+            }
+          />
+          <Label
+            htmlFor="useBorrowerCycle"
+            className="cursor-pointer font-normal"
+          >
+            {t('loanProductTemplates.wizard.fields.useBorrowerCycle')}
+          </Label>
         </div>
+        {formData.useBorrowerCycle && (
+          <BorrowerCycleStep
+            cycles={cycles}
+            dispatch={onCyclesChange}
+            terms={cycleTermsFor(formData)}
+            showErrors={showCycleErrors}
+          />
+        )}
       </div>
 
       <Separator />

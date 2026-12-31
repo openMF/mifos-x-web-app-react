@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { holdsExactly } from '../config/exactNumber'
+import { holdsExactly } from '../numberRules'
 
 describe('holdsExactly', () => {
   it.each([

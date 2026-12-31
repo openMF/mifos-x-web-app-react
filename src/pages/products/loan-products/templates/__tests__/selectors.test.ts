@@ -9,6 +9,10 @@ import { describe, expect, it } from 'vitest'
 import type { GetLoanProductsTemplateResponse } from '@/fineract-api'
 import { ADVANCED_PAYMENT_ALLOCATION_STRATEGY as ADVANCED } from '../../loanScheduleRules'
 import {
+  cycleReducer,
+  NO_CYCLES,
+} from '../../shared-steps/borrower-cycle/cycleModel'
+import {
   initialAllocations,
   type AllocationState,
   type AllocationTemplate,
@@ -79,6 +83,7 @@ const values = (changes: Partial<WizardValues> = {}): WizardValues => ({
   profile: 'personal',
   form: filled(),
   allocations: initialAllocations(allocationTemplate),
+  cycles: NO_CYCLES,
   shared: { accountingRule: 1, charges: [] },
   ...changes,
 })
@@ -202,9 +207,7 @@ describe('visibleSteps', () => {
     expect(ids({})).toContain('paymentAllocation')
     expect(
       ids({ transactionProcessingStrategyCode: 'mifos-standard-strategy' })
-    ).toEqual(
-      TEMPLATE_STEPS.map(s => s.id).filter(id => id !== 'paymentAllocation')
-    )
+    ).toEqual(ids({}).filter(id => id !== 'paymentAllocation'))
   })
 })
 
@@ -1113,3 +1116,36 @@ describe.each(['home', 'mortgage'] as const)(
     })
   }
 )
+
+describe('the loan cycle step', () => {
+  const jlg = (useBorrowerCycle: boolean) =>
+    filled({ ...initialStateFor('jlg'), useBorrowerCycle, name: 'JLG' })
+  const blankRows = cycleReducer(NO_CYCLES, { type: 'add', term: 'principal' })
+
+  it('follows Terms, only while the terms vary by loan cycle', () => {
+    const ids = (on: boolean) =>
+      visibleSteps(TEMPLATE_STEPS, jlg(on)).map(({ id }) => id)
+
+    expect(ids(true).slice(2, 4)).toEqual(['terms', 'borrowerCycle'])
+    expect(ids(false)).not.toContain('borrowerCycle')
+  })
+
+  it('gives way to Terms for a link to it while it is hidden', () => {
+    expect(
+      shownStep(
+        'borrowerCycle',
+        TEMPLATE_STEPS,
+        visibleSteps(TEMPLATE_STEPS, jlg(false))
+      )
+    ).toBe('terms')
+  })
+
+  it('stops Create only for a row that breaks a rule', () => {
+    const steps = [step('borrowerCycle')]
+
+    expect(submitBlockers(steps, values({ cycles: NO_CYCLES }))).toEqual([])
+    expect(submitBlockers(steps, values({ cycles: blankRows }))).toEqual([
+      'borrowerCycle',
+    ])
+  })
+})
