@@ -8,20 +8,28 @@
 import type { ReactNode } from 'react'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
-import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
+import {
+  useAccountBreadcrumbs,
+  type AccountCrumb,
+} from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 
-/** The card the loan action pages sit in, with the breadcrumbs above it */
+/**
+ * The card the loan action pages sit in, with the breadcrumbs above it. A
+ * page that has its own crumbs (with the account's names) passes them.
+ */
 export const LoanActionLayout = ({
   title,
+  breadcrumbs,
   children,
 }: {
   title: string
+  breadcrumbs?: AccountCrumb[]
   children: ReactNode
 }) => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: title })
+  const defaultCrumbs = useAccountBreadcrumbs({ actionLabel: title })
   return (
     <div className="min-h-screen px-6 py-10 bg-gray-50 dark:bg-zinc-900">
-      <AppBreadCrumbs items={breadcrumbs} />
+      <AppBreadCrumbs items={breadcrumbs ?? defaultCrumbs} />
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-3xl mx-auto">
         <h2 className="text-2xl font-semibold mb-6">{title}</h2>
         <div className="space-y-6">{children}</div>
