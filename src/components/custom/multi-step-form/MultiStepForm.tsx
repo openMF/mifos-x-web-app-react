@@ -71,6 +71,9 @@ export function AnimatedStepContent({
 
   return (
     <div
+      // A collapsed step stays mounted to keep what was typed, but its
+      // controls must not take focus: Tab would reach a hidden Previous
+      inert={!isOpen}
       style={{
         height,
         overflow: isOpen && height === 'auto' ? 'visible' : 'hidden',
@@ -130,7 +133,7 @@ export function MultiStepForm({
 
   const handleBack = () => {
     setStepError(null)
-    setCurrentStep(s => s - 1)
+    setCurrentStep(s => Math.max(0, s - 1))
   }
 
   const handleStepClick = (index: number) => {
