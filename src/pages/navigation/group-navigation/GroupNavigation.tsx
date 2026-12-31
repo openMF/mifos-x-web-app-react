@@ -9,8 +9,10 @@ import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUsers, faCircle } from '@fortawesome/free-solid-svg-icons'
 import { GroupsApi, type GetGroupsGroupIdResponse } from '@/fineract-api'
+import { formatDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useTranslation } from 'react-i18next'
+import type { MeetingCalendar } from '../types'
 
 const groupApi = new GroupsApi(getConfiguration())
 
@@ -21,11 +23,10 @@ const groupApi = new GroupsApi(getConfiguration())
 interface ExtendedGroupResponse extends GetGroupsGroupIdResponse {
   accountNo?: string
   status?: { code?: string; description?: string }
-  activationDate?: string
+  activationDate?: number[]
   staffName?: string
   centerName?: string
-  nextMeetingDate?: string
-  meetingFrequency?: string
+  collectionMeetingCalendar?: MeetingCalendar
   clientMembers?: unknown[]
 }
 
@@ -41,7 +42,14 @@ const GroupNavigation = ({ groupId }: GroupNavigationProps) => {
   useEffect(() => {
     const fetchGroup = async () => {
       try {
-        const res = await groupApi.retrieveOne15(groupId)
+        const res = await groupApi.retrieveOne15(
+          groupId,
+          undefined,
+          undefined,
+          {
+            params: { associations: 'clientMembers,collectionMeetingCalendar' },
+          }
+        )
         setGroupDetails(res.data as ExtendedGroupResponse)
       } catch (err) {
         console.error('Error fetching group data:', err)
@@ -56,6 +64,8 @@ const GroupNavigation = ({ groupId }: GroupNavigationProps) => {
       <p className="text-gray-500">{t('navigation.loadingGroupDetails')}</p>
     )
   }
+
+  const meeting = groupDetails.collectionMeetingCalendar
 
   return (
     <div className="space-y-6 text-sm text-gray-700 dark:text-gray-300">
@@ -95,7 +105,13 @@ const GroupNavigation = ({ groupId }: GroupNavigationProps) => {
       {/* Details */}
       <div className="grid grid-cols-2 gap-y-3">
         <div className="font-medium">{t('navigation.activationDate')}:</div>
-        <div>{formatDate(groupDetails.activationDate, i18n.language)}</div>
+        <div>
+          {formatDate(
+            groupDetails.activationDate,
+            i18n.language,
+            t('actions.na')
+          )}
+        </div>
 
         <div className="font-medium">{t('navigation.associatedOfficer')}:</div>
         <div>{groupDetails.staffName || t('actions.na')}</div>
@@ -104,29 +120,22 @@ const GroupNavigation = ({ groupId }: GroupNavigationProps) => {
         <div>{groupDetails.centerName || t('actions.na')}</div>
 
         <div className="font-medium">{t('navigation.nextMeetingDate')}:</div>
-        <div>{formatDate(groupDetails.nextMeetingDate, i18n.language)}</div>
+        <div>
+          {formatDate(
+            meeting?.nextTenRecurringDates?.[0],
+            i18n.language,
+            t('actions.na')
+          )}
+        </div>
 
         <div className="font-medium">{t('navigation.meetingFrequency')}:</div>
-        <div>{groupDetails.meetingFrequency || t('actions.na')}</div>
+        <div>{meeting?.humanReadable || t('actions.na')}</div>
 
         <div className="font-medium">{t('navigation.numberOfClients')}:</div>
-        <div>{groupDetails.clientMembers?.length ?? t('actions.na')}</div>
+        <div>{groupDetails.clientMembers?.length ?? 0}</div>
       </div>
     </div>
   )
 }
 
 export default GroupNavigation
-
-function formatDate(date?: string, locale: string = 'en-GB') {
-  if (!date) return 'N/A'
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date(date))
-  } catch {
-    return 'Invalid Date'
-  }
-}

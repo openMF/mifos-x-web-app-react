@@ -9,15 +9,21 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUser, faCircle } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useState } from 'react'
 import { StaffApi, type StaffData } from '@/fineract-api'
+import { formatDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useTranslation } from 'react-i18next'
 
 interface StaffNavigationProps {
   staffId: number
+  /** Undefined until the centers are loaded. */
+  numberOfCenters?: number
 }
 const staffApi = new StaffApi(getConfiguration())
 
-const StaffNavigation = ({ staffId }: StaffNavigationProps) => {
+const StaffNavigation = ({
+  staffId,
+  numberOfCenters,
+}: StaffNavigationProps) => {
   const [staff, setStaff] = useState<StaffData | null>(null)
   const { t, i18n } = useTranslation('common')
 
@@ -34,19 +40,10 @@ const StaffNavigation = ({ staffId }: StaffNavigationProps) => {
     if (staffId) fetchStaffDetails()
   }, [staffId])
 
-  const formatDate = (dateString: string) =>
-    new Intl.DateTimeFormat(i18n.language, {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date(dateString))
-
   if (!staff)
     return (
       <p className="text-gray-500">{t('navigation.loadingStaffDetails')}</p>
     )
-
-  const dummyCenterCount = 3
 
   return (
     <div>
@@ -75,7 +72,9 @@ const StaffNavigation = ({ staffId }: StaffNavigationProps) => {
       {/* Content */}
       <div className="grid grid-cols-2 gap-y-4 gap-x-6 text-sm text-gray-700 dark:text-gray-300">
         <div className="font-medium">{t('navigation.joinedOn')}:</div>
-        <div>{formatDate(staff.joiningDate ?? '')}</div>
+        <div>
+          {formatDate(staff.joiningDate, i18n.language, t('actions.na'))}
+        </div>
 
         <div className="font-medium">{t('navigation.loanOfficer')}:</div>
         <div>{staff.isLoanOfficer ? t('actions.yes') : t('actions.no')}</div>
@@ -84,7 +83,7 @@ const StaffNavigation = ({ staffId }: StaffNavigationProps) => {
         <div>{staff.mobileNo}</div>
 
         <div className="font-medium">{t('navigation.numberOfCenters')}:</div>
-        <div>{dummyCenterCount}</div>
+        <div>{numberOfCenters ?? t('actions.na')}</div>
       </div>
     </div>
   )

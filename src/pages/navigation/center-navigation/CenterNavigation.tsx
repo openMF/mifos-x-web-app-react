@@ -9,67 +9,60 @@ import { useEffect, useState } from 'react'
 import fineract from '@/lib/axios'
 import { faBuilding, faCircle } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { formatDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useTranslation } from 'react-i18next'
-import {
-  CentersApi,
-  type CenterData,
-  type GetCentersCenterIdResponse,
-  type GetCentersTemplateResponse,
-  type GetOfficesResponse,
-} from '@/fineract-api'
+import { CentersApi, type GetCentersCenterIdResponse } from '@/fineract-api'
+import type { MeetingCalendar } from '../types'
 
-interface CenterSummaryDetails {
-  activeClients: number
-  activeClientLoans: number
-  activeClientBorrowers: number
-  overdueGroupLoans: number
-  overdueClientLoans: number
+/** Fields Fineract sends for a center that the generated type leaves out. */
+interface CenterDetails extends GetCentersCenterIdResponse {
+  accountNo?: string
+  externalId?: string
+  staffName?: string
+  activationDate?: number[]
+  groupMembers?: unknown[]
+  collectionMeetingCalendar?: MeetingCalendar
 }
+
+/** Counts of the GroupSummaryCounts report, by lower case column name. */
+type CenterSummary = Record<string, number>
 
 interface CenterProps {
   centerId: number
 }
 
-//For data conversion
-const formatDate = (date: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(date))
+// PostgreSQL sends the column names of the report in lower case (activeclients)
+// and other servers send activeClients, so they are read in lower case.
+const readSummary = (row: Record<string, number>): CenterSummary =>
+  Object.fromEntries(
+    Object.entries(row).map(([key, value]) => [key.toLowerCase(), value])
+  )
 
 const centerApi = new CentersApi(getConfiguration())
 
 const CenterNavigation = ({ centerId }: CenterProps) => {
   //states to keep a record of the previous selections
-  const [centerDetails, setCenterDetails] = useState<CenterData | null>(null)
-  const [centerStatus, setCenterStatus] =
-    useState<GetCentersCenterIdResponse | null>(null)
-  const [template, setTemplate] = useState<GetCentersTemplateResponse | null>(
-    null
-  )
-  const [centerSummary, setCenterSummary] =
-    useState<CenterSummaryDetails | null>(null)
-  const [office, setOffice] = useState<GetOfficesResponse | null>(null)
+  const [centerDetails, setCenterDetails] = useState<CenterDetails | null>(null)
+  const [centerSummary, setCenterSummary] = useState<CenterSummary | null>(null)
   const { t, i18n } = useTranslation('common')
 
   useEffect(() => {
     const fetchCenterData = async () => {
       try {
         const [detailRes, summaryRes] = await Promise.all([
-          centerApi.retrieveOne14(centerId),
+          // For a center, "all" returns neither of these
+          centerApi.retrieveOne14(centerId, undefined, {
+            params: { associations: 'groupMembers,collectionMeetingCalendar' },
+          }),
           fineract.get('/v1/runreports/GroupSummaryCounts', {
             params: { R_groupId: centerId, genericResultSet: false },
           }),
         ])
 
-        setCenterDetails(detailRes.data)
-        setCenterStatus(detailRes.data)
-        setTemplate(detailRes.data)
-        setOffice(detailRes.data)
+        setCenterDetails(detailRes.data as CenterDetails)
         if (Array.isArray(summaryRes.data) && summaryRes.data.length > 0) {
-          setCenterSummary(summaryRes.data[0])
+          setCenterSummary(readSummary(summaryRes.data[0]))
         } else {
           setCenterSummary(null)
         }
@@ -84,6 +77,9 @@ const CenterNavigation = ({ centerId }: CenterProps) => {
   if (!centerDetails) {
     return <p className="text-gray-500">{t('navigation.loadingCenterInfo')}</p>
   }
+
+  const meeting = centerDetails.collectionMeetingCalendar
+  const nextMeetingDate = meeting?.nextTenRecurringDates?.[0]
 
   return (
     <div className="space-y-6 text-sm text-gray-700 dark:text-gray-300">
@@ -100,21 +96,21 @@ const CenterNavigation = ({ centerId }: CenterProps) => {
             <FontAwesomeIcon
               icon={faCircle}
               className={
-                centerStatus?.status?.code === 'groupingStatusType.active'
+                centerDetails.status?.code === 'groupingStatusType.active'
                   ? 'text-green-500'
                   : 'text-gray-400'
               }
-              title={centerStatus?.status?.description}
+              title={centerDetails.status?.description}
             />
           </h2>
           <p className="text-gray-500">
             {t('fields.accountNo')}:{' '}
             <span className="font-medium">{centerDetails.accountNo}</span>
           </p>
-          {office?.externalId && (
+          {centerDetails.externalId && (
             <p className="text-gray-500">
               {t('fields.externalId')}:{' '}
-              <span className="font-medium">{office?.externalId}</span>
+              <span className="font-medium">{centerDetails.externalId}</span>
             </p>
           )}
         </div>
@@ -123,7 +119,13 @@ const CenterNavigation = ({ centerId }: CenterProps) => {
       {/* Details */}
       <div className="grid grid-cols-2 gap-y-3">
         <div className="font-medium">{t('navigation.activationDate')}:</div>
-        <div>{formatDate(template?.activationDate ?? '', i18n.language)}</div>
+        <div>
+          {formatDate(
+            centerDetails.activationDate,
+            i18n.language,
+            t('actions.na')
+          )}
+        </div>
 
         <div className="font-medium">{t('navigation.associatedOfficer')}:</div>
         <div>{centerDetails.staffName || t('actions.na')}</div>
@@ -133,32 +135,50 @@ const CenterNavigation = ({ centerId }: CenterProps) => {
             <div className="font-medium">
               {t('navigation.numberOfActiveClients')}:
             </div>
-            <div>{centerSummary.activeClients}</div>
+            <div>{centerSummary.activeclients}</div>
 
             <div className="font-medium">
               {t('navigation.numberOfActiveClientLoans')}:
             </div>
-            <div>{centerSummary.activeClientLoans}</div>
+            <div>{centerSummary.activeclientloans}</div>
 
             <div className="font-medium">
               {t('navigation.numberOfActiveClientBorrowers')}:
             </div>
-            <div>{centerSummary.activeClientBorrowers}</div>
+            <div>{centerSummary.activeclientborrowers}</div>
 
             <div className="font-medium">
               {t('navigation.numberOfOverdueGroupLoans')}:
             </div>
-            <div>{centerSummary.overdueGroupLoans}</div>
+            <div>{centerSummary.overduegrouploans}</div>
 
             <div className="font-medium">
               {t('navigation.numberOfOverdueClientLoans')}:
             </div>
-            <div>{centerSummary.overdueClientLoans}</div>
-
-            <div className="font-medium">{t('navigation.numberOfGroups')}:</div>
-            <div>{centerSummary.overdueGroupLoans}</div>
+            <div>{centerSummary.overdueclientloans}</div>
           </>
         )}
+
+        {nextMeetingDate && (
+          <>
+            <div className="font-medium">
+              {t('navigation.nextMeetingDate')}:
+            </div>
+            <div>{formatDate(nextMeetingDate, i18n.language)}</div>
+          </>
+        )}
+
+        {meeting?.humanReadable && (
+          <>
+            <div className="font-medium">
+              {t('navigation.meetingFrequency')}:
+            </div>
+            <div>{meeting.humanReadable}</div>
+          </>
+        )}
+
+        <div className="font-medium">{t('navigation.numberOfGroups')}:</div>
+        <div>{centerDetails.groupMembers?.length ?? 0}</div>
       </div>
     </div>
   )
