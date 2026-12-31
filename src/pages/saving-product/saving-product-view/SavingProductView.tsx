@@ -13,13 +13,16 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
+import { Button } from '@/components/ui/button'
 
 import {
   SavingsAccountApi,
   type SavingsAccountData,
   type SavingsAccountStatusEnumData,
 } from '@/fineract-api'
+import { useRequestTarget } from '@/hooks/use-request-target'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { ErrorMessage } from '@/pages/loans/loans-view/loan-view-components'
 
 import { faCircle, faMoneyBill } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -37,11 +40,24 @@ const SavingsAccountView = () => {
   const { groupId, accountId } = useParams()
   const { pathname } = useLocation()
   const { t } = useTranslation('savings')
-  const [acct, setAcct] = useState<SavingsAccountData | null>(null)
+  // Kept with the id it was loaded for, so the account shown before is never
+  // taken for the one in the URL
+  const [loaded, setLoaded] = useState<{
+    accountId: string
+    data: SavingsAccountData
+  } | null>(null)
+  const acct = loaded?.accountId === accountId ? (loaded?.data ?? null) : null
+  const [loadFailed, setLoadFailed] = useState(false)
+  const { targetChanged, isSameTarget } = useRequestTarget()
+  // Raised by a tab that changed the account, to load it again
+  const [version, setVersion] = useState(0)
 
-  // Fetch savings account details on mount / when accountId changes
+  // Fetch savings account details on mount / when accountId changes, and
+  // again after a tab changed the account
   useEffect(() => {
-    if (!accountId) return
+    if (!accountId || !isSameTarget()) return
+    let active = true
+    setLoadFailed(false)
     ;(async () => {
       try {
         const res = await savingsApi.retrieveOne25(
@@ -50,12 +66,16 @@ const SavingsAccountView = () => {
           undefined,
           'all'
         )
-        setAcct(res.data)
+        if (active) setLoaded({ accountId, data: res.data })
       } catch (err) {
         console.error('Failed to fetch savings account', err)
+        if (active) setLoadFailed(true)
       }
     })()
-  }, [accountId])
+    return () => {
+      active = false
+    }
+  }, [accountId, version, isSameTarget])
 
   // Extract status info safely
   const s: SavingsAccountStatusEnumData = acct?.status || {}
@@ -114,6 +134,19 @@ const SavingsAccountView = () => {
     { label: 'Documents', href: `${base}/documents` },
     { label: 'Notes', href: `${base}/notes` },
   ]
+
+  const reload = () => setVersion(n => n + 1)
+
+  if (targetChanged) {
+    return (
+      <div className="min-h-screen px-6 py-10">
+        <AppBreadCrumbs items={breadcrumbs} />
+        <div role="alert" className="max-w-7xl mx-auto mt-6">
+          <ErrorMessage>{t('transactions.targetChanged')}</ErrorMessage>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen px-6 py-10">
@@ -181,7 +214,30 @@ const SavingsAccountView = () => {
 
         {/* Nested routes rendered here */}
         <div className="p-6">
-          <Outlet />
+          {/* the balances above are from before the last change */}
+          {loadFailed && acct && (
+            <div role="alert" className="mb-4 flex items-center gap-3">
+              <div className="flex-1">
+                <ErrorMessage>
+                  {t('transactions.accountOutOfDate')}
+                </ErrorMessage>
+              </div>
+              <Button variant="outline" onClick={reload}>
+                {t('buttons.retry')}
+              </Button>
+            </div>
+          )}
+          {/* keyed by account, so a form, dialog or report of one account
+              never carries over to another */}
+          <Outlet
+            key={accountId}
+            context={{
+              account: acct ?? undefined,
+              reload,
+              loadFailed,
+              isSameTarget,
+            }}
+          />
         </div>
       </div>
     </div>

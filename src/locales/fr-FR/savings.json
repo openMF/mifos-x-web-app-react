@@ -33,6 +33,71 @@
     "calculateInterest": "Calculer les intérêts gagnés sur ce compte jusqu'à aujourd'hui ? Rien n'est comptabilisé sur le compte.",
     "postInterest": "Comptabiliser les intérêts gagnés sur ce compte jusqu'à aujourd'hui ?"
   },
+  "transactions": {
+    "loading": "Chargement...",
+    "loadFailed": "Impossible de charger les transactions.",
+    "loadOneFailed": "Impossible de charger la transaction.",
+    "accountLoadFailed": "Impossible de charger le compte d'épargne.",
+    "accountOutOfDate": "Impossible d'actualiser le compte d'épargne. Les soldes affichés ne sont peut-être plus à jour.",
+    "targetChanged": "Vous vous êtes connecté à un autre tenant ou serveur dans un autre onglet. Veuillez rouvrir cette page.",
+    "empty": "Aucune transaction",
+    "hideReversed": "Masquer les annulées",
+    "hideAccruals": "Masquer les intérêts courus",
+    "export": "Exporter",
+    "view": "Voir",
+    "edit": "Modifier",
+    "back": "Retour aux transactions",
+    "moreActions": "Plus d'actions pour la transaction {{id}}",
+    "viewReceipt": "Voir le reçu",
+    "viewJournalEntries": "Voir les écritures comptables",
+    "viewTitle": "Transaction {{id}}",
+    "editTitle": "Modifier la transaction {{id}}",
+    "receiptTitle": "Reçu de la transaction {{id}}",
+    "exportTitle": "Exporter les transactions",
+    "reversed": "Annulée",
+    "onHold": "Bloquée",
+    "onHoldTitle": "Montants bloqués",
+    "currency": "Devise",
+    "transfer": "Virement",
+    "paymentDetails": "Détails du paiement",
+    "showPaymentDetails": "Afficher les détails du paiement",
+    "notEditable": "Cette transaction ne peut pas être modifiée. Seuls les dépôts et retraits d'un compte actif, non annulés et ne faisant pas partie d'un virement, peuvent l'être.",
+    "receiptFailed": "Impossible de charger le reçu. Le rapport n'est peut-être pas installé sur le serveur ; contactez votre administrateur système.",
+    "exportFailed": "Impossible de générer le rapport. Il n'est peut-être pas installé sur le serveur ; contactez votre administrateur système.",
+    "fromDate": "Date de début",
+    "toDate": "Date de fin",
+    "generateReport": "Générer le rapport",
+    "sentForApproval": "La demande a été envoyée pour approbation.",
+    "columns": {
+      "id": "Id",
+      "date": "Date de la transaction",
+      "externalId": "Id externe",
+      "type": "Type de transaction",
+      "debit": "Débit",
+      "credit": "Crédit",
+      "balance": "Solde",
+      "actions": "Actions"
+    },
+    "payment": {
+      "accountNumber": "Numéro de compte",
+      "checkNumber": "Numéro de chèque",
+      "routingCode": "Code d'acheminement",
+      "receiptNumber": "Numéro de reçu",
+      "bankNumber": "Numéro de banque"
+    },
+    "undo": {
+      "title": "Annuler la transaction",
+      "confirm": "Annuler la transaction {{id}} ? La transaction sera contre-passée."
+    },
+    "undoTransfer": {
+      "title": "Annuler le virement",
+      "confirm": "Annuler le virement de la transaction {{id}} ? Les deux côtés du virement seront contre-passés."
+    },
+    "release": {
+      "title": "Débloquer le montant",
+      "confirm": "Débloquer le montant retenu par la transaction {{id}} ?"
+    }
+  },
   "fields": {
     "withdrawnOnDate": "Retirée le",
     "closedOnDate": "Clôturé le",

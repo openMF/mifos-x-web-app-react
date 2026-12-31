@@ -162,6 +162,10 @@ const ROUTE_RULES: RouteRule[] = [
       `${owner}/savings-accounts/:savingsId`,
       SAVINGS_ACTION_PERMISSIONS
     ),
+    {
+      pattern: `${owner}/savings-accounts/:savingsId/transactions/:transactionId/edit`,
+      permission: 'ADJUSTTRANSACTION_SAVINGSACCOUNT',
+    },
     ...actionRules(
       `${owner}/shares-accounts/:sharesId`,
       SHARES_ACTION_PERMISSIONS

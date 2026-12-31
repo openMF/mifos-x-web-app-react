@@ -33,6 +33,71 @@
     "calculateInterest": "Calculate the interest earned on this account up to today? Nothing is posted to the account.",
     "postInterest": "Post the interest earned on this account up to today?"
   },
+  "transactions": {
+    "loading": "Loading...",
+    "loadFailed": "Couldn't load the transactions.",
+    "loadOneFailed": "Couldn't load the transaction.",
+    "accountLoadFailed": "Couldn't load the savings account.",
+    "accountOutOfDate": "Couldn't refresh the savings account. The balances shown may be out of date.",
+    "targetChanged": "You signed in to another tenant or server in another tab. Please open this page again.",
+    "empty": "No transactions",
+    "hideReversed": "Hide Reversed",
+    "hideAccruals": "Hide Accruals",
+    "export": "Export",
+    "view": "View",
+    "edit": "Edit",
+    "back": "Back to Transactions",
+    "moreActions": "More actions for transaction {{id}}",
+    "viewReceipt": "View Receipt",
+    "viewJournalEntries": "View Journal Entries",
+    "viewTitle": "Transaction {{id}}",
+    "editTitle": "Edit Transaction {{id}}",
+    "receiptTitle": "Receipt for Transaction {{id}}",
+    "exportTitle": "Export Transactions",
+    "reversed": "Reversed",
+    "onHold": "On hold",
+    "onHoldTitle": "Amounts on Hold",
+    "currency": "Currency",
+    "transfer": "Transfer",
+    "paymentDetails": "Payment Details",
+    "showPaymentDetails": "Show payment details",
+    "notEditable": "This transaction can't be edited. Only deposits and withdrawals on an active account that are not reversed and not part of a transfer can be.",
+    "receiptFailed": "Couldn't load the receipt. The receipt report may not be installed on the server; please contact your system administrator.",
+    "exportFailed": "Couldn't generate the report. It may not be installed on the server; please contact your system administrator.",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "generateReport": "Generate Report",
+    "sentForApproval": "The request was sent for approval.",
+    "columns": {
+      "id": "Id",
+      "date": "Transaction Date",
+      "externalId": "External Id",
+      "type": "Transaction Type",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balance": "Balance",
+      "actions": "Actions"
+    },
+    "payment": {
+      "accountNumber": "Account Number",
+      "checkNumber": "Cheque Number",
+      "routingCode": "Routing Code",
+      "receiptNumber": "Receipt Number",
+      "bankNumber": "Bank Number"
+    },
+    "undo": {
+      "title": "Undo Transaction",
+      "confirm": "Undo transaction {{id}}? The transaction is reversed."
+    },
+    "undoTransfer": {
+      "title": "Undo Transfer",
+      "confirm": "Undo the account transfer of transaction {{id}}? Both sides of the transfer are reversed."
+    },
+    "release": {
+      "title": "Release Amount",
+      "confirm": "Release the amount held by transaction {{id}}?"
+    }
+  },
   "fields": {
     "withdrawnOnDate": "Withdrawn On",
     "closedOnDate": "Closed On",
