@@ -16,7 +16,7 @@ import {
   termsErrors,
   toFineractDate,
   type WorkingCapitalFormState,
-} from '../workingCapitalProductForm'
+} from '../workingCapitalProductModel'
 import { addableTypes, allocationReducer } from '../workingCapitalAllocation'
 import type {
   WorkingCapitalProduct,

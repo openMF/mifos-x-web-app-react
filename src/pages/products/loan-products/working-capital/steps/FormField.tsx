@@ -10,7 +10,7 @@ import { useFormText } from './useFormText'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import AppSelect from '@/components/custom/select/AppSelect'
-import type { FieldError } from '../workingCapitalProductForm'
+import type { FieldError } from '../workingCapitalProductModel'
 
 /** The message under a field whose value is not accepted */
 export const FieldMessage = ({

@@ -13,7 +13,7 @@ import {
   OVERRIDE_KEYS,
   settingsErrors,
   type OverrideKey,
-} from '../workingCapitalProductForm'
+} from '../workingCapitalProductModel'
 import { ChoiceField, TextField } from './FormField'
 import type { StepProps } from './WcDetailsStep'
 
