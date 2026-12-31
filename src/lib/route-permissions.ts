@@ -82,10 +82,15 @@ export const SHARES_ACTION_PERMISSIONS = {
 
 export const CLIENT_ACTION_PERMISSIONS = {
   activate: 'ACTIVATE_CLIENT',
+  'accept-transfer': 'ACCEPTTRANSFER_CLIENT',
   'add-charge': 'CREATE_CLIENTCHARGE',
   'assign-staff': 'ASSIGNSTAFF_CLIENT',
   close: 'CLOSE_CLIENT',
+  reactivate: 'REACTIVATE_CLIENT',
   reject: 'REJECT_CLIENT',
+  'reject-transfer': 'REJECTTRANSFER_CLIENT',
+  'undo-rejection': 'UNDOREJECT_CLIENT',
+  'undo-transfer': 'WITHDRAWTRANSFER_CLIENT',
   'transfer-client': 'PROPOSETRANSFER_CLIENT',
   'unassign-staff': 'UNASSIGNSTAFF_CLIENT',
   withdraw: 'WITHDRAW_CLIENT',

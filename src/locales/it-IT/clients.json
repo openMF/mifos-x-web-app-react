@@ -21,7 +21,13 @@
     "failedLoadGroups": "Impossibile caricare i gruppi. Riprova.",
     "failedTransferClient": "Impossibile trasferire il cliente.",
     "noClientsSelected": "Nessun cliente selezionato per l'approvazione.",
-    "failedRefreshClients": "I clienti sono stati approvati, ma non è stato possibile aggiornare l'elenco. Riprova."
+    "failedRefreshClients": "I clienti sono stati approvati, ma non è stato possibile aggiornare l'elenco. Riprova.",
+    "failedReactivateClient": "Impossibile riattivare il cliente.",
+    "failedUndoRejection": "Impossibile annullare il rifiuto.",
+    "failedUndoTransfer": "Impossibile annullare il trasferimento.",
+    "failedAcceptTransfer": "Impossibile accettare il trasferimento.",
+    "failedRejectTransfer": "Impossibile rifiutare il trasferimento.",
+    "failedDeleteClient": "Impossibile eliminare il cliente."
   },
   "groups": "Gruppi",
   "holder": "Intestatario: ",
@@ -56,7 +62,13 @@
     "loanAccountCreated": "Conto prestito creato con successo.",
     "loanAccountSentForApproval": "Conto prestito inviato per approvazione.",
     "recurringDepositAccountCreated": "Conto di deposito ricorrente creato correttamente.",
-    "chargeAdded": "Commissione del cliente aggiunta con successo."
+    "chargeAdded": "Commissione del cliente aggiunta con successo.",
+    "clientReactivated": "Cliente riattivato correttamente.",
+    "clientRejectionUndone": "Rifiuto del cliente annullato correttamente.",
+    "clientTransferUndone": "Trasferimento del cliente annullato correttamente.",
+    "clientTransferAccepted": "Trasferimento del cliente accettato correttamente.",
+    "clientTransferRejected": "Trasferimento del cliente rifiutato correttamente.",
+    "clientDeleted": "Cliente eliminato correttamente."
   },
   "title": "Clienti",
   "unnamedClient": "Cliente senza nome",
@@ -237,7 +249,13 @@
       "deleteSignature": "Elimina Firma",
       "clientScreenReports": "Report Schermata Cliente",
       "createStandingInstructions": "Crea Istruzioni Permanenti",
-      "viewStandingInstructions": "Visualizza Istruzioni Permanenti"
+      "viewStandingInstructions": "Visualizza Istruzioni Permanenti",
+      "delete": "Elimina",
+      "reactivate": "Riattiva",
+      "undoRejection": "Annulla rifiuto",
+      "undoTransfer": "Annulla trasferimento",
+      "acceptTransfer": "Accetta trasferimento",
+      "rejectTransfer": "Rifiuta trasferimento"
     }
   },
   "general": {
@@ -1081,5 +1099,47 @@
   "statusTransferOnHold": "Trasferimento in sospeso",
   "listView": "Vista elenco",
   "gridView": "Vista griglia",
-  "statusUnknown": "Sconosciuto"
+  "statusUnknown": "Sconosciuto",
+  "reactivate": {
+    "title": "Riattiva cliente",
+    "labelDate": "Data di riattivazione*",
+    "errors": {
+      "dateRequired": "Inserisci una data di riattivazione.",
+      "dateInFuture": "La data di riattivazione non può essere futura.",
+      "dateTooEarly": "La data di riattivazione non può precedere la data di chiusura."
+    }
+  },
+  "undoRejection": {
+    "title": "Annulla rifiuto del cliente",
+    "labelDate": "Data di riapertura*",
+    "errors": {
+      "dateRequired": "Inserisci una data di riapertura.",
+      "dateInFuture": "La data di riapertura non può essere futura."
+    }
+  },
+  "delete": {
+    "title": "Elimina cliente",
+    "description": "Questo cliente verrà eliminato definitivamente."
+  },
+  "clientTransfer": {
+    "labelDate": "Data di trasferimento",
+    "labelNote": "Nota",
+    "failedFetchDate": "Impossibile caricare la data di trasferimento proposta."
+  },
+  "undoTransfer": {
+    "title": "Annulla trasferimento del cliente"
+  },
+  "acceptTransfer": {
+    "title": "Accetta trasferimento del cliente",
+    "labelGroup": "Gruppo di destinazione*",
+    "selectGroup": "Seleziona un gruppo",
+    "noActiveGroup": "Il nuovo ufficio non ha gruppi attivi. Attivane o creane uno prima di accettare.",
+    "failedFetchGroups": "Impossibile caricare i gruppi del nuovo ufficio."
+  },
+  "rejectTransfer": {
+    "title": "Rifiuta trasferimento del cliente"
+  },
+  "clientAction": {
+    "confirm": "Conferma"
+  }
 }

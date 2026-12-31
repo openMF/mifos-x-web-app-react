@@ -21,7 +21,13 @@
     "failedLoadGroups": "Échec du chargement des groupes. Veuillez réessayer.",
     "failedTransferClient": "Échec du transfert du client.",
     "noClientsSelected": "Aucun client sélectionné pour approbation.",
-    "failedRefreshClients": "Les clients ont été approuvés, mais la liste n'a pas pu être actualisée. Veuillez réessayer."
+    "failedRefreshClients": "Les clients ont été approuvés, mais la liste n'a pas pu être actualisée. Veuillez réessayer.",
+    "failedReactivateClient": "Impossible de réactiver le client.",
+    "failedUndoRejection": "Impossible d'annuler le rejet.",
+    "failedUndoTransfer": "Impossible d'annuler le transfert.",
+    "failedAcceptTransfer": "Impossible d'accepter le transfert.",
+    "failedRejectTransfer": "Impossible de rejeter le transfert.",
+    "failedDeleteClient": "Impossible de supprimer le client."
   },
   "groups": "Groupes",
   "holder": "Titulaire : ",
@@ -56,7 +62,13 @@
     "loanAccountCreated": "Compte de prêt créé avec succès.",
     "loanAccountSentForApproval": "Compte de prêt envoyé pour approbation.",
     "recurringDepositAccountCreated": "Compte de dépôt récurrent créé avec succès.",
-    "chargeAdded": "Frais de client ajoutés avec succès."
+    "chargeAdded": "Frais de client ajoutés avec succès.",
+    "clientReactivated": "Client réactivé avec succès.",
+    "clientRejectionUndone": "Rejet du client annulé avec succès.",
+    "clientTransferUndone": "Transfert du client annulé avec succès.",
+    "clientTransferAccepted": "Transfert du client accepté avec succès.",
+    "clientTransferRejected": "Transfert du client rejeté avec succès.",
+    "clientDeleted": "Client supprimé avec succès."
   },
   "title": "Clients",
   "unnamedClient": "Client sans nom",
@@ -237,7 +249,13 @@
       "deleteSignature": "Supprimer la Signature",
       "clientScreenReports": "Rapports d'Écran Client",
       "createStandingInstructions": "Créer des Instructions Permanentes",
-      "viewStandingInstructions": "Voir les Instructions Permanentes"
+      "viewStandingInstructions": "Voir les Instructions Permanentes",
+      "delete": "Supprimer",
+      "reactivate": "Réactiver",
+      "undoRejection": "Annuler le rejet",
+      "undoTransfer": "Annuler le transfert",
+      "acceptTransfer": "Accepter le transfert",
+      "rejectTransfer": "Rejeter le transfert"
     }
   },
   "general": {
@@ -1081,5 +1099,47 @@
   "statusTransferOnHold": "Transfert en attente",
   "listView": "Vue liste",
   "gridView": "Vue grille",
-  "statusUnknown": "Inconnu"
+  "statusUnknown": "Inconnu",
+  "reactivate": {
+    "title": "Réactiver le client",
+    "labelDate": "Date de réactivation*",
+    "errors": {
+      "dateRequired": "Veuillez saisir une date de réactivation.",
+      "dateInFuture": "La date de réactivation ne peut pas être dans le futur.",
+      "dateTooEarly": "La date de réactivation ne peut pas précéder la date de fermeture."
+    }
+  },
+  "undoRejection": {
+    "title": "Annuler le rejet du client",
+    "labelDate": "Date de réouverture*",
+    "errors": {
+      "dateRequired": "Veuillez saisir une date de réouverture.",
+      "dateInFuture": "La date de réouverture ne peut pas être dans le futur."
+    }
+  },
+  "delete": {
+    "title": "Supprimer le client",
+    "description": "Ce client sera supprimé définitivement."
+  },
+  "clientTransfer": {
+    "labelDate": "Date de transfert",
+    "labelNote": "Note",
+    "failedFetchDate": "Impossible de charger la date de transfert proposée."
+  },
+  "undoTransfer": {
+    "title": "Annuler le transfert du client"
+  },
+  "acceptTransfer": {
+    "title": "Accepter le transfert du client",
+    "labelGroup": "Groupe de destination*",
+    "selectGroup": "Sélectionnez un groupe",
+    "noActiveGroup": "Le nouveau bureau n'a aucun groupe actif. Activez-en un ou créez-en un avant d'accepter.",
+    "failedFetchGroups": "Impossible de charger les groupes du nouveau bureau."
+  },
+  "rejectTransfer": {
+    "title": "Rejeter le transfert du client"
+  },
+  "clientAction": {
+    "confirm": "Confirmer"
+  }
 }

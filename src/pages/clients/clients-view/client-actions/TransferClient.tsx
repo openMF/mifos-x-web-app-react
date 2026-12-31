@@ -99,9 +99,10 @@ const TransferClient = () => {
     fetchClient()
   }, [clientId, isValidId, t])
 
-  // Guard: only active clients (status 300) can be transferred. Redirect if opened directly.
+  // Guard: only active clients (status 300) and clients whose transfer was
+  // rejected (304) can be transferred. Redirect if opened directly.
   useEffect(() => {
-    if (client && client.status?.id !== 300) {
+    if (client && ![300, 304].includes(client.status?.id ?? 0)) {
       navigate(`/clients/${id}/general`, { replace: true })
     }
   }, [client, id, navigate])
