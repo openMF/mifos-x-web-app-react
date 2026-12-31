@@ -25,6 +25,7 @@ import { CLIENT_ACTION_PERMISSIONS } from '@/lib/route-permissions'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@/lib/date-utils'
 import { isLegalEntity } from './general-data-tab/generalDataUtils'
+import DeleteClientDialog from './client-actions/DeleteClientDialog'
 
 const clientsApi = new ClientApi(getConfiguration())
 
@@ -96,13 +97,29 @@ const ClientsView = () => {
     .filter(Boolean)
     .join(', ')
 
-  /** Fineract client status 100 = pending, 300 = active */
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+
+  /**
+   * Fineract client status 100 = pending, 300 = active, 303 = transfer in
+   * progress, 304 = transfer on hold, 600 = closed, 700 = rejected
+   */
   const isPending = client?.status?.id === 100
   const isActive = client?.status?.id === 300
+  const isTransferring = client?.status?.id === 303
+  const isTransferOnHold = client?.status?.id === 304
+  const isClosed = client?.status?.id === 600
+  const isRejected = client?.status?.id === 700
+
+  const actionLink = (action: keyof typeof CLIENT_ACTION_PERMISSIONS) => ({
+    path: `clients/${client?.id}/actions/${action}`,
+    permission: CLIENT_ACTION_PERMISSIONS[action],
+  })
 
   useEffect(() => {
     let stale = false
     setClient(undefined)
+    // A confirmation asked for one client must not stay open for the next
+    setIsDeleteOpen(false)
 
     const fetchClient = async () => {
       try {
@@ -281,6 +298,47 @@ const ClientsView = () => {
                 {
                   label: t('view.menu.actions'),
                   children: [
+                    ...(isPending
+                      ? [
+                          {
+                            label: t('view.menu.delete'),
+                            onClick: () => setIsDeleteOpen(true),
+                            permission: 'DELETE_CLIENT',
+                          },
+                        ]
+                      : []),
+                    ...(isClosed
+                      ? [
+                          {
+                            label: t('view.menu.reactivate'),
+                            ...actionLink('reactivate'),
+                          },
+                        ]
+                      : []),
+                    ...(isRejected
+                      ? [
+                          {
+                            label: t('view.menu.undoRejection'),
+                            ...actionLink('undo-rejection'),
+                          },
+                        ]
+                      : []),
+                    ...(isTransferring
+                      ? [
+                          {
+                            label: t('view.menu.undoTransfer'),
+                            ...actionLink('undo-transfer'),
+                          },
+                          {
+                            label: t('view.menu.acceptTransfer'),
+                            ...actionLink('accept-transfer'),
+                          },
+                          {
+                            label: t('view.menu.rejectTransfer'),
+                            ...actionLink('reject-transfer'),
+                          },
+                        ]
+                      : []),
                     ...(isActive
                       ? [
                           {
@@ -290,7 +348,9 @@ const ClientsView = () => {
                           },
                         ]
                       : []),
-                    ...(isActive
+                    // A rejected transfer leaves the client on hold, from
+                    // where it can be proposed again
+                    ...(isActive || isTransferOnHold
                       ? [
                           {
                             label: t('view.menu.transferClients'),
@@ -438,6 +498,13 @@ const ClientsView = () => {
       <div className="bg-white dark:bg-zinc-800 rounded-b-lg border p-6 border-zinc-200 dark:border-zinc-700 shadow-sm">
         <Outlet />
       </div>
+
+      <DeleteClientDialog
+        key={id}
+        clientId={client?.id}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+      />
     </div>
   )
 }

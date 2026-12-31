@@ -422,3 +422,21 @@ This document tracks missing or incorrect fields in the OpenAPI-generated interf
 - The endpoints are only generated on `DefaultApi` with generic method names, and there are no request types for the create/update bodies (`campaignName`, `triggerType`, `runReportId`, `isNotification`, `paramValue` as an object, `recurrenceStartDate`, `frequency`, `interval`, `repeatsOnDay`, `dateTimeFormat`), so the SMS Campaigns pages call them through `@/lib/axios`
 - `SmsCampaignData.recurrenceStartDate` is typed as a string, but the API returns epoch seconds as a number (e.g. `1792434600.0`)
 - The notification flag is sent as `isNotification` but returned as `notification`
+
+---
+
+## Client Actions
+
+### `/clients/{clientId}`
+
+**Missing in `GetClientsClientIdResponse`:**
+
+- `transferToOfficeId`
+- `timeline.closedOnDate`
+
+**Missing in `PostClientsClientIdRequest`:**
+
+- `reactivationDate`
+- `reopenedDate`
+- `note`
+- `destinationGroupId`

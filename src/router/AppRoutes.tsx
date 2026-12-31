@@ -315,6 +315,11 @@ import ClientAssignStaff from '@/pages/clients/clients-view/client-actions/Clien
 import ClientUnassignStaff from '@/pages/clients/clients-view/client-actions/ClientUnassignStaff'
 import TransferClient from '@/pages/clients/clients-view/client-actions/TransferClient'
 import CloseClient from '@/pages/clients/clients-view/client-actions/CloseClient'
+import ReactivateClient from '@/pages/clients/clients-view/client-actions/ReactivateClient'
+import UndoClientRejection from '@/pages/clients/clients-view/client-actions/UndoClientRejection'
+import UndoClientTransfer from '@/pages/clients/clients-view/client-actions/UndoClientTransfer'
+import AcceptClientTransfer from '@/pages/clients/clients-view/client-actions/AcceptClientTransfer'
+import RejectClientTransfer from '@/pages/clients/clients-view/client-actions/RejectClientTransfer'
 import ClientStandingInstructions from '@/pages/clients/clients-view/standing-instructions/ClientStandingInstructions'
 import CreateClientCollateral from '@/pages/clients/clients-view/client-actions/create-collateral/CreateClientCollateral'
 import ClientSurveys from '@/pages/clients/clients-view/survey/ClientSurveys'
@@ -1195,6 +1200,26 @@ const AppRoutes = () => {
             element={<TransferClient />}
           />
           <Route path="/clients/:id/actions/close" element={<CloseClient />} />
+          <Route
+            path="/clients/:id/actions/reactivate"
+            element={<ReactivateClient />}
+          />
+          <Route
+            path="/clients/:id/actions/undo-rejection"
+            element={<UndoClientRejection />}
+          />
+          <Route
+            path="/clients/:id/actions/undo-transfer"
+            element={<UndoClientTransfer />}
+          />
+          <Route
+            path="/clients/:id/actions/accept-transfer"
+            element={<AcceptClientTransfer />}
+          />
+          <Route
+            path="/clients/:id/actions/reject-transfer"
+            element={<RejectClientTransfer />}
+          />
           <Route
             path="/clients/:id/actions/add-charge"
             element={<AddClientCharge />}

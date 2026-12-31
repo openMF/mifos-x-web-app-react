@@ -21,7 +21,13 @@
     "failedLoadGroups": "Failed to load groups. Please try again.",
     "failedTransferClient": "Failed to transfer client.",
     "noClientsSelected": "No clients selected for approval.",
-    "failedRefreshClients": "Clients were approved, but the list could not be refreshed. Please try again."
+    "failedRefreshClients": "Clients were approved, but the list could not be refreshed. Please try again.",
+    "failedReactivateClient": "Failed to reactivate client.",
+    "failedUndoRejection": "Failed to undo the rejection.",
+    "failedUndoTransfer": "Failed to undo the transfer.",
+    "failedAcceptTransfer": "Failed to accept the transfer.",
+    "failedRejectTransfer": "Failed to reject the transfer.",
+    "failedDeleteClient": "Failed to delete client."
   },
   "groups": "Groups",
   "holder": "Holder: ",
@@ -57,7 +63,13 @@
     "loanAccountSentForApproval": "Loan account sent for approval.",
     "recurringDepositAccountCreated": "Recurring deposit account created successfully.",
     "chargeAdded": "Client charge added successfully.",
-    "surveySubmitted": "Survey submitted successfully."
+    "surveySubmitted": "Survey submitted successfully.",
+    "clientReactivated": "Client reactivated successfully.",
+    "clientRejectionUndone": "Client rejection undone successfully.",
+    "clientTransferUndone": "Client transfer undone successfully.",
+    "clientTransferAccepted": "Client transfer accepted successfully.",
+    "clientTransferRejected": "Client transfer rejected successfully.",
+    "clientDeleted": "Client deleted successfully."
   },
   "title": "Clients",
   "unnamedClient": "Unnamed Client",
@@ -258,7 +270,13 @@
       "deleteSignature": "Delete Signature",
       "clientScreenReports": "Client Screen Reports",
       "createStandingInstructions": "Create Standing Instructions",
-      "viewStandingInstructions": "View Standing Instructions"
+      "viewStandingInstructions": "View Standing Instructions",
+      "delete": "Delete",
+      "reactivate": "Reactivate",
+      "undoRejection": "Undo Rejection",
+      "undoTransfer": "Undo Transfer",
+      "acceptTransfer": "Accept Transfer",
+      "rejectTransfer": "Reject Transfer"
     }
   },
   "general": {
@@ -1120,5 +1138,47 @@
   "statusTransferOnHold": "Transfer on hold",
   "listView": "List view",
   "gridView": "Grid view",
-  "statusUnknown": "Unknown"
+  "statusUnknown": "Unknown",
+  "reactivate": {
+    "title": "Reactivate Client",
+    "labelDate": "Reactivation Date*",
+    "errors": {
+      "dateRequired": "Please enter a reactivation date.",
+      "dateInFuture": "The reactivation date cannot be in the future.",
+      "dateTooEarly": "The reactivation date cannot be before the closing date."
+    }
+  },
+  "undoRejection": {
+    "title": "Undo Client Rejection",
+    "labelDate": "Reopened On Date*",
+    "errors": {
+      "dateRequired": "Please enter a reopened date.",
+      "dateInFuture": "The reopened date cannot be in the future."
+    }
+  },
+  "delete": {
+    "title": "Delete Client",
+    "description": "This client will be deleted permanently."
+  },
+  "clientTransfer": {
+    "labelDate": "Transfer Date",
+    "labelNote": "Note",
+    "failedFetchDate": "Failed to load the proposed transfer date."
+  },
+  "undoTransfer": {
+    "title": "Undo Client Transfer"
+  },
+  "acceptTransfer": {
+    "title": "Accept Client Transfer",
+    "labelGroup": "Destination Group*",
+    "selectGroup": "Select a group",
+    "noActiveGroup": "The new office has no active group. Activate or create one before accepting.",
+    "failedFetchGroups": "Failed to load the groups of the new office."
+  },
+  "rejectTransfer": {
+    "title": "Reject Client Transfer"
+  },
+  "clientAction": {
+    "confirm": "Confirm"
+  }
 }

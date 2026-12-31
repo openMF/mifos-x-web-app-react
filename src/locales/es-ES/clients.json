@@ -21,7 +21,13 @@
     "failedLoadGroups": "Error al cargar grupos. Por favor, inténtelo de nuevo.",
     "failedTransferClient": "Error al transferir el cliente.",
     "noClientsSelected": "No se han seleccionado clientes para aprobación.",
-    "failedRefreshClients": "Los clientes fueron aprobados, pero no se pudo actualizar la lista. Inténtelo de nuevo."
+    "failedRefreshClients": "Los clientes fueron aprobados, pero no se pudo actualizar la lista. Inténtelo de nuevo.",
+    "failedReactivateClient": "No se pudo reactivar el cliente.",
+    "failedUndoRejection": "No se pudo deshacer el rechazo.",
+    "failedUndoTransfer": "No se pudo deshacer la transferencia.",
+    "failedAcceptTransfer": "No se pudo aceptar la transferencia.",
+    "failedRejectTransfer": "No se pudo rechazar la transferencia.",
+    "failedDeleteClient": "No se pudo eliminar el cliente."
   },
   "groups": "Grupos",
   "holder": "Titular: ",
@@ -56,7 +62,13 @@
     "loanAccountCreated": "Cuenta de préstamo creada exitosamente.",
     "loanAccountSentForApproval": "Cuenta de préstamo enviada para aprobación.",
     "recurringDepositAccountCreated": "Cuenta de depósito recurrente creada correctamente.",
-    "chargeAdded": "Cargo del cliente agregado exitosamente."
+    "chargeAdded": "Cargo del cliente agregado exitosamente.",
+    "clientReactivated": "Cliente reactivado correctamente.",
+    "clientRejectionUndone": "Rechazo del cliente deshecho correctamente.",
+    "clientTransferUndone": "Transferencia del cliente deshecha correctamente.",
+    "clientTransferAccepted": "Transferencia del cliente aceptada correctamente.",
+    "clientTransferRejected": "Transferencia del cliente rechazada correctamente.",
+    "clientDeleted": "Cliente eliminado correctamente."
   },
   "title": "Clientes",
   "unnamedClient": "Cliente sin nombre",
@@ -237,7 +249,13 @@
       "deleteSignature": "Eliminar Firma",
       "clientScreenReports": "Informes de Pantalla del Cliente",
       "createStandingInstructions": "Crear Instrucciones Permanentes",
-      "viewStandingInstructions": "Ver Instrucciones Permanentes"
+      "viewStandingInstructions": "Ver Instrucciones Permanentes",
+      "delete": "Eliminar",
+      "reactivate": "Reactivar",
+      "undoRejection": "Deshacer rechazo",
+      "undoTransfer": "Deshacer transferencia",
+      "acceptTransfer": "Aceptar transferencia",
+      "rejectTransfer": "Rechazar transferencia"
     }
   },
   "general": {
@@ -1081,5 +1099,47 @@
   "statusTransferOnHold": "Transferencia en espera",
   "listView": "Vista de lista",
   "gridView": "Vista de cuadrícula",
-  "statusUnknown": "Desconocido"
+  "statusUnknown": "Desconocido",
+  "reactivate": {
+    "title": "Reactivar cliente",
+    "labelDate": "Fecha de reactivación*",
+    "errors": {
+      "dateRequired": "Introduzca una fecha de reactivación.",
+      "dateInFuture": "La fecha de reactivación no puede ser futura.",
+      "dateTooEarly": "La fecha de reactivación no puede ser anterior a la fecha de cierre."
+    }
+  },
+  "undoRejection": {
+    "title": "Deshacer rechazo del cliente",
+    "labelDate": "Fecha de reapertura*",
+    "errors": {
+      "dateRequired": "Introduzca una fecha de reapertura.",
+      "dateInFuture": "La fecha de reapertura no puede ser futura."
+    }
+  },
+  "delete": {
+    "title": "Eliminar cliente",
+    "description": "Este cliente se eliminará de forma permanente."
+  },
+  "clientTransfer": {
+    "labelDate": "Fecha de transferencia",
+    "labelNote": "Nota",
+    "failedFetchDate": "No se pudo cargar la fecha de transferencia propuesta."
+  },
+  "undoTransfer": {
+    "title": "Deshacer transferencia del cliente"
+  },
+  "acceptTransfer": {
+    "title": "Aceptar transferencia del cliente",
+    "labelGroup": "Grupo de destino*",
+    "selectGroup": "Seleccione un grupo",
+    "noActiveGroup": "La nueva oficina no tiene ningún grupo activo. Active o cree uno antes de aceptar.",
+    "failedFetchGroups": "No se pudieron cargar los grupos de la nueva oficina."
+  },
+  "rejectTransfer": {
+    "title": "Rechazar transferencia del cliente"
+  },
+  "clientAction": {
+    "confirm": "Confirmar"
+  }
 }
