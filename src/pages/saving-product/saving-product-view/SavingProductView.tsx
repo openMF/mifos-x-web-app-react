@@ -15,6 +15,7 @@ import Dropdown from '@/components/custom/navbar/Dropdown'
 import AppTabs from '@/components/custom/tabs/AppTabs'
 
 import {
+  CentersApi,
   SavingsAccountApi,
   type SavingsAccountData,
   type SavingsAccountStatusEnumData,
@@ -28,16 +29,23 @@ import { Menu } from 'lucide-react'
 import {
   buildSavingsMenu,
   savingsAccountBasePath,
+  savingsOwnerPath,
   type SavingsAccountSubStatus,
 } from '../saving-account-actions/savings-account-menu'
 
 const savingsApi = new SavingsAccountApi(getConfiguration())
+const centersApi = new CentersApi(getConfiguration())
 
 const SavingsAccountView = () => {
-  const { groupId, accountId } = useParams()
+  const { accountId } = useParams()
   const { pathname } = useLocation()
   const { t } = useTranslation('savings')
   const [acct, setAcct] = useState<SavingsAccountData | null>(null)
+  const [centerName, setCenterName] = useState<string | undefined>(undefined)
+
+  const ownerPath = savingsOwnerPath(pathname)
+  const centerIdMatch = ownerPath ? /^centers\/(\d+)$/.exec(ownerPath) : null
+  const centerOwnerId = centerIdMatch ? Number(centerIdMatch[1]) : null
 
   // Fetch savings account details on mount / when accountId changes
   useEffect(() => {
@@ -81,39 +89,68 @@ const SavingsAccountView = () => {
           ? 'text-orange-400'
           : 'text-zinc-400'
 
+  // Resolve the center name when opened under /centers/:id so the breadcrumb
+  // never shows a different group's or client's name for the center link.
+  // Ownership verification itself runs in CenterSavingsAccountGuard for both
+  // this view and all center savings action routes.
+  useEffect(() => {
+    setCenterName(undefined)
+    if (centerOwnerId === null) return
+    let ignore = false
+    ;(async () => {
+      try {
+        const res = await centersApi.retrieveOne14(centerOwnerId)
+        if (!ignore && res.data?.name) {
+          setCenterName(String(res.data.name))
+        }
+      } catch (err) {
+        if (!ignore) console.error('Failed to fetch center name', err)
+      }
+    })()
+    return () => {
+      ignore = true
+    }
+  }, [centerOwnerId])
+
   // Basic info fields
   const productName = acct?.savingsProductName ?? '—'
   const accountNo = acct?.accountNo ?? '—'
   const holderName = acct?.groupName ?? acct?.clientName ?? '—'
   const breadcrumbs = useAccountBreadcrumbs({
-    ownerLabel: acct?.groupName ?? acct?.clientName,
+    ownerLabel:
+      centerOwnerId !== null
+        ? centerName
+        : (acct?.groupName ?? acct?.clientName),
     accountLabel: acct?.accountNo,
   })
 
-  // Links stay under the client or group that owns the account
-  const base =
-    savingsAccountBasePath(pathname) ??
-    `groups/${groupId}/savings-accounts/${accountId}`
+  // Links stay under the client, group or center that owns the account
+  const base = savingsAccountBasePath(pathname)
 
   // Build action menu items
   const subStatus = ((acct as { subStatus?: SavingsAccountSubStatus } | null)
     ?.subStatus ?? {}) as SavingsAccountSubStatus
-  const actions = buildSavingsMenu(
-    s,
-    subStatus,
-    base,
-    key => t(`menu.${key}`),
-    Boolean(acct?.clientId)
-  )
+  const actions = base
+    ? buildSavingsMenu(
+        s,
+        subStatus,
+        base,
+        key => t(`menu.${key}`),
+        Boolean(acct?.clientId),
+        centerOwnerId !== null ? ['AddCharge', 'AssignStaff'] : undefined
+      )
+    : []
 
   // Tab navigation for sub-sections
-  const tabs = [
-    { label: 'General', href: `${base}/general` },
-    { label: 'Transactions', href: `${base}/transactions` },
-    { label: 'Charges', href: `${base}/charges` },
-    { label: 'Documents', href: `${base}/documents` },
-    { label: 'Notes', href: `${base}/notes` },
-  ]
+  const tabs = base
+    ? [
+        { label: 'General', href: `${base}/general` },
+        { label: 'Transactions', href: `${base}/transactions` },
+        { label: 'Charges', href: `${base}/charges` },
+        { label: 'Documents', href: `${base}/documents` },
+        { label: 'Notes', href: `${base}/notes` },
+      ]
+    : []
 
   return (
     <div className="min-h-screen px-6 py-10">

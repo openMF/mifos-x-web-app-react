@@ -55,6 +55,8 @@
   },
   "errors": {
     "failed": "L'azione non è riuscita. Riprova.",
-    "loadPaymentTypes": "Impossibile caricare i tipi di pagamento."
+    "loadPaymentTypes": "Impossibile caricare i tipi di pagamento.",
+    "centerAccountMismatch": "Questo conto di risparmio non appartiene a questo centro.",
+    "verifyCenterOwnership": "Impossibile verificare che questo conto di risparmio appartenga a questo centro. Riprova."
   }
 }

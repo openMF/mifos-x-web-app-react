@@ -124,8 +124,8 @@ const actionRules = (
     permission,
   }))
 
-/** The account pages hang off both a client and a group. */
-const OWNERS = ['/clients/:ownerId', '/groups/:ownerId']
+/** The account pages hang off a client, group or center. */
+const OWNERS = ['/clients/:ownerId', '/groups/:ownerId', '/centers/:ownerId']
 
 const ROUTE_RULES: RouteRule[] = [
   { pattern: '/clients/create', permission: 'CREATE_CLIENT' },

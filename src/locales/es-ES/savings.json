@@ -55,6 +55,8 @@
   },
   "errors": {
     "failed": "La acción ha fallado. Inténtelo de nuevo.",
-    "loadPaymentTypes": "No se pudieron cargar los tipos de pago."
+    "loadPaymentTypes": "No se pudieron cargar los tipos de pago.",
+    "centerAccountMismatch": "Esta cuenta de ahorro no pertenece a este centro.",
+    "verifyCenterOwnership": "No se pudo verificar que esta cuenta de ahorro pertenezca a este centro. Inténtelo de nuevo."
   }
 }

@@ -55,6 +55,8 @@
   },
   "errors": {
     "failed": "The action failed. Please try again.",
-    "loadPaymentTypes": "Couldn't load the payment types."
+    "loadPaymentTypes": "Couldn't load the payment types.",
+    "centerAccountMismatch": "This savings account does not belong to this center.",
+    "verifyCenterOwnership": "Couldn't verify that this savings account belongs to this center. Please try again."
   }
 }

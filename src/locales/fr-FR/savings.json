@@ -55,6 +55,8 @@
   },
   "errors": {
     "failed": "L'action a échoué. Veuillez réessayer.",
-    "loadPaymentTypes": "Impossible de charger les types de paiement."
+    "loadPaymentTypes": "Impossible de charger les types de paiement.",
+    "centerAccountMismatch": "Ce compte d'épargne n'appartient pas à ce centre.",
+    "verifyCenterOwnership": "Impossible de vérifier que ce compte d'épargne appartient à ce centre. Veuillez réessayer."
   }
 }
