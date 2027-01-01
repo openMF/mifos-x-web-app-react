@@ -13,6 +13,7 @@ import type {
 } from '@/fineract-api'
 import { LoansApi } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { formatDate } from '@/lib/date-utils'
 import {
   Table,
   TableBody,
@@ -25,12 +26,6 @@ import { Button } from '@/components/ui/button'
 
 const loansApi = new LoansApi(getConfiguration())
 
-const fmtDate = (d: string | null | undefined) => {
-  if (!d) return '—'
-  const dt = new Date(d)
-  return isNaN(+dt) ? '—' : dt.toLocaleDateString()
-}
-
 const LoansRepaymentScheduleTab = () => {
   const { loanId } = useParams()
   const [loan, setLoan] = useState<GetLoansLoanIdResponse | null>(null)
@@ -38,18 +33,34 @@ const LoansRepaymentScheduleTab = () => {
 
   // fetch loan details
   useEffect(() => {
+    if (!loanId) {
+      setLoading(false)
+      return
+    }
+    let cancelled = false
+    setLoading(true)
     ;(async () => {
       try {
-        if (!loanId) return
         const loanIdNum = Number(loanId)
-        const res = await loansApi.retrieveLoan(loanIdNum)
-        setLoan(res.data)
+        const res = await loansApi.retrieveLoan(
+          loanIdNum,
+          undefined,
+          'repaymentSchedule'
+        )
+        if (!cancelled) {
+          setLoan(res.data)
+        }
       } catch (err) {
         console.error('Failed to fetch loan', err)
       } finally {
-        setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     })()
+    return () => {
+      cancelled = true
+    }
   }, [loanId])
 
   // currency formatter
@@ -202,7 +213,7 @@ const LoansRepaymentScheduleTab = () => {
                 <TableCell />
                 <TableCell />
                 <TableCell className="font-medium">
-                  {fmtDate(disbDate)}
+                  {formatDate(disbDate)}
                 </TableCell>
                 <TableCell />
                 <TableCell className="font-medium">
@@ -239,7 +250,7 @@ const LoansRepaymentScheduleTab = () => {
 
               return (
                 <TableRow
-                  key={String(p.period ?? fmtDate(p.dueDate))}
+                  key={String(p.period ?? formatDate(p.dueDate))}
                   className="text-base"
                 >
                   <TableCell>{String(p.period ?? '—')}</TableCell>
@@ -247,11 +258,11 @@ const LoansRepaymentScheduleTab = () => {
                     {String(p.daysInPeriod ?? '—')}
                   </TableCell>
                   <TableCell className="text-red-500">
-                    {fmtDate(p.dueDate)}
+                    {formatDate(p.dueDate)}
                   </TableCell>
                   <TableCell>
                     {p.obligationsMetOnDate
-                      ? fmtDate(p.obligationsMetOnDate)
+                      ? formatDate(p.obligationsMetOnDate)
                       : '—'}
                   </TableCell>
                   <TableCell className="text-right">
