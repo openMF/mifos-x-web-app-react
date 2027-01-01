@@ -140,9 +140,9 @@ const CreateAdhocQuery = () => {
               setFormData(prev => ({ ...prev, reportRunFrequency: val }))
             }
             selectOptions={[
-              { id: 'daily', name: 'Daily' },
-              { id: 'weekly', name: 'Weekly' },
-              { id: 'monthly', name: 'Monthly' },
+              { id: 1, name: 'Daily' },
+              { id: 2, name: 'Weekly' },
+              { id: 3, name: 'Monthly' },
             ]}
           />
 
