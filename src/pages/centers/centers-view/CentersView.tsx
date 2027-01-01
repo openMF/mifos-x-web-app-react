@@ -29,6 +29,7 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { Building2, Menu } from 'lucide-react'
 import AppTabs from '@/components/custom/tabs/AppTabs'
+import { useEntityDatatables } from '@/components/datatables/useEntityDatatables'
 import Dropdown from '@/components/custom/navbar/Dropdown'
 import type { DropdownOption } from '@/components/custom/navbar/dropdown-options'
 import { CENTER_ACTION_PERMISSIONS } from '@/lib/route-permissions'
@@ -44,6 +45,7 @@ const CentersView = () => {
   const { t, i18n } = useTranslation('centers')
   const { t: tc } = useTranslation('common')
   const { pathname } = useLocation()
+  const datatables = useEntityDatatables('m_center')
 
   // State to hold center details
   const [center, setCenter] = useState<ExtendedCenterResponse>()
@@ -317,6 +319,11 @@ const CentersView = () => {
             href: `centers/${center.id}/general`,
           },
           { label: t('view.tabs.notes'), href: `centers/${center.id}/notes` },
+          // Built from the route id: matches Groups and Clients views.
+          ...datatables.map(datatable => ({
+            label: datatable.label,
+            href: `centers/${id}/datatables/${encodeURIComponent(datatable.name)}`,
+          })),
         ]}
       />
 
