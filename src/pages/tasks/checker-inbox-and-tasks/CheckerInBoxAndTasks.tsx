@@ -55,15 +55,15 @@ const CheckerInBoxAndTasks = () => {
       />
 
       <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm px-6 py-3">
-        <div className="flex justify-between border-b border-gray-300 dark:border-zinc-700 mb-6">
+        <div className="flex justify-between overflow-x-auto border-b border-gray-300 dark:border-zinc-700 mb-6">
           {tabItems.map(tab => (
             <NavLink
               key={tab.path}
               to={tab.path}
               className={({ isActive }) =>
                 isActive
-                  ? 'text-blue-600 border-b-2 border-blue-600 pb-2 px-3'
-                  : 'text-gray-500 border-b-2 border-transparent hover:text-gray-800 hover:border-gray-300 pb-2 px-3'
+                  ? 'whitespace-nowrap shrink-0 text-blue-600 border-b-2 border-blue-600 pb-2 px-3'
+                  : 'whitespace-nowrap shrink-0 text-gray-500 border-b-2 border-transparent hover:text-gray-800 hover:border-gray-300 pb-2 px-3'
               }
             >
               {tab.label}
