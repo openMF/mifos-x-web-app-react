@@ -189,6 +189,21 @@
   "codes": "Codici",
   "collateralManagement": "Gestione garanzie",
   "configurations": "Configurazioni",
+  "configurationsTabs": {
+    "global": "Configurazioni globali",
+    "businessDate": "Data operativa"
+  },
+  "businessDateTab": {
+    "businessDate": "Data operativa",
+    "cobDate": "Data di chiusura (COB)",
+    "notSet": "Non impostata",
+    "edit": "Modifica {{name}}",
+    "disabled": "Le date operative non sono abilitate. Attiva questa configurazione in Configurazioni globali per vederle e modificarle.",
+    "cobNote": "Impostando la data operativa, la data di chiusura (COB) passa al giorno precedente.",
+    "loadFailed": "Impossibile caricare le date operative.",
+    "updateFailed": "Impossibile aggiornare la data.",
+    "retry": "Riprova"
+  },
   "configureMakerCheckerTasks": "Configura attività di verifica",
   "currencyConfiguration": "Configurazione valuta",
   "entityChecks": {
