@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import { DeleteConfirmDialog } from '@/components/custom/delete/DeleteConfirmDialog'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPenToSquare, faTrash } from '@fortawesome/free-solid-svg-icons'
 
@@ -49,12 +50,8 @@ const ViewTemplates = () => {
   }, [id])
 
   const handleDelete = async () => {
-    try {
-      await templatesApi.deleteTemplate(Number(id))
-      navigate('/templates')
-    } catch (err) {
-      console.error('Failed to delete template', err)
-    }
+    await templatesApi.deleteTemplate(Number(id))
+    navigate('/templates')
   }
 
   if (loading) {
@@ -85,13 +82,12 @@ const ViewTemplates = () => {
             Edit
           </Button>
 
-          <Button
-            className="bg-red-600 hover:bg-red-700 text-white"
-            onClick={handleDelete}
-          >
-            <FontAwesomeIcon icon={faTrash} className="mr-2" />
-            Delete
-          </Button>
+          <DeleteConfirmDialog onConfirm={handleDelete}>
+            <Button className="bg-red-600 hover:bg-red-700 text-white">
+              <FontAwesomeIcon icon={faTrash} className="mr-2" />
+              Delete
+            </Button>
+          </DeleteConfirmDialog>
         </div>
 
         <h2 className="text-xl font-semibold mb-6 text-zinc-800 dark:text-zinc-100">

@@ -390,6 +390,7 @@
     "category": "Category",
     "confirmAction": "Are you sure you want to perform this action?",
     "confirmDelete": "Are you sure you want to delete this item?",
+    "deleteFailed": "Could not delete this item. Please try again.",
     "contactInformation": "Contact Information",
     "coverImage": "Cover Image",
     "decimalsToDisplay": "Decimals to Display",
