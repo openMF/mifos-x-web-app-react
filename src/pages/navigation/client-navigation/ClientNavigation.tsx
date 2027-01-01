@@ -8,7 +8,8 @@
 import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUser, faCircle } from '@fortawesome/free-solid-svg-icons'
-import { ClientApi, type ClientData } from '@/fineract-api'
+import { ClientApi, type GetClientsClientIdResponse } from '@/fineract-api'
+import { formatDate } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useTranslation } from 'react-i18next'
 
@@ -16,17 +17,36 @@ interface ClientNavigationProps {
   clientId: number
 }
 
+/** Fields Fineract sends for a client that the generated type leaves out. */
+type ClientDetails = Omit<
+  GetClientsClientIdResponse,
+  'activationDate' | 'externalId'
+> & {
+  status?: { value?: string }
+  externalId?: string | { value?: string }
+  middlename?: string
+  mobileNo?: string
+  staffName?: string
+  activationDate?: number[]
+  dateOfBirth?: number[]
+}
+
+const STATUS_COLORS: Record<string, string> = {
+  'clientStatusType.active': 'text-green-500',
+  'clientStatusType.pending': 'text-yellow-500',
+}
+
 const clientApi = new ClientApi(getConfiguration())
 
 const ClientNavigation = ({ clientId }: ClientNavigationProps) => {
-  const [client, setClient] = useState<ClientData | undefined>()
-  const { t } = useTranslation('common')
+  const [client, setClient] = useState<ClientDetails | undefined>()
+  const { t, i18n } = useTranslation('common')
 
   useEffect(() => {
     const fetchClient = async () => {
       try {
-        const res = await clientApi.retrieveAll21(clientId)
-        setClient(res.data as ClientData)
+        const res = await clientApi.retrieveOne11(clientId)
+        setClient(res.data as ClientDetails)
       } catch (err) {
         console.error('Failed to fetch client details', err)
       }
@@ -51,8 +71,10 @@ const ClientNavigation = ({ clientId }: ClientNavigationProps) => {
             {client.displayName}
             <FontAwesomeIcon
               icon={faCircle}
-              className="text-green-500"
-              title={t('status.active')}
+              className={
+                STATUS_COLORS[client.status?.code ?? ''] ?? 'text-gray-400'
+              }
+              title={client.status?.value}
             />
           </h2>
           <p className="text-gray-500">
@@ -81,13 +103,13 @@ const ClientNavigation = ({ clientId }: ClientNavigationProps) => {
           <div>{client.lastname || '-'}</div>
 
           <div className="font-medium">{t('navigation.dateOfBirth')}:</div>
-          <div>{client.dateOfBirth || '-'}</div>
+          <div>{formatDate(client.dateOfBirth, i18n.language, '-')}</div>
 
           <div className="font-medium">{t('navigation.mobileNumber')}:</div>
           <div>{client.mobileNo || '-'}</div>
 
           <div className="font-medium">{t('navigation.activationDate')}:</div>
-          <div>{client.activationDate || '-'}</div>
+          <div>{formatDate(client.activationDate, i18n.language, '-')}</div>
 
           <div className="font-medium">{t('navigation.associatedOffice')}:</div>
           <div>{client.officeName || '-'}</div>

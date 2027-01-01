@@ -38,6 +38,7 @@ const Navigation = () => {
 
   const [centers, setCenters] = useState<BasicItem[]>([])
   const [selectedCenterId, setSelectedCenterId] = useState<string>('')
+  const [numberOfCenters, setNumberOfCenters] = useState<number>()
 
   const [groups, setGroups] = useState<BasicItem[]>([])
   const [selectedGroupId, setSelectedGroupId] = useState<string>('')
@@ -86,11 +87,13 @@ const Navigation = () => {
 
   // Centers by officer
   useEffect(() => {
+    setNumberOfCenters(undefined)
     if (!selectedOfficerId) {
       setCenters([])
       setSelectedCenterId('')
       return
     }
+    let ignore = false
     ;(async () => {
       try {
         const res = await fineract.get('/v1/runreports/GroupNamesByStaff', {
@@ -109,12 +112,18 @@ const Navigation = () => {
             return { id: Number(id), name: String(name) }
           })
           .filter(x => x.id != null && !Number.isNaN(x.id))
+        if (ignore) return
         setCenters(normalized)
+        setNumberOfCenters(normalized.length)
       } catch (err) {
+        if (ignore) return
         console.error('Failed to fetch centers', err)
         setCenters([])
       }
     })()
+    return () => {
+      ignore = true
+    }
   }, [selectedOfficerId])
 
   // Groups by center
@@ -309,14 +318,29 @@ const Navigation = () => {
 
         {/* RIGHT Details */}
         <div className="bg-white h-full p-8 grow basis-[22rem] min-w-0 max-w-[36rem] dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm flex flex-col">
+          {/* The keys start each panel afresh, so it never shows the details of
+              the item selected before */}
           {selectedClientId ? (
-            <ClientNavigation clientId={parseInt(selectedClientId)} />
+            <ClientNavigation
+              key={selectedClientId}
+              clientId={parseInt(selectedClientId)}
+            />
           ) : selectedGroupId ? (
-            <GroupNavigation groupId={parseInt(selectedGroupId)} />
+            <GroupNavigation
+              key={selectedGroupId}
+              groupId={parseInt(selectedGroupId)}
+            />
           ) : selectedCenterId ? (
-            <CenterNavigation centerId={parseInt(selectedCenterId)} />
+            <CenterNavigation
+              key={selectedCenterId}
+              centerId={parseInt(selectedCenterId)}
+            />
           ) : selectedOfficerId ? (
-            <StaffNavigation staffId={parseInt(selectedOfficerId)} />
+            <StaffNavigation
+              key={selectedOfficerId}
+              staffId={parseInt(selectedOfficerId)}
+              numberOfCenters={numberOfCenters}
+            />
           ) : selectedOfficeId ? (
             <OfficeNavigation officeId={parseInt(selectedOfficeId)} />
           ) : (
