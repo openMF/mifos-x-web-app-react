@@ -334,7 +334,8 @@
         "ended": "Ended",
         "error": "Error",
         "started": "Started",
-        "trigger": "Trigger"
+        "trigger": "Trigger",
+        "version": "Version"
       },
       "title": "Run History: {{name}}"
     },
@@ -364,6 +365,22 @@
       "suspendScheduler": "Suspend Scheduler",
       "suspended": "Suspended",
       "suspendedHint": "Suspended: no job runs on its schedule"
+    },
+    "run": {
+      "title": "Run jobs",
+      "description": "Only the checked jobs are started now.",
+      "confirm": "Run Jobs",
+      "parameterName": "Parameter name",
+      "parameterValue": "Parameter value",
+      "addParameter": "Add parameter",
+      "addParameterTo": "Add parameter to {{name}}",
+      "removeParameter": "Remove",
+      "nameRequired": "Give every parameter value a name."
+    },
+    "errorLog": {
+      "title": "Error log",
+      "open": "View error log",
+      "openFor": "View error log of {{name}}"
     }
   },
   "manageCodes": "Manage Codes",

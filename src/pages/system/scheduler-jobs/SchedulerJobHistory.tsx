@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/table'
 import fineract from '@/lib/axios'
 
+import ErrorLogDialog from './ErrorLogDialog'
+import { returnFocus } from './returnFocus'
 import {
   apiErrorDetail,
   formatDateTime,
@@ -43,7 +45,10 @@ const SchedulerJobHistory = () => {
   const [runs, setRuns] = useState<JobRun[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
+  const [errorLog, setErrorLog] = useState<string | null>(null)
   const [error, setError] = useState<JobsError | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     if (!id) return
@@ -104,7 +109,7 @@ const SchedulerJobHistory = () => {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-semibold">
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold">
           {t('jobs.history.title', { name: job?.displayName ?? '' })}
         </h1>
         <div className="flex items-center gap-2">
@@ -145,6 +150,9 @@ const SchedulerJobHistory = () => {
           <TableHeader>
             <TableRow>
               <TableHead className="px-4 py-3">
+                {t('jobs.history.columns.version')}
+              </TableHead>
+              <TableHead className="px-4 py-3">
                 {t('jobs.history.columns.started')}
               </TableHead>
               <TableHead className="px-4 py-3">
@@ -165,6 +173,9 @@ const SchedulerJobHistory = () => {
             {runs.map(run => (
               <TableRow key={run.id}>
                 <TableCell className="px-4 py-3">
+                  {run.version ?? '—'}
+                </TableCell>
+                <TableCell className="px-4 py-3">
                   {formatDateTime(run.jobRunStartTime, i18n.language)}
                 </TableCell>
                 <TableCell className="px-4 py-3">
@@ -176,17 +187,48 @@ const SchedulerJobHistory = () => {
                 <TableCell className="px-4 py-3 capitalize">
                   {run.triggerType ?? '—'}
                 </TableCell>
-                <TableCell
-                  className="px-4 py-3 max-w-md truncate text-red-700 dark:text-red-300"
-                  title={run.jobRunErrorMessage}
-                >
-                  {run.jobRunErrorMessage ?? ''}
+                <TableCell className="px-4 py-3 text-red-700 dark:text-red-300">
+                  <div
+                    className="max-w-md truncate"
+                    title={run.jobRunErrorMessage}
+                  >
+                    {run.jobRunErrorMessage ?? ''}
+                  </div>
+                  {run.jobRunErrorLog && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-xs"
+                      aria-label={t('jobs.errorLog.openFor', {
+                        name: formatDateTime(
+                          run.jobRunStartTime,
+                          i18n.language
+                        ),
+                      })}
+                      onClick={e => {
+                        opener.current = e.currentTarget
+                        setErrorLog(run.jobRunErrorLog ?? null)
+                      }}
+                    >
+                      {t('jobs.errorLog.open')}
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+
+      {errorLog !== null && (
+        <ErrorLogDialog
+          log={errorLog}
+          onClose={() => setErrorLog(null)}
+          onCloseAutoFocus={e =>
+            returnFocus(opener.current, heading.current)(e)
+          }
+        />
+      )}
     </div>
   )
 }
