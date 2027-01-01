@@ -24,6 +24,7 @@ interface MultiSelectProps {
   selectPlaceholder: string
   selectOptions: { id: number | string; name: string }[]
   selectClassname?: string
+  disabled?: boolean
 }
 
 /** A multiple-choice counterpart to AppSelect, with the same props shape. */
@@ -34,6 +35,7 @@ const AppMultiSelect = ({
   selectPlaceholder,
   selectOptions,
   selectClassname = 'w-full md:w-[48%] space-y-2',
+  disabled = false,
 }: MultiSelectProps) => {
   const triggerId = useId()
 
@@ -59,6 +61,7 @@ const AppMultiSelect = ({
             type="button"
             variant="outline"
             className="w-full justify-between font-normal"
+            disabled={disabled}
           >
             <span className="truncate">
               {selectedNames.length > 0
@@ -82,6 +85,7 @@ const AppMultiSelect = ({
                   <Checkbox
                     id={inputId}
                     checked={selectValues.includes(id)}
+                    disabled={disabled}
                     onCheckedChange={checked => toggle(id, checked === true)}
                   />
                   {opt.name}

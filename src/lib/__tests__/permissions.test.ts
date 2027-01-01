@@ -57,6 +57,7 @@ describe('routePermission', () => {
     ['/clients/1/savings-accounts/2/actions/Deposit', 'DEPOSIT_SAVINGSACCOUNT'],
     ['/clients/1/shares-accounts/2/actions/Approve', 'APPROVE_SHAREACCOUNT'],
     ['/clients/1/actions/close', 'CLOSE_CLIENT'],
+    ['/products/products-mix/1/edit', 'UPDATE_PRODUCTMIX'],
     ['/clients/1/actions/withdraw', 'WITHDRAW_CLIENT'],
     ['/clients/1/edit', 'UPDATE_CLIENT'],
     ['/clients/create', 'CREATE_CLIENT'],
