@@ -9,6 +9,7 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import ClientGeneralStep from './create-clients-stepper/ClientGeneralStep'
 import { todayInputValue } from '@/lib/date-utils'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { isHeldForApproval } from '@/lib/maker-checker'
 import { ClientApi } from '@/fineract-api'
 import type {
   ExtendedClientTemplate,
@@ -113,6 +114,16 @@ const CreateClients = () => {
   const handleSubmit = async () => {
     try {
       const response = await clientApi.create6(buildClientRequest(formData))
+      // Nothing was created yet, so there is no client to open
+      if (isHeldForApproval(response.data)) {
+        const state: RouteSuccessState = {
+          successMessage: t('success.clientSentForApproval', {
+            commandId: response.data?.commandId,
+          }),
+        }
+        navigate('/clients', { state })
+        return
+      }
       // Land on the new client rather than the list, which hides a pending
       // client, and carry a message so the create is confirmed either way
       const clientId = response.data?.clientId ?? response.data?.resourceId
