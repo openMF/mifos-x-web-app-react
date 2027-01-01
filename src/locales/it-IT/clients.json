@@ -1081,5 +1081,40 @@
   "statusTransferOnHold": "Trasferimento in sospeso",
   "listView": "Vista elenco",
   "gridView": "Vista griglia",
-  "statusUnknown": "Sconosciuto"
+  "statusUnknown": "Sconosciuto",
+  "sharesAccountApplication": {
+    "steps": {
+      "details": "Dettagli",
+      "terms": "Condizioni",
+      "charges": "Commissioni",
+      "preview": "Anteprima"
+    },
+    "select": "Seleziona",
+    "actions": "Azioni",
+    "addCharge": "Aggiungi commissione",
+    "loadingProduct": "Caricamento dei dettagli del prodotto...",
+    "productFailed": "Impossibile caricare il prodotto selezionato.",
+    "noChargeOptions": "Nessuna commissione disponibile per questa valuta",
+    "noCharges": "Nessuna commissione aggiunta.",
+    "required": "{{field}} è obbligatorio.",
+    "chargeAmount": "Inserisci un importo per la commissione {{charge}}.",
+    "fields": {
+      "product": "Prodotto",
+      "submittedOn": "Inviato il",
+      "externalId": "ID esterno",
+      "currency": "Valuta",
+      "currentPrice": "Prezzo attuale",
+      "totalShares": "Numero totale di azioni",
+      "savingsAccount": "Conto di risparmio predefinito",
+      "applicationDate": "Data della richiesta",
+      "allowDividends": "Consenti dividendi per i clienti inattivi",
+      "minimumActivePeriod": "Periodo minimo di attività",
+      "lockinPeriod": "Periodo di vincolo",
+      "charge": "Commissione",
+      "name": "Nome",
+      "type": "Tipo",
+      "amount": "Importo",
+      "collectedOn": "Riscossa il"
+    }
+  }
 }

@@ -1081,5 +1081,40 @@
   "statusTransferOnHold": "Transfert en attente",
   "listView": "Vue liste",
   "gridView": "Vue grille",
-  "statusUnknown": "Inconnu"
+  "statusUnknown": "Inconnu",
+  "sharesAccountApplication": {
+    "steps": {
+      "details": "Détails",
+      "terms": "Conditions",
+      "charges": "Frais",
+      "preview": "Aperçu"
+    },
+    "select": "Sélectionner",
+    "actions": "Actions",
+    "addCharge": "Ajouter des frais",
+    "loadingProduct": "Chargement des détails du produit...",
+    "productFailed": "Impossible de charger le produit sélectionné.",
+    "noChargeOptions": "Aucun frais disponible pour cette devise",
+    "noCharges": "Aucun frais ajouté.",
+    "required": "{{field}} est obligatoire.",
+    "chargeAmount": "Saisissez un montant pour les frais {{charge}}.",
+    "fields": {
+      "product": "Produit",
+      "submittedOn": "Soumis le",
+      "externalId": "ID externe",
+      "currency": "Devise",
+      "currentPrice": "Prix actuel",
+      "totalShares": "Nombre total d'actions",
+      "savingsAccount": "Compte d'épargne par défaut",
+      "applicationDate": "Date de la demande",
+      "allowDividends": "Autoriser les dividendes pour les clients inactifs",
+      "minimumActivePeriod": "Période active minimale",
+      "lockinPeriod": "Période de blocage",
+      "charge": "Frais",
+      "name": "Nom",
+      "type": "Type",
+      "amount": "Montant",
+      "collectedOn": "Perçu le"
+    }
+  }
 }
