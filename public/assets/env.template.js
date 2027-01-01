@@ -33,6 +33,10 @@
   window.__env.MIFOS_ENABLE_COPILOT = '${MIFOS_ENABLE_COPILOT}'
   window.__env.MIFOS_COPILOT_MCP_BASE_URL = '${MIFOS_COPILOT_MCP_BASE_URL}'
 
+  // Tenant Management UI (off unless MIFOS_ENABLE_TENANT_MANAGEMENT=true)
+  window.__env.MIFOS_ENABLE_TENANT_MANAGEMENT =
+    '${MIFOS_ENABLE_TENANT_MANAGEMENT}'
+
   // Sign out after this many ms without activity (0 = off)
   window.__env.MIFOS_SESSION_IDLE_TIMEOUT = '${MIFOS_SESSION_IDLE_TIMEOUT}'
 })(this)

@@ -28,7 +28,9 @@ import {
   faTachometerAlt,
   faInfoCircle,
   faArrowDown,
+  faBuilding,
 } from '@fortawesome/free-solid-svg-icons'
+import { envConfig } from '@/lib/env-config'
 
 const System = () => {
   const navigate = useNavigate()
@@ -107,6 +109,15 @@ const System = () => {
       name: t('systemInformation.title'),
       path: '/system/system-information',
     },
+    ...(envConfig.enableTenantManagement
+      ? [
+          {
+            icon: faBuilding,
+            name: t('tenantManagement.title'),
+            path: '/system/tenant-management',
+          },
+        ]
+      : []),
   ]
 
   // Navigate to selected system page

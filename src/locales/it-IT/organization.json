@@ -802,6 +802,114 @@
     "title": "Informazioni di Sistema"
   },
   "tellerCashierManagement": "Gestione cassieri",
+  "tenantManagement": {
+    "actions": {
+      "back": "Torna ai tenant",
+      "confirm": "Conferma",
+      "create": "Crea tenant",
+      "delete": "Elimina",
+      "edit": "Modifica",
+      "testConnection": "Testa connessione"
+    },
+    "commands": {
+      "activate": "Attiva",
+      "deactivate": "Disattiva",
+      "suspend": "Sospendi"
+    },
+    "common": {
+      "no": "No",
+      "yes": "Sì"
+    },
+    "dialogs": {
+      "activateTenant": "Sei sicuro di voler attivare il tenant \"{{identifier}}\"?",
+      "deactivateTenant": "Sei sicuro di voler disattivare il tenant \"{{identifier}}\"?",
+      "removeTenant": "Sei sicuro di voler rimuovere il tenant \"{{identifier}}\"? Rimuove la voce dal registro senza eliminare il database.",
+      "suspendTenant": "Sei sicuro di voler sospendere il tenant \"{{identifier}}\"?"
+    },
+    "errors": {
+      "notAvailable": "La gestione dei tenant non è disponibile su questo server. Verifica che il plugin di gestione tenant di Fineract sia installato.",
+      "signInRejected": "Nome utente o password master non validi. Un utente del tenant non può accedere qui.",
+      "targetChanged": "Il server è cambiato prima dell'accesso. Verifica il server di destinazione sopra e riprova.",
+      "unauthorized": "La sessione master è stata rifiutata o è scaduta. Accedi di nuovo.",
+      "unknown": "Richiesta di gestione tenant non riuscita. Riprova."
+    },
+    "fields": {
+      "autoUpdate": "Aggiorna automaticamente lo schema all'avvio",
+      "contactEmail": "Email di contatto",
+      "createdOn": "Creato il",
+      "description": "Descrizione",
+      "identifier": "Identificatore tenant",
+      "name": "Nome",
+      "schemaConnectionParameters": "Parametri di connessione",
+      "schemaName": "Nome schema",
+      "schemaPassword": "Password schema",
+      "schemaServer": "Server schema",
+      "schemaServerPort": "Porta server",
+      "schemaUsername": "Utente schema",
+      "status": "Stato",
+      "timezoneId": "Fuso orario",
+      "updatedOn": "Aggiornato il"
+    },
+    "list": {
+      "allStatuses": "Tutti",
+      "caption": "Visualizzati {{shown}} di {{total}} elementi • Pagina {{page}} di {{pages}}",
+      "empty": "Nessun tenant trovato.",
+      "next": "Successivo",
+      "prev": "Precedente",
+      "searchPlaceholder": "Cerca per identificatore o nome..."
+    },
+    "messages": {
+      "provisioning": "Provisioning e migrazione del database del tenant. Può richiedere fino a un minuto...",
+      "testBeforeSaving": "Le impostazioni di connessione sono cambiate. Esegui Testa connessione e verifica che riesca prima di salvare."
+    },
+    "placeholders": {
+      "keepStoredPassword": "Lascia vuoto per mantenere la password salvata",
+      "status": "Seleziona stato",
+      "timezone": "Seleziona fuso orario"
+    },
+    "probe": {
+      "credentialsRefused": "Il server database ha rifiutato le credenziali.",
+      "existingAnswered": "Il database del tenant ha risposto.",
+      "existingMissing": "Il database del tenant manca sul server.",
+      "existingWillBeReused": "Il database esistente verrà riutilizzato.",
+      "serverUnreachable": "Il server database non ha risposto.",
+      "testing": "Test in corso...",
+      "willBeCreated": "Il database verrà creato all'invio."
+    },
+    "sections": {
+      "databaseConnection": "Connessione database",
+      "details": "Dettagli"
+    },
+    "session": {
+      "signOut": "Esci",
+      "signedInAs": "Accesso effettuato come utente master"
+    },
+    "signIn": {
+      "description": "L'amministrazione dei tenant opera sopra ogni tenant, quindi richiede un utente master dedicato. Un utente di un tenant non può accedere qui, indipendentemente dai suoi privilegi.",
+      "heading": "Accesso Gestione Tenant",
+      "hidePassword": "Nascondi password",
+      "insecureHttpWarning": "Questa connessione non utilizza HTTPS. Le credenziali master potrebbero essere esposte in transito su HTTP non cifrato.",
+      "password": "Password master",
+      "showPassword": "Mostra password",
+      "signingIn": "Accesso in corso...",
+      "submit": "Accedi",
+      "targetServer": "Server di destinazione",
+      "username": "Nome utente master"
+    },
+    "statuses": {
+      "active": "Attivo",
+      "inactive": "Inattivo",
+      "suspended": "Sospeso",
+      "unrecognised": "Stato non riconosciuto"
+    },
+    "title": "Gestione Tenant",
+    "validation": {
+      "email": "Inserisci un indirizzo email valido.",
+      "identifier": "Usa lettere minuscole, cifre, trattini o trattini bassi (1–100 caratteri, iniziando con lettera/cifra).",
+      "port": "Inserisci una porta valida tra 1 e 65535.",
+      "schemaName": "Inizia con una lettera o trattino basso; solo lettere, cifre o trattini bassi (max 63 caratteri)."
+    }
+  },
   "title": "Organizzazione",
   "workingDays": "Giorni lavorativi"
 }

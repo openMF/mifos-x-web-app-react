@@ -202,6 +202,11 @@ import AuditTrails from '@/pages/system/audit-trails/AuditTrails'
 import ViewAuditTrail from '@/pages/system/audit-trails/ViewAuditTrail'
 import AboutUs from '@/pages/system/about-us/AboutUs'
 import TwoFactorConfiguration from '@/pages/system/two-factor-configuration/TwoFactorConfiguration'
+import TenantManagementLayout from '@/pages/system/tenant-management/TenantManagementLayout'
+import TenantsList from '@/pages/system/tenant-management/TenantsList'
+import CreateTenant from '@/pages/system/tenant-management/CreateTenant'
+import ViewTenant from '@/pages/system/tenant-management/ViewTenant'
+import EditTenant from '@/pages/system/tenant-management/EditTenant'
 import ManageDashboards from '@/pages/system/manage-dashboards/ManageDashboards'
 import SystemInformation from '@/pages/system/system-information/SystemInformation'
 import Centers from '@/pages/centers/Centers'
@@ -1145,6 +1150,15 @@ const AppRoutes = () => {
 
           {/* About Us */}
           <Route path="/system/about-us" element={<AboutUs />} />
+          <Route
+            path="/system/tenant-management"
+            element={<TenantManagementLayout />}
+          >
+            <Route index element={<TenantsList />} />
+            <Route path="create" element={<CreateTenant />} />
+            <Route path=":id" element={<ViewTenant />} />
+            <Route path=":id/edit" element={<EditTenant />} />
+          </Route>
           <Route
             path="/system/two-factor-auth"
             element={<TwoFactorConfiguration />}

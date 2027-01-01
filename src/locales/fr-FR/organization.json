@@ -802,6 +802,114 @@
     "title": "Informations Système"
   },
   "tellerCashierManagement": "Gestion des caissiers",
+  "tenantManagement": {
+    "actions": {
+      "back": "Retour aux locataires",
+      "confirm": "Confirmer",
+      "create": "Créer un locataire",
+      "delete": "Supprimer",
+      "edit": "Modifier",
+      "testConnection": "Tester la connexion"
+    },
+    "commands": {
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "suspend": "Suspendre"
+    },
+    "common": {
+      "no": "Non",
+      "yes": "Oui"
+    },
+    "dialogs": {
+      "activateTenant": "Voulez-vous vraiment activer le locataire « {{identifier}} » ?",
+      "deactivateTenant": "Voulez-vous vraiment désactiver le locataire « {{identifier}} » ?",
+      "removeTenant": "Voulez-vous vraiment supprimer l'entrée du locataire « {{identifier}} » ? Cela ne supprime pas sa base de données.",
+      "suspendTenant": "Voulez-vous vraiment suspendre le locataire « {{identifier}} » ?"
+    },
+    "errors": {
+      "notAvailable": "La gestion des locataires n'est pas disponible sur ce serveur. Vérifiez que le plugin de gestion des locataires Fineract est installé.",
+      "signInRejected": "Nom d'utilisateur ou mot de passe maître invalide. Un utilisateur de locataire ne peut pas se connecter ici.",
+      "targetChanged": "Le serveur a changé avant la connexion. Vérifiez le serveur cible ci-dessus et réessayez.",
+      "unauthorized": "Votre session maître a été refusée ou a expiré. Veuillez vous reconnecter.",
+      "unknown": "La requête de gestion des locataires a échoué. Veuillez réessayer."
+    },
+    "fields": {
+      "autoUpdate": "Mettre à jour le schéma automatiquement au démarrage",
+      "contactEmail": "E-mail de contact",
+      "createdOn": "Créé le",
+      "description": "Description",
+      "identifier": "Identifiant du locataire",
+      "name": "Nom",
+      "schemaConnectionParameters": "Paramètres de connexion",
+      "schemaName": "Nom du schéma",
+      "schemaPassword": "Mot de passe du schéma",
+      "schemaServer": "Serveur du schéma",
+      "schemaServerPort": "Port du serveur",
+      "schemaUsername": "Utilisateur du schéma",
+      "status": "Statut",
+      "timezoneId": "Fuseau horaire",
+      "updatedOn": "Mis à jour le"
+    },
+    "list": {
+      "allStatuses": "Tous",
+      "caption": "Affichage de {{shown}} sur {{total}} éléments • Page {{page}} sur {{pages}}",
+      "empty": "Aucun locataire trouvé.",
+      "next": "Suivant",
+      "prev": "Précédent",
+      "searchPlaceholder": "Rechercher par identifiant ou nom..."
+    },
+    "messages": {
+      "provisioning": "Provisionnement et migration de la base de données du locataire. Cela peut prendre jusqu'à une minute...",
+      "testBeforeSaving": "Les paramètres de connexion ont changé. Lancez Tester la connexion et vérifiez le succès avant d'enregistrer."
+    },
+    "placeholders": {
+      "keepStoredPassword": "Laisser vide pour conserver le mot de passe enregistré",
+      "status": "Sélectionner un statut",
+      "timezone": "Sélectionner un fuseau horaire"
+    },
+    "probe": {
+      "credentialsRefused": "Le serveur de base de données a refusé les identifiants.",
+      "existingAnswered": "La base de données du locataire a répondu.",
+      "existingMissing": "La base de données du locataire est introuvable sur le serveur.",
+      "existingWillBeReused": "La base de données existante sera réutilisée.",
+      "serverUnreachable": "Le serveur de base de données n'a pas répondu.",
+      "testing": "Test en cours...",
+      "willBeCreated": "La base de données sera créée lors de l'envoi."
+    },
+    "sections": {
+      "databaseConnection": "Connexion à la base de données",
+      "details": "Détails"
+    },
+    "session": {
+      "signOut": "Se déconnecter",
+      "signedInAs": "Connecté en tant qu'utilisateur maître"
+    },
+    "signIn": {
+      "description": "L'administration des locataires s'exécute au-dessus de chaque locataire et nécessite donc son propre utilisateur maître. Un utilisateur d'un locataire ne peut pas se connecter ici, quels que soient ses privilèges.",
+      "heading": "Connexion à la gestion des locataires",
+      "hidePassword": "Masquer le mot de passe",
+      "insecureHttpWarning": "Cette connexion n'utilise pas HTTPS. Vos identifiants maîtres peuvent être exposés en transit sur HTTP en clair.",
+      "password": "Mot de passe maître",
+      "showPassword": "Afficher le mot de passe",
+      "signingIn": "Connexion...",
+      "submit": "Se connecter",
+      "targetServer": "Serveur cible",
+      "username": "Nom d'utilisateur maître"
+    },
+    "statuses": {
+      "active": "Actif",
+      "inactive": "Inactif",
+      "suspended": "Suspendu",
+      "unrecognised": "Statut non reconnu"
+    },
+    "title": "Gestion des locataires",
+    "validation": {
+      "email": "Saisissez une adresse e-mail valide.",
+      "identifier": "Utilisez des minuscules, chiffres, tirets ou tirets bas (1–100 caractères, commençant par une lettre ou un chiffre).",
+      "port": "Saisissez un port valide entre 1 et 65535.",
+      "schemaName": "Commencez par une lettre ou un tiret bas ; lettres, chiffres ou tirets bas uniquement (63 caractères max.)."
+    }
+  },
   "title": "Organisation",
   "workingDays": "Jours ouvrables"
 }
