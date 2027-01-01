@@ -38,5 +38,23 @@
     "addCredit": "Ajouter une ligne de crédit",
     "removeDebit": "Supprimer la ligne de débit {{number}}",
     "removeCredit": "Supprimer la ligne de crédit {{number}}"
+  },
+  "journalEntrySearch": {
+    "office": "Agence",
+    "glAccount": "Compte comptable",
+    "entryType": "Type d'écriture",
+    "transactionId": "ID de transaction",
+    "transactionIdPlaceholder": "ID de transaction complet",
+    "transactionDateFrom": "Date de transaction du",
+    "transactionDateTo": "Date de transaction au",
+    "submittedFrom": "Soumis du",
+    "submittedTo": "Soumis au",
+    "allOffices": "Toutes les agences",
+    "allAccounts": "Tous les comptes",
+    "allEntries": "Toutes les écritures",
+    "manualEntries": "Écritures manuelles",
+    "reset": "Réinitialiser",
+    "invalidDateRange": "La date de début doit être antérieure ou égale à la date de fin.",
+    "loadFailed": "Impossible de charger les écritures comptables."
   }
 }

@@ -38,5 +38,23 @@
     "addCredit": "Agregar línea de crédito",
     "removeDebit": "Eliminar línea de débito {{number}}",
     "removeCredit": "Eliminar línea de crédito {{number}}"
+  },
+  "journalEntrySearch": {
+    "office": "Oficina",
+    "glAccount": "Cuenta contable",
+    "entryType": "Tipo de asiento",
+    "transactionId": "ID de transacción",
+    "transactionIdPlaceholder": "ID de transacción completo",
+    "transactionDateFrom": "Fecha de transacción desde",
+    "transactionDateTo": "Fecha de transacción hasta",
+    "submittedFrom": "Enviado desde",
+    "submittedTo": "Enviado hasta",
+    "allOffices": "Todas las oficinas",
+    "allAccounts": "Todas las cuentas",
+    "allEntries": "Todos los asientos",
+    "manualEntries": "Asientos manuales",
+    "reset": "Restablecer",
+    "invalidDateRange": "La fecha inicial debe ser igual o anterior a la fecha final.",
+    "loadFailed": "No se pudieron cargar los asientos contables."
   }
 }

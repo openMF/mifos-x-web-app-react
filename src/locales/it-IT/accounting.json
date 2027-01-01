@@ -38,5 +38,23 @@
     "addCredit": "Aggiungi riga di accredito",
     "removeDebit": "Rimuovi riga di addebito {{number}}",
     "removeCredit": "Rimuovi riga di accredito {{number}}"
+  },
+  "journalEntrySearch": {
+    "office": "Filiale",
+    "glAccount": "Conto contabile",
+    "entryType": "Tipo di registrazione",
+    "transactionId": "ID transazione",
+    "transactionIdPlaceholder": "ID transazione completo",
+    "transactionDateFrom": "Data della transazione dal",
+    "transactionDateTo": "Data della transazione al",
+    "submittedFrom": "Inviato dal",
+    "submittedTo": "Inviato al",
+    "allOffices": "Tutte le filiali",
+    "allAccounts": "Tutti i conti",
+    "allEntries": "Tutte le registrazioni",
+    "manualEntries": "Registrazioni manuali",
+    "reset": "Reimposta",
+    "invalidDateRange": "La data iniziale deve essere uguale o precedente alla data finale.",
+    "loadFailed": "Impossibile caricare le registrazioni contabili."
   }
 }
