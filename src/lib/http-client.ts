@@ -8,6 +8,7 @@
 
 import { envConfig } from './env-config'
 import { isSecureUrl } from './secure-url'
+import { invalidateMasterSessions } from './tenant-master-logout'
 
 const TOKEN_KEY = 'mifosToken'
 /** Tenant chosen on the sign-in page. */
@@ -143,6 +144,8 @@ export const clearAuthToken = (): void => {
   localStorage.removeItem(TOKEN_KEY)
   clearSignedInUser()
   clearTwoFactorState()
+  // Never leave a higher-privilege tenant master session behind (here or in other tabs).
+  invalidateMasterSessions()
 }
 
 /**

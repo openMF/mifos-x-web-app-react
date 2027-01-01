@@ -13,6 +13,7 @@ import type {
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios'
+import { TENANT_MASTER_LOGOUT_EPOCH_KEY } from '../tenant-master-logout'
 
 const KEY = btoa('mifos:password')
 const OTHER_KEY = btoa('someone:else')
@@ -217,7 +218,9 @@ describe('two-factor token storage', () => {
 
     clearAuthToken()
 
-    expect(stored).toEqual({})
+    expect(
+      Object.keys(stored).filter(key => key !== TENANT_MASTER_LOGOUT_EPOCH_KEY)
+    ).toEqual([])
   })
 })
 
@@ -813,7 +816,9 @@ describe('where the token is kept', () => {
 
     http.clearAuthToken()
 
-    expect(local).toEqual({})
+    expect(
+      Object.keys(local).filter(key => key !== TENANT_MASTER_LOGOUT_EPOCH_KEY)
+    ).toEqual([])
     expect(session).toEqual({})
   })
 })

@@ -802,6 +802,114 @@
     "title": "System Information"
   },
   "tellerCashierManagement": "Teller / Cashier Management",
+  "tenantManagement": {
+    "actions": {
+      "back": "Back to Tenants",
+      "confirm": "Confirm",
+      "create": "Create Tenant",
+      "delete": "Delete",
+      "edit": "Edit",
+      "testConnection": "Test Connection"
+    },
+    "commands": {
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "suspend": "Suspend"
+    },
+    "common": {
+      "no": "No",
+      "yes": "Yes"
+    },
+    "dialogs": {
+      "activateTenant": "Are you sure you want to activate tenant \"{{identifier}}\"?",
+      "deactivateTenant": "Are you sure you want to deactivate tenant \"{{identifier}}\"?",
+      "removeTenant": "Are you sure you want to remove tenant \"{{identifier}}\"? This removes its registry entry and does not drop its database.",
+      "suspendTenant": "Are you sure you want to suspend tenant \"{{identifier}}\"?"
+    },
+    "errors": {
+      "notAvailable": "Tenant management is not available on this server. Verify that the Fineract tenant management plugin is installed.",
+      "signInRejected": "Invalid master username or password. A tenant user cannot sign in here.",
+      "targetChanged": "The server changed before sign-in. Verify the target server above and try again.",
+      "unauthorized": "Your master session was rejected or expired. Please sign in again.",
+      "unknown": "Tenant management request failed. Please try again."
+    },
+    "fields": {
+      "autoUpdate": "Auto Update Schema on Startup",
+      "contactEmail": "Contact Email",
+      "createdOn": "Created On",
+      "description": "Description",
+      "identifier": "Tenant Identifier",
+      "name": "Name",
+      "schemaConnectionParameters": "Connection Parameters",
+      "schemaName": "Schema Name",
+      "schemaPassword": "Schema Password",
+      "schemaServer": "Schema Server",
+      "schemaServerPort": "Schema Server Port",
+      "schemaUsername": "Schema Username",
+      "status": "Status",
+      "timezoneId": "Time Zone",
+      "updatedOn": "Updated On"
+    },
+    "list": {
+      "allStatuses": "All",
+      "caption": "Showing {{shown}} of {{total}} items • Page {{page}} of {{pages}}",
+      "empty": "No tenants found.",
+      "next": "Next",
+      "prev": "Prev",
+      "searchPlaceholder": "Search by identifier or name..."
+    },
+    "messages": {
+      "provisioning": "Provisioning and migrating the tenant database. This can take up to a minute...",
+      "testBeforeSaving": "Connection settings changed. Run Test Connection and verify it succeeds before saving."
+    },
+    "placeholders": {
+      "keepStoredPassword": "Leave blank to keep stored password",
+      "status": "Select status",
+      "timezone": "Select time zone"
+    },
+    "probe": {
+      "credentialsRefused": "Database server refused the credentials.",
+      "existingAnswered": "Tenant database answered.",
+      "existingMissing": "Tenant database is missing on the server.",
+      "existingWillBeReused": "Existing database will be reused.",
+      "serverUnreachable": "Database server did not answer.",
+      "testing": "Testing...",
+      "willBeCreated": "Database will be created on submit."
+    },
+    "sections": {
+      "databaseConnection": "Database Connection",
+      "details": "Details"
+    },
+    "session": {
+      "signOut": "Sign Out",
+      "signedInAs": "Signed in as master user"
+    },
+    "signIn": {
+      "description": "Tenant administration runs above every tenant, so it needs a master user of its own. A tenant's own user cannot sign in here, however privileged it is in that tenant.",
+      "heading": "Tenant Management Sign In",
+      "hidePassword": "Hide password",
+      "insecureHttpWarning": "This connection is not using HTTPS. Your master credentials may be exposed in transit over plain HTTP.",
+      "password": "Master Password",
+      "showPassword": "Show password",
+      "signingIn": "Signing in...",
+      "submit": "Sign In",
+      "targetServer": "Target server",
+      "username": "Master Username"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "suspended": "Suspended",
+      "unrecognised": "Unrecognised status"
+    },
+    "title": "Tenant Management",
+    "validation": {
+      "email": "Enter a valid email address.",
+      "identifier": "Use lowercase letters, digits, hyphens, or underscores (1–100 chars, starting with letter/digit).",
+      "port": "Enter a valid port between 1 and 65535.",
+      "schemaName": "Start with a letter or underscore; use letters, digits, or underscores only (max 63 chars)."
+    }
+  },
   "title": "Organization",
   "workingDays": "Working Days"
 }

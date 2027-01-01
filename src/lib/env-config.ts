@@ -109,6 +109,18 @@ export const envConfig = {
     ).toLowerCase() === 'true',
 
   /**
+   * Master switch for the System > Tenant Management UI. Off by default; enable
+   * where the Fineract tenant management plugin (/v1/admin/tenants) is installed.
+   * Same variable name as the Angular web-app.
+   */
+  enableTenantManagement:
+    env(
+      'MIFOS_ENABLE_TENANT_MANAGEMENT',
+      'VITE_MIFOS_ENABLE_TENANT_MANAGEMENT',
+      'false'
+    ).toLowerCase() === 'true',
+
+  /**
    * Base URL of the Copilot gateway (openMF/mcp-mifosx/gateway). Empty means
    * the Copilot is not configured and is not offered, even when switched on.
    * The literal value 'mock' serves recorded answers, for development and

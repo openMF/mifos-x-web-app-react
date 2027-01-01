@@ -802,6 +802,114 @@
     "title": "Información del Sistema"
   },
   "tellerCashierManagement": "Gestión de cajeros",
+  "tenantManagement": {
+    "actions": {
+      "back": "Volver a tenants",
+      "confirm": "Confirmar",
+      "create": "Crear tenant",
+      "delete": "Eliminar",
+      "edit": "Editar",
+      "testConnection": "Probar conexión"
+    },
+    "commands": {
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "suspend": "Suspender"
+    },
+    "common": {
+      "no": "No",
+      "yes": "Sí"
+    },
+    "dialogs": {
+      "activateTenant": "¿Seguro que deseas activar el tenant \"{{identifier}}\"?",
+      "deactivateTenant": "¿Seguro que deseas desactivar el tenant \"{{identifier}}\"?",
+      "removeTenant": "¿Seguro que deseas quitar el tenant \"{{identifier}}\"? Esto elimina su registro y no borra su base de datos.",
+      "suspendTenant": "¿Seguro que deseas suspender el tenant \"{{identifier}}\"?"
+    },
+    "errors": {
+      "notAvailable": "La gestión de tenants no está disponible en este servidor. Verifica que el plugin de gestión de tenants de Fineract esté instalado.",
+      "signInRejected": "Usuario o contraseña maestra inválidos. Un usuario de tenant no puede iniciar sesión aquí.",
+      "targetChanged": "El servidor cambió antes de iniciar sesión. Verifica el servidor de destino arriba e inténtalo de nuevo.",
+      "unauthorized": "Tu sesión maestra fue rechazada o expiró. Inicia sesión de nuevo.",
+      "unknown": "La solicitud de gestión de tenants falló. Inténtalo de nuevo."
+    },
+    "fields": {
+      "autoUpdate": "Actualizar esquema automáticamente al iniciar",
+      "contactEmail": "Correo de contacto",
+      "createdOn": "Creado el",
+      "description": "Descripción",
+      "identifier": "Identificador del tenant",
+      "name": "Nombre",
+      "schemaConnectionParameters": "Parámetros de conexión",
+      "schemaName": "Nombre del esquema",
+      "schemaPassword": "Contraseña del esquema",
+      "schemaServer": "Servidor del esquema",
+      "schemaServerPort": "Puerto del servidor",
+      "schemaUsername": "Usuario del esquema",
+      "status": "Estado",
+      "timezoneId": "Zona horaria",
+      "updatedOn": "Actualizado el"
+    },
+    "list": {
+      "allStatuses": "Todos",
+      "caption": "Mostrando {{shown}} de {{total}} elementos • Página {{page}} de {{pages}}",
+      "empty": "No se encontraron tenants.",
+      "next": "Siguiente",
+      "prev": "Anterior",
+      "searchPlaceholder": "Buscar por identificador o nombre..."
+    },
+    "messages": {
+      "provisioning": "Aprovisionando y migrando la base de datos del tenant. Esto puede tardar hasta un minuto...",
+      "testBeforeSaving": "La configuración de conexión cambió. Ejecuta Probar conexión y verifica que tenga éxito antes de guardar."
+    },
+    "placeholders": {
+      "keepStoredPassword": "Dejar en blanco para conservar la contraseña guardada",
+      "status": "Seleccionar estado",
+      "timezone": "Seleccionar zona horaria"
+    },
+    "probe": {
+      "credentialsRefused": "El servidor de base de datos rechazó las credenciales.",
+      "existingAnswered": "La base de datos del tenant respondió.",
+      "existingMissing": "La base de datos del tenant no existe en el servidor.",
+      "existingWillBeReused": "La base de datos existente será reutilizada.",
+      "serverUnreachable": "El servidor de base de datos no respondió.",
+      "testing": "Probando...",
+      "willBeCreated": "La base de datos se creará al enviar."
+    },
+    "sections": {
+      "databaseConnection": "Conexión a la base de datos",
+      "details": "Detalles"
+    },
+    "session": {
+      "signOut": "Cerrar sesión",
+      "signedInAs": "Sesión iniciada como usuario maestro"
+    },
+    "signIn": {
+      "description": "La administración de tenants opera por encima de cada tenant, por lo que requiere un usuario maestro propio. Un usuario de tenant no puede iniciar sesión aquí, sin importar sus privilegios.",
+      "heading": "Inicio de sesión de gestión de tenants",
+      "hidePassword": "Ocultar contraseña",
+      "insecureHttpWarning": "Esta conexión no usa HTTPS. Tus credenciales maestras podrían quedar expuestas en tránsito sobre HTTP sin cifrar.",
+      "password": "Contraseña maestra",
+      "showPassword": "Mostrar contraseña",
+      "signingIn": "Iniciando sesión...",
+      "submit": "Iniciar sesión",
+      "targetServer": "Servidor de destino",
+      "username": "Usuario maestro"
+    },
+    "statuses": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "suspended": "Suspendido",
+      "unrecognised": "Estado no reconocido"
+    },
+    "title": "Gestión de tenants",
+    "validation": {
+      "email": "Ingresa un correo electrónico válido.",
+      "identifier": "Usa minúsculas, dígitos, guiones o guiones bajos (1–100 caracteres, empezando por letra o dígito).",
+      "port": "Ingresa un puerto válido entre 1 y 65535.",
+      "schemaName": "Empieza con letra o guion bajo; usa solo letras, dígitos o guiones bajos (máx. 63 caracteres)."
+    }
+  },
   "title": "Organización",
   "workingDays": "Días laborables"
 }

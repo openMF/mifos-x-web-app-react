@@ -14,6 +14,7 @@ import { getAuthToken, getTwoFactorToken } from '@/lib/http-client'
 import { getOidcUserManager } from '@/lib/oidc-config'
 import { invalidateAccessToken } from '@/lib/two-factor'
 import { logout } from '@/pages/login/loginSlice'
+import { invalidateMasterSessions } from '@/lib/tenant-master-logout'
 
 /**
  * Signs the user out of both authentication flows.
@@ -32,6 +33,10 @@ export const useLogout = () => {
   const navigate = useNavigate()
 
   return useCallback(async () => {
+    // Synchronously invalidate any live or in-flight tenant master session first
+    // (including in other tabs) before async sign-out work begins.
+    invalidateMasterSessions()
+
     const manager = getOidcUserManager()
 
     // The stored user, not the mirrored token, is what says a provider
