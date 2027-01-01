@@ -614,6 +614,34 @@
       "invalidId": "L'identifiant de ce produit de parts sociales n'est pas valide."
     }
   },
+  "shareDividends": {
+    "title": "Dividendes",
+    "create": "Initier un dividende",
+    "none": "Aucun dividende pour le moment.",
+    "created": "Dividende initié.",
+    "queued": "Dividende envoyé pour approbation.",
+    "loadFailed": "Les dividendes n’ont pas pu être chargés.",
+    "saveFailed": "Le dividende n’a pas pu être créé.",
+    "fields": {
+      "startDate": "Date de début de la période",
+      "endDate": "Date de fin de la période",
+      "amount": "Montant",
+      "status": "Statut"
+    },
+    "status": {
+      "initiated": "Initié",
+      "approved": "Approuvé"
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "endAfterStart": "La date de fin doit être postérieure à la date de début.",
+      "endInFuture": "La date de fin ne peut pas être dans le futur.",
+      "amount": "Saisissez un montant supérieur à 0, avec au plus 13 chiffres avant le point décimal.",
+      "decimals": "Cette devise accepte jusqu’à {{decimals}} décimales.",
+      "multiples": "Saisissez un multiple de {{multiple}}.",
+      "noEligibleShares": "Aucun client n’a détenu d’actions de ce produit assez longtemps pendant cette période."
+    }
+  },
   "loanProductTemplates": {
     "menu": {
       "classic": "Créer un produit de prêt (classique)",

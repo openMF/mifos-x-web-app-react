@@ -614,6 +614,34 @@
       "invalidId": "El ID de este producto de acciones no es válido."
     }
   },
+  "shareDividends": {
+    "title": "Dividendos",
+    "create": "Iniciar dividendo",
+    "none": "Aún no hay dividendos.",
+    "created": "Dividendo iniciado.",
+    "queued": "Dividendo enviado para aprobación.",
+    "loadFailed": "No se pudieron cargar los dividendos.",
+    "saveFailed": "No se pudo crear el dividendo.",
+    "fields": {
+      "startDate": "Fecha de inicio del período",
+      "endDate": "Fecha de fin del período",
+      "amount": "Monto",
+      "status": "Estado"
+    },
+    "status": {
+      "initiated": "Iniciado",
+      "approved": "Aprobado"
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "endAfterStart": "La fecha de fin debe ser posterior a la fecha de inicio.",
+      "endInFuture": "La fecha de fin no puede ser futura.",
+      "amount": "Ingrese un monto mayor que 0, con un máximo de 13 dígitos antes del punto decimal.",
+      "decimals": "Esta moneda admite hasta {{decimals}} decimales.",
+      "multiples": "Ingrese un múltiplo de {{multiple}}.",
+      "noEligibleShares": "Ningún cliente tuvo acciones de este producto el tiempo suficiente en este período."
+    }
+  },
   "loanProductTemplates": {
     "menu": {
       "classic": "Crear producto de préstamo (clásico)",

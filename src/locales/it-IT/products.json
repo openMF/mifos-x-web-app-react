@@ -614,6 +614,34 @@
       "invalidId": "L'ID di questo prodotto azionario non è valido."
     }
   },
+  "shareDividends": {
+    "title": "Dividendi",
+    "create": "Avvia dividendo",
+    "none": "Nessun dividendo per ora.",
+    "created": "Dividendo avviato.",
+    "queued": "Dividendo inviato per l’approvazione.",
+    "loadFailed": "Impossibile caricare i dividendi.",
+    "saveFailed": "Impossibile creare il dividendo.",
+    "fields": {
+      "startDate": "Data di inizio del periodo",
+      "endDate": "Data di fine del periodo",
+      "amount": "Importo",
+      "status": "Stato"
+    },
+    "status": {
+      "initiated": "Avviato",
+      "approved": "Approvato"
+    },
+    "errors": {
+      "required": "Questo campo è obbligatorio.",
+      "endAfterStart": "La data di fine deve essere successiva alla data di inizio.",
+      "endInFuture": "La data di fine non può essere futura.",
+      "amount": "Inserisci un importo maggiore di 0, con al massimo 13 cifre prima del punto decimale.",
+      "decimals": "Questa valuta ammette fino a {{decimals}} decimali.",
+      "multiples": "Inserisci un multiplo di {{multiple}}.",
+      "noEligibleShares": "Nessun cliente ha posseduto azioni di questo prodotto abbastanza a lungo in questo periodo."
+    }
+  },
   "loanProductTemplates": {
     "menu": {
       "classic": "Crea prodotto di prestito (classico)",

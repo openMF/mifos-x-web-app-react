@@ -614,6 +614,34 @@
       "invalidId": "This share product ID is not valid."
     }
   },
+  "shareDividends": {
+    "title": "Dividends",
+    "create": "Initiate Dividend",
+    "none": "No dividends yet.",
+    "created": "Dividend initiated.",
+    "queued": "Dividend sent for approval.",
+    "loadFailed": "The dividends could not be loaded.",
+    "saveFailed": "The dividend could not be created.",
+    "fields": {
+      "startDate": "Period Start Date",
+      "endDate": "Period End Date",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "status": {
+      "initiated": "Initiated",
+      "approved": "Approved"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "endAfterStart": "The end date must be after the start date.",
+      "endInFuture": "The end date can’t be in the future.",
+      "amount": "Enter an amount above 0, with up to 13 digits before the decimal point.",
+      "decimals": "This currency allows up to {{decimals}} decimals.",
+      "multiples": "Enter a multiple of {{multiple}}.",
+      "noEligibleShares": "No client held shares of this product long enough in this period."
+    }
+  },
   "loanProductTemplates": {
     "menu": {
       "classic": "Create Loan Product (Classic)",
