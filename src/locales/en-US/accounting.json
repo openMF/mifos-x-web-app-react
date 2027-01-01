@@ -38,5 +38,23 @@
     "addCredit": "Add credit line",
     "removeDebit": "Remove debit line {{number}}",
     "removeCredit": "Remove credit line {{number}}"
+  },
+  "journalEntrySearch": {
+    "office": "Office",
+    "glAccount": "GL Account",
+    "entryType": "Entry Type",
+    "transactionId": "Transaction ID",
+    "transactionIdPlaceholder": "Full transaction ID",
+    "transactionDateFrom": "Transaction Date From",
+    "transactionDateTo": "Transaction Date To",
+    "submittedFrom": "Submitted On From",
+    "submittedTo": "Submitted On To",
+    "allOffices": "All offices",
+    "allAccounts": "All accounts",
+    "allEntries": "All entries",
+    "manualEntries": "Manual entries",
+    "reset": "Reset",
+    "invalidDateRange": "The start date must be on or before the end date.",
+    "loadFailed": "Could not load the journal entries."
   }
 }
