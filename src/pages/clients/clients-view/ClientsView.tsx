@@ -241,39 +241,43 @@ const ClientsView = () => {
                   : []),
                 {
                   label: t('view.menu.edit'),
-                  path: `clients/${client?.id}/edit`,
+                  path: `clients/${id}/edit`,
                   permission: 'UPDATE_CLIENT',
                 },
-                {
-                  label: t('view.menu.applications'),
-                  children: [
-                    {
-                      label: t('view.menu.newLoanAccount'),
-                      path: 'signature',
-                      disabled: true,
-                    },
-                    {
-                      label: t('view.menu.newSavingsAccount'),
-                      path: `clients/${id}/savings-accounts/create`,
-                      permission: 'CREATE_SAVINGSACCOUNT',
-                    },
-                    {
-                      label: t('view.menu.newShareAccount'),
-                      path: `clients/${id}/shares-accounts/create`,
-                      permission: 'CREATE_SHAREACCOUNT',
-                    },
-                    {
-                      label: t('view.menu.newRecurringDepositAccount'),
-                      path: `clients/${id}/recurring-deposits-accounts/create`,
-                      permission: 'CREATE_RECURRINGDEPOSITACCOUNT',
-                    },
-                    {
-                      label: t('view.menu.newFixedDepositAccount'),
-                      path: `clients/${id}/fixed-deposits-accounts/create`,
-                      permission: 'CREATE_FIXEDDEPOSITACCOUNT',
-                    },
-                  ],
-                },
+                // Fineract only accepts account applications for active clients
+                ...(isActive
+                  ? [
+                      {
+                        label: t('view.menu.applications'),
+                        children: [
+                          {
+                            label: t('view.menu.newLoanAccount'),
+                            path: `clients/${id}/loans-accounts/create`,
+                          },
+                          {
+                            label: t('view.menu.newSavingsAccount'),
+                            path: `clients/${id}/savings-accounts/create`,
+                            permission: 'CREATE_SAVINGSACCOUNT',
+                          },
+                          {
+                            label: t('view.menu.newShareAccount'),
+                            path: `clients/${id}/shares-accounts/create`,
+                            permission: 'CREATE_SHAREACCOUNT',
+                          },
+                          {
+                            label: t('view.menu.newRecurringDepositAccount'),
+                            path: `clients/${id}/recurring-deposits-accounts/create`,
+                            permission: 'CREATE_RECURRINGDEPOSITACCOUNT',
+                          },
+                          {
+                            label: t('view.menu.newFixedDepositAccount'),
+                            path: `clients/${id}/fixed-deposits-accounts/create`,
+                            permission: 'CREATE_FIXEDDEPOSITACCOUNT',
+                          },
+                        ],
+                      },
+                    ]
+                  : []),
                 {
                   label: t('view.menu.actions'),
                   children: [
@@ -340,8 +344,7 @@ const ClientsView = () => {
                     },
                     {
                       label: t('view.menu.survey'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/actions/survey`,
                     },
                     {
                       label: t('view.menu.uploadDefaultSavings'),
@@ -388,43 +391,43 @@ const ClientsView = () => {
 
       {/* Tabs */}
       <AppTabs
+        // Built from the route id: the tabs show before the client has loaded,
+        // and `client?.id` would put `undefined` in the link.
         tabs={[
           {
             label: t('view.tabs.general'),
-            href: `clients/${client?.id}/general`,
+            href: `clients/${id}/general`,
           },
           {
             label: t('view.tabs.personalData'),
-            href: `clients/${client?.id}/personal-data`,
+            href: `clients/${id}/personal-data`,
           },
           // Only legal entities have the KYC data this tab shows.
           ...(isLegalEntity(client)
             ? [
                 {
                   label: t('view.tabs.generalData'),
-                  href: `clients/${client?.id}/general-data`,
+                  href: `clients/${id}/general-data`,
                 },
               ]
             : []),
           {
             label: t('view.tabs.address'),
-            href: `clients/${client?.id}/address`,
+            href: `clients/${id}/address`,
           },
           {
             label: t('view.tabs.familyMembers'),
-            href: `clients/${client?.id}/family-members`,
+            href: `clients/${id}/family-members`,
           },
           {
             label: t('view.tabs.identities'),
-            href: `clients/${client?.id}/identities`,
+            href: `clients/${id}/identities`,
           },
           {
             label: t('view.tabs.documents'),
-            href: `clients/${client?.id}/documents`,
+            href: `clients/${id}/documents`,
           },
-          { label: t('view.tabs.notes'), href: `clients/${client?.id}/notes` },
-          // Built from the route id: the registrations can arrive before the
-          // client does, and `client?.id` would put `undefined` in the link.
+          { label: t('view.tabs.notes'), href: `clients/${id}/notes` },
           ...datatablesForClient(datatables, client).map(datatable => ({
             label: datatable.label,
             href: `clients/${id}/datatables/${encodeURIComponent(datatable.name)}`,

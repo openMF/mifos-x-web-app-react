@@ -25,6 +25,11 @@ const frequency: TemplateFieldConfig = {
   options: [0, 1, 6, 2],
 }
 
+const downPayment: TemplateFieldConfig = {
+  key: 'enableDownPayment',
+  type: 'checkbox',
+}
+
 describe('TemplateField', () => {
   afterEach(() => {
     cleanup()
@@ -46,6 +51,24 @@ describe('TemplateField', () => {
     fireEvent.change(input, { target: { value: '' } })
 
     expect(onChange.mock.calls).toEqual([[2500.5], ['']])
+  })
+
+  it('keeps a number as typed when a number would lose digits', () => {
+    const onChange = vi.fn()
+    render(
+      <TemplateField
+        field={principal}
+        value=""
+        onChange={onChange}
+        label="Principal"
+      />
+    )
+
+    fireEvent.change(screen.getByRole('spinbutton'), {
+      target: { value: '9000000000000.9999' },
+    })
+
+    expect(onChange.mock.calls).toEqual([['9000000000000.9999']])
   })
 
   it('keeps the option’s own value, not its text', async () => {
@@ -166,5 +189,37 @@ describe('TemplateField', () => {
     expect(input.getAttribute('aria-describedby')).toBe(
       screen.getByText('Always every 1').id
     )
+  })
+
+  it('keeps a checkbox as true or false, named by its label', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <TemplateField
+        field={downPayment}
+        value={false}
+        onChange={onChange}
+        label="Enable down payment"
+        hint="Paid upfront"
+      />
+    )
+    const box = screen.getByRole('checkbox', { name: 'Enable down payment' })
+
+    expect(box.getAttribute('aria-checked')).toBe('false')
+    expect(box.getAttribute('aria-describedby')).toBe(
+      screen.getByText('Paid upfront').id
+    )
+    fireEvent.click(box)
+    rerender(
+      <TemplateField
+        field={downPayment}
+        value
+        onChange={onChange}
+        label="Enable down payment"
+      />
+    )
+    expect(box.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByText('Enable down payment'))
+
+    expect(onChange.mock.calls).toEqual([[true], [false]])
   })
 })

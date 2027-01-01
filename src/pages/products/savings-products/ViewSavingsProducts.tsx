@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 
 import {
   SavingsProductApi,
@@ -15,11 +15,15 @@ import {
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { Separator } from '@radix-ui/react-separator'
+import { Button } from '@/components/ui/button'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 
 const savingsApi = new SavingsProductApi(getConfiguration())
 
 const ViewSavingsProducts = () => {
   const { id } = useParams()
+  const navigate = useNavigate()
   // Holds the fetched savings product details
   const [savingsProducts, setSavingsProducts] =
     useState<GetSavingsProductsProductIdResponse>()
@@ -48,6 +52,16 @@ const ViewSavingsProducts = () => {
           { label: savingsProducts?.name ?? 'View', current: true },
         ]}
       />
+
+      {/* Action buttons */}
+      <div className="flex my-4">
+        <Button
+          className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
+          onClick={() => navigate(`/products/saving-products/${id}/edit`)}
+        >
+          <FontAwesomeIcon icon={faPenToSquare} /> Edit
+        </Button>
+      </div>
 
       {/* Content card */}
       <div className="bg-white dark:bg-zinc-800 rounded-md border border-zinc-200 dark:border-zinc-700 shadow-sm">

@@ -11,13 +11,28 @@ import { Button } from '@/components/ui/button'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import {
   TaxComponentsApi,
+  type GetTaxesComponentsCreditAccount,
+  type GetTaxesComponentsCreditAccountType,
   type GetTaxesComponentsResponse,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { enumLabel } from '@/lib/enum-label'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 
 const taxComponentsApi = new TaxComponentsApi(getConfiguration())
+
+// The OpenAPI response type has no debit fields, but Fineract returns them.
+type TaxComponent = GetTaxesComponentsResponse & {
+  debitAccountType?: GetTaxesComponentsCreditAccountType
+  debitAccount?: GetTaxesComponentsCreditAccount
+}
+
+// Fineract sends the GL account type as e.g. accountType.liability.
+const accountTypeLabel = (type?: GetTaxesComponentsCreditAccountType) => {
+  const label = enumLabel(type).split('.').pop() ?? ''
+  return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()
+}
 
 //helper to format date
 const formatDateArray = (startDate: unknown) => {
@@ -39,8 +54,7 @@ const formatDateArray = (startDate: unknown) => {
 const ViewTaxComponents = () => {
   const navigate = useNavigate()
   const { id } = useParams()
-  const [taxComponent, setTaxComponent] =
-    useState<GetTaxesComponentsResponse | null>(null)
+  const [taxComponent, setTaxComponent] = useState<TaxComponent | null>(null)
 
   useEffect(() => {
     const fetchTaxComponent = async () => {
@@ -101,21 +115,30 @@ const ViewTaxComponents = () => {
             {taxComponent.percentage?.toFixed(2)} %
           </div>
 
-          <div className="font-medium">Debit Account Type</div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            Missing in OpenAPI
-          </div>
+          {taxComponent.debitAccountType && (
+            <>
+              <div className="font-medium">Debit Account Type</div>
+              <div className="text-zinc-600 dark:text-zinc-400">
+                {accountTypeLabel(taxComponent.debitAccountType)}
+              </div>
+            </>
+          )}
 
-          <div className="font-medium">Debit Account</div>
-          <div className="text-zinc-600 dark:text-zinc-400">
-            Missing in OpenAPI
-          </div>
+          {taxComponent.debitAccount && (
+            <>
+              <div className="font-medium">Debit Account</div>
+              <div className="text-zinc-600 dark:text-zinc-400">
+                ({taxComponent.debitAccount.glCode}){' '}
+                {taxComponent.debitAccount.name}
+              </div>
+            </>
+          )}
 
           {taxComponent.creditAccountType && (
             <>
               <div className="font-medium">Credit Account Type</div>
               <div className="text-zinc-600 dark:text-zinc-400">
-                {taxComponent.creditAccountType?.code}
+                {accountTypeLabel(taxComponent.creditAccountType)}
               </div>
             </>
           )}

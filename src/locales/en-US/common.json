@@ -484,7 +484,23 @@
     "configurations": "Configurations",
     "accountNumberPreferences": "Account Number Preferences",
     "entityMapping": "Entity to Entity Mapping",
-    "externalEvents": "External Events"
+    "externalEvents": "External Events",
+    "loans": "Loans",
+    "createOffice": "Create Office",
+    "createEmployee": "Create Employee",
+    "addRole": "Add Role",
+    "jobs": "Manage Jobs",
+    "auditTrails": "Audit Trails",
+    "createLoanProduct": "Create Loan Product",
+    "createSavingProduct": "Create Savings Product",
+    "makerChecker": "Configure Maker Checker Tasks",
+    "createAccountingRule": "Add Accounting Rule",
+    "createDataTable": "Create Data Table",
+    "createCode": "Add Code",
+    "createHoliday": "Create Holiday",
+    "createCharge": "Create Charge",
+    "createProductMix": "Add Product Mix",
+    "createClosingEntry": "Create Accounting Closure"
   },
   "dashboard": {
     "overviewDescription": "Review portfolio activity and collections by office.",
@@ -630,7 +646,11 @@
     "filterByEngine": "Filter by engine",
     "matchCount": "{{shown}} / {{total}}",
     "other": "Other",
-    "run": "Run"
+    "run": "Run",
+    "pinned": "Pinned",
+    "pin": "Pin {{name}}",
+    "pinLimit": "You can pin up to {{limit}} reports. Unpin one first.",
+    "pinnedCount": "{{count}} / {{limit}}"
   },
   "session": {
     "timeoutTitle": "Session timeout",
@@ -690,7 +710,8 @@
       "notes": "Notes",
       "dashboard": "Dashboard",
       "interestRateChart": "Interest Rate Chart",
-      "standingInstructions": "Standing Instructions"
+      "standingInstructions": "Standing Instructions",
+      "delinquencyTags": "Delinquency Tags"
     }
   }
 }

@@ -63,4 +63,28 @@ describe('applyFieldChange', () => {
       expect(applyFieldChange(form, field, '9').selectedLoans).toEqual([12, 15])
     }
   )
+
+  it('clears toLoanOfficerId when fromLoanOfficerId is changed to the same officer', () => {
+    const next = applyFieldChange(form, 'fromLoanOfficerId', '7')
+
+    expect(next.fromLoanOfficerId).toBe('7')
+    expect(next.toLoanOfficerId).toBe('')
+    expect(next.selectedLoans).toEqual([])
+  })
+
+  it('keeps toLoanOfficerId when fromLoanOfficerId changes to a different officer', () => {
+    const next = applyFieldChange(form, 'fromLoanOfficerId', '9')
+
+    expect(next.fromLoanOfficerId).toBe('9')
+    expect(next.toLoanOfficerId).toBe('7')
+  })
+
+  it('clears selected officers when officeId changes', () => {
+    const next = applyFieldChange(form, 'officeId', '2')
+
+    expect(next.officeId).toBe('2')
+    expect(next.fromLoanOfficerId).toBe('')
+    expect(next.toLoanOfficerId).toBe('')
+    expect(next.selectedLoans).toEqual([])
+  })
 })

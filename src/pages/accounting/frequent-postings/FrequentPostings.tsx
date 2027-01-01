@@ -14,6 +14,11 @@ import { Input } from '@/components/ui/input'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
+import EntryLines from '@/pages/accounting/frequent-postings/EntryLines'
+import {
+  newEntryLine,
+  type EntryLine,
+} from '@/pages/accounting/frequent-postings/journal-lines'
 
 import {
   AccountingRulesApi,
@@ -23,11 +28,12 @@ import {
   PaymentTypeApi,
   type AccountingRuleData,
   type CurrencyData,
-  type GLAccountDataForLookup,
   type GetOfficesResponse,
   type GetPaymentTypeData,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 // Api calls for the dropdowns
 const officeApi = new OfficesApi(getConfiguration())
@@ -36,8 +42,28 @@ const paymentApi = new PaymentTypeApi(getConfiguration())
 const accRuleApi = new AccountingRulesApi(getConfiguration())
 const journalEntryApi = new JournalEntriesApi(getConfiguration())
 
+/**
+ * The amount as a number, or NaN unless the whole text is a plain decimal
+ * such as 40, 40.50, .5 or 40. (trailing point). parseFloat alone would read
+ * 40,50 as 40 and post a different amount from the one typed.
+ */
+const parseAmount = (value: string) =>
+  /^(\d+(\.\d*)?|\.\d+)$/.test(value.trim()) ? Number(value.trim()) : NaN
+
+const toJournalLine = (line: EntryLine) => ({
+  glAccountId: parseInt(line.glAccountId),
+  amount: parseAmount(line.amount),
+})
+
+/** A line Fineract can book: an account and a positive, finite amount. */
+const isComplete = (line: EntryLine) =>
+  line.glAccountId !== '' &&
+  parseAmount(line.amount) > 0 &&
+  parseAmount(line.amount) < Infinity
+
 const FrequentPostings = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   // states to store the data
   const [offices, setOffices] = useState<GetOfficesResponse[] | null>(null)
@@ -53,10 +79,8 @@ const FrequentPostings = () => {
   const [selectedRule, setSelectedRule] = useState<AccountingRuleData | null>(
     null
   )
-  const [debitAmount, setDebitAmount] = useState('')
-  const [creditAmount, setCreditAmount] = useState('')
-  const [selectedDebitAccount, setSelectedDebitAccount] = useState('')
-  const [selectedCreditAccount, setSelectedCreditAccount] = useState('')
+  const [debits, setDebits] = useState<EntryLine[]>([])
+  const [credits, setCredits] = useState<EntryLine[]>([])
 
   // Main form state
   const [formData, setFormData] = useState({
@@ -83,7 +107,11 @@ const FrequentPostings = () => {
             officeApi.retrieveOffices(),
             currencyApi.retrieveCurrencies(),
             paymentApi.getAllPaymentTypes(),
-            accRuleApi.retrieveAllAccountingRules(),
+            // Rules that list accounts by tag, the only ones that can allow
+            // several entries, send their accounts only with associations.
+            accRuleApi.retrieveAllAccountingRules({
+              params: { associations: 'all' },
+            }),
           ])
         setOffices(officesRes.data)
         setCurrencies(currenciesRes.data.selectedCurrencyOptions ?? [])
@@ -102,9 +130,10 @@ const FrequentPostings = () => {
 
     if (!rule) return
 
+    // A new rule starts again from one line of each, its first accounts chosen.
     setSelectedRule(rule)
-    setSelectedDebitAccount(rule.debitAccounts?.[0]?.id?.toString() ?? '')
-    setSelectedCreditAccount(rule.creditAccounts?.[0]?.id?.toString() ?? '')
+    setDebits([newEntryLine(rule.debitAccounts?.[0]?.id?.toString() ?? '')])
+    setCredits([newEntryLine(rule.creditAccounts?.[0]?.id?.toString() ?? '')])
   }
 
   //logic to actually subit the frequent postings
@@ -117,7 +146,13 @@ const FrequentPostings = () => {
       !formData.date ||
       !selectedRule
     ) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
+      return
+    }
+
+    // An added line starts empty; sending it would book nothing and be refused.
+    if (![...debits, ...credits].every(isComplete)) {
+      toast.error(t('messages.requiredFields'))
       return
     }
 
@@ -137,25 +172,16 @@ const FrequentPostings = () => {
       receiptNumber: formData.receiptNo,
       bankNumber: formData.bankNo,
       comments: formData.comments,
-      debits: [
-        {
-          glAccountId: parseInt(selectedDebitAccount),
-          amount: parseFloat(debitAmount),
-        },
-      ],
-      credits: [
-        {
-          glAccountId: parseInt(selectedCreditAccount),
-          amount: parseFloat(creditAmount),
-        },
-      ],
+      debits: debits.map(toJournalLine),
+      credits: credits.map(toJournalLine),
     }
 
     try {
       await journalEntryApi.createGLJournalEntry(formData.office, payload)
-      alert('Frequnet postings entry created successfully!')
+      toast.success(t('messages.frequentPostingCreated'))
     } catch (err) {
-      console.error('Failed to create frequnet postings', err)
+      console.error('Failed to create frequent postings', err)
+      toast.error(t('messages.journalEntryCreateFailed'))
     }
   }
 
@@ -221,59 +247,20 @@ const FrequentPostings = () => {
 
           {selectedRule && (
             <>
-              <div className="flex flex-wrap gap-6">
-                <AppSelect
-                  selectLabel="Affected GL Entry (Debit) *"
-                  selectValue={selectedDebitAccount}
-                  selectOnChange={setSelectedDebitAccount}
-                  selectPlaceholder="Select Debit Account"
-                  selectOptions={(selectedRule.debitAccounts || [])
-                    .filter(
-                      (option: GLAccountDataForLookup) =>
-                        option.id !== undefined
-                    )
-                    .map((option: GLAccountDataForLookup) => ({
-                      id: option.id!,
-                      name: option.name!,
-                    }))}
-                />
-
-                <div className="w-full md:w-[48%] space-y-2">
-                  <Label>Debit Amount *</Label>
-                  <Input
-                    value={debitAmount}
-                    onChange={e => setDebitAmount(e.target.value)}
-                    placeholder="Enter amount"
-                  />
-                </div>
-              </div>
-
-              {/* Credit */}
-              <div className="flex flex-wrap gap-6">
-                <AppSelect
-                  selectLabel="Affected GL Entry (Credit) *"
-                  selectValue={selectedCreditAccount}
-                  selectOnChange={setSelectedCreditAccount}
-                  selectPlaceholder="Select Credit Account"
-                  selectOptions={(selectedRule.creditAccounts || [])
-                    .filter(
-                      (option: GLAccountDataForLookup) =>
-                        option.id !== undefined
-                    )
-                    .map((option: GLAccountDataForLookup) => ({
-                      id: option.id!,
-                      name: option.name!,
-                    }))}
-                />
-                <div className="w-full md:w-[48%] space-y-2">
-                  <Label>Credit Amount *</Label>
-                  <Input
-                    value={creditAmount}
-                    onChange={e => setCreditAmount(e.target.value)}
-                    placeholder="Enter amount"
-                  />
-                </div>
-              </div>
+              <EntryLines
+                side="debit"
+                lines={debits}
+                accounts={selectedRule.debitAccounts ?? []}
+                allowMultiple={!!selectedRule.allowMultipleDebitEntries}
+                onChange={setDebits}
+              />
+              <EntryLines
+                side="credit"
+                lines={credits}
+                accounts={selectedRule.creditAccounts ?? []}
+                allowMultiple={!!selectedRule.allowMultipleCreditEntries}
+                onChange={setCredits}
+              />
             </>
           )}
 

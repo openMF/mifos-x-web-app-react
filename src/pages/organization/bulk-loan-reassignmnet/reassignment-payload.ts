@@ -32,14 +32,28 @@ export const buildReassignmentPayload = (form: ReassignmentForm) =>
  * The form after one field changes. A new office or source officer loads a
  * different loan list, so loans picked from the old list are dropped.
  */
-export const applyFieldChange = <T extends { selectedLoans: number[] }>(
+export const applyFieldChange = <
+  T extends {
+    selectedLoans: number[]
+    fromLoanOfficerId?: string
+    toLoanOfficerId?: string
+  },
+>(
   form: T,
   field: string,
   value: string
 ): T => ({
   ...form,
   [field]: value,
-  ...(field === 'officeId' || field === 'fromLoanOfficerId'
-    ? { selectedLoans: [] }
+  ...(field === 'officeId'
+    ? { fromLoanOfficerId: '', toLoanOfficerId: '', selectedLoans: [] }
+    : {}),
+  ...(field === 'fromLoanOfficerId'
+    ? {
+        selectedLoans: [],
+        ...(value && form.toLoanOfficerId === value
+          ? { toLoanOfficerId: '' }
+          : {}),
+      }
     : {}),
 })

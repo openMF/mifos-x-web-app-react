@@ -484,7 +484,23 @@
     "configurations": "Configurations",
     "accountNumberPreferences": "Préférences de numéro de compte",
     "entityMapping": "Correspondance entre entités",
-    "externalEvents": "Événements externes"
+    "externalEvents": "Événements externes",
+    "loans": "Prêts",
+    "createOffice": "Créer une agence",
+    "createEmployee": "Créer un employé",
+    "addRole": "Ajouter un rôle",
+    "jobs": "Gérer les tâches",
+    "auditTrails": "Journaux d'audit",
+    "createLoanProduct": "Créer un produit de prêt",
+    "createSavingProduct": "Créer un produit d'épargne",
+    "makerChecker": "Configurer les tâches de vérification",
+    "createAccountingRule": "Ajouter une règle comptable",
+    "createDataTable": "Créer une table de données",
+    "createCode": "Ajouter un code",
+    "createHoliday": "Créer un jour férié",
+    "createCharge": "Créer des frais",
+    "createProductMix": "Ajouter une combinaison de produits",
+    "createClosingEntry": "Créer une clôture comptable"
   },
   "dashboard": {
     "overviewDescription": "Consultez l’activité du portefeuille et les encaissements par agence.",
@@ -630,7 +646,11 @@
     "filterByEngine": "Filtrer par moteur",
     "matchCount": "{{shown}} / {{total}}",
     "other": "Autres",
-    "run": "Exécuter"
+    "run": "Exécuter",
+    "pinned": "Épinglés",
+    "pin": "Épingler {{name}}",
+    "pinLimit": "Vous pouvez épingler jusqu'à {{limit}} rapports. Détachez-en un d'abord.",
+    "pinnedCount": "{{count}} / {{limit}}"
   },
   "session": {
     "timeoutTitle": "Expiration de la session",
@@ -690,7 +710,8 @@
       "notes": "Notes",
       "dashboard": "Tableau de bord",
       "interestRateChart": "Grille des taux d'intérêt",
-      "standingInstructions": "Ordres permanents"
+      "standingInstructions": "Ordres permanents",
+      "delinquencyTags": "Étiquettes de délinquance"
     }
   }
 }

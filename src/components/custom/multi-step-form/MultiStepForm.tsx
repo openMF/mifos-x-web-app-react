@@ -143,6 +143,7 @@ export function MultiStepForm({
     }
 
     if (completedSteps.has(stepKey(steps, index))) {
+      if (!validateCurrent()) return
       setStepError(null)
       setCurrentStep(index)
       return

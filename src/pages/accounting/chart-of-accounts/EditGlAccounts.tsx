@@ -18,22 +18,30 @@ import AppSelect from '@/components/custom/select/AppSelect'
 
 import {
   GeneralLedgerAccountApi,
-  type GetGLAccountsTemplateResponse,
-  type GLAccountData,
   type CodeValueData,
+  type GLAccountData,
+  type PutGLAccountsRequest,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
+import {
+  excludeAccountAndDescendants,
+  getGlAccountTypeOptions,
+  type ExtendedGLAccountsTemplateResponse,
+} from './glAccountTemplateOptions'
 
 //gl accounts base api
 const glApi = new GeneralLedgerAccountApi(getConfiguration())
 
 const EditGlAccounts = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
   const { id } = useParams()
 
   //gives a template for editing
   const [template, setTemplate] =
-    useState<GetGLAccountsTemplateResponse | null>(null)
+    useState<ExtendedGLAccountsTemplateResponse | null>(null)
 
   //stores the state for account type and usage
   const [selectedAccountType, setSelectedAccountType] = useState<string>('')
@@ -42,6 +50,10 @@ const EditGlAccounts = () => {
   //stores the state for parent and tag options
   const [parentOptions, setParentOptions] = useState<GLAccountData[]>([])
   const [tagOptions, setTagOptions] = useState<CodeValueData[]>([])
+  const [account, setAccount] = useState<GLAccountData | null>(null)
+  const [initialType, setInitialType] = useState<string>('')
+  const [hadInitialParent, setHadInitialParent] = useState<boolean>(false)
+  const [hadInitialTag, setHadInitialTag] = useState<boolean>(false)
 
   //stores the state for manual entries
 
@@ -62,18 +74,7 @@ const EditGlAccounts = () => {
     const fetchGlAccounts = async () => {
       try {
         const response = await glApi.retreiveAccount(Number(id))
-        const acc = response.data
-
-        setFormData({
-          type: acc.type?.id?.toString() ?? '',
-          usage: acc.usage?.id?.toString() ?? '',
-          name: acc.name ?? '',
-          glCode: acc.glCode ? acc.glCode.toString() : '',
-          parentId: acc.parentId?.toString() || '',
-          tagId: acc.tagId?.toString() || '',
-          manualEntriesAllowed: acc.manualEntriesAllowed ?? false,
-          description: acc.description || '',
-        })
+        setAccount(response.data)
       } catch (err) {
         console.error('Failed to fetch GL account details', err)
       }
@@ -96,56 +97,84 @@ const EditGlAccounts = () => {
 
   const handleAccountTypeChange = useCallback(
     (value: string) => {
-      const id = parseInt(value)
-
-      switch (id) {
-        case 1:
-          setParentOptions(template?.assetHeaderAccountOptions || [])
-          setTagOptions(template?.allowedAssetsTagOptions || [])
-          break
-        case 2:
-          setParentOptions(template?.liabilityHeaderAccountOptions || [])
-          setTagOptions(template?.allowedLiabilitiesTagOptions || [])
-          break
-        case 3:
-          setParentOptions(template?.equityHeaderAccountOptions || [])
-          setTagOptions(template?.allowedEquityTagOptions || [])
-          break
-        case 4:
-          // setParentOptions(template?.incomeHeaderAccountOptions || []);
-          setTagOptions(template?.allowedIncomeTagOptions || [])
-          break
-        case 5:
-          setParentOptions(template?.expenseHeaderAccountOptions || [])
-          setTagOptions(template?.allowedExpensesTagOptions || [])
-          break
-        default:
-          setParentOptions([])
-          setTagOptions([])
-      }
+      const { parentOptions: nextParents, tagOptions: nextTags } =
+        getGlAccountTypeOptions(template, value)
+      const currentAccountId = Number(id)
+      setParentOptions(
+        excludeAccountAndDescendants(nextParents, currentAccountId)
+      )
+      setTagOptions(nextTags)
     },
-    [template]
+    [id, template]
   )
 
-  //to fill in the account type and account usage dropdowns
+  // Apply account values only after template options are loaded
   useEffect(() => {
-    if (template && formData.type) {
-      setSelectedAccountType(formData.type)
-      setSelectedAccountUsage(formData.usage)
-      handleAccountTypeChange(formData.type)
+    if (!template || !account) {
+      return
     }
-  }, [template, formData.type, formData.usage, handleAccountTypeChange])
+    const initialTypeValue = account.type?.id?.toString() ?? ''
+    const initialUsageValue = account.usage?.id?.toString() ?? ''
+    const initialParentValue = account.parentId?.toString() || ''
+    const initialTagValue = account.tagId?.id?.toString() || ''
+    const { parentOptions: nextParents, tagOptions: nextTags } =
+      getGlAccountTypeOptions(template, initialTypeValue)
+    const currentAccountId = Number(id)
+
+    setInitialType(initialTypeValue)
+    setHadInitialParent(Boolean(initialParentValue))
+    setHadInitialTag(Boolean(initialTagValue))
+    setSelectedAccountType(initialTypeValue)
+    setSelectedAccountUsage(initialUsageValue)
+    setParentOptions(
+      excludeAccountAndDescendants(nextParents, currentAccountId)
+    )
+    setTagOptions(nextTags)
+    setFormData({
+      type: initialTypeValue,
+      usage: initialUsageValue,
+      name: account.name ?? '',
+      glCode: account.glCode ? account.glCode.toString() : '',
+      parentId: initialParentValue,
+      tagId: initialTagValue,
+      manualEntriesAllowed: account.manualEntriesAllowed ?? false,
+      description: account.description || '',
+    })
+  }, [template, account, id])
+
+  const hasTagOptions = tagOptions.some(
+    option => option.id !== undefined && option.name !== undefined
+  )
+  const requiresNewParent =
+    hadInitialParent && Boolean(initialType) && formData.type !== initialType
+  const requiresNewTag =
+    hadInitialTag &&
+    Boolean(initialType) &&
+    formData.type !== initialType &&
+    hasTagOptions
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!formData.name || !formData.glCode) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
+      return
+    }
+
+    if (requiresNewParent && !formData.parentId) {
+      toast.error(
+        'Please select a new parent account for the selected account type.'
+      )
+      return
+    }
+
+    if (requiresNewTag && !formData.tagId) {
+      toast.error('Please select a new tag for the selected account type.')
       return
     }
 
     try {
-      await glApi.updateGLAccount1(Number(id), {
+      const payload: PutGLAccountsRequest = {
         name: formData.name,
         glCode: formData.glCode,
         type: parseInt(formData.type),
@@ -153,13 +182,19 @@ const EditGlAccounts = () => {
         manualEntriesAllowed: formData.manualEntriesAllowed,
         description: formData.description,
         parentId: formData.parentId ? Number(formData.parentId) : undefined,
-        tagId: formData.tagId ? Number(formData.tagId) : undefined,
+        tagId: formData.tagId
+          ? Number(formData.tagId)
+          : hadInitialTag && formData.type !== initialType
+            ? (null as unknown as number)
+            : undefined,
+      }
+      await glApi.updateGLAccount1(Number(id), payload)
+      navigate('/accounting/chart-of-accounts', {
+        state: { successMessage: t('messages.glAccountUpdated') },
       })
-      alert('GL Account updated successfully!')
-      navigate('/accounting/chart-of-accounts')
     } catch (err) {
       console.error('Error in updating GL account', err)
-      alert('Failed to update GL account.')
+      toast.error(t('messages.glAccountUpdateFailed'))
     }
   }
 
@@ -190,9 +225,15 @@ const EditGlAccounts = () => {
               selectLabel="Account Type *"
               selectValue={selectedAccountType}
               selectOnChange={value => {
+                if (!value) return
                 setSelectedAccountType(value)
                 handleAccountTypeChange(value)
-                setFormData(prev => ({ ...prev, type: value }))
+                setFormData(prev => ({
+                  ...prev,
+                  type: value,
+                  parentId: value === prev.type ? prev.parentId : '',
+                  tagId: value === prev.type ? prev.tagId : '',
+                }))
               }}
               selectPlaceholder="Select type"
               selectOptions={(template?.accountTypeOptions || [])
@@ -248,12 +289,17 @@ const EditGlAccounts = () => {
           {/* Row 3 */}
           <div className="flex flex-wrap gap-6">
             <AppSelect
-              selectLabel="Parent"
+              selectLabel={requiresNewParent ? 'Parent *' : 'Parent'}
               selectValue={formData.parentId}
               selectOnChange={value => {
+                if (!value) return
                 setFormData(prev => ({ ...prev, parentId: value }))
               }}
-              selectPlaceholder="Select parent (optional)"
+              selectPlaceholder={
+                requiresNewParent
+                  ? 'Select a new parent'
+                  : 'Select parent (optional)'
+              }
               selectOptions={(parentOptions || [])
                 .filter(
                   (
@@ -267,12 +313,15 @@ const EditGlAccounts = () => {
                 }))}
             />
             <AppSelect
-              selectLabel="Tag"
+              selectLabel={requiresNewTag ? 'Tag *' : 'Tag'}
               selectValue={formData.tagId}
               selectOnChange={value => {
+                if (!value) return
                 setFormData(prev => ({ ...prev, tagId: value }))
               }}
-              selectPlaceholder="Select tag (optional)"
+              selectPlaceholder={
+                requiresNewTag ? 'Select a new tag' : 'Select tag (optional)'
+              }
               selectOptions={(tagOptions || [])
                 .filter(
                   (

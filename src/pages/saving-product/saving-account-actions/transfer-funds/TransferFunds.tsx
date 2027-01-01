@@ -25,13 +25,15 @@ import { getTenantId } from '@/lib/http-client'
 
 const accountTransfersApi = new AccountTransfersApi(getConfiguration())
 
-// Fineract's account type id for a savings account
+// Fineract's account type ids for a loan and a savings account
+const LOAN_ACCOUNT_TYPE = 1
 const SAVINGS_ACCOUNT_TYPE = 2
 
 type TransferTemplate = {
   fromClient?: { id?: number; displayName?: string; officeId?: number }
   fromAccount?: { accountNo?: string; productName?: string }
   currency?: { code?: string }
+  transferAmount?: number
   toOfficeOptions?: Array<{ id: number; name: string }>
   toClientOptions?: Array<{ id: number; displayName: string }>
   toAccountTypeOptions?: Array<{ id: number; value: string }>
@@ -45,9 +47,13 @@ type TransferTemplate = {
 const toNumber = (value: string) => (value ? Number(value) : undefined)
 
 const TransferFunds = () => {
-  const { accountId } = useParams()
+  const { accountId, loanId, clientId } = useParams()
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  // the money goes out of a savings account, or out of an overpaid loan
+  const fromLoan = loanId !== undefined
+  const fromAccountId = loanId ?? accountId
+  const fromAccountType = fromLoan ? LOAN_ACCOUNT_TYPE : SAVINGS_ACCOUNT_TYPE
 
   // who the money goes to
   const [toOfficeId, setToOfficeId] = useState('')
@@ -80,6 +86,9 @@ const TransferFunds = () => {
   const keyRequest = useRef<string | undefined>(undefined)
   // false once the officer has left the page
   const onPage = useRef(true)
+  // the overpaid amount of a loan is filled in only once, and never over an
+  // amount the officer already typed
+  const amountFilled = useRef(false)
 
   useEffect(() => {
     onPage.current = true
@@ -110,7 +119,7 @@ const TransferFunds = () => {
   // Like the Angular web app, the template is loaded again after every choice,
   // so it gives the clients of the office and the accounts of the client
   useEffect(() => {
-    if (!accountId) return
+    if (!fromAccountId) return
     if (getTenantId() !== loadedTenant.current) {
       setTenantChanged(true)
       return
@@ -120,8 +129,8 @@ const TransferFunds = () => {
       .template5(
         undefined,
         undefined,
-        Number(accountId),
-        SAVINGS_ACCOUNT_TYPE,
+        Number(fromAccountId),
+        fromAccountType,
         toNumber(toOfficeId),
         toNumber(toClientId),
         undefined,
@@ -130,8 +139,15 @@ const TransferFunds = () => {
       )
       .then(res => {
         if (cancelled) return
-        setTemplate(res.data as unknown as TransferTemplate)
+        const data = res.data as unknown as TransferTemplate
+        setTemplate(data)
         setLoadError(false)
+        // for an overpaid loan Fineract gives the overpaid amount, which is
+        // filled in once, like the Angular web app
+        if (fromLoan && data.transferAmount && !amountFilled.current) {
+          amountFilled.current = true
+          setAmount(String(data.transferAmount))
+        }
       })
       .catch(e => {
         console.error('account transfer template failed', e)
@@ -140,7 +156,15 @@ const TransferFunds = () => {
     return () => {
       cancelled = true
     }
-  }, [accountId, toOfficeId, toClientId, toAccountType, reloadKey])
+  }, [
+    fromAccountId,
+    fromAccountType,
+    fromLoan,
+    toOfficeId,
+    toClientId,
+    toAccountType,
+    reloadKey,
+  ])
 
   // first 8 clients of the office that match the search
   const matchingClients = (template.toClientOptions ?? [])
@@ -156,8 +180,13 @@ const TransferFunds = () => {
   const clearAccountList = () =>
     setTemplate(t => ({ ...t, toAccountOptions: undefined }))
 
+  // a loan transfer starts from the client page, which has the loan
   const backToAccount = () =>
-    navigate(`${pathname.split('/actions/')[0]}/general`)
+    navigate(
+      fromLoan
+        ? `/clients/${clientId}/general`
+        : `${pathname.split('/actions/')[0]}/general`
+    )
 
   // the picked account must be in the list for the current client and type
   const accountInList = Boolean(
@@ -172,7 +201,7 @@ const TransferFunds = () => {
     !saving
 
   const onSubmit = async () => {
-    if (!accountId || !canSubmit) return
+    if (!fromAccountId || !canSubmit) return
     if (getTenantId() !== loadedTenant.current) {
       setTenantChanged(true)
       return
@@ -181,8 +210,8 @@ const TransferFunds = () => {
     const request = {
       fromOfficeId: template.fromClient?.officeId,
       fromClientId: template.fromClient?.id,
-      fromAccountType: SAVINGS_ACCOUNT_TYPE,
-      fromAccountId: Number(accountId),
+      fromAccountType,
+      fromAccountId: Number(fromAccountId),
       toOfficeId: Number(toOfficeId),
       toClientId: Number(toClientId),
       toAccountType: Number(toAccountType),
@@ -381,7 +410,10 @@ const TransferFunds = () => {
                   type="number"
                   placeholder="0.00"
                   value={amount}
-                  onChange={e => setAmount(e.target.value)}
+                  onChange={e => {
+                    amountFilled.current = true
+                    setAmount(e.target.value)
+                  }}
                 />
               </div>
             </div>

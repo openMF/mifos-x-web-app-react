@@ -50,6 +50,33 @@ interface AccountSummary {
   lastActiveTransactionDate?: number[] | string
 }
 
+/**
+ * A row of /groups/{id}/gsimaccounts or /glimaccounts. The generated client
+ * types both responses as a string.
+ */
+interface ParentAccount {
+  gsimId?: number
+  glimId?: number
+  accountNumber?: string
+  parentBalance?: number
+  parentPrincipalAmount?: number
+  savingsStatus?: string
+  loanStatus?: string
+  childGSIMAccounts?: ChildAccount[]
+  childGLIMAccounts?: ChildAccount[]
+}
+
+interface ChildAccount {
+  productName?: string
+  currency?: AccountSummary['currency']
+}
+
+// Fineract sends the parent status as an enum name, e.g. SUBMITTED_AND_PENDING_APPROVAL
+const parentStatus = (status?: string) =>
+  status
+    ? status.charAt(0) + status.slice(1).toLowerCase().replace(/_/g, ' ')
+    : '—'
+
 const memberStatusColor = (code?: string) =>
   code === 'clientStatusType.active'
     ? 'bg-green-500'
@@ -68,6 +95,9 @@ const GroupsGeneralTab = () => {
   const [accounts, setAccounts] =
     useState<GetGroupsGroupIdAccountsResponse | null>(null)
 
+  const [gsimAccounts, setGsimAccounts] = useState<ParentAccount[]>([])
+  const [glimAccounts, setGlimAccounts] = useState<ParentAccount[]>([])
+
   // toggles for showing closed accounts
   const [showClosedLoanAccounts, setShowClosedLoanAccounts] = useState(false)
   const [showClosedSavingAccounts, setShowClosedSavingAccounts] =
@@ -75,6 +105,8 @@ const GroupsGeneralTab = () => {
 
   // fetch group summary + accounts when component mounts / id changes
   useEffect(() => {
+    // set when the group changes, so a slow reply for the old one is dropped
+    let stale = false
     ;(async () => {
       try {
         const [summaryRes, accountsRes] = await Promise.all([
@@ -83,6 +115,7 @@ const GroupsGeneralTab = () => {
           }),
           accountApi.retrieveAccounts(Number(id)),
         ])
+        if (stale) return
         setSummary(
           (summaryRes.data?.data?.[0] as unknown as Record<string, unknown>) ??
             {}
@@ -92,6 +125,30 @@ const GroupsGeneralTab = () => {
         console.error('Failed to load group details', e)
       }
     })()
+
+    // GSIM and GLIM have their own endpoints; a table stays hidden if its call fails
+    setGsimAccounts([])
+    setGlimAccounts([])
+    accountApi
+      .retrieveGsimAccounts(Number(id))
+      .then(res => {
+        if (stale) return
+        const data = res.data as unknown
+        setGsimAccounts(Array.isArray(data) ? (data as ParentAccount[]) : [])
+      })
+      .catch(e => console.error('Failed to load GSIM accounts', e))
+    accountApi
+      .retrieveglimAccounts(Number(id))
+      .then(res => {
+        if (stale) return
+        const data = res.data as unknown
+        setGlimAccounts(Array.isArray(data) ? (data as ParentAccount[]) : [])
+      })
+      .catch(e => console.error('Failed to load GLIM accounts', e))
+
+    return () => {
+      stale = true
+    }
   }, [id])
 
   // client members come from the group loaded by GroupsView
@@ -104,8 +161,6 @@ const GroupsGeneralTab = () => {
   const loanAccounts = Array.from(accounts?.loanAccounts ?? []) as Array<
     GetGroupsGroupIdAccountsLoanAccounts & AccountSummary
   >
-  const gsimAccounts = Array.from(accounts?.memberSavingsAccounts ?? [])
-  const glimAccounts = Array.from(accounts?.memberLoanAccounts ?? [])
   const savingAccounts = Array.from(accounts?.savingsAccounts ?? []) as Array<
     GetGroupsGroupIdAccountsSavingAccounts & AccountSummary
   >
@@ -351,12 +406,19 @@ const GroupsGeneralTab = () => {
               </TableHeader>
               <TableBody>
                 {gsimAccounts.map(acc => (
-                  <TableRow key={acc.id}>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
+                  <TableRow key={acc.gsimId}>
+                    <TableCell>{acc.gsimId}</TableCell>
+                    <TableCell>{acc.accountNumber ?? '—'}</TableCell>
+                    <TableCell>
+                      {acc.childGSIMAccounts?.[0]?.productName ?? '—'}
+                    </TableCell>
+                    <TableCell>
+                      {money(
+                        acc.parentBalance,
+                        acc.childGSIMAccounts?.[0]?.currency
+                      )}
+                    </TableCell>
+                    <TableCell>{parentStatus(acc.savingsStatus)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -384,12 +446,19 @@ const GroupsGeneralTab = () => {
               </TableHeader>
               <TableBody>
                 {glimAccounts.map(acc => (
-                  <TableRow key={acc.id}>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
-                    <TableCell>{t('view.missingInOpenAPI')}</TableCell>
+                  <TableRow key={acc.glimId}>
+                    <TableCell>{acc.glimId}</TableCell>
+                    <TableCell>{acc.accountNumber ?? '—'}</TableCell>
+                    <TableCell>
+                      {acc.childGLIMAccounts?.[0]?.productName ?? '—'}
+                    </TableCell>
+                    <TableCell>
+                      {money(
+                        acc.parentPrincipalAmount,
+                        acc.childGLIMAccounts?.[0]?.currency
+                      )}
+                    </TableCell>
+                    <TableCell>{parentStatus(acc.loanStatus)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

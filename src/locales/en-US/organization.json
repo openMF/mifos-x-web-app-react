@@ -112,6 +112,25 @@
       "downloadFile": "Failed to download the import file."
     }
   },
+  "bulkLoan": {
+    "office": "Office*",
+    "selectOffice": "Select Office",
+    "assignmentDate": "Assignment Date*",
+    "fromLoanOfficer": "From loan officer*",
+    "toLoanOfficer": "To loan officer*",
+    "selectLoanOfficer": "Select loan officer",
+    "clients": "Clients",
+    "groups": "Groups",
+    "noClientLoans": "No client loans available to reassign.",
+    "noGroupLoans": "No group loans available to reassign.",
+    "errors": {
+      "loadOffices": "Failed to load offices.",
+      "loadLoanOfficers": "Failed to load loan officers.",
+      "loadTemplate": "Failed to load reassignment template.",
+      "reassign": "Failed to reassign loans.",
+      "sameOfficer": "From and To loan officers must be different."
+    }
+  },
   "bulkLoanReassignment": "Bulk Loan Reassignment",
   "cashiers": {
     "breadcrumbs": {
@@ -235,8 +254,61 @@
     },
     "title": "Manage Funds"
   },
+  "instructionsHistory": {
+    "clientName": "Client Name",
+    "clientId": "Client Id",
+    "transferType": "Transfer Type",
+    "accountTransfer": "Account Transfer",
+    "loanRepayment": "Loan Repayment",
+    "accountType": "Account Type",
+    "savingsAccount": "Savings Account",
+    "loanAccount": "Loan Account",
+    "fromAccountId": "From Account ID",
+    "idTooLarge": "{{field}} is too large to be an id.",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "search": "Search Instructions",
+    "columns": {
+      "fromClient": "From Client",
+      "fromAccount": "From Account",
+      "toClient": "To Client",
+      "toAccount": "To Account",
+      "executionTime": "Execution Time",
+      "amount": "Amount",
+      "status": "Status",
+      "errorLog": "Error Log"
+    },
+    "empty": "No standing instruction runs match this search.",
+    "searchFailed": "Failed to search the standing instructions history."
+  },
   "investors": "Investors",
   "jobs": {
+    "tabs": {
+      "scheduler": "Scheduler Jobs",
+      "workflow": "Workflow Jobs"
+    },
+    "workflow": {
+      "job": "Job",
+      "selectJob": "Select a job",
+      "step": "Business step",
+      "addStep": "Add step",
+      "allLinked": "All steps are already added",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "removeTitle": "Remove step",
+      "removeBody": "\"{{name}}\" is removed from the job when you apply.",
+      "confirmRemove": "Remove",
+      "apply": "Apply",
+      "saved": "Steps saved.",
+      "empty": "This job has no steps.",
+      "noJobs": "There are no workflow jobs.",
+      "loading": "Loading...",
+      "loadFailed": "Could not load the data.",
+      "targetChanged": "The server or tenant changed in another tab. Reload the page before applying changes.",
+      "saveFailed": "Could not save the steps.",
+      "discard": "Discard the unsaved changes to this job?"
+    },
     "edit": {
       "cronExpression": "Cron Expression*",
       "cronHelp": "Quartz format: seconds minutes hours day-of-month month day-of-week [year], e.g. <code>0 1 0 1/1 * ? *</code> runs every day at 00:01.",
@@ -244,6 +316,7 @@
       "title": "Edit Job"
     },
     "errors": {
+      "alreadyRunning": "is already running",
       "changeStatus": "Failed to change the scheduler status.",
       "cronRequired": "Please enter a cron expression.",
       "loadHistory": "Failed to load the run history.",
@@ -251,6 +324,7 @@
       "loadJobs": "Failed to load the scheduler jobs.",
       "nameRequired": "Please enter a job name.",
       "notStarted": "could not be started",
+      "targetChanged": "The server or tenant changed in another tab. Refresh the list.",
       "updateJob": "Failed to update the job."
     },
     "history": {
@@ -420,6 +494,24 @@
   "manageTaxConfigurations": "Manage Tax Configurations",
   "nav": {
     "funds": "Funds"
+  },
+  "officePicker": {
+    "cascadeNote": "Selecting an office also selects its sub-offices.",
+    "clear": "Clear",
+    "headOffice": "Head office",
+    "loadFailed": "Could not load the offices.",
+    "loading": "Loading offices…",
+    "noMatches": "No offices match \"{{query}}\".",
+    "required": "Select at least one office.",
+    "retry": "Try again",
+    "searchLabel": "Search offices",
+    "searchPlaceholder": "Search by office name or external ID",
+    "selectAll": "Select All",
+    "selectedCount": "{{selected}} of {{total}} offices selected",
+    "selectedOffices": "Selected offices",
+    "subOffices_one": "{{count}} sub-office",
+    "subOffices_other": "{{count}} sub-offices",
+    "title": "Select applicable offices"
   },
   "offices": {
     "collapseAll": "Collapse All",

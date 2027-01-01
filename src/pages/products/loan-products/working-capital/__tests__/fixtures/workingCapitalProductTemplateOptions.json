@@ -1,0 +1,143 @@
+{
+  "amortizationTypeOptions": [
+    {
+      "id": "EIR",
+      "code": "EIR",
+      "value": "Effective Interest Rate"
+    },
+    {
+      "id": "FLAT",
+      "code": "FLAT",
+      "value": "Flat"
+    }
+  ],
+  "paymentAmountCalculationStrategyOptions": [
+    {
+      "id": "TPV",
+      "code": "TPV",
+      "value": "Total Payment Volume"
+    },
+    {
+      "id": "ANNUAL_EIR",
+      "code": "ANNUAL_EIR",
+      "value": "Annual EIR"
+    },
+    {
+      "id": "PAYMENT_AMOUNT",
+      "code": "PAYMENT_AMOUNT",
+      "value": "Payment Amount"
+    }
+  ],
+  "periodFrequencyTypeOptions": [
+    {
+      "id": "DAYS",
+      "code": "DAYS",
+      "value": "Days"
+    },
+    {
+      "id": "WEEKS",
+      "code": "WEEKS",
+      "value": "Weeks"
+    },
+    {
+      "id": "MONTHS",
+      "code": "MONTHS",
+      "value": "Months"
+    }
+  ],
+  "delinquencyStartTypeOptions": [
+    {
+      "id": "LOAN_CREATION",
+      "code": "LOAN_CREATION",
+      "value": "Loan Creation"
+    },
+    {
+      "id": "DISBURSEMENT",
+      "code": "DISBURSEMENT",
+      "value": "Disbursement"
+    }
+  ],
+  "breachStartTypeOptions": [
+    {
+      "id": "LOAN_CREATION",
+      "code": "LOAN_CREATION",
+      "value": "Loan Creation"
+    },
+    {
+      "id": "DISBURSEMENT",
+      "code": "DISBURSEMENT",
+      "value": "Disbursement"
+    }
+  ],
+  "accountingRuleOptions": [
+    {
+      "id": "NONE",
+      "code": "wcAccountingRuleType.none",
+      "value": "No accounting"
+    },
+    {
+      "id": "ACC_DEF_REV_AM",
+      "code": "wcAccountingRuleType.accrual.def.rev.am",
+      "value": "Accrual with deferred revenue amortization"
+    }
+  ],
+  "advancedPaymentAllocationTypes": [
+    {
+      "id": "DUE_PENALTY",
+      "code": "DUE_PENALTY",
+      "value": "Due Penalty"
+    },
+    {
+      "id": "DUE_FEE",
+      "code": "DUE_FEE",
+      "value": "Due Fee"
+    },
+    {
+      "id": "DUE_PRINCIPAL",
+      "code": "DUE_PRINCIPAL",
+      "value": "Due Principal"
+    },
+    {
+      "id": "IN_ADVANCE_PENALTY",
+      "code": "IN_ADVANCE_PENALTY",
+      "value": "In Advance Penalty"
+    },
+    {
+      "id": "IN_ADVANCE_FEE",
+      "code": "IN_ADVANCE_FEE",
+      "value": "In Advance Fee"
+    },
+    {
+      "id": "IN_ADVANCE_PRINCIPAL",
+      "code": "IN_ADVANCE_PRINCIPAL",
+      "value": "In Advance Principal"
+    }
+  ],
+  "advancedPaymentAllocationTransactionTypes": [
+    {
+      "id": 1,
+      "code": "DEFAULT",
+      "value": "Default"
+    },
+    {
+      "id": 2,
+      "code": "REPAYMENT",
+      "value": "Repayment"
+    },
+    {
+      "id": 5,
+      "code": "PAYOUT_REFUND",
+      "value": "Payout refund"
+    },
+    {
+      "id": 6,
+      "code": "GOODWILL_CREDIT",
+      "value": "Goodwill credit"
+    },
+    {
+      "id": 8,
+      "code": "CHARGE_ADJUSTMENT",
+      "value": "Charge adjustment"
+    }
+  ]
+}

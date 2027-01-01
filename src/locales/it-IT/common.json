@@ -484,7 +484,23 @@
     "configurations": "Configurazioni",
     "accountNumberPreferences": "Preferenze numero di conto",
     "entityMapping": "Mappatura tra entità",
-    "externalEvents": "Eventi esterni"
+    "externalEvents": "Eventi esterni",
+    "loans": "Prestiti",
+    "createOffice": "Crea ufficio",
+    "createEmployee": "Crea dipendente",
+    "addRole": "Aggiungi ruolo",
+    "jobs": "Gestisci lavori",
+    "auditTrails": "Audit trail",
+    "createLoanProduct": "Crea prodotto di prestito",
+    "createSavingProduct": "Crea prodotto di risparmio",
+    "makerChecker": "Configura attività di verifica",
+    "createAccountingRule": "Aggiungi regola contabile",
+    "createDataTable": "Crea tabella dati",
+    "createCode": "Aggiungi codice",
+    "createHoliday": "Crea festività",
+    "createCharge": "Crea commissione",
+    "createProductMix": "Aggiungi mix di prodotti",
+    "createClosingEntry": "Crea chiusura contabile"
   },
   "dashboard": {
     "overviewDescription": "Consulta l’attività del portafoglio e gli incassi per ufficio.",
@@ -630,7 +646,11 @@
     "filterByEngine": "Filtra per motore",
     "matchCount": "{{shown}} / {{total}}",
     "other": "Altro",
-    "run": "Esegui"
+    "run": "Esegui",
+    "pinned": "Fissati",
+    "pin": "Fissa {{name}}",
+    "pinLimit": "Puoi fissare fino a {{limit}} report. Sbloccane prima uno.",
+    "pinnedCount": "{{count}} / {{limit}}"
   },
   "session": {
     "timeoutTitle": "Sessione scaduta",
@@ -690,7 +710,8 @@
       "notes": "Note",
       "dashboard": "Cruscotto",
       "interestRateChart": "Tabella dei tassi di interesse",
-      "standingInstructions": "Ordini permanenti"
+      "standingInstructions": "Ordini permanenti",
+      "delinquencyTags": "Etichette di morosità"
     }
   }
 }

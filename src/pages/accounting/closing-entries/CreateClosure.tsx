@@ -21,6 +21,8 @@ import {
   OfficesApi,
   type GetOfficesResponse,
 } from '@/fineract-api'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 // API clients
 const officesApi = new OfficesApi(getConfiguration())
@@ -28,6 +30,7 @@ const closureApi = new AccountingClosureApi(getConfiguration())
 
 const CreateClosure = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('accounting')
 
   // Offices list + form state
   const [offices, setOffices] = useState<GetOfficesResponse[]>([])
@@ -60,7 +63,7 @@ const CreateClosure = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.officeId || !formData.closingDate) {
-      alert('Please fill all required fields.')
+      toast.error(t('messages.requiredFields'))
       return
     }
 
@@ -74,11 +77,12 @@ const CreateClosure = () => {
         locale: 'en',
         dateFormat: 'dd MMMM yyyy',
       })
-      alert('Closure created successfully!')
-      navigate('/accounting/closing-entries')
+      navigate('/accounting/closing-entries', {
+        state: { successMessage: t('messages.closureCreated') },
+      })
     } catch (err) {
       console.error('Failed to create closure', err)
-      alert('Failed to create closure')
+      toast.error(t('messages.closureCreateFailed'))
     }
   }
 

@@ -150,7 +150,11 @@ const TwoFactorVerify = () => {
   if (!verification) {
     // Opened directly, or reloaded mid sign-in, which drops the in-memory
     // credential on purpose.
-    return <Navigate to={hasSession() ? '/home' : '/login'} replace />
+    return hasSession() ? (
+      <Navigate to="/home" replace />
+    ) : (
+      <Navigate to="/login" replace state={location.state} />
+    )
   }
 
   const sendCode = async () => {
@@ -217,12 +221,7 @@ const TwoFactorVerify = () => {
         completeTwoFactor({ verification, accessToken })
       )
       if (completeTwoFactor.fulfilled.match(result)) {
-        navigate(
-          verification.reason === 'expired'
-            ? returnPath(location.state)
-            : '/home',
-          { replace: true }
-        )
+        navigate(returnPath(location.state), { replace: true })
         return
       }
       setError(
@@ -244,7 +243,7 @@ const TwoFactorVerify = () => {
 
   const leave = () => {
     dispatch(logout())
-    navigate('/login', { replace: true })
+    navigate('/login', { replace: true, state: location.state })
   }
 
   const methodLabel = (name: string) =>

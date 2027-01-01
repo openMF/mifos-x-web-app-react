@@ -5,10 +5,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { useLocation } from 'react-router-dom'
 import { useAuth } from 'react-oidc-context'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { returnPath } from '@/lib/two-factor'
 
 interface OidcLoginButtonProps {
   /** Set when the /callback route sent the user back after a failed exchange. */
@@ -23,6 +25,7 @@ interface OidcLoginButtonProps {
  */
 const OidcLoginButton = ({ callbackFailed }: OidcLoginButtonProps) => {
   const auth = useAuth()
+  const location = useLocation()
   const { t } = useTranslation('auth')
 
   // Owns the whole SSO error surface so a failed callback, which sets both
@@ -41,7 +44,10 @@ const OidcLoginButton = ({ callbackFailed }: OidcLoginButtonProps) => {
         variant="outline"
         className="w-full max-w-xs mt-4 text-base cursor-pointer"
         disabled={auth.isLoading}
-        onClick={() => void auth.signinRedirect()}
+        onClick={() =>
+          // The provider hands this state back with the user after /callback.
+          void auth.signinRedirect({ state: returnPath(location.state) })
+        }
       >
         {t('login.sso')}
       </Button>

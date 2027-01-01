@@ -8,6 +8,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -17,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { holdsExactly } from '../config/exactNumber'
 import type { FormValue } from '../config/formState'
 import type { TemplateField as TemplateFieldConfig } from '../config/steps'
 
@@ -49,7 +51,8 @@ const itemValue = (option: string | number) =>
 /**
  * One field of a template step. A number is kept as a number (or '' while
  * empty) and a select keeps the option's own value, as the Angular form does,
- * so the request matches Angular's.
+ * so the request matches Angular's. Only a number with more digits than a
+ * number can hold stays as typed, for `fieldError` to refuse.
  */
 const TemplateField = ({
   field,
@@ -75,6 +78,41 @@ const TemplateField = ({
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
     'aria-required': field.required || undefined,
+  }
+
+  const notes = (
+    <>
+      {hint && (
+        <p id={hintId} className="text-xs text-zinc-500 dark:text-zinc-400">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-xs text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </>
+  )
+
+  if (field.type === 'checkbox') {
+    // The box sits on the inputs' row, its label beside it
+    return (
+      <div className="space-y-2 md:pt-5.5">
+        <div className="flex min-h-9 items-center gap-3">
+          <Checkbox
+            {...shared}
+            checked={value === true}
+            onCheckedChange={checked => onChange(checked === true)}
+            onBlur={onBlur}
+          />
+          <Label htmlFor={id} className="cursor-pointer font-normal">
+            {label}
+          </Label>
+        </div>
+        {notes}
+      </div>
+    )
   }
 
   return (
@@ -134,23 +172,15 @@ const TemplateField = ({
               onChange(event.target.value)
               return
             }
-            const number = event.target.valueAsNumber
-            onChange(Number.isNaN(number) ? '' : number)
+            const { value: text, valueAsNumber: number } = event.target
+            if (Number.isNaN(number)) onChange('')
+            else onChange(holdsExactly(text) ? number : text)
           }}
           onBlur={onBlur}
         />
       )}
 
-      {hint && (
-        <p id={hintId} className="text-xs text-zinc-500 dark:text-zinc-400">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="text-xs text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
+      {notes}
     </div>
   )
 }

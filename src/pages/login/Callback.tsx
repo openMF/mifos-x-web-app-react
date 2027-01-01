@@ -17,6 +17,7 @@ import {
 } from '@/lib/oidc-config'
 import { clearAuthToken, clearOidcToken, setOidcToken } from '@/lib/http-client'
 import { markOidcSessionEstablished } from '@/lib/oidc-session'
+import { returnPath } from '@/lib/two-factor'
 import fineract from '@/lib/axios'
 import { useAppDispatch } from '@/app/hook'
 import {
@@ -28,8 +29,8 @@ import { setUser } from '@/pages/login/loginSlice'
 
 /**
  * Waits for the provider to finish exchanging the authorization code, then
- * routes onwards. Mirrors the Angular callback component: home on success,
- * back to login with an error otherwise.
+ * routes onwards. Mirrors the Angular callback component: the page asked for
+ * (Home by default) on success, back to login with an error otherwise.
  */
 const CallbackHandler = () => {
   const auth = useAuth()
@@ -42,6 +43,13 @@ const CallbackHandler = () => {
 
     const accessToken = auth.user?.access_token
     const expiresAt = auth.user?.expires_at
+    // The page asked for before the provider redirect, set by OidcLoginButton.
+    // A provider error response carries it too, so a retry still lands there.
+    const requestedPath = returnPath({
+      from:
+        auth.user?.state ??
+        (auth.error?.innerError as { state?: unknown } | undefined)?.state,
+    })
 
     // Either the exchange failed or the route was opened without a code.
     if (!auth.isAuthenticated || !accessToken) {
@@ -49,7 +57,10 @@ const CallbackHandler = () => {
         console.error('OIDC callback failed', auth.error)
       }
       clearOidcToken()
-      navigate('/login', { replace: true, state: { oidcError: true } })
+      navigate('/login', {
+        replace: true,
+        state: { oidcError: true, from: requestedPath },
+      })
       return
     }
 
@@ -85,12 +96,15 @@ const CallbackHandler = () => {
         // The OIDC session replaces any password session, so the two
         // credentials never coexist.
         clearAuthToken()
-        navigate('/home', { replace: true })
+        navigate(requestedPath, { replace: true })
       } catch (error) {
         if (cancelled) return
         console.error('Fineract rejected the OIDC access token', error)
         clearOidcToken()
-        navigate('/login', { replace: true, state: { oidcError: true } })
+        navigate('/login', {
+          replace: true,
+          state: { oidcError: true, from: requestedPath },
+        })
       }
     }
 
@@ -105,6 +119,7 @@ const CallbackHandler = () => {
     auth.error,
     auth.user?.access_token,
     auth.user?.expires_at,
+    auth.user?.state,
     navigate,
     dispatch,
   ])
