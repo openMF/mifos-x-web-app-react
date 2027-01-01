@@ -5,8 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { ErrorResponse, ErrorTimeout } from 'oidc-client-ts'
-import type { User, UserManager } from 'oidc-client-ts'
+import { ErrorResponse, ErrorTimeout, User } from 'oidc-client-ts'
+import type { UserManager } from 'oidc-client-ts'
 
 import { clearOidcToken, getOidcToken, setOidcToken } from '@/lib/http-client'
 import { getOidcUserManager } from '@/lib/oidc-config'
@@ -41,14 +41,40 @@ export const markOidcSessionEstablished = (): void => {
 export const isOidcSessionEstablished = (): boolean => sessionEstablished
 
 /**
- * Forgets the session locally.
+ * Counts the sign-outs in this browser. It is stored, because the other tabs
+ * need to tell a sign-out from a token that only expired: both remove the
+ * mirrored token, but an expired session can still be renewed.
+ */
+export const SIGN_OUTS_KEY = 'mifosOidcSignOuts'
+
+/**
+ * A renewal records this before asking the provider, so one that was already
+ * waiting when the user signed out (here or in another tab) can tell its
+ * result belongs to a session that is gone. Read from storage each time, as
+ * the other tab's storage event may still be on its way.
+ */
+const signOutCount = (): number =>
+  Number(localStorage.getItem(SIGN_OUTS_KEY) ?? 0)
+
+/**
+ * Tells every tab that the user signed out. Call it after the token is
+ * cleared, so a tab that reacts to it no longer finds a session. The stored
+ * user is left alone, because the sign-out at the provider still reads it.
+ */
+export const markOidcSessionEnded = (): void => {
+  localStorage.setItem(SIGN_OUTS_KEY, String(signOutCount() + 1))
+  sessionEstablished = false
+}
+
+/**
+ * Forgets the session in this tab, without telling the others.
  *
  * Clearing the mirrored token is not enough: oidc-client-ts keeps its own
  * copy, including the refresh token, and a full page navigation would rebuild
  * the provider from it. Signing out at the provider is separate again, and
  * belongs to the sign-out flow rather than to a failed renewal.
  */
-export const endOidcSession = async (): Promise<void> => {
+export const forgetOidcSession = async (): Promise<void> => {
   sessionEstablished = false
   clearOidcToken()
 
@@ -59,7 +85,46 @@ export const endOidcSession = async (): Promise<void> => {
   }
 }
 
+/** Forgets the session in every tab. */
+export const endOidcSession = async (): Promise<void> => {
+  const forgotten = forgetOidcSession()
+  markOidcSessionEnded()
+  await forgotten
+}
+
+/**
+ * Removes the user a renewal stored after the session it belonged to ended.
+ *
+ * oidc-client-ts stores a renewed user before raising userLoaded or resolving
+ * signinSilent(), so a renewal that outlived the session puts back the
+ * credentials endOidcSession removed. The store is shared between tabs, so it
+ * is cleared only while it still holds that renewal's user, never a login made
+ * since. removeUser() would leave a gap between that check and the removal in
+ * which a new login can be stored, so both happen here without an await.
+ */
+const discardRenewedUser = async (
+  manager: UserManager,
+  user: User
+): Promise<void> => {
+  try {
+    const { authority, client_id } = manager.settings
+    const key = `oidc.user:${authority}:${client_id}`
+    const stored = localStorage.getItem(key)
+    if (!stored) return
+    if (User.fromStorageString(stored).access_token !== user.access_token) {
+      return
+    }
+    localStorage.removeItem(key)
+    await manager.events.unload()
+  } catch (error) {
+    console.error('Could not clear the stored OIDC user', error)
+  }
+}
+
 let subscribed = false
+
+/** The sign-out count when the renewal that is still running started. */
+let renewalStartedAt: number | null = null
 
 /**
  * Mirrors renewed tokens into the store that getAuthHeaders() reads.
@@ -74,13 +139,28 @@ const subscribeToRenewals = (): void => {
 
   subscribed = true
 
+  // automaticSilentRenew starts its renewal from this event, and the library
+  // waits for that renewal before it calls the next handler. It added its own
+  // when the manager was built, so it is restarted to come after this one.
+  manager.stopSilentRenew()
+  manager.events.addAccessTokenExpiring(() => {
+    renewalStartedAt = signOutCount()
+  })
+  if (manager.settings.automaticSilentRenew) manager.startSilentRenew()
+
   manager.events.addUserLoaded(user => {
-    if (!sessionEstablished) return
-    if (!user.access_token) return
+    const startedAt = renewalStartedAt
+    renewalStartedAt = null
+    if (startedAt !== null && startedAt !== signOutCount()) {
+      void discardRenewedUser(manager, user)
+      return
+    }
+    if (!sessionEstablished || !user.access_token) return
     setOidcToken(user.access_token, user.expires_at)
   })
 
   manager.events.addSilentRenewError(error => {
+    renewalStartedAt = null
     // Not fatal on its own: the token is still valid until it expires, and a
     // request that outlives it recovers through the 401 handler in lib/axios.
     console.error('OIDC silent renewal failed', error)
@@ -139,12 +219,16 @@ const adopt = (user: User): string => {
  * spending a second refresh token to learn the same thing, which under
  * refresh-token rotation is what invalidates the other path's renewal.
  */
-const tokenNewerThan = async (staleToken: string): Promise<string | null> => {
+const tokenNewerThan = async (
+  staleToken: string,
+  startedAt = signOutCount()
+): Promise<string | null> => {
   const manager = getOidcUserManager()
   if (!manager) return null
 
   try {
     const user = await manager.getUser()
+    if (startedAt !== signOutCount()) return null
     if (!user?.access_token || user.expired) return null
     if (user.access_token === staleToken) return null
 
@@ -187,7 +271,8 @@ const automaticRenewalMayBeRunning = (
  */
 const renewalSettledElsewhere = (
   manager: UserManager,
-  staleToken: string
+  staleToken: string,
+  startedAt: number
 ): Promise<string | null> => {
   return new Promise(resolve => {
     let settled = false
@@ -206,22 +291,24 @@ const renewalSettledElsewhere = (
     // Subscribed before the store is read, so a renewal that lands in between
     // is seen by one or the other rather than falling through the gap.
     stopLoaded = manager.events.addUserLoaded(user => {
-      if (user.access_token && user.access_token !== staleToken) {
+      if (startedAt !== signOutCount()) {
+        finish(null)
+      } else if (user.access_token && user.access_token !== staleToken) {
         finish(adopt(user))
       }
     })
     stopError = manager.events.addSilentRenewError(() => {
-      void tokenNewerThan(staleToken).then(finish)
+      void tokenNewerThan(staleToken, startedAt).then(finish)
     })
 
     const limitMs = (manager.settings.silentRequestTimeoutInSeconds + 1) * 1000
     // Read only by finish(), which cannot run before this line: every path
     // into it is an event or a promise callback.
     const timer = setTimeout(() => {
-      void tokenNewerThan(staleToken).then(finish)
+      void tokenNewerThan(staleToken, startedAt).then(finish)
     }, limitMs)
 
-    void tokenNewerThan(staleToken).then(token => {
+    void tokenNewerThan(staleToken, startedAt).then(token => {
       if (token) finish(token)
     })
   })
@@ -236,6 +323,7 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
   // racing this one, so both are recorded for the catch below.
   let viaIframe = false
   let current: User | null = null
+  const startedAt = signOutCount()
 
   try {
     // With a refresh token, signinSilent() calls the token endpoint. Without
@@ -246,11 +334,20 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
     current = await manager.getUser()
     viaIframe = !current?.refresh_token
 
+    renewalStartedAt = startedAt
     const user = await manager.signinSilent()
+    // Signed out while the provider answered: storing this token would sign
+    // the browser back in, so drop it and let the request fail.
+    if (startedAt !== signOutCount()) {
+      if (user) await discardRenewedUser(manager, user)
+      return { status: 'unavailable' }
+    }
     if (!user?.access_token) return { status: 'unavailable' }
 
     return { status: 'renewed', token: adopt(user) }
   } catch (error) {
+    if (startedAt !== signOutCount()) return { status: 'unavailable' }
+
     // A renewal racing the automaticSilentRenew timer can lose the refresh
     // token to it and fail with invalid_grant even though the session is
     // healthy. When that race is possible, wait for the other renewal to
@@ -259,8 +356,10 @@ const requestRenewal = async (staleToken: string): Promise<RenewalOutcome> => {
     const fatal = isFatal(error)
     const renewedElsewhere =
       fatal && automaticRenewalMayBeRunning(manager, current)
-        ? await renewalSettledElsewhere(manager, staleToken)
-        : await tokenNewerThan(staleToken)
+        ? await renewalSettledElsewhere(manager, staleToken, startedAt)
+        : await tokenNewerThan(staleToken, startedAt)
+
+    if (startedAt !== signOutCount()) return { status: 'unavailable' }
 
     if (renewedElsewhere) {
       return { status: 'renewed', token: renewedElsewhere }
