@@ -235,6 +235,58 @@
     "failedLoadOffices": "Impossibile caricare gli uffici."
   },
   "externalServices": "Servizi esterni",
+  "fundMapping": {
+    "between": "tra",
+    "columns": {
+      "officeName": "Ufficio",
+      "loanProductName": "Prodotto",
+      "count": "Numero",
+      "loanOutStanding": "Residuo",
+      "percentage": "Percentuale"
+    },
+    "dateTypes": {
+      "approvalDate": "Data di approvazione",
+      "createdDate": "Data di creazione",
+      "disbursalDate": "Data di erogazione"
+    },
+    "empty": "Nessun prestito corrisponde a questi filtri.",
+    "errors": {
+      "dateOrder": "La data di inizio non può essere successiva alla data di fine.",
+      "rangeOrder": "Il valore minimo non può superare il valore massimo.",
+      "search": "Impossibile eseguire la ricerca della mappatura fondi.",
+      "template": "Impossibile caricare i prodotti e gli uffici."
+    },
+    "fields": {
+      "condition": "Condizione di confronto",
+      "dateType": "Tipo di data",
+      "fromDate": "Data di inizio",
+      "maximum": "Valore massimo",
+      "minimum": "Valore minimo",
+      "office": "Ufficio",
+      "outstandingAmount": "Importo residuo del prestito",
+      "outstandingPercentage": "Percentuale residua del prestito",
+      "product": "Prodotto",
+      "status": "Stato del prestito",
+      "toDate": "Data di fine",
+      "value": "Valore di confronto"
+    },
+    "parameters": "Parametri",
+    "placeholders": {
+      "condition": "Seleziona una condizione",
+      "dateType": "Seleziona il tipo di data",
+      "office": "Seleziona gli uffici",
+      "product": "Seleziona i prodotti",
+      "status": "Seleziona lo stato del prestito"
+    },
+    "statuses": {
+      "active": "Attivo",
+      "all": "Tutti",
+      "closed": "Chiuso (obblighi adempiuti)",
+      "overpaid": "Pagato in eccesso",
+      "writeoff": "Chiuso (stralciato)"
+    },
+    "summary": "Riepilogo"
+  },
   "funds": {
     "create": "Crea fondo",
     "edit": "Modifica fondo",

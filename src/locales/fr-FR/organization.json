@@ -235,6 +235,58 @@
     "failedLoadOffices": "Échec du chargement des agences."
   },
   "externalServices": "Services externes",
+  "fundMapping": {
+    "between": "entre",
+    "columns": {
+      "officeName": "Agence",
+      "loanProductName": "Produit",
+      "count": "Nombre",
+      "loanOutStanding": "Encours",
+      "percentage": "Pourcentage"
+    },
+    "dateTypes": {
+      "approvalDate": "Date d'approbation",
+      "createdDate": "Date de création",
+      "disbursalDate": "Date de décaissement"
+    },
+    "empty": "Aucun prêt ne correspond à ces filtres.",
+    "errors": {
+      "dateOrder": "La date de début ne peut pas être postérieure à la date de fin.",
+      "rangeOrder": "La valeur minimale ne peut pas dépasser la valeur maximale.",
+      "search": "Échec de la recherche du mappage des fonds.",
+      "template": "Échec du chargement des produits et des agences."
+    },
+    "fields": {
+      "condition": "Condition de comparaison",
+      "dateType": "Type de date",
+      "fromDate": "Date de début",
+      "maximum": "Valeur maximale",
+      "minimum": "Valeur minimale",
+      "office": "Agence",
+      "outstandingAmount": "Montant de l'encours du prêt",
+      "outstandingPercentage": "Pourcentage de l'encours du prêt",
+      "product": "Produit",
+      "status": "Statut du prêt",
+      "toDate": "Date de fin",
+      "value": "Valeur de comparaison"
+    },
+    "parameters": "Paramètres",
+    "placeholders": {
+      "condition": "Sélectionnez une condition",
+      "dateType": "Sélectionnez le type de date",
+      "office": "Sélectionnez des agences",
+      "product": "Sélectionnez des produits",
+      "status": "Sélectionnez le statut du prêt"
+    },
+    "statuses": {
+      "active": "Actif",
+      "all": "Tous",
+      "closed": "Clôturé (obligations remplies)",
+      "overpaid": "Trop-perçu",
+      "writeoff": "Clôturé (passé en perte)"
+    },
+    "summary": "Résumé"
+  },
   "funds": {
     "create": "Créer un fonds",
     "edit": "Modifier le fonds",

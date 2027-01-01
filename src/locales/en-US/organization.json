@@ -235,6 +235,58 @@
     "failedLoadOffices": "Failed to load offices."
   },
   "externalServices": "External Services",
+  "fundMapping": {
+    "between": "between",
+    "columns": {
+      "officeName": "Office",
+      "loanProductName": "Product",
+      "count": "Count",
+      "loanOutStanding": "Outstanding",
+      "percentage": "Percentage"
+    },
+    "dateTypes": {
+      "approvalDate": "Approval Date",
+      "createdDate": "Creation Date",
+      "disbursalDate": "Disbursement Date"
+    },
+    "empty": "No loans match these filters.",
+    "errors": {
+      "dateOrder": "From Date must be on or before To Date.",
+      "rangeOrder": "Minimum Value must not be more than Maximum Value.",
+      "search": "Failed to run the fund mapping search.",
+      "template": "Failed to load products and offices."
+    },
+    "fields": {
+      "condition": "Comparison Condition",
+      "dateType": "Date Type",
+      "fromDate": "From Date",
+      "maximum": "Maximum Value",
+      "minimum": "Minimum Value",
+      "office": "Office",
+      "outstandingAmount": "Loan Outstanding Amount",
+      "outstandingPercentage": "Loan Outstanding Percentage",
+      "product": "Product",
+      "status": "Loan Status",
+      "toDate": "To Date",
+      "value": "Comparison Value"
+    },
+    "parameters": "Parameters",
+    "placeholders": {
+      "condition": "Select condition",
+      "dateType": "Select date type",
+      "office": "Select offices",
+      "product": "Select products",
+      "status": "Select loan status"
+    },
+    "statuses": {
+      "active": "Active",
+      "all": "All",
+      "closed": "Closed (obligations met)",
+      "overpaid": "Overpaid",
+      "writeoff": "Closed (written-off)"
+    },
+    "summary": "Summary"
+  },
   "funds": {
     "create": "Create Fund",
     "edit": "Edit Fund",
