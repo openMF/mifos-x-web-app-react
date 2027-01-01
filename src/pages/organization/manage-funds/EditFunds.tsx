@@ -51,7 +51,8 @@ const EditFunds = () => {
     try {
       await fundsApi.updateFund(Number(id), {
         name: formData.name,
-        externalId: formData.externalId || undefined,
+        // Fineract keeps the old value unless it gets an empty string
+        externalId: formData.externalId.trim(),
       })
 
       navigate('/organization/manage-funds')
