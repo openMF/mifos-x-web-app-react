@@ -14,8 +14,10 @@ import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import {
   TaxComponentsApi,
   type GetTaxesComponentsResponse,
+  type PutTaxesComponentsTaxComponentIdRequest,
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
+import { apiErrorMessage } from '@/pages/organization/loan-originators/types'
 
 const taxComponentsApi = new TaxComponentsApi(getConfiguration())
 
@@ -38,6 +40,7 @@ const EditTaxComponents = () => {
 
   const [taxComponent, setTaxComponent] =
     useState<GetTaxesComponentsResponse | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   //formdata to edit
   const [formData, setFormData] = useState({
@@ -66,17 +69,27 @@ const EditTaxComponents = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError(null)
+
+    // Fineract can refuse a start date that is not in the future, even an
+    // unchanged one, so only the changed fields are sent.
+    const request: PutTaxesComponentsTaxComponentIdRequest = {
+      locale: 'en',
+      dateFormat: 'dd MMMM yyyy',
+    }
+    if (formData.name !== taxComponent?.name) request.name = formData.name
+    const percentageChanged = +formData.percentage !== taxComponent?.percentage
+    if (percentageChanged) request.percentage = +formData.percentage
+    // Without a start date, Fineract would start a new percentage today
+    if (percentageChanged || formData.startDate !== taxComponent?.startDate) {
+      request.startDate = formatDate(formData.startDate)
+    }
+
     try {
-      await taxComponentsApi.updateTaxCompoent(Number(id), {
-        name: formData.name,
-        percentage: +formData.percentage,
-        startDate: formatDate(formData.startDate),
-        locale: 'en',
-        dateFormat: 'dd MMMM yyyy',
-      })
+      await taxComponentsApi.updateTaxCompoent(Number(id), request)
       navigate(`/products/tax-configurations/tax-components/${id}`)
     } catch (err) {
-      console.error('Failed to update tax component', err)
+      setError(apiErrorMessage(err, 'Failed to update the tax component.'))
     }
   }
 
@@ -106,6 +119,16 @@ const EditTaxComponents = () => {
 
       <div className="p-8 bg-white dark:bg-zinc-900 rounded-md shadow border max-w-2xl mx-auto">
         <h2 className="text-2xl font-semibold mb-6">Edit Tax Component</h2>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300"
+          >
+            {error}
+          </div>
+        )}
+
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-2">
             <Label htmlFor="name">Name*</Label>
