@@ -64,6 +64,7 @@
       "dateRequired": "Please enter a closure date.",
       "dateInFuture": "The closure date cannot be in the future.",
       "dateBeforeActivated": "The closure date cannot be before the activation date.",
+      "dateBeforeSubmitted": "The closure date cannot be before the submitted on date.",
       "reasonRequired": "Please select a closure reason.",
       "failedFetchReasons": "Failed to fetch closure reasons."
     }
