@@ -104,6 +104,7 @@ import CreateAdhocQuery from '@/pages/organization/adhoc-query/CreateAdhocQuery'
 import ViewAdhocQuery from '@/pages/organization/adhoc-query/ViewAdhocQuery'
 import EditAdhocQuery from '@/pages/organization/adhoc-query/EditAdhocQuery'
 import Tellers from '@/pages/organization/tellers/Tellers'
+import BaseTellerWorkspace from '@/pages/organization/base-teller/BaseTellerWorkspace'
 import CreateTellers from '@/pages/organization/tellers/CreateTellers'
 import ViewTellers from '@/pages/organization/tellers/ViewTellers'
 import EditTellers from '@/pages/organization/tellers/EditTellers'
@@ -736,6 +737,10 @@ const AppRoutes = () => {
 
           {/* Tellers */}
           <Route path="/organization/tellers" element={<Tellers />} />
+          <Route
+            path="/organization/base-teller"
+            element={<BaseTellerWorkspace />}
+          />
           <Route
             path="/organization/tellers/create"
             element={<CreateTellers />}

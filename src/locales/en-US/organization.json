@@ -34,6 +34,296 @@
   },
   "adhocQuery": "Ad Hoc Query",
   "auditTrails": "Audit Trails",
+  "baseTeller": {
+    "title": "Base Teller",
+    "session": {
+      "region": "Cash register session",
+      "defaultTitle": "Cash drawer",
+      "badge": {
+        "open": "Open",
+        "openSince": "Open since {{time}}",
+        "notOpened": "Register closed",
+        "completed": "Closing completed",
+        "unknown": "Status unavailable"
+      },
+      "hint": {
+        "notOpened": "The register has not been opened for today’s business date.",
+        "completed": "Today’s cash register closing is already completed."
+      },
+      "cashOnHand": "Cash on hand",
+      "noCash": "No cash recorded",
+      "operationsToday": "Operations today",
+      "lastCount": "Last cash count",
+      "limitUsage": "{{percent}}% of the {{limit}} limit",
+      "limitMissing": "Cash limit not configured",
+      "limitInvalid": "Cash limit configuration is invalid",
+      "currency": "Currency",
+      "refresh": "Refresh",
+      "openRegister": "Open register"
+    },
+    "states": {
+      "loading": "Loading your cash register…",
+      "noStaff": {
+        "title": "Your user is not linked to a staff member",
+        "text": "A cash register session needs a staff member assigned as cashier. Ask an administrator to link your user."
+      },
+      "noAssignment": {
+        "title": "No teller window assigned",
+        "text": "You are not assigned as a cashier of any teller window for today’s business date."
+      },
+      "forbidden": {
+        "title": "Session information is not available to you",
+        "text": "Your role cannot read teller windows. The operations you may use are still listed below."
+      },
+      "unavailable": {
+        "title": "Session information is unavailable",
+        "text": "The teller windows could not be loaded. Try again in a moment."
+      },
+      "retry": "Try again",
+      "select": {
+        "title": "Select your teller window",
+        "text": "You are assigned to more than one teller window today. Choose the one you are working at."
+      }
+    },
+    "common": {
+      "unavailable": "Not available",
+      "loading": "Loading…",
+      "failed": "This information could not be loaded.",
+      "forbidden": "This information is not available for your role.",
+      "noSession": "Available once you have an assigned teller window."
+    },
+    "search": {
+      "label": "Search operations",
+      "placeholder": "Search an operation, for example “deposit” or “currency”",
+      "clear": "Clear search",
+      "results": "Search results",
+      "resultCount": "{{count}} operations found",
+      "empty": "No operations match “{{query}}”."
+    },
+    "frequent": {
+      "title": "Most used",
+      "hint": "Keyboard shortcuts F2 to F5"
+    },
+    "categories": {
+      "customer": {
+        "title": "Customer operations",
+        "description": "Client-facing financial services"
+      },
+      "cashDrawer": {
+        "title": "Cash drawer",
+        "description": "Cash movements and inventory"
+      },
+      "vaultBanks": {
+        "title": "Vault and banks",
+        "description": "Transfers involving vault and bank balances"
+      },
+      "consultations": {
+        "title": "Consultations and corrections",
+        "description": "History and corrections"
+      },
+      "closings": {
+        "title": "Closings",
+        "description": "End-of-shift and end-of-day workflows"
+      }
+    },
+    "availability": {
+      "comingSoonBadge": "Coming soon",
+      "comingSoon": "This screen is not yet migrated to React.",
+      "trackedSeparately": "Tracked separately in MXWAR-147.",
+      "openRegister": "Open the register to continue",
+      "registerClosed": "The register is already closed for today"
+    },
+    "closings": {
+      "start": "Start"
+    },
+    "closingDialog": {
+      "title": "Start {{workflow}}?",
+      "consequence": "This opens the register closing workflow. Final closing confirmation and authorization happen on the destination screen.",
+      "endOfDayConsequence": "This opens the branch end-of-day closing workflow, which requires distinct supervisor authorization on the destination screen."
+    },
+    "movement": {
+      "title": "Today’s movement",
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "operationCountOne": "{{count}} operation",
+      "operationCount": "{{count}} operations",
+      "barLabel": "Inflows are {{percent}}% of today’s cash movement",
+      "openingFunds": "Opening funds",
+      "settlements": "Settlements and deposits",
+      "expected": "Expected cash",
+      "difference": "Difference of {{amount}}",
+      "balanced": "Cash on hand matches the expected cash",
+      "incomplete": "Reconciliation data is incomplete.",
+      "empty": "No cash movements recorded today.",
+      "closingDifference": "Closing difference: {{amount}} ({{type}})",
+      "closingBalanced": "The register closing had no difference",
+      "closingUnknown": "Closing difference unavailable"
+    },
+    "alert": {
+      "near": {
+        "title": "Close to the cash limit",
+        "text": "Send the excess to the vault to stay below {{limit}}."
+      },
+      "exceeded": {
+        "title": "Cash limit exceeded",
+        "text": "Cash on hand is above the {{limit}} limit. Send the excess to the vault."
+      }
+    },
+    "recent": {
+      "title": "Recent operations",
+      "empty": "No operations recorded today."
+    },
+    "operationTypes": {
+      "OPEN_SAVINGS_ACCOUNT": "Savings account opening",
+      "RETURNED_CHECK_PAYMENT": "Returned check payment",
+      "ALLOCATE_CASH": "Cash allocation",
+      "CASH_ALLOCATION": "Cash allocation",
+      "CASH_SETTLEMENT": "Cash settlement",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Teller cash transfer",
+      "CASH_DRAWER_PICKUP": "Cash drawer pickup",
+      "ACCOUNT_TRANSFER": "Account transfer",
+      "CASH_EXCHANGE": "Cash exchange",
+      "CLOSE_CASHIER": "Register closing",
+      "DEPOSIT_IN_TRANSIT": "Deposit in transit",
+      "BANK_DEPOSIT": "Bank deposit",
+      "REVERSE_TRANSACTION": "Transaction reversal",
+      "CASHIER_TRANSACTION": "Cashier transaction"
+    },
+    "operations": {
+      "multiDeposit": {
+        "title": "Cash Deposits",
+        "description": "Use counted cash for one or more deposits and reconcile any change.",
+        "terms": "inflows, deposits, multi-deposit, cash, teller, change"
+      },
+      "savingsDeposit": {
+        "title": "Savings Account Deposit",
+        "description": "Deposit cash or checks into a savings account",
+        "terms": "deposit, cash in, credit, top up, savings"
+      },
+      "withdrawal": {
+        "title": "Cash and Check Withdrawals",
+        "description": "Hand cash or checks to the customer",
+        "terms": "withdraw, withdrawal, cash out, check, cheque"
+      },
+      "loanPayment": {
+        "title": "Cash and Check Credit Payments",
+        "description": "Collect a loan installment",
+        "terms": "loan, credit, payment, installment, repayment"
+      },
+      "servicePayment": {
+        "title": "Bill and Service Payment",
+        "description": "Pay customer bills and services",
+        "terms": "bill, utility, service, payment, invoice"
+      },
+      "savingsOpening": {
+        "title": "Savings Account Opening",
+        "description": "Open an account with an initial deposit",
+        "terms": "open account, new account, savings, opening"
+      },
+      "accountTransfers": {
+        "title": "Transfers Between Accounts",
+        "description": "Move balance between a client’s accounts",
+        "terms": "transfer, move balance, between accounts, wire"
+      },
+      "returnedCheck": {
+        "title": "Returned Check Payment",
+        "description": "Cover a rejected check",
+        "terms": "bounced check, returned check, rejected, cheque"
+      },
+      "foreignCurrency": {
+        "title": "Foreign Currency",
+        "description": "Read-only preview of foreign currency rates and amounts",
+        "terms": "currency, foreign currency, exchange rate, dollar, euro, forex"
+      },
+      "cashExchange": {
+        "title": "Cash Exchange",
+        "description": "Exchange notes and coins",
+        "terms": "change, denominations, notes, coins, break bills"
+      },
+      "cashAllocation": {
+        "title": "Cash Allocations",
+        "description": "Receive the day’s opening funds",
+        "terms": "open drawer, opening, funding, provisioning, opening funds, allocation"
+      },
+      "cashPickup": {
+        "title": "Cash Drawer Pickup",
+        "description": "Take surplus cash out of the drawer",
+        "terms": "withdrawal, pickup, surplus, excess, take cash, drawer pickup"
+      },
+      "cashOnHand": {
+        "title": "Cash on Hand",
+        "description": "Current cash balance by currency",
+        "terms": "cash, balance, on hand, holdings, drawer balance"
+      },
+      "cashTransfers": {
+        "title": "Cash Transfers Between Tellers",
+        "description": "Send or receive cash from another teller",
+        "terms": "teller transfer, send cash, receive cash, drawer, cashier"
+      },
+      "cashInventory": {
+        "title": "Cash Inventory",
+        "description": "Notes and coins available",
+        "terms": "inventory, stock, notes, coins, monitoring"
+      },
+      "globalCashCount": {
+        "title": "Global Cash Count",
+        "description": "Count of all drawers in the branch",
+        "terms": "global count, cash count, all drawers, branch count"
+      },
+      "vaultDeposit": {
+        "title": "Vault Cash Deposit",
+        "description": "Send cash to the vault",
+        "terms": "vault, deposit to vault, surplus, safe"
+      },
+      "vaultHistory": {
+        "title": "Vault Deposit History",
+        "description": "Recorded vault deposit attempts",
+        "terms": "vault history, vault deposits, history"
+      },
+      "bankDeposit": {
+        "title": "Bank Deposit",
+        "description": "Record a deposit made at the bank",
+        "terms": "bank, bank deposit, deposit slip"
+      },
+      "depositInTransit": {
+        "title": "Deposit in Transit",
+        "description": "Cash on its way to the bank",
+        "terms": "in transit, shipment, courier, armored, transport"
+      },
+      "cashOperationHistory": {
+        "title": "Cash Operation History",
+        "description": "Recorded bank deposits and deposits in transit",
+        "terms": "history, bank deposits, in transit, cash operations"
+      },
+      "transactionHistory": {
+        "title": "Transaction History",
+        "description": "All operations of your drawer",
+        "terms": "history, movements, transactions, operations, lookup"
+      },
+      "transactionReversal": {
+        "title": "Transaction Reversal",
+        "description": "Reverse an operation with authorization",
+        "terms": "reverse, void, cancel, undo, correction, reversal"
+      },
+      "denominationCatalog": {
+        "title": "Denomination Catalog",
+        "description": "Banknotes and coins counted in cash operations",
+        "terms": "denominations, banknotes, coins, bills, notes, catalog, configure, cash"
+      },
+      "cashRegisterClosing": {
+        "title": "Cash Register Closing",
+        "description": "Balance your drawer at the end of the shift",
+        "terms": "close register, close drawer, balance, end of shift, cash count"
+      },
+      "endOfDayClosing": {
+        "title": "End of Day Cash Closing",
+        "description": "Branch closing, requires a supervisor",
+        "terms": "end of day, close day, branch closing, supervisor"
+      }
+    }
+  },
   "bulkImport": {
     "description": "Download a template, fill it in, and upload it to create records in bulk.",
     "unknownType": "Unknown import type \"{{name}}\".",

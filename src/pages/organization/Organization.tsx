@@ -5,10 +5,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import { getStoredUserDetails } from '@/lib/user-details'
+import { canViewBaseTellerEntry } from './base-teller/baseTellerPermissions'
 
 import {
   faArrowDown,
@@ -20,6 +22,7 @@ import {
   faHandshake,
   faLock,
   faMoneyBill,
+  faMoneyBillWave,
   faPeopleGroup,
   faPen,
   faSitemap,
@@ -29,7 +32,6 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 const Organization = () => {
-  const navigate = useNavigate()
   const { t } = useTranslation([
     'organization',
     'common',
@@ -37,6 +39,10 @@ const Organization = () => {
     'auth',
     'products',
   ])
+
+  const canViewBaseTeller = canViewBaseTellerEntry(
+    getStoredUserDetails()?.permissions
+  )
 
   // list of organization modules with their icons and paths
   const organizationItems = [
@@ -85,6 +91,15 @@ const Organization = () => {
       name: t('tellerCashierManagement'),
       path: '/organization/tellers',
     },
+    ...(canViewBaseTeller
+      ? [
+          {
+            icon: faMoneyBillWave,
+            name: t('baseTeller.title'),
+            path: '/organization/base-teller',
+          },
+        ]
+      : []),
     {
       icon: faPeopleGroup,
       name: t('investors'),
@@ -137,11 +152,6 @@ const Organization = () => {
     },
   ]
 
-  // navigate to clicked item path
-  const handleClick = (path: string) => {
-    navigate(path)
-  }
-
   return (
     <div className="min-h-screen px-6 py-10 max-w-7xl mx-auto text-[15px]">
       {/* breadcrumbs */}
@@ -157,10 +167,10 @@ const Organization = () => {
       <div className="bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm mt-6">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {organizationItems.map(option => (
-            <div
+            <Link
               key={option.path}
-              onClick={() => handleClick(option.path)}
-              className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 border-b border-zinc-200 dark:border-zinc-700 transition-all"
+              to={option.path}
+              className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 border-b border-zinc-200 dark:border-zinc-700 transition-all"
             >
               <div className="flex items-center gap-4">
                 <FontAwesomeIcon
@@ -175,7 +185,7 @@ const Organization = () => {
                 icon={faArrowDown}
                 className="text-zinc-500 dark:text-zinc-300 w-3 h-3"
               />
-            </div>
+            </Link>
           ))}
         </div>
       </div>
