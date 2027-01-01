@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
+import { parseAmount } from '@/pages/accounting/frequent-postings/journal-lines'
 
 import { getConfiguration } from '@/lib/fineract-openapi'
 import {
@@ -44,6 +45,11 @@ const officeApi = new OfficesApi(getConfiguration())
 const currencyApi = new CurrencyApi(getConfiguration())
 const paymentApi = new PaymentTypeApi(getConfiguration())
 const glApi = new GeneralLedgerAccountApi(getConfiguration())
+
+const isPositiveAmount = (value: string) => {
+  const amount = parseAmount(value)
+  return Number.isFinite(amount) && amount > 0
+}
 
 const CreateJournalEntry = () => {
   const navigate = useNavigate()
@@ -161,6 +167,11 @@ const CreateJournalEntry = () => {
       return
     }
 
+    if (![...debits, ...credits].every(line => isPositiveAmount(line.amount))) {
+      toast.error(t('messages.journalEntryAmountInvalid'))
+      return
+    }
+
     const payload = {
       officeId: parseInt(formData.office),
       currencyCode: formData.currency,
@@ -179,11 +190,11 @@ const CreateJournalEntry = () => {
       comments: formData.comments,
       debits: debits.map(d => ({
         glAccountId: parseInt(d.glAccountId),
-        amount: parseFloat(d.amount),
+        amount: parseAmount(d.amount),
       })),
       credits: credits.map(c => ({
         glAccountId: parseInt(c.glAccountId),
-        amount: parseFloat(c.amount),
+        amount: parseAmount(c.amount),
       })),
     }
 

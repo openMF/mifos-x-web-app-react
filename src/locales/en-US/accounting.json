@@ -24,6 +24,7 @@
     "closureUpdateFailed": "Couldn't update the closure.",
     "journalEntryCreated": "Journal entry created.",
     "journalEntryCreateFailed": "Couldn't create the journal entry.",
+    "journalEntryAmountInvalid": "Enter every amount as a plain number greater than zero, such as 1000.50.",
     "selectBothFields": "Select both fields.",
     "mappingCreated": "Mapping created.",
     "mappingCreateFailed": "Couldn't create the mapping.",

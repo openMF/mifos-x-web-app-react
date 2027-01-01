@@ -24,6 +24,7 @@
     "closureUpdateFailed": "No se pudo actualizar el cierre.",
     "journalEntryCreated": "Asiento contable creado.",
     "journalEntryCreateFailed": "No se pudo crear el asiento contable.",
+    "journalEntryAmountInvalid": "Escriba cada monto como un número simple mayor que cero, por ejemplo 1000.50.",
     "selectBothFields": "Seleccione ambos campos.",
     "mappingCreated": "Asignación creada.",
     "mappingCreateFailed": "No se pudo crear la asignación.",

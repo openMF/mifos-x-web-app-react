@@ -24,6 +24,7 @@
     "closureUpdateFailed": "Impossible de mettre à jour la clôture.",
     "journalEntryCreated": "Écriture comptable créée.",
     "journalEntryCreateFailed": "Impossible de créer l'écriture comptable.",
+    "journalEntryAmountInvalid": "Saisissez chaque montant sous forme de nombre simple supérieur à zéro, par exemple 1000.50.",
     "selectBothFields": "Sélectionnez les deux champs.",
     "mappingCreated": "Correspondance créée.",
     "mappingCreateFailed": "Impossible de créer la correspondance.",
