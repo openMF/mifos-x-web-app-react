@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useFormText } from './useFormText'
-import { currencyErrors } from '../workingCapitalProductForm'
+import { currencyErrors } from '../workingCapitalProductFormUtils'
 import { ChoiceField, TextField } from './FormField'
 import type { StepProps } from './WcDetailsStep'
 
