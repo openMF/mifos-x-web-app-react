@@ -30,6 +30,7 @@ test.describe('Logout confirmation', () => {
 
     await loginPage.navigate()
     await loginPage.loginAndWaitForDashboard('mifos', 'password')
+    await loginPage.acknowledgeHomeWarning()
   })
 
   test('asks for confirmation and keeps the session when cancelled', async () => {
