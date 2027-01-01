@@ -65,6 +65,8 @@ const RescheduleLoan = () => {
     message: string
   } | null>(null)
   const fetchIdRef = useRef(0)
+  /** The current search text, so a reload can read it without depending on it. */
+  const searchRef = useRef('')
 
   const fetchRescheduledLoanDetails = useCallback(
     async (isRefresh = false): Promise<boolean> => {
@@ -75,7 +77,12 @@ const RescheduleLoan = () => {
         const response =
           await rescheduleLoanApi.retrieveAllRescheduleRequest('pending')
         if (fetchId !== fetchIdRef.current) return false
-        setRescheduleLoans(response.data ?? [])
+        const items = response.data ?? []
+        const visibleIds = items
+          .filter(loan => matchesNameFilter(loan.clientName, searchRef.current))
+          .map(loan => loan.id)
+        setSelectedRows(prev => reconcileSelectedIds(prev, visibleIds))
+        setRescheduleLoans(items)
         return true
       } catch (err) {
         if (fetchId !== fetchIdRef.current) return false
@@ -103,6 +110,7 @@ const RescheduleLoan = () => {
   /** Rows the new filter hides are unticked, so an action never includes them. */
   const handleSearchChange = (value: string) => {
     setSearch(value)
+    searchRef.current = value
     const visibleIds = rescheduleLoans
       .filter(loan => matchesNameFilter(loan.clientName, value))
       .map(loan => loan.id)
@@ -144,6 +152,7 @@ const RescheduleLoan = () => {
       const batchError = getBatchErrorMessage(response.data, fallbackError)
       if (batchError) {
         setFeedback({ type: 'error', message: batchError })
+        void fetchRescheduledLoanDetails(true)
         return
       }
       setFeedback({
