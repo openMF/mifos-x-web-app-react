@@ -143,6 +143,10 @@ const ROUTE_RULES: RouteRule[] = [
     pattern: '/clients/:id/recurring-deposits-accounts/create',
     permission: 'CREATE_RECURRINGDEPOSITACCOUNT',
   },
+  {
+    pattern: '/clients/:id/standing-instructions/create',
+    permission: 'CREATE_STANDINGINSTRUCTION',
+  },
 
   { pattern: '/groups/create', permission: 'CREATE_GROUP' },
   { pattern: '/groups/:id/edit', permission: 'UPDATE_GROUP' },

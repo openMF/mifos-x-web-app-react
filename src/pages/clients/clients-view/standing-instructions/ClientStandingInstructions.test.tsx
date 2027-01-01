@@ -88,3 +88,28 @@ it('clears the previous client on navigation and displays transfer precision', a
   })
   expect(screen.getByText('Second client')).toBeTruthy()
 })
+
+it('confirms an instruction that was just created', async () => {
+  retrieveClient.mockResolvedValueOnce({ data: { displayName: 'A client' } })
+  retrieveInstructions.mockResolvedValueOnce({ data: { pageItems: [] } })
+
+  render(
+    <MemoryRouter
+      initialEntries={[
+        {
+          pathname: '/clients/1/standing-instructions',
+          state: { successMessage: 'Standing instruction created.' },
+        },
+      ]}
+    >
+      <Routes>
+        <Route
+          path="/clients/:id/standing-instructions"
+          element={<ClientStandingInstructions />}
+        />
+      </Routes>
+    </MemoryRouter>
+  )
+
+  expect(await screen.findByText('Standing instruction created.')).toBeTruthy()
+})
