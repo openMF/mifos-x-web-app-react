@@ -345,6 +345,13 @@
     "clients": "Clientes",
     "centers": "Centros"
   },
+  "notifications": {
+    "bellUnread": "Notificaciones, {{unread}} sin leer",
+    "loadFailed": "No se pudieron cargar las notificaciones. Inténtelo de nuevo.",
+    "openFailed": "No se pudo abrir esta notificación.",
+    "unread": "Sin leer",
+    "viewAll": "Ver todas las notificaciones"
+  },
   "pagination": {
     "itemsPerPage": "Elementos por página",
     "rowsPerPage": "Filas por página",
