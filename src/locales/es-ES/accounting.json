@@ -11,6 +11,47 @@
   "fundMapping": "Mapeo de fondos",
   "migrateOpeningBalances": "Migrar saldos de apertura (por oficina)",
   "searchAccounts": "Buscar cuentas",
+  "financialActivityMap": {
+    "summary": "{{mapped}} de {{total}} actividades configuradas",
+    "description": "La cuenta contable en la que se registra cada actividad financiera.",
+    "define": "Definir nueva asignación",
+    "defineFor": "Definir nueva asignación: {{name}}",
+    "configure": "Configurar",
+    "search": "Buscar por actividad o cuenta",
+    "status": "Estado",
+    "filters": {
+      "all": "Todas",
+      "mapped": "Configuradas",
+      "unmapped": "Sin configurar"
+    },
+    "clearFilters": "Borrar filtros",
+    "noMatch": "Ninguna actividad coincide con la búsqueda y el filtro.",
+    "empty": "No se encontraron actividades financieras.",
+    "loadFailed": "No se pudieron cargar las asignaciones de actividades financieras.",
+    "retry": "Reintentar",
+    "view": "Ver",
+    "accountName": "Nombre de la cuenta",
+    "accountCode": "Código de la cuenta",
+    "accountType": "Tipo de cuenta",
+    "manualEntries": "Se permiten asientos manuales",
+    "accountDescription": "Descripción",
+    "types": {
+      "ASSET": "Activo",
+      "LIABILITY": "Pasivo",
+      "EQUITY": "Patrimonio",
+      "INCOME": "Ingresos",
+      "EXPENSE": "Gastos"
+    },
+    "activities": {
+      "assetTransfer": "Transferencia de activos",
+      "cashAtMainVault": "Efectivo en la bóveda principal",
+      "cashAtTeller": "Efectivo en caja",
+      "fundSource": "Fuente de fondos",
+      "liabilityTransfer": "Transferencia de pasivos",
+      "payableDividends": "Dividendos por pagar",
+      "openingBalancesTransferContra": "Contrapartida de saldos de apertura"
+    }
+  },
   "title": "Contabilidad",
   "messages": {
     "requiredFields": "Complete todos los campos obligatorios.",

@@ -16,7 +16,7 @@ import {
 } from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
@@ -39,10 +39,12 @@ const glAccountOptionKeys: Record<
 const CreateFinancialActivityMappings = () => {
   const navigate = useNavigate()
   const { t } = useTranslation('accounting')
+  // The activity to configure, when the list page opened this form for one
+  const [searchParams] = useSearchParams()
+  const requestedActivityId = searchParams.get('financialActivityId')
 
-  // Template from server + filtered GL list for the chosen FA
+  // Template from server
   const [template, setTemplate] = useState<FinancialActivityAccountData>({})
-  const [glList, setGlList] = useState<GLAccountData[]>([])
 
   // Controlled form state
   const [formData, setFormData] = useState({
@@ -62,31 +64,41 @@ const CreateFinancialActivityMappings = () => {
     ;(async () => {
       try {
         const res = await financialApi.retrieveTemplate()
-        setTemplate(res?.data ?? {})
+        const data = res?.data ?? {}
+        setTemplate(data)
+        // Only an activity on offer, so a stale link can't submit another one
+        if (
+          data.financialActivityOptions?.some(
+            fa => String(fa.id) === requestedActivityId
+          )
+        ) {
+          setFormData(p =>
+            p.financialActivityId
+              ? p
+              : { ...p, financialActivityId: requestedActivityId ?? '' }
+          )
+        }
       } catch (err) {
         console.error("Couldn't fetch template", err)
       }
     })()
-  }, [])
+  }, [requestedActivityId])
 
-  // When FA changes: set value and compute corresponding GL list by account type
+  // A GL account of the previous activity may not suit the new one
   const handleFAChange = (val: string) => {
-    // set selected FA
+    // Radix sends '' while the options are loading; keep the requested one
+    if (!val) return
     setFormData(p => ({ ...p, financialActivityId: val, glAccountId: '' }))
-
-    const fa = (template?.financialActivityOptions || []).find(
-      (x: FinancialActivityData) => String(x.id) === String(val)
-    )
-    const accountType = fa?.mappedGLAccountType
-
-    // pick the right GL array from glAccountOptions map
-    const glOptions = template?.glAccountOptions ?? {}
-    const list = accountType
-      ? (glOptions[glAccountOptionKeys[accountType]] ?? [])
-      : []
-
-    setGlList(list)
   }
+
+  // GL accounts of the type the chosen FA needs
+  const accountType = template.financialActivityOptions?.find(
+    fa => String(fa.id) === formData.financialActivityId
+  )?.mappedGLAccountType
+  const glList =
+    (accountType &&
+      template.glAccountOptions?.[glAccountOptionKeys[accountType]]) ||
+    []
 
   // GL select handler
   const handleGLChange = (val: string) => {

@@ -11,6 +11,47 @@
   "fundMapping": "Mappatura fondi",
   "migrateOpeningBalances": "Migra saldi iniziali",
   "searchAccounts": "Cerca conti",
+  "financialActivityMap": {
+    "summary": "{{mapped}} attività configurate su {{total}}",
+    "description": "Il conto contabile su cui viene registrata ogni attività finanziaria.",
+    "define": "Definisci nuova mappatura",
+    "defineFor": "Definisci nuova mappatura: {{name}}",
+    "configure": "Configura",
+    "search": "Cerca per attività o conto",
+    "status": "Stato",
+    "filters": {
+      "all": "Tutte",
+      "mapped": "Configurate",
+      "unmapped": "Non configurate"
+    },
+    "clearFilters": "Cancella filtri",
+    "noMatch": "Nessuna attività corrisponde alla ricerca e al filtro.",
+    "empty": "Nessuna attività finanziaria trovata.",
+    "loadFailed": "Impossibile caricare le mappature delle attività finanziarie.",
+    "retry": "Riprova",
+    "view": "Visualizza",
+    "accountName": "Nome del conto",
+    "accountCode": "Codice del conto",
+    "accountType": "Tipo di conto",
+    "manualEntries": "Registrazioni manuali consentite",
+    "accountDescription": "Descrizione",
+    "types": {
+      "ASSET": "Attività",
+      "LIABILITY": "Passività",
+      "EQUITY": "Patrimonio netto",
+      "INCOME": "Ricavi",
+      "EXPENSE": "Costi"
+    },
+    "activities": {
+      "assetTransfer": "Trasferimento di attività",
+      "cashAtMainVault": "Contanti nel caveau principale",
+      "cashAtTeller": "Contanti allo sportello",
+      "fundSource": "Fonte dei fondi",
+      "liabilityTransfer": "Trasferimento di passività",
+      "payableDividends": "Dividendi da pagare",
+      "openingBalancesTransferContra": "Contropartita dei saldi iniziali"
+    }
+  },
   "title": "Contabilità",
   "messages": {
     "requiredFields": "Compila tutti i campi obbligatori.",
