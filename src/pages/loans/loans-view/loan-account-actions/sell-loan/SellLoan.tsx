@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -14,7 +15,10 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
 const SellLoan = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Sell Loan' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:sellLoan'),
+  })
   const navigate = useNavigate()
 
   // form state
@@ -43,12 +47,12 @@ const SellLoan = () => {
 
       {/* main form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Sell Loan</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t('loans:sellLoan')}</h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* settlement date */}
           <div className="space-y-2">
-            <Label>Settlement Date*</Label>
+            <Label>{t('loans:actionPages.fields.settlementDate')}*</Label>
             <Input
               type="date"
               value={settlementDate}
@@ -58,20 +62,20 @@ const SellLoan = () => {
 
           {/* purchase price ratio */}
           <div className="space-y-2">
-            <Label>Purchase Price Ratio*</Label>
+            <Label>{t('loans:actionPages.fields.purchasePriceRatio')}*</Label>
             <Input
               type="number"
               step="0.01"
               min="0"
               value={purchasePriceRatio}
               onChange={e => setPurchasePriceRatio(e.target.value)}
-              placeholder="e.g. 1.00"
+              placeholder={t('loans:actionPages.placeholders.ratioExample')}
             />
           </div>
 
           {/* owner external id */}
           <div className="space-y-2">
-            <Label>Owner External Id*</Label>
+            <Label>{t('loans:actionPages.fields.ownerExternalId')}*</Label>
             <Input
               value={ownerExternalId}
               onChange={e => setOwnerExternalId(e.target.value)}
@@ -80,7 +84,7 @@ const SellLoan = () => {
 
           {/* transfer external id (optional) */}
           <div className="space-y-2">
-            <Label>Transfer External Id</Label>
+            <Label>{t('loans:actionPages.fields.transferExternalId')}</Label>
             <Input
               value={transferExternalId}
               onChange={e => setTransferExternalId(e.target.value)}
@@ -94,14 +98,14 @@ const SellLoan = () => {
               variant="outline"
               onClick={() => navigate(-1)}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

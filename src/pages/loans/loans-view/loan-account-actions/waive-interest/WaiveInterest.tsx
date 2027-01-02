@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -20,7 +21,10 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 const loanTransactionsApi = new LoanTransactionsApi(getConfiguration())
 
 const WaiveInterest = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Waive Interest' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:waiveInterest'),
+  })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -77,7 +81,7 @@ const WaiveInterest = () => {
     } catch (e) {
       console.error('waive interest failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Waive interest failed. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.waiveInterest')
       )
     } finally {
       setSaving(false)
@@ -91,12 +95,14 @@ const WaiveInterest = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Waive Interest</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('loans:waiveInterest')}
+        </h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* waived on date */}
           <div className="space-y-2">
-            <Label>Interest waived on*</Label>
+            <Label>{t('loans:actionPages.fields.interestWaivedOn')}*</Label>
             <Input
               type="date"
               value={waivedOn}
@@ -109,7 +115,7 @@ const WaiveInterest = () => {
 
           {/* transaction amount */}
           <div className="space-y-2">
-            <Label>Transaction Amount*</Label>
+            <Label>{t('loans:actionPages.fields.transactionAmount')}*</Label>
             <div className="flex items-center gap-3">
               <Input value={currencyCode} readOnly className="w-24" />
               <Input value={amountDisplay} readOnly />
@@ -118,7 +124,7 @@ const WaiveInterest = () => {
 
           {/* note */}
           <div className="space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <Input
               value={note}
               onChange={e => {
@@ -142,14 +148,14 @@ const WaiveInterest = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import AppSelect from '@/components/custom/select/AppSelect'
@@ -31,13 +33,6 @@ type ModifiableLoan = LoanDetails & {
   loanProductName?: string
 }
 
-const FREQUENCY_OPTIONS = [
-  { id: 0, name: 'Days' },
-  { id: 1, name: 'Weeks' },
-  { id: 2, name: 'Months' },
-  { id: 3, name: 'Years' },
-]
-
 /** accountType.individual → individual, the value POST/PUT /loans takes */
 const loanTypeValue = (code?: string) => code?.split('.').pop() ?? 'individual'
 
@@ -60,7 +55,15 @@ const chargesPayload = (charges: LoanCharge[] = []) =>
  * amount, term, repayments, interest rate and dates.
  */
 const ModifyLoanApplication = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const navigate = useNavigate()
+
+  const frequencyOptions = [
+    { id: 0, name: t('loans:actionPages.frequency.days') },
+    { id: 1, name: t('loans:actionPages.frequency.weeks') },
+    { id: 2, name: t('loans:actionPages.frequency.months') },
+    { id: 3, name: t('loans:actionPages.frequency.years') },
+  ]
   const { loanId } = useParams()
   const loanViewPath = useLoanViewPath()
 
@@ -108,7 +111,10 @@ const ModifyLoanApplication = () => {
       .catch(e => {
         if (cancelled) return
         console.error('loan load failed', e)
-        setError(datatableErrorMessage(e) ?? 'Could not load the loan.')
+        setError(
+          datatableErrorMessage(e) ??
+            i18next.t('loans:actionPages.errors.loadLoan')
+        )
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -165,22 +171,21 @@ const ModifyLoanApplication = () => {
       navigate(loanViewPath())
     } catch (e) {
       console.error('modify application failed', e)
-      setError(
-        datatableErrorMessage(e) ??
-          'Could not modify the application. Please try again.'
-      )
+      setError(datatableErrorMessage(e) ?? t('loans:actionPages.errors.modify'))
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <LoanActionLayout title="Modify Application">
-      {loading && <p className="text-sm text-zinc-500">Loading...</p>}
+    <LoanActionLayout title={t('loans:modifyApplication')}>
+      {loading && (
+        <p className="text-sm text-zinc-500">{t('common:ui.loading')}</p>
+      )}
 
       {loan && !isPending && (
         <ErrorMessage>
-          Only a loan that is submitted and pending approval can be modified.
+          {t('loans:actionPages.messages.modifyOnlyPending')}
         </ErrorMessage>
       )}
 
@@ -188,17 +193,19 @@ const ModifyLoanApplication = () => {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Product</Label>
+              <Label>{t('loans:actionPages.fields.product')}</Label>
               <p className="py-2">{loan.loanProductName ?? '—'}</p>
             </div>
             <div className="space-y-1">
-              <Label>Currency</Label>
+              <Label>{t('loans:list.fields.currency')}</Label>
               <p className="py-2">{loan.currency?.code ?? '—'}</p>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="modify-principal">Principal*</Label>
+            <Label htmlFor="modify-principal">
+              {t('loans:list.principal')}*
+            </Label>
             <Input
               id="modify-principal"
               type="number"
@@ -211,7 +218,9 @@ const ModifyLoanApplication = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="modify-term">Loan Term*</Label>
+              <Label htmlFor="modify-term">
+                {t('loans:actionPages.fields.loanTerm')}*
+              </Label>
               <Input
                 id="modify-term"
                 type="number"
@@ -221,20 +230,24 @@ const ModifyLoanApplication = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Term Frequency*</Label>
+              <Label>{t('loans:actionPages.fields.termFrequency')}*</Label>
               <AppSelect
                 selectLabel=""
                 selectValue={termFrequencyType}
                 selectOnChange={setTermFrequencyType}
-                selectPlaceholder="Select frequency"
-                selectOptions={FREQUENCY_OPTIONS}
+                selectPlaceholder={t(
+                  'loans:actionPages.placeholders.selectFrequency'
+                )}
+                selectOptions={frequencyOptions}
                 selectClassname="w-full"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="modify-repayments">Number of Repayments*</Label>
+            <Label htmlFor="modify-repayments">
+              {t('loans:list.fields.numberOfRepayments')}*
+            </Label>
             <Input
               id="modify-repayments"
               type="number"
@@ -246,7 +259,9 @@ const ModifyLoanApplication = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="modify-repay-every">Repaid Every*</Label>
+              <Label htmlFor="modify-repay-every">
+                {t('loans:actionPages.fields.repaidEvery')}*
+              </Label>
               <Input
                 id="modify-repay-every"
                 type="number"
@@ -256,20 +271,24 @@ const ModifyLoanApplication = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Repayment Frequency*</Label>
+              <Label>{t('loans:actionPages.fields.repaymentFrequency')}*</Label>
               <AppSelect
                 selectLabel=""
                 selectValue={repaymentFrequencyType}
                 selectOnChange={setRepaymentFrequencyType}
-                selectPlaceholder="Select frequency"
-                selectOptions={FREQUENCY_OPTIONS.slice(0, 3)}
+                selectPlaceholder={t(
+                  'loans:actionPages.placeholders.selectFrequency'
+                )}
+                selectOptions={frequencyOptions.slice(0, 3)}
                 selectClassname="w-full"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="modify-interest">Nominal Interest Rate (%)*</Label>
+            <Label htmlFor="modify-interest">
+              {t('loans:actionPages.fields.nominalInterestRate')}*
+            </Label>
             <Input
               id="modify-interest"
               type="number"
@@ -282,7 +301,9 @@ const ModifyLoanApplication = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="modify-submitted">Submitted On*</Label>
+              <Label htmlFor="modify-submitted">
+                {t('loans:actionPages.fields.submittedOn')}*
+              </Label>
               <Input
                 id="modify-submitted"
                 type="date"
@@ -292,7 +313,7 @@ const ModifyLoanApplication = () => {
             </div>
             <div className="space-y-2">
               <Label htmlFor="modify-disbursement">
-                Expected Disbursement On*
+                {t('loans:actionPages.fields.expectedDisbursementOn')}*
               </Label>
               <Input
                 id="modify-disbursement"
@@ -305,7 +326,9 @@ const ModifyLoanApplication = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="modify-external-id">External Id</Label>
+            <Label htmlFor="modify-external-id">
+              {t('loans:list.fields.externalId')}
+            </Label>
             <Input
               id="modify-external-id"
               value={externalId}
@@ -324,7 +347,7 @@ const ModifyLoanApplication = () => {
           onClick={() => navigate(-1)}
           disabled={saving}
         >
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           type="button"
@@ -332,7 +355,9 @@ const ModifyLoanApplication = () => {
           onClick={onSubmit}
           disabled={!canSubmit || saving}
         >
-          {saving ? 'Submitting...' : 'Submit'}
+          {saving
+            ? t('loans:delinquencyTags.submitting')
+            : t('common:actions.submit')}
         </Button>
       </div>
     </LoanActionLayout>

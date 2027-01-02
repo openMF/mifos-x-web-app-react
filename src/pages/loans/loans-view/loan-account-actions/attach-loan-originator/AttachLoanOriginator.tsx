@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -25,8 +27,9 @@ import {
 
 /** Loan account action: attach an active originator, as in the Angular web app */
 const AttachLoanOriginator = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const breadcrumbs = useAccountBreadcrumbs({
-    actionLabel: 'Attach Loan Originator',
+    actionLabel: t('loans:actionPages.titles.attachOriginator'),
   })
   const navigate = useNavigate()
   const { loanId } = useParams()
@@ -54,7 +57,12 @@ const AttachLoanOriginator = () => {
           )
         )
       } catch (err) {
-        setError(apiErrorMessage(err, 'Failed to load the loan originators.'))
+        setError(
+          apiErrorMessage(
+            err,
+            i18next.t('loans:actionPages.errors.loadOriginators')
+          )
+        )
       } finally {
         setLoading(false)
       }
@@ -72,7 +80,9 @@ const AttachLoanOriginator = () => {
       // LoansView route, so a built /originators URL would not match there
       navigate(-1)
     } catch (err) {
-      setError(apiErrorMessage(err, 'Failed to attach the loan originator.'))
+      setError(
+        apiErrorMessage(err, t('loans:actionPages.errors.attachOriginator'))
+      )
       setSubmitting(false)
     }
   }
@@ -82,7 +92,9 @@ const AttachLoanOriginator = () => {
       <AppBreadCrumbs items={breadcrumbs} />
 
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Attach Loan Originator</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('loans:actionPages.titles.attachOriginator')}
+        </h2>
 
         {error && (
           <div className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300">
@@ -92,15 +104,19 @@ const AttachLoanOriginator = () => {
 
         <form onSubmit={onSubmit} className="space-y-6">
           <AppSelect
-            selectLabel="Loan Originator*"
-            selectPlaceholder="Select originator"
+            selectLabel={`${t('loans:actionPages.fields.loanOriginator')}*`}
+            selectPlaceholder={t(
+              'loans:actionPages.placeholders.selectOriginator'
+            )}
             selectValue={originatorId}
             selectOnChange={setOriginatorId}
             selectOptions={options.flatMap(o =>
               o.id == null ? [] : [{ id: o.id, name: o.name ?? String(o.id) }]
             )}
             selectEmptyMessage={
-              loading ? 'Loading…' : 'No active originators left to attach'
+              loading
+                ? t('common:ui.loading')
+                : t('loans:actionPages.messages.noOriginators')
             }
             selectClassname="w-full space-y-2"
           />
@@ -112,14 +128,16 @@ const AttachLoanOriginator = () => {
               onClick={() => navigate(-1)}
               disabled={submitting}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!originatorId || submitting}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              {submitting ? 'Submitting...' : 'Submit'}
+              {submitting
+                ? t('loans:delinquencyTags.submitting')
+                : t('common:actions.submit')}
             </Button>
           </div>
         </form>

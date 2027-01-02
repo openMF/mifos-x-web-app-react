@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -20,7 +21,10 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 const loanTransactionsApi = new LoanTransactionsApi(getConfiguration())
 
 const WriteOffPage = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Write Off' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:writeOff'),
+  })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -74,7 +78,7 @@ const WriteOffPage = () => {
     } catch (e) {
       console.error('write-off failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Write-off failed. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.writeOff')
       )
     } finally {
       setSaving(false)
@@ -88,12 +92,12 @@ const WriteOffPage = () => {
 
       {/* card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Write Off</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t('loans:writeOff')}</h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* date */}
           <div className="space-y-2">
-            <Label>Write off on*</Label>
+            <Label>{t('loans:actionPages.fields.writeOffOn')}*</Label>
             <Input
               type="date"
               value={writeOffOn}
@@ -106,13 +110,13 @@ const WriteOffPage = () => {
 
           {/* amount  */}
           <div className="space-y-2">
-            <Label>Amount</Label>
+            <Label>{t('loans:actionPages.fields.amount')}</Label>
             <Input value={amountDisplay} readOnly />
           </div>
 
           {/* note */}
           <div className="space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <Input
               value={note}
               onChange={e => {
@@ -136,14 +140,14 @@ const WriteOffPage = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

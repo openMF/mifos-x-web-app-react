@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -20,7 +21,10 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 const loanTransactionsApi = new LoanTransactionsApi(getConfiguration())
 
 const Foreclosure = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Foreclosure' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:foreclosure'),
+  })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -90,7 +94,7 @@ const Foreclosure = () => {
     } catch (e) {
       console.error('foreclosure failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Foreclosure failed. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.foreclosure')
       )
     } finally {
       setSaving(false)
@@ -104,12 +108,14 @@ const Foreclosure = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Foreclosure</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('loans:foreclosure')}
+        </h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* transaction date */}
           <div className="space-y-2">
-            <Label>Transaction Date*</Label>
+            <Label>{t('loans:actionPages.fields.transactionDate')}*</Label>
             <Input
               type="date"
               value={transactionDate}
@@ -122,37 +128,37 @@ const Foreclosure = () => {
 
           {/* principal */}
           <div className="space-y-2">
-            <Label>Principal</Label>
+            <Label>{t('loans:list.principal')}</Label>
             <Input value={principal} readOnly />
           </div>
 
           {/* interest */}
           <div className="space-y-2">
-            <Label>Interest</Label>
+            <Label>{t('loans:dashboard.interest')}</Label>
             <Input value={interest} readOnly />
           </div>
 
           {/* fee amount */}
           <div className="space-y-2">
-            <Label>Fee Amount</Label>
+            <Label>{t('loans:actionPages.fields.feeAmount')}</Label>
             <Input value={feeAmount} readOnly />
           </div>
 
           {/* penalty amount */}
           <div className="space-y-2">
-            <Label>Penalty Amount</Label>
+            <Label>{t('loans:actionPages.fields.penaltyAmount')}</Label>
             <Input value={penaltyAmount} readOnly />
           </div>
 
           {/* transaction amount */}
           <div className="space-y-2">
-            <Label>Transaction Amount*</Label>
+            <Label>{t('loans:actionPages.fields.transactionAmount')}*</Label>
             <Input value={transactionAmount} readOnly />
           </div>
 
           {/* note */}
           <div className="space-y-2">
-            <Label>Note*</Label>
+            <Label>{t('loans:actionPages.fields.note')}*</Label>
             <textarea
               value={note}
               onChange={e => {
@@ -177,14 +183,14 @@ const Foreclosure = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Foreclosure
+              {t('loans:foreclosure')}
             </Button>
           </div>
         </form>

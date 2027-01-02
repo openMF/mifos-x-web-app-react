@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -27,7 +28,10 @@ type ApprovalTemplate = {
 }
 
 const ApproveLoan = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Approve' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('common:actions.approve'),
+  })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -91,7 +95,9 @@ const ApproveLoan = () => {
       navigate(-1)
     } catch (e) {
       console.error('approve failed', e)
-      setError(datatableErrorMessage(e) ?? 'Approval failed. Please try again.')
+      setError(
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.approve')
+      )
     } finally {
       setSaving(false)
     }
@@ -104,12 +110,14 @@ const ApproveLoan = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto mt-6">
-        <h2 className="text-2xl font-semibold mb-6">Approve</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('common:actions.approve')}
+        </h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* approved on */}
           <div className="w-full space-y-2">
-            <Label>Approved On*</Label>
+            <Label>{t('loans:actionPages.fields.approvedOn')}*</Label>
             <Input
               type="date"
               value={approvedOn}
@@ -122,7 +130,9 @@ const ApproveLoan = () => {
 
           {/* expected disbursement */}
           <div className="w-full space-y-2">
-            <Label>Expected disbursement on</Label>
+            <Label>
+              {t('loans:actionPages.fields.expectedDisbursementOn')}
+            </Label>
             <Input
               type="date"
               value={expectedDisbursementOn}
@@ -135,7 +145,7 @@ const ApproveLoan = () => {
 
           {/* approved amount */}
           <div className="w-full space-y-2">
-            <Label>Approved Amount*</Label>
+            <Label>{t('loans:actionPages.fields.approvedAmount')}*</Label>
             <div className="flex items-center gap-3">
               <Input value={currencyCode} readOnly className="w-24" />
               <Input value={approvedAmountDisplay} readOnly />
@@ -144,7 +154,7 @@ const ApproveLoan = () => {
 
           {/* transaction amount */}
           <div className="w-full space-y-2">
-            <Label>Transaction Amount*</Label>
+            <Label>{t('loans:actionPages.fields.transactionAmount')}*</Label>
             <Input
               type="number"
               value={transactionAmount}
@@ -154,13 +164,13 @@ const ApproveLoan = () => {
               }}
               min="0"
               step="0.01"
-              placeholder="Enter amount"
+              placeholder={t('loans:actionPages.placeholders.enterAmount')}
             />
           </div>
 
           {/* note */}
           <div className="w-full space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <Input value={note} onChange={e => setNote(e.target.value)} />
           </div>
 
@@ -178,14 +188,14 @@ const ApproveLoan = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

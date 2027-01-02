@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import AppSelect from '@/components/custom/select/AppSelect'
@@ -32,6 +34,7 @@ type PaymentType = { id: number; name: string }
  * of a charge on an active loan, like the Angular web app.
  */
 const AdjustLoanCharge = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const navigate = useNavigate()
   const { loanId, chargeId } = useParams()
   const loanViewPath = useLoanViewPath()
@@ -71,7 +74,10 @@ const AdjustLoanCharge = () => {
       .catch(e => {
         if (cancelled) return
         console.error('charge load failed', e)
-        setError(datatableErrorMessage(e) ?? 'Could not load the charge.')
+        setError(
+          datatableErrorMessage(e) ??
+            i18next.t('loans:actionPages.errors.loadCharge')
+        )
       })
     return () => {
       cancelled = true
@@ -107,8 +113,7 @@ const AdjustLoanCharge = () => {
     } catch (e) {
       console.error('charge adjustment failed', e)
       setError(
-        datatableErrorMessage(e) ??
-          'Could not adjust the charge. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.adjustCharge')
       )
     } finally {
       setSaving(false)
@@ -118,20 +123,28 @@ const AdjustLoanCharge = () => {
   const currency = charge?.currency?.code ?? ''
 
   return (
-    <LoanActionLayout title="Adjust Loan Charge">
+    <LoanActionLayout title={t('loans:actionPages.titles.adjustCharge')}>
       {charge && (
         <div className="grid grid-cols-2 gap-y-2 rounded-md border border-zinc-200 dark:border-zinc-700 p-4">
-          <div className="font-medium">Charge</div>
+          <div className="font-medium">
+            {t('loans:actionPages.fields.charge')}
+          </div>
           <div className="text-right">{charge.name}</div>
-          <div className="font-medium">Amount</div>
+          <div className="font-medium">
+            {t('loans:actionPages.fields.amount')}
+          </div>
           <div className="text-right">
             {currency} {formatAmount(charge.amount)}
           </div>
-          <div className="font-medium">Paid</div>
+          <div className="font-medium">
+            {t('loans:actionPages.fields.paid')}
+          </div>
           <div className="text-right">
             {currency} {formatAmount(charge.amountPaid)}
           </div>
-          <div className="font-medium">Outstanding</div>
+          <div className="font-medium">
+            {t('loans:actionPages.fields.outstanding')}
+          </div>
           <div className="text-right">
             {currency} {formatAmount(charge.amountOutstanding)}
           </div>
@@ -139,7 +152,9 @@ const AdjustLoanCharge = () => {
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="adjust-amount">Amount*</Label>
+        <Label htmlFor="adjust-amount">
+          {t('loans:actionPages.fields.amount')}*
+        </Label>
         <Input
           id="adjust-amount"
           type="number"
@@ -151,7 +166,9 @@ const AdjustLoanCharge = () => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="adjust-external-id">External Id</Label>
+        <Label htmlFor="adjust-external-id">
+          {t('loans:list.fields.externalId')}
+        </Label>
         <Input
           id="adjust-external-id"
           value={externalId}
@@ -160,12 +177,14 @@ const AdjustLoanCharge = () => {
       </div>
 
       <div className="space-y-2">
-        <Label>Payment Type</Label>
+        <Label>{t('loans:actionPages.fields.paymentType')}</Label>
         <AppSelect
           selectLabel=""
           selectValue={paymentTypeId}
           selectOnChange={setPaymentTypeId}
-          selectPlaceholder="Select payment type"
+          selectPlaceholder={t(
+            'loans:actionPages.placeholders.selectPaymentType'
+          )}
           selectOptions={paymentTypes}
           selectClassname="w-full"
         />
@@ -178,18 +197,40 @@ const AdjustLoanCharge = () => {
           checked={showPaymentDetails}
           onChange={e => setShowPaymentDetails(e.target.checked)}
         />
-        <Label htmlFor="adjust-payment-details">Show Payment Details</Label>
+        <Label htmlFor="adjust-payment-details">
+          {t('loans:actionPages.buttons.showPaymentDetails')}
+        </Label>
       </div>
 
       {showPaymentDetails && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {(
             [
-              ['Account #', accountNumber, setAccountNumber],
-              ['Cheque #', checkNumber, setCheckNumber],
-              ['Routing Code', routingCode, setRoutingCode],
-              ['Receipt #', receiptNumber, setReceiptNumber],
-              ['Bank #', bankNumber, setBankNumber],
+              [
+                t('loans:actionPages.fields.accountNumber'),
+                accountNumber,
+                setAccountNumber,
+              ],
+              [
+                t('loans:actionPages.fields.chequeNumber'),
+                checkNumber,
+                setCheckNumber,
+              ],
+              [
+                t('loans:actionPages.fields.routingCode'),
+                routingCode,
+                setRoutingCode,
+              ],
+              [
+                t('loans:actionPages.fields.receiptNumber'),
+                receiptNumber,
+                setReceiptNumber,
+              ],
+              [
+                t('loans:actionPages.fields.bankNumber'),
+                bankNumber,
+                setBankNumber,
+              ],
             ] as const
           ).map(([label, value, setValue]) => (
             <div key={label} className="space-y-2">
@@ -201,7 +242,9 @@ const AdjustLoanCharge = () => {
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="adjust-note">Note</Label>
+        <Label htmlFor="adjust-note">
+          {t('loans:actionPages.fields.note')}
+        </Label>
         <Textarea
           id="adjust-note"
           rows={3}
@@ -219,7 +262,7 @@ const AdjustLoanCharge = () => {
           onClick={() => navigate(-1)}
           disabled={saving}
         >
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           type="button"
@@ -227,7 +270,9 @@ const AdjustLoanCharge = () => {
           onClick={onSubmit}
           disabled={!canSubmit || saving}
         >
-          {saving ? 'Submitting...' : 'Submit'}
+          {saving
+            ? t('loans:delinquencyTags.submitting')
+            : t('common:actions.submit')}
         </Button>
       </div>
     </LoanActionLayout>
