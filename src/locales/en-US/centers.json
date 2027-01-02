@@ -24,7 +24,13 @@
     "labelSubmittedOn": "Submitted On*",
     "selectOffice": "Select Office",
     "selectStaff": "Select Staff",
-    "errorCreate": "Failed to create center"
+    "errorCreate": "Failed to create center",
+    "labelGroups": "Select and add groups",
+    "selectGroup": "Select Group",
+    "selectedGroups": "Selected groups",
+    "removeGroup": "Remove {{name}}",
+    "errorLoadStaff": "Failed to load staff",
+    "errorLoadGroups": "Failed to load groups"
   },
   "edit": {
     "heading": "Edit Center",

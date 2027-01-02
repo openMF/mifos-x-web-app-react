@@ -24,7 +24,13 @@
     "labelSubmittedOn": "Soumis Le*",
     "selectOffice": "Sélectionner un Bureau",
     "selectStaff": "Sélectionner le Personnel",
-    "errorCreate": "Échec de la création du centre"
+    "errorCreate": "Échec de la création du centre",
+    "labelGroups": "Sélectionner et ajouter des groupes",
+    "selectGroup": "Sélectionner un Groupe",
+    "selectedGroups": "Groupes sélectionnés",
+    "removeGroup": "Retirer {{name}}",
+    "errorLoadStaff": "Échec du chargement du personnel",
+    "errorLoadGroups": "Échec du chargement des groupes"
   },
   "edit": {
     "heading": "Modifier le Centre",
