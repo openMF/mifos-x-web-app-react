@@ -28,6 +28,7 @@ i18next
       'loans',
       'copilot',
       'savings',
+      'reports',
     ],
     defaultNS: 'common',
     load: 'currentOnly',

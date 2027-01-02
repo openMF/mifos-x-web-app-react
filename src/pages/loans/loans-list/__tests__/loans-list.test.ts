@@ -128,4 +128,10 @@ describe('CSV export', () => {
       'Loans_2026-10-14_0905.csv'
     )
   })
+
+  it('can carry another name, without characters a file cannot have', () => {
+    expect(
+      exportFileName(new Date(2026, 9, 14, 9, 5), 'Income/Expense: "2026"')
+    ).toBe('Income_Expense_ _2026__2026-10-14_0905.csv')
+  })
 })

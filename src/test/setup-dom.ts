@@ -15,6 +15,7 @@ import clients from '@/locales/en-US/clients.json'
 import common from '@/locales/en-US/common.json'
 import copilot from '@/locales/en-US/copilot.json'
 import organization from '@/locales/en-US/organization.json'
+import reports from '@/locales/en-US/reports.json'
 
 /**
  * Setup for component tests (`*.test.tsx`, run in jsdom).
@@ -26,10 +27,26 @@ import organization from '@/locales/en-US/organization.json'
 void i18next.use(initReactI18next).init({
   lng: 'en-US',
   fallbackLng: 'en-US',
-  ns: ['accounting', 'auth', 'clients', 'common', 'copilot', 'organization'],
+  ns: [
+    'accounting',
+    'auth',
+    'clients',
+    'common',
+    'copilot',
+    'organization',
+    'reports',
+  ],
   defaultNS: 'common',
   resources: {
-    'en-US': { accounting, auth, clients, common, copilot, organization },
+    'en-US': {
+      accounting,
+      auth,
+      clients,
+      common,
+      copilot,
+      organization,
+      reports,
+    },
   },
   interpolation: { escapeValue: false },
 })

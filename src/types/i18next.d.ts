@@ -10,6 +10,7 @@ import type productsEn from '../locales/en-US/products.json'
 import type loansEn from '../locales/en-US/loans.json'
 import type copilotEn from '../locales/en-US/copilot.json'
 import type savingsEn from '../locales/en-US/savings.json'
+import type reportsEn from '../locales/en-US/reports.json'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -27,6 +28,7 @@ declare module 'i18next' {
       loans: typeof loansEn
       copilot: typeof copilotEn
       savings: typeof savingsEn
+      reports: typeof reportsEn
     }
   }
 }

@@ -32,10 +32,12 @@ export const buildCsv = (header: string[], rows: string[][]): string =>
   [header, ...rows].map(row => row.map(field).join(',')).join('\r\n')
 
 /** "Loans_2026-10-14_1530.csv", in local time */
-export const exportFileName = (now = new Date()) => {
+export const exportFileName = (now = new Date(), name = 'Loans') => {
   const pad = (n: number) => String(n).padStart(2, '0')
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-  return `Loans_${date}_${pad(now.getHours())}${pad(now.getMinutes())}.csv`
+  // a file name cannot hold these characters
+  const safeName = name.replace(/[\\/:*?"<>|]/g, '_')
+  return `${safeName}_${date}_${pad(now.getHours())}${pad(now.getMinutes())}.csv`
 }
 
 export const downloadCsv = (fileName: string, csv: string) => {
