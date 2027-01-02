@@ -78,6 +78,9 @@ const AuditTrails = () => {
   const [data, setData] = useState<AuditPage>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  // Goes up to read again when the filters and the page stay the same
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     const fetchTemplate = async () => {
@@ -96,7 +99,7 @@ const AuditTrails = () => {
     let ignore = false
     const fetchAudits = async () => {
       setLoading(true)
-      setError(null)
+      setLoadFailed(false)
       try {
         const resourceId = orUndefined(applied.resourceId)
         const makerId = orUndefined(applied.makerId)
@@ -134,7 +137,7 @@ const AuditTrails = () => {
         if (ignore) return
         console.error('Failed to fetch audit trails', err)
         setData({})
-        setError('Failed to load audit trails.')
+        setLoadFailed(true)
       } finally {
         if (!ignore) setLoading(false)
       }
@@ -143,7 +146,7 @@ const AuditTrails = () => {
     return () => {
       ignore = true
     }
-  }, [applied, page])
+  }, [applied, page, reloadKey])
 
   const total = data.totalFilteredRecords ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -151,6 +154,8 @@ const AuditTrails = () => {
 
   const setFilter = (key: keyof Filters, value: string) =>
     setFilters(prev => ({ ...prev, [key]: value }))
+
+  const reload = () => setReloadKey(key => key + 1)
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -162,8 +167,10 @@ const AuditTrails = () => {
       setError('From Date must be on or before To Date.')
       return
     }
+    setError(null)
     setPage(0)
     setApplied(filters)
+    reload()
   }
 
   const handleReset = () => {
@@ -171,6 +178,7 @@ const AuditTrails = () => {
     setFilters(emptyFilters)
     setPage(0)
     setApplied(emptyFilters)
+    reload()
   }
 
   const userOptions = withAny(
@@ -295,89 +303,107 @@ const AuditTrails = () => {
         </div>
       )}
 
-      <div className="bg-white dark:bg-zinc-900 rounded-md border shadow overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Resource ID</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Made By</TableHead>
-              <TableHead>Action</TableHead>
-              <TableHead>Entity</TableHead>
-              <TableHead>Office</TableHead>
-              <TableHead>Made On</TableHead>
-              <TableHead>Checker</TableHead>
-              <TableHead>Checked On</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={10} className="text-center py-6">
-                  Loading...
-                </TableCell>
-              </TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={10} className="text-center py-6">
-                  No audit entries match these filters.
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map(row => (
-                <TableRow
-                  key={row.id}
-                  className="cursor-pointer"
-                  tabIndex={0}
-                  onClick={() => navigate(`/system/audit-trails/${row.id}`)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      navigate(`/system/audit-trails/${row.id}`)
-                    }
-                  }}
-                >
-                  <TableCell>{row.id}</TableCell>
-                  <TableCell>{row.resourceId}</TableCell>
-                  <TableCell>{row.processingResult}</TableCell>
-                  <TableCell>{row.maker}</TableCell>
-                  <TableCell>{row.actionName}</TableCell>
-                  <TableCell>{row.entityName}</TableCell>
-                  <TableCell>{row.officeName}</TableCell>
-                  <TableCell>{formatAuditDateTime(row.madeOnDate)}</TableCell>
-                  <TableCell>{row.checker}</TableCell>
-                  <TableCell>
-                    {formatAuditDateTime(row.checkedOnDate)}
-                  </TableCell>
+      {loadFailed ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-md border border-red-300 bg-red-50 px-4 py-2 mb-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-950 dark:text-red-300"
+        >
+          <span>Failed to load audit trails.</span>
+          <Button type="button" variant="outline" size="sm" onClick={reload}>
+            Retry
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="bg-white dark:bg-zinc-900 rounded-md border shadow overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead>
+                  <TableHead>Resource ID</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Made By</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Entity</TableHead>
+                  <TableHead>Office</TableHead>
+                  <TableHead>Made On</TableHead>
+                  <TableHead>Checker</TableHead>
+                  <TableHead>Checked On</TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={10} className="text-center py-6">
+                      Loading...
+                    </TableCell>
+                  </TableRow>
+                ) : rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={10} className="text-center py-6">
+                      No audit entries match these filters.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rows.map(row => (
+                    <TableRow
+                      key={row.id}
+                      className="cursor-pointer"
+                      tabIndex={0}
+                      onClick={() => navigate(`/system/audit-trails/${row.id}`)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          navigate(`/system/audit-trails/${row.id}`)
+                        }
+                      }}
+                    >
+                      <TableCell>{row.id}</TableCell>
+                      <TableCell>{row.resourceId}</TableCell>
+                      <TableCell>{row.processingResult}</TableCell>
+                      <TableCell>{row.maker}</TableCell>
+                      <TableCell>{row.actionName}</TableCell>
+                      <TableCell>{row.entityName}</TableCell>
+                      <TableCell>{row.officeName}</TableCell>
+                      <TableCell>
+                        {formatAuditDateTime(row.madeOnDate)}
+                      </TableCell>
+                      <TableCell>{row.checker}</TableCell>
+                      <TableCell>
+                        {formatAuditDateTime(row.checkedOnDate)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
 
-      <div className="flex items-center justify-end gap-3 mt-4 text-sm">
-        <span>
-          {total} entries • Page {page + 1} of {pages}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page === 0 || loading}
-          onClick={() => setPage(page - 1)}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page + 1 >= pages || loading}
-          onClick={() => setPage(page + 1)}
-        >
-          Next
-        </Button>
-      </div>
+          <div className="flex items-center justify-end gap-3 mt-4 text-sm">
+            {data.totalFilteredRecords !== undefined && (
+              <span>
+                {total} entries • Page {page + 1} of {pages}
+              </span>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page === 0 || loading}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page + 1 >= pages || loading}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
