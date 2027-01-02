@@ -15,11 +15,83 @@ import { Button } from '@/components/ui/button'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import AppSelect from '@/components/custom/select/AppSelect'
-import { ChargesApi, type ChargeData } from '@/fineract-api'
+import {
+  ChargesApi,
+  type ChargeData,
+  type EnumOptionData,
+} from '@/fineract-api'
 import { getConfiguration } from '@/lib/fineract-openapi'
 
 // API instance
 const chargesApi = new ChargesApi(getConfiguration())
+
+const getChargeTimeTypeOptions = (
+  template: ChargeData | undefined,
+  chargeAppliesTo: string
+): EnumOptionData[] => {
+  switch (chargeAppliesTo) {
+    case '1':
+      return (
+        template?.loanChargeTimeTypeOptions ??
+        template?.chargeTimeTypeOptions ??
+        []
+      )
+    case '2':
+      return (
+        template?.savingsChargeTimeTypeOptions ??
+        template?.chargeTimeTypeOptions ??
+        []
+      )
+    case '3':
+      return (
+        template?.clientChargeTimeTypeOptions ??
+        template?.chargeTimeTypeOptions ??
+        []
+      )
+    case '4':
+      return (
+        template?.shareChargeTimeTypeOptions ??
+        template?.chargeTimeTypeOptions ??
+        []
+      )
+    default:
+      return template?.chargeTimeTypeOptions ?? []
+  }
+}
+
+const getChargeCalculationTypeOptions = (
+  template: ChargeData | undefined,
+  chargeAppliesTo: string
+): EnumOptionData[] => {
+  switch (chargeAppliesTo) {
+    case '1':
+      return (
+        template?.loanChargeCalculationTypeOptions ??
+        template?.chargeCalculationTypeOptions ??
+        []
+      )
+    case '2':
+      return (
+        template?.savingsChargeCalculationTypeOptions ??
+        template?.chargeCalculationTypeOptions ??
+        []
+      )
+    case '3':
+      return (
+        template?.clientChargeCalculationTypeOptions ??
+        template?.chargeCalculationTypeOptions ??
+        []
+      )
+    case '4':
+      return (
+        template?.shareChargeCalculationTypeOptions ??
+        template?.chargeCalculationTypeOptions ??
+        []
+      )
+    default:
+      return template?.chargeCalculationTypeOptions ?? []
+  }
+}
 
 const EditCharges = () => {
   const navigate = useNavigate()
@@ -200,12 +272,13 @@ const EditCharges = () => {
                 setFormData(prev => ({ ...prev, chargeTimeType: value }))
               }
               selectPlaceholder="Select time type"
-              selectOptions={(template?.loanChargeTimeTypeOptions || []).map(
-                option => ({
-                  id: option.id!.toString(),
-                  name: option.value ?? '',
-                })
-              )}
+              selectOptions={getChargeTimeTypeOptions(
+                template,
+                formData.chargeAppliesTo
+              ).map(option => ({
+                id: option.id!.toString(),
+                name: option.value ?? '',
+              }))}
             />
           </div>
 
@@ -235,12 +308,13 @@ const EditCharges = () => {
                 setFormData(prev => ({ ...prev, chargeCalculation: value }))
               }
               selectPlaceholder="Select calculation"
-              selectOptions={(template?.chargeCalculationTypeOptions || []).map(
-                option => ({
-                  id: option.id!.toString(),
-                  name: option.value ?? '',
-                })
-              )}
+              selectOptions={getChargeCalculationTypeOptions(
+                template,
+                formData.chargeAppliesTo
+              ).map(option => ({
+                id: option.id!.toString(),
+                name: option.value ?? '',
+              }))}
             />
           </div>
 
