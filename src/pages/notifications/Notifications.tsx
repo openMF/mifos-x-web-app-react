@@ -27,35 +27,68 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 import { type GetNotificationsResponse, NotificationApi } from '@/fineract-api'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useTranslation } from 'react-i18next'
+import { useOpenNotification } from '@/hooks/use-open-notification'
+import {
+  formatNotificationTime,
+  NOTIFICATIONS_READ_EVENT,
+} from '@/lib/notifications'
 
 const notiApi = new NotificationApi(getConfiguration())
 
 const Notifications = () => {
   const { t, i18n } = useTranslation('common')
+  const openNotification = useOpenNotification()
   const [notificationData, setNotificationData] =
     useState<GetNotificationsResponse | null>(null)
+  const [failed, setFailed] = useState(false)
   const [page, setPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(5)
 
   useEffect(() => {
+    // Ignore a reply that arrives after the user has moved to another page
+    let cancelled = false
     const fetchNotificationDetails = async () => {
+      setFailed(false)
       try {
-        const response = await notiApi.getAllNotifications()
-        setNotificationData(response.data)
+        // For Fineract, isRead=true means read and unread ones
+        const response = await notiApi.getAllNotifications(
+          undefined,
+          itemsPerPage,
+          (page - 1) * itemsPerPage,
+          undefined,
+          true
+        )
+        if (!cancelled) setNotificationData(response.data)
       } catch (err) {
+        if (cancelled) return
         console.error('Failed to fetch Notification Data', err)
+        setFailed(true)
       }
     }
     fetchNotificationDetails()
+    return () => {
+      cancelled = true
+    }
+  }, [page, itemsPerPage])
+
+  // The navbar bell marks the notifications as read while this page is open
+  useEffect(() => {
+    const showAsRead = () =>
+      setNotificationData(
+        data =>
+          data && {
+            ...data,
+            pageItems: data.pageItems?.map(item => ({ ...item, isRead: true })),
+          }
+      )
+    window.addEventListener(NOTIFICATIONS_READ_EVENT, showAsRead)
+    return () =>
+      window.removeEventListener(NOTIFICATIONS_READ_EVENT, showAsRead)
   }, [])
 
-  const totalItems = notificationData?.pageItems?.length ?? 0
-  const totalPages = Math.ceil(totalItems / itemsPerPage)
-  const paginated =
-    notificationData?.pageItems?.slice(
-      (page - 1) * itemsPerPage,
-      page * itemsPerPage
-    ) ?? []
+  const notifications = (!failed && notificationData?.pageItems) || []
+  const totalItems = notificationData?.totalFilteredRecords ?? 0
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage))
 
   const handleItemsPerPageChange = (value: string) => {
     setItemsPerPage(parseInt(value))
@@ -101,7 +134,7 @@ const Notifications = () => {
           <Button
             variant="outline"
             size="sm"
-            disabled={page === totalPages}
+            disabled={page >= totalPages}
             onClick={() => setPage(page + 1)}
           >
             {t('actions.next')}
@@ -113,7 +146,7 @@ const Notifications = () => {
         <Table>
           <TableCaption className="text-sm text-gray-500 dark:text-gray-400 pt-6 pb-2">
             {t('pagination.showing', {
-              current: paginated.length,
+              current: notifications.length,
               total: totalItems,
               page,
               pages: totalPages,
@@ -131,33 +164,47 @@ const Notifications = () => {
           </TableHeader>
 
           <TableBody>
-            {paginated.length === 0 ? (
+            {notifications.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={2}
                   className="px-6 py-6 text-center text-gray-500 dark:text-gray-400"
                 >
-                  {t('status.noNotifications')}
+                  {failed ? (
+                    <span role="alert">{t('notifications.loadFailed')}</span>
+                  ) : notificationData ? (
+                    t('status.noNotifications')
+                  ) : (
+                    t('status.loading')
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
-              paginated.map((notification, index) => (
+              notifications.map(notification => (
                 <TableRow
-                  key={index}
+                  key={notification.id}
                   className="hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors text-base"
                 >
                   <TableCell className="px-6 py-4 font-medium text-zinc-800 dark:text-zinc-100">
-                    {notification.content || t('status.noContent')}
+                    <button
+                      type="button"
+                      className={`cursor-pointer text-left hover:underline ${notification.isRead ? '' : 'font-bold'}`}
+                      onClick={() => openNotification(notification)}
+                    >
+                      {notification.content || t('status.noContent')}
+                    </button>
+                    {!notification.isRead && (
+                      <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-100">
+                        {t('notifications.unread')}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="px-6 py-4 text-zinc-700 dark:text-zinc-200">
                     {notification.createdAt
-                      ? new Intl.DateTimeFormat(i18n.language, {
-                          day: '2-digit',
-                          month: 'long',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        }).format(new Date(notification.createdAt))
+                      ? formatNotificationTime(
+                          notification.createdAt,
+                          i18n.language
+                        )
                       : t('actions.na')}
                   </TableCell>
                 </TableRow>

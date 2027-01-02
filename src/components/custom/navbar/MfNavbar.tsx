@@ -8,6 +8,7 @@
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
 import DropDown from '@/components/custom/navbar/Dropdown'
+import NotificationBell from '@/components/custom/navbar/NotificationBell'
 import {
   findActivePath,
   isPathActive,
@@ -20,7 +21,6 @@ import {
   ChartBar,
   Shield,
   Search,
-  Bell,
   Moon,
   User,
   Sun,
@@ -292,15 +292,7 @@ const MfNavbar = () => {
           )}
         </div>
         <LanguageSwitcher className="w-[130px] bg-[#1074b9] border-white text-white hover:bg-[#0e6aa5]" />
-        <NavTooltip label={t('common:accessibility.notifications')}>
-          <Button
-            variant="ghost"
-            className="hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer p-2"
-            aria-label={t('common:accessibility.notifications')}
-          >
-            <Bell className="w-5 h-5" />
-          </Button>
-        </NavTooltip>
+        <NotificationBell />
         <NavTooltip
           label={
             !darkThemeActive
