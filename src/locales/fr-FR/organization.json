@@ -285,7 +285,36 @@
   "jobs": {
     "tabs": {
       "scheduler": "Tâches planifiées",
-      "workflow": "Tâches de workflow"
+      "workflow": "Tâches de workflow",
+      "cob": "Clôture journalière"
+    },
+    "cob": {
+      "catchUp": "Rattrapage COB",
+      "running": "Le rattrapage est en cours.",
+      "idle": "Le rattrapage n'est pas en cours.",
+      "dates": "Traité jusqu'au {{processed}}. Date d'activité : {{business}}.",
+      "runCatchUp": "Lancer le rattrapage",
+      "lockedLoans": "Prêts verrouillés",
+      "search": "Rechercher dans cette page",
+      "runInline": "Lancer le COB immédiat",
+      "selectAll": "Sélectionner tous les prêts",
+      "selectLoan": "Sélectionner le prêt {{id}}",
+      "openLoan": "Ouvrir le prêt {{id}}",
+      "stacktrace": "Trace d'erreur",
+      "stacktraceTitle": "Trace d'erreur du prêt {{id}}",
+      "loading": "Chargement des prêts verrouillés…",
+      "empty": "Aucun prêt n'est verrouillé.",
+      "noMatch": "Aucun prêt de cette page ne correspond à la recherche.",
+      "page": "Page {{page}}",
+      "columns": {
+        "loanId": "ID du prêt",
+        "lockedOn": "Verrouillé le",
+        "owner": "Détenteur du verrou",
+        "error": "Erreur"
+      },
+      "upToDate": "Tous les prêts sont déjà à jour.",
+      "inlineDone": "Le COB immédiat est terminé.",
+      "retry": "Réessayer"
     },
     "workflow": {
       "job": "Tâche",
@@ -325,7 +354,12 @@
       "nameRequired": "Veuillez saisir un nom de tâche.",
       "notStarted": "n'a pas pu être lancée",
       "targetChanged": "Le serveur ou le tenant a changé dans un autre onglet. Actualisez la liste.",
-      "updateJob": "Échec de la mise à jour de la tâche."
+      "updateJob": "Échec de la mise à jour de la tâche.",
+      "inlineCob": "Impossible de lancer le COB immédiat.",
+      "loadCatchUp": "Impossible de charger l'état du rattrapage.",
+      "loadLoan": "Impossible d'ouvrir le prêt.",
+      "loadLocked": "Impossible de charger les prêts verrouillés.",
+      "runCatchUp": "Impossible de démarrer le rattrapage."
     },
     "history": {
       "caption_one": "{{count}} exécution • Page {{page}} sur {{pages}}",

@@ -285,7 +285,36 @@
   "jobs": {
     "tabs": {
       "scheduler": "Scheduler Jobs",
-      "workflow": "Workflow Jobs"
+      "workflow": "Workflow Jobs",
+      "cob": "Close of Business"
+    },
+    "cob": {
+      "catchUp": "COB catch-up",
+      "running": "Catch-up is running.",
+      "idle": "Catch-up is not running.",
+      "dates": "Processed up to {{processed}}. Business date: {{business}}.",
+      "runCatchUp": "Run Catch-Up",
+      "lockedLoans": "Locked loans",
+      "search": "Search this page",
+      "runInline": "Run inline COB",
+      "selectAll": "Select all loans",
+      "selectLoan": "Select loan {{id}}",
+      "openLoan": "Open loan {{id}}",
+      "stacktrace": "Stacktrace",
+      "stacktraceTitle": "Stacktrace for loan {{id}}",
+      "loading": "Loading locked loans…",
+      "empty": "No loans are locked.",
+      "noMatch": "No loan on this page matches the search.",
+      "page": "Page {{page}}",
+      "columns": {
+        "loanId": "Loan ID",
+        "lockedOn": "Locked on",
+        "owner": "Lock owner",
+        "error": "Error"
+      },
+      "upToDate": "Every loan is already up to date.",
+      "inlineDone": "Inline COB finished.",
+      "retry": "Try again"
     },
     "workflow": {
       "job": "Job",
@@ -325,7 +354,12 @@
       "nameRequired": "Please enter a job name.",
       "notStarted": "could not be started",
       "targetChanged": "The server or tenant changed in another tab. Refresh the list.",
-      "updateJob": "Failed to update the job."
+      "updateJob": "Failed to update the job.",
+      "inlineCob": "Failed to run inline COB.",
+      "loadCatchUp": "Failed to load the catch-up status.",
+      "loadLoan": "Failed to open the loan.",
+      "loadLocked": "Failed to load the locked loans.",
+      "runCatchUp": "Failed to start the catch-up."
     },
     "history": {
       "caption_one": "{{count}} run • Page {{page}} of {{pages}}",

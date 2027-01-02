@@ -50,10 +50,15 @@ export const apiErrorDetail = (err: unknown): string | undefined => {
 export type JobsErrorKey =
   | 'changeStatus'
   | 'cronRequired'
+  | 'inlineCob'
+  | 'loadCatchUp'
   | 'loadHistory'
   | 'loadJob'
   | 'loadJobs'
+  | 'loadLoan'
+  | 'loadLocked'
   | 'nameRequired'
+  | 'runCatchUp'
   | 'targetChanged'
   | 'updateJob'
 

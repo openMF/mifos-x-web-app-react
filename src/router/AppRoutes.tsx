@@ -192,6 +192,7 @@ import ManageExternalEvents from '@/pages/system/manage-external-events/ManageEx
 import ManageHooks from '@/pages/system/manage-hooks/ManageHooks'
 import MakerChecker from '@/pages/system/maker-checker/MakerChecker'
 import SchedulerJobs from '@/pages/system/scheduler-jobs/SchedulerJobs'
+import CobJobs from '@/pages/system/scheduler-jobs/CobJobs'
 import WorkflowJobs from '@/pages/system/scheduler-jobs/WorkflowJobs'
 import EditSchedulerJob from '@/pages/system/scheduler-jobs/EditSchedulerJob'
 import SchedulerJobHistory from '@/pages/system/scheduler-jobs/SchedulerJobHistory'
@@ -1119,6 +1120,7 @@ const AppRoutes = () => {
           {/* Scheduler Jobs */}
           <Route path="/system/jobs" element={<SchedulerJobs />} />
           <Route path="/system/jobs/workflow" element={<WorkflowJobs />} />
+          <Route path="/system/jobs/cob" element={<CobJobs />} />
           <Route path="/system/jobs/:id/edit" element={<EditSchedulerJob />} />
           <Route
             path="/system/jobs/:id/history"
