@@ -292,6 +292,7 @@ import SavingsAccountTransactions from '@/pages/saving-product/saving-account-ac
 import SavingsAccountCommand from '@/pages/saving-product/saving-account-actions/savings-account-command/SavingsAccountCommand'
 import UndoApprovalSavingsAccount from '@/pages/saving-product/saving-account-actions/undo-approval-savings-account/UndoApprovalSavingsAccount'
 import TransferFunds from '@/pages/saving-product/saving-account-actions/transfer-funds/TransferFunds'
+import ViewAccountTransfer from '@/pages/saving-product/account-transfers/ViewAccountTransfer'
 import LoansView from '@/pages/loans/loans-view/LoansView'
 import LoansGeneralTab from '@/pages/loans/loans-view/general-tab/LoansGeneralTab'
 import LoansAccountDetails from '@/pages/loans/loans-view/account-details/LoansAccountDetails'
@@ -1826,6 +1827,10 @@ const AppRoutes = () => {
                 <Route
                   path={`${account}/actions/TransferFunds`}
                   element={<TransferFunds />}
+                />
+                <Route
+                  path={`${account}/transfer-funds/account-transfers/:transferId`}
+                  element={<ViewAccountTransfer />}
                 />
                 {/* Close, interest, block/unblock, hold, withdraw and delete */}
                 <Route

@@ -47,6 +47,27 @@
     "paymentType": "Tipo di pagamento",
     "paymentTypePlaceholder": "Seleziona il tipo di pagamento"
   },
+  "accountTransfer": {
+    "title": "Trasferimento tra conti",
+    "back": "Torna alle transazioni",
+    "active": "Attivo",
+    "reversed": "Stornato",
+    "loading": "Caricamento...",
+    "loadFailed": "Impossibile caricare il trasferimento tra conti.",
+    "transactionDetails": "Dettagli della transazione",
+    "transferredFrom": "Trasferito da",
+    "transferredTo": "Trasferito a",
+    "amount": "Importo della transazione",
+    "description": "Descrizione",
+    "office": "Filiale",
+    "client": "Cliente",
+    "accountType": "Tipo di conto",
+    "accountNo": "N. conto",
+    "accountTypes": {
+      "loan": "Conto prestito",
+      "savings": "Conto di risparmio"
+    }
+  },
   "buttons": {
     "cancel": "Annulla",
     "submit": "Invia",

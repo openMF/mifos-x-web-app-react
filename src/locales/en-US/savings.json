@@ -47,6 +47,27 @@
     "paymentType": "Payment Type",
     "paymentTypePlaceholder": "Select payment type"
   },
+  "accountTransfer": {
+    "title": "Account Transfer",
+    "back": "Back to Transactions",
+    "active": "Active",
+    "reversed": "Reversed",
+    "loading": "Loading...",
+    "loadFailed": "Couldn't load the account transfer.",
+    "transactionDetails": "Transaction Details",
+    "transferredFrom": "Transferred From",
+    "transferredTo": "Transferred To",
+    "amount": "Transaction Amount",
+    "description": "Description",
+    "office": "Office",
+    "client": "Client",
+    "accountType": "Account Type",
+    "accountNo": "Account No",
+    "accountTypes": {
+      "loan": "Loan Account",
+      "savings": "Savings Account"
+    }
+  },
   "buttons": {
     "cancel": "Cancel",
     "submit": "Submit",
