@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import type { AxiosError } from 'axios'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import { HasPermission } from '@/components/custom/permissions/PermissionGuard'
 import RouteSuccessMessage from '@/components/custom/route-success-message/RouteSuccessMessage'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,7 +25,7 @@ import {
 import { formatDate } from '@/lib/date-utils'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowLeft, faPen } from '@fortawesome/free-solid-svg-icons'
+import { faArrowLeft, faCoins, faPen } from '@fortawesome/free-solid-svg-icons'
 
 import {
   ProductsApi,
@@ -201,12 +202,25 @@ const ViewShareProduct = () => {
           {t('common:actions.back')}
         </Button>
         {!pageError && product && (
-          <Button
-            onClick={() => navigate(`/products/share-products/${id}/edit`)}
-          >
-            <FontAwesomeIcon icon={faPen} className="mr-2" />
-            {t('common:actions.edit')}
-          </Button>
+          <div className="flex gap-2">
+            <HasPermission permission="READ_DIVIDEND_SHAREPRODUCT">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  navigate(`/products/share-products/${id}/dividends`)
+                }
+              >
+                <FontAwesomeIcon icon={faCoins} className="mr-2" />
+                {t('shareDividends.title')}
+              </Button>
+            </HasPermission>
+            <Button
+              onClick={() => navigate(`/products/share-products/${id}/edit`)}
+            >
+              <FontAwesomeIcon icon={faPen} className="mr-2" />
+              {t('common:actions.edit')}
+            </Button>
+          </div>
         )}
       </div>
 

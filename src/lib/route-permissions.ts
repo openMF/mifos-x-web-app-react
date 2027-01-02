@@ -176,6 +176,15 @@ const ROUTE_RULES: RouteRule[] = [
     pattern: '/products/breach-configurations/:id/edit',
     permission: 'UPDATE_WORKINGCAPITALBREACH',
   },
+
+  {
+    pattern: '/products/share-products/:id/dividends',
+    permission: 'READ_DIVIDEND_SHAREPRODUCT',
+  },
+  {
+    pattern: '/products/share-products/:id/dividends/create',
+    permission: 'CREATE_DIVIDEND_SHAREPRODUCT',
+  },
 ]
 
 /**
