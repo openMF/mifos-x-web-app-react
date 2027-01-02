@@ -390,6 +390,7 @@
     "category": "Categoria",
     "confirmAction": "Sei sicuro di voler eseguire questa azione?",
     "confirmDelete": "Sei sicuro di voler eliminare questo elemento?",
+    "deleteFailed": "Impossibile eliminare questo elemento. Riprova.",
     "contactInformation": "Informazioni di contatto",
     "coverImage": "Immagine di copertina",
     "decimalsToDisplay": "Decimali da visualizzare",

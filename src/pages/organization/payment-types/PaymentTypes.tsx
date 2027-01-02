@@ -28,6 +28,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
+import { DeleteConfirmDialog } from '@/components/custom/delete/DeleteConfirmDialog'
 import { getConfiguration } from '@/lib/fineract-openapi'
 import { PaymentTypeApi, type PaymentTypeData } from '@/fineract-api'
 import { Pencil, Trash2, Plus, CheckCircle, XCircle } from 'lucide-react'
@@ -79,12 +80,8 @@ const Payment = () => {
 
   // delete payment type
   const handleDelete = async (deleteId: number) => {
-    try {
-      await api.deleteCode1(deleteId)
-      setData(prev => prev.filter(item => item.id !== deleteId))
-    } catch (err) {
-      console.error('Failed to delete Payment Type', err)
-    }
+    await api.deleteCode1(deleteId)
+    setData(prev => prev.filter(item => item.id !== deleteId))
   }
 
   // render boolean icons
@@ -213,15 +210,18 @@ const Payment = () => {
                       Edit
                     </Button>
                     {/* delete action */}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-rose-500"
-                      onClick={() => handleDelete(item.id!)}
+                    <DeleteConfirmDialog
+                      onConfirm={() => handleDelete(item.id!)}
                     >
-                      <Trash2 className="w-4 h-4 mr-1" />
-                      Delete
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-rose-500"
+                      >
+                        <Trash2 className="w-4 h-4 mr-1" />
+                        Delete
+                      </Button>
+                    </DeleteConfirmDialog>
                   </div>
                 </TableCell>
               </TableRow>
