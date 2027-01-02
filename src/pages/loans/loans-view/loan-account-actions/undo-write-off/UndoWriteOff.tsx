@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,7 @@ const loanTransactionsApi = new LoanTransactionsApi(getConfiguration())
 
 /** Undo Write-off for a written-off loan, as in the Angular web app */
 const UndoWriteOff = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const navigate = useNavigate()
   const { loanId } = useParams()
   const loanViewPath = useLoanViewPath()
@@ -58,8 +60,7 @@ const UndoWriteOff = () => {
     } catch (e) {
       console.error('undo write-off failed', e)
       setError(
-        datatableErrorMessage(e) ??
-          'Could not undo the write-off. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.undoWriteOff')
       )
     } finally {
       setSaving(false)
@@ -67,14 +68,13 @@ const UndoWriteOff = () => {
   }
 
   return (
-    <LoanActionLayout title="Undo Write-off">
-      <p>
-        The write-off is reversed and the loan becomes active again with its
-        outstanding balance.
-      </p>
+    <LoanActionLayout title={t('loans:actionPages.titles.undoWriteOff')}>
+      <p>{t('loans:actionPages.messages.undoWriteOffHint')}</p>
 
       <div className="space-y-2">
-        <Label htmlFor="undo-write-off-note">Note</Label>
+        <Label htmlFor="undo-write-off-note">
+          {t('loans:actionPages.fields.note')}
+        </Label>
         <Textarea
           id="undo-write-off-note"
           rows={3}
@@ -92,7 +92,7 @@ const UndoWriteOff = () => {
           onClick={() => navigate(-1)}
           disabled={saving}
         >
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           type="button"
@@ -100,7 +100,9 @@ const UndoWriteOff = () => {
           onClick={onSubmit}
           disabled={!loanId || saving}
         >
-          {saving ? 'Submitting...' : 'Submit'}
+          {saving
+            ? t('loans:delinquencyTags.submitting')
+            : t('common:actions.submit')}
         </Button>
       </div>
     </LoanActionLayout>

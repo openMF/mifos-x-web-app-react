@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
@@ -47,6 +49,7 @@ const dayBefore = (iso: string) => {
  * what is due on it, like the Angular web app.
  */
 const ContractTermination = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const navigate = useNavigate()
   const { loanId } = useParams()
   const loanViewPath = useLoanViewPath()
@@ -107,7 +110,7 @@ const ContractTermination = () => {
         console.error('contract termination template failed', e)
         setError(
           datatableErrorMessage(e) ??
-            'Could not load the amounts due on this date.'
+            i18next.t('loans:actionPages.errors.loadDueAmounts')
         )
       })
     return () => {
@@ -144,7 +147,7 @@ const ContractTermination = () => {
       console.error('contract termination failed', e)
       setError(
         datatableErrorMessage(e) ??
-          'Contract Termination failed. Please try again.'
+          t('loans:actionPages.errors.contractTermination')
       )
     } finally {
       setSaving(false)
@@ -154,9 +157,11 @@ const ContractTermination = () => {
   const currency = preview?.currency?.code ?? ''
 
   return (
-    <LoanActionLayout title="Contract Termination">
+    <LoanActionLayout title={t('loans:contractTermination')}>
       <div className="space-y-2">
-        <Label htmlFor="termination-date">Transaction Date*</Label>
+        <Label htmlFor="termination-date">
+          {t('loans:actionPages.fields.transactionDate')}*
+        </Label>
         <Input
           id="termination-date"
           type="date"
@@ -170,31 +175,36 @@ const ContractTermination = () => {
         />
         {transactionDate && !dateInRange && (
           <p className="text-sm text-red-600">
-            The date must be on or after the business date and before the
-            maturity date.
+            {t('loans:actionPages.messages.terminationDateRange')}
           </p>
         )}
       </div>
 
       {preview && (
         <div className="grid grid-cols-2 gap-y-2 rounded-md border border-zinc-200 dark:border-zinc-700 p-4">
-          <div className="font-medium">Principal</div>
+          <div className="font-medium">{t('loans:list.principal')}</div>
           <div className="text-right">
             {currency} {formatAmount(preview.principalPortion)}
           </div>
-          <div className="font-medium">Interest</div>
+          <div className="font-medium">{t('loans:dashboard.interest')}</div>
           <div className="text-right">
             {currency} {formatAmount(preview.interestPortion)}
           </div>
-          <div className="font-medium">Fees</div>
+          <div className="font-medium">
+            {t('loans:actionPages.fields.fees')}
+          </div>
           <div className="text-right">
             {currency} {formatAmount(preview.feeChargesPortion)}
           </div>
-          <div className="font-medium">Penalties</div>
+          <div className="font-medium">
+            {t('loans:actionPages.fields.penalties')}
+          </div>
           <div className="text-right">
             {currency} {formatAmount(preview.penaltyChargesPortion)}
           </div>
-          <div className="font-semibold">Total</div>
+          <div className="font-semibold">
+            {t('loans:actionPages.fields.total')}
+          </div>
           <div className="text-right font-semibold">
             {currency} {formatAmount(preview.amount)}
           </div>
@@ -202,7 +212,9 @@ const ContractTermination = () => {
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="termination-external-id">External Id</Label>
+        <Label htmlFor="termination-external-id">
+          {t('loans:list.fields.externalId')}
+        </Label>
         <Input
           id="termination-external-id"
           value={externalId}
@@ -211,7 +223,9 @@ const ContractTermination = () => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="termination-note">Note</Label>
+        <Label htmlFor="termination-note">
+          {t('loans:actionPages.fields.note')}
+        </Label>
         <Textarea
           id="termination-note"
           rows={3}
@@ -229,7 +243,7 @@ const ContractTermination = () => {
           onClick={() => navigate(-1)}
           disabled={saving}
         >
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           type="button"
@@ -237,7 +251,9 @@ const ContractTermination = () => {
           onClick={onSubmit}
           disabled={!loanId || !dateInRange || saving}
         >
-          {saving ? 'Submitting...' : 'Submit'}
+          {saving
+            ? t('loans:delinquencyTags.submitting')
+            : t('common:actions.submit')}
         </Button>
       </div>
     </LoanActionLayout>

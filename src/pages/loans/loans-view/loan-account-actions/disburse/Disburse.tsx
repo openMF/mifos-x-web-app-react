@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -25,7 +26,10 @@ const loanTransactionsApi = new LoanTransactionsApi(getConfiguration())
 type PaymentType = { id: number; name: string }
 
 const Disburse = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Disburse' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:disburse'),
+  })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -102,7 +106,7 @@ const Disburse = () => {
     } catch (e) {
       console.error('disburse failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Disbursement failed. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.disburse')
       )
     } finally {
       setSaving(false)
@@ -114,12 +118,12 @@ const Disburse = () => {
       <AppBreadCrumbs items={breadcrumbs} />
 
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Disburse</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t('loans:disburse')}</h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* Disbursed On */}
           <div className="w-full space-y-2">
-            <Label>Disbursed On*</Label>
+            <Label>{t('loans:actionPages.fields.disbursedOn')}*</Label>
             <Input
               type="date"
               value={disbursedOn}
@@ -132,7 +136,7 @@ const Disburse = () => {
 
           {/* Transaction Amount */}
           <div className="w-full space-y-2">
-            <Label>Transaction Amount*</Label>
+            <Label>{t('loans:actionPages.fields.transactionAmount')}*</Label>
             <div className="flex items-center gap-3">
               <Input value={currencyCode} readOnly className="w-24" />
               <Input
@@ -144,14 +148,14 @@ const Disburse = () => {
                 }}
                 min="0"
                 step="0.01"
-                placeholder="Enter amount"
+                placeholder={t('loans:actionPages.placeholders.enterAmount')}
               />
             </div>
           </div>
 
           {/* External Id */}
           <div className="w-full space-y-2">
-            <Label>External Id</Label>
+            <Label>{t('loans:list.fields.externalId')}</Label>
             <Input
               value={externalId}
               onChange={e => setExternalId(e.target.value)}
@@ -162,8 +166,10 @@ const Disburse = () => {
           {/* Payment Type */}
           <div className="w-full space-y-2">
             <AppSelect
-              selectLabel="Payment Type"
-              selectPlaceholder="Select payment type"
+              selectLabel={t('loans:actionPages.fields.paymentType')}
+              selectPlaceholder={t(
+                'loans:actionPages.placeholders.selectPaymentType'
+              )}
               selectValue={paymentTypeId}
               selectOnChange={setPaymentTypeId}
               selectOptions={paymentTypes}
@@ -177,41 +183,43 @@ const Disburse = () => {
               checked={showPaymentDetails}
               onCheckedChange={v => setShowPaymentDetails(Boolean(v))}
             />
-            <span className="text-sm font-medium">Show Payment Details</span>
+            <span className="text-sm font-medium">
+              {t('loans:actionPages.buttons.showPaymentDetails')}
+            </span>
           </div>
 
           {showPaymentDetails && (
             <div className="grid grid-cols-1 gap-4">
               <div className="space-y-2">
-                <Label>Account #</Label>
+                <Label>{t('loans:actionPages.fields.accountNumber')}</Label>
                 <Input
                   value={accountNumber}
                   onChange={e => setAccountNumber(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Cheque #</Label>
+                <Label>{t('loans:actionPages.fields.chequeNumber')}</Label>
                 <Input
                   value={checkNumber}
                   onChange={e => setCheckNumber(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Routing Code</Label>
+                <Label>{t('loans:actionPages.fields.routingCode')}</Label>
                 <Input
                   value={routingCode}
                   onChange={e => setRoutingCode(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Receipt #</Label>
+                <Label>{t('loans:actionPages.fields.receiptNumber')}</Label>
                 <Input
                   value={receiptNumber}
                   onChange={e => setReceiptNumber(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Bank #</Label>
+                <Label>{t('loans:actionPages.fields.bankNumber')}</Label>
                 <Input
                   value={bankNumber}
                   onChange={e => setBankNumber(e.target.value)}
@@ -222,7 +230,7 @@ const Disburse = () => {
 
           {/* Note */}
           <div className="w-full space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <Input value={note} onChange={e => setNote(e.target.value)} />
           </div>
 
@@ -240,14 +248,14 @@ const Disburse = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

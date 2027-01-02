@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -59,9 +60,18 @@ export type RepaymentCommand =
   | 'creditBalanceRefund'
   | 'recoverypayment'
 
+const TITLES = {
+  repayment: 'loans:makeRepayment',
+  goodwillCredit: 'loans:goodwillCredit',
+  interestPaymentWaiver: 'loans:interestPaymentWaiver',
+  payoutRefund: 'loans:payoutRefund',
+  merchantIssuedRefund: 'loans:merchantIssuedRefund',
+  creditBalanceRefund: 'loans:actionPages.titles.creditBalanceRefund',
+  recoverypayment: 'loans:actionPages.titles.recoveryPayment',
+} as const satisfies Record<RepaymentCommand, string>
+
 interface MakeRepaymentProps {
   command?: RepaymentCommand
-  title?: string
   /** Start the amount at the one the template suggests (the overpaid or written-off amount) */
   prefillAmount?: boolean
   /** Credit Balance Refund takes no payment type, as in the Angular web app */
@@ -70,11 +80,12 @@ interface MakeRepaymentProps {
 
 const MakeRepayment = ({
   command = 'repayment',
-  title = 'Make Repayment',
   prefillAmount = false,
   showPaymentType = true,
 }: MakeRepaymentProps) => {
-  const breadcrumbs = useAccountBreadcrumbs()
+  const { t } = useTranslation(['loans', 'common'])
+  const title = t(TITLES[command])
+  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: title })
   const navigate = useNavigate()
   const { clientId, groupId, loanId } = useParams()
 
@@ -191,7 +202,10 @@ const MakeRepayment = ({
       )
     } catch (e) {
       console.error('repayment failed', e)
-      setError(datatableErrorMessage(e) ?? `${title} failed. Please try again.`)
+      setError(
+        datatableErrorMessage(e) ??
+          t('loans:actionPages.errors.actionFailed', { action: title })
+      )
     } finally {
       setSaving(false)
     }
@@ -207,7 +221,7 @@ const MakeRepayment = ({
         <div className="space-y-6">
           {/* date */}
           <div className="space-y-2">
-            <Label>Transaction Date*</Label>
+            <Label>{t('loans:actionPages.fields.transactionDate')}*</Label>
             <Input
               type="date"
               value={transactionDate}
@@ -217,20 +231,24 @@ const MakeRepayment = ({
 
           {principal + interest + fees + penalties > 0 && (
             <div className="grid grid-cols-2 gap-y-2">
-              <div className="font-medium">Principal</div>
+              <div className="font-medium">{t('loans:list.principal')}</div>
               <div className="text-right">{principal}</div>
-              <div className="font-medium">Interest</div>
+              <div className="font-medium">{t('loans:dashboard.interest')}</div>
               <div className="text-right">{interest}</div>
-              <div className="font-medium">Fees</div>
+              <div className="font-medium">
+                {t('loans:actionPages.fields.fees')}
+              </div>
               <div className="text-right">{fees}</div>
-              <div className="font-medium">Penalties</div>
+              <div className="font-medium">
+                {t('loans:actionPages.fields.penalties')}
+              </div>
               <div className="text-right">{penalties}</div>
             </div>
           )}
 
           {/* amount */}
           <div className="space-y-2">
-            <Label>Transaction Amount*</Label>
+            <Label>{t('loans:actionPages.fields.transactionAmount')}*</Label>
             <div className="flex items-center gap-2">
               <div className="px-3 py-2 rounded-md bg-zinc-100 dark:bg-zinc-700 text-sm">
                 {currencyCode}
@@ -249,7 +267,7 @@ const MakeRepayment = ({
 
           {/* external id */}
           <div className="space-y-2">
-            <Label>External Id</Label>
+            <Label>{t('loans:list.fields.externalId')}</Label>
             <Input
               value={externalId}
               onChange={e => setExternalId(e.target.value)}
@@ -260,12 +278,14 @@ const MakeRepayment = ({
             <>
               {/* payment type */}
               <div className="space-y-2">
-                <Label>Payment Type</Label>
+                <Label>{t('loans:actionPages.fields.paymentType')}</Label>
                 <AppSelect
                   selectLabel=""
                   selectValue={paymentTypeId}
                   selectOnChange={setPaymentTypeId}
-                  selectPlaceholder="Select payment type"
+                  selectPlaceholder={t(
+                    'loans:actionPages.placeholders.selectPaymentType'
+                  )}
                   selectOptions={paymentTypes.map(p => ({
                     id: p.id,
                     name: p.name,
@@ -286,42 +306,42 @@ const MakeRepayment = ({
                   htmlFor="toggle-details"
                   className={showPaymentDetails ? 'text-rose-500' : ''}
                 >
-                  Show Payment Details
+                  {t('loans:actionPages.buttons.showPaymentDetails')}
                 </Label>
               </div>
 
               {showPaymentDetails && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label>Account #</Label>
+                    <Label>{t('loans:actionPages.fields.accountNumber')}</Label>
                     <Input
                       value={accountNumber}
                       onChange={e => setAccountNumber(e.target.value)}
                     />
                   </div>
                   <div>
-                    <Label>Cheque #</Label>
+                    <Label>{t('loans:actionPages.fields.chequeNumber')}</Label>
                     <Input
                       value={checkNumber}
                       onChange={e => setCheckNumber(e.target.value)}
                     />
                   </div>
                   <div>
-                    <Label>Routing Code</Label>
+                    <Label>{t('loans:actionPages.fields.routingCode')}</Label>
                     <Input
                       value={routingCode}
                       onChange={e => setRoutingCode(e.target.value)}
                     />
                   </div>
                   <div>
-                    <Label>Receipt #</Label>
+                    <Label>{t('loans:actionPages.fields.receiptNumber')}</Label>
                     <Input
                       value={receiptNumber}
                       onChange={e => setReceiptNumber(e.target.value)}
                     />
                   </div>
                   <div>
-                    <Label>Bank #</Label>
+                    <Label>{t('loans:actionPages.fields.bankNumber')}</Label>
                     <Input
                       value={bankNumber}
                       onChange={e => setBankNumber(e.target.value)}
@@ -334,7 +354,7 @@ const MakeRepayment = ({
 
           {/* note */}
           <div className="space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <textarea
               rows={3}
               className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2"
@@ -357,14 +377,16 @@ const MakeRepayment = ({
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
               disabled={!canSubmit || saving}
               onClick={onSubmit}
             >
-              {saving ? 'Submitting...' : 'Submit'}
+              {saving
+                ? t('loans:delinquencyTags.submitting')
+                : t('common:actions.submit')}
             </Button>
           </div>
         </div>

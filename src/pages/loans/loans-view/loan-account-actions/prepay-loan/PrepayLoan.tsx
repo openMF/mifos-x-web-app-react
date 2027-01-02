@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -24,7 +25,10 @@ const loanTransactionsApi = new LoanTransactionsApi(getConfiguration())
 type PaymentType = { id: number; name: string }
 
 const PrepayLoan = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Prepay Loan' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:prepayLoan'),
+  })
   const navigate = useNavigate()
   // The loan action routes name the loan id `:loanId` (or, before MXWAR-189, `:id`).
   const params = useParams()
@@ -121,9 +125,7 @@ const PrepayLoan = () => {
       navigate(-1)
     } catch (e) {
       console.error('prepay failed', e)
-      setError(
-        datatableErrorMessage(e) ?? 'Prepayment failed. Please try again.'
-      )
+      setError(datatableErrorMessage(e) ?? t('loans:actionPages.errors.prepay'))
     } finally {
       setSaving(false)
     }
@@ -136,12 +138,12 @@ const PrepayLoan = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Prepay Loan</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t('loans:prepayLoan')}</h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* transaction date */}
           <div className="space-y-2">
-            <Label>Transaction Date*</Label>
+            <Label>{t('loans:actionPages.fields.transactionDate')}*</Label>
             <Input
               type="date"
               value={transactionDate}
@@ -155,26 +157,26 @@ const PrepayLoan = () => {
           {/* loan breakdown */}
           <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
-              <Label>Principal</Label>
+              <Label>{t('loans:list.principal')}</Label>
               <Input value={principalDisplay} readOnly />
             </div>
             <div className="space-y-2">
-              <Label>Interest</Label>
+              <Label>{t('loans:dashboard.interest')}</Label>
               <Input value={interestDisplay} readOnly />
             </div>
             <div className="space-y-2">
-              <Label>Fees</Label>
+              <Label>{t('loans:actionPages.fields.fees')}</Label>
               <Input value={feesDisplay} readOnly />
             </div>
             <div className="space-y-2">
-              <Label>Penalties</Label>
+              <Label>{t('loans:actionPages.fields.penalties')}</Label>
               <Input value={penaltiesDisplay} readOnly />
             </div>
           </div>
 
           {/* total transaction amount */}
           <div className="space-y-2">
-            <Label>Transaction Amount*</Label>
+            <Label>{t('loans:actionPages.fields.transactionAmount')}*</Label>
             <div className="flex items-center gap-3">
               <Input value={currencyCode} readOnly className="w-24" />
               <Input value={amountDisplay} readOnly />
@@ -183,7 +185,7 @@ const PrepayLoan = () => {
 
           {/* external id */}
           <div className="space-y-2">
-            <Label>External Id</Label>
+            <Label>{t('loans:list.fields.externalId')}</Label>
             <Input
               value={externalId}
               onChange={e => setExternalId(e.target.value)}
@@ -193,8 +195,10 @@ const PrepayLoan = () => {
           {/* payment type */}
           <div className="space-y-2">
             <AppSelect
-              selectLabel="Payment Type"
-              selectPlaceholder="Select payment type"
+              selectLabel={t('loans:actionPages.fields.paymentType')}
+              selectPlaceholder={t(
+                'loans:actionPages.placeholders.selectPaymentType'
+              )}
               selectValue={paymentTypeId}
               selectOnChange={setPaymentTypeId}
               selectOptions={paymentTypes}
@@ -208,42 +212,44 @@ const PrepayLoan = () => {
               checked={showPaymentDetails}
               onCheckedChange={v => setShowPaymentDetails(Boolean(v))}
             />
-            <span className="text-sm font-medium">Show Payment Details</span>
+            <span className="text-sm font-medium">
+              {t('loans:actionPages.buttons.showPaymentDetails')}
+            </span>
           </div>
 
           {/* extra payment details */}
           {showPaymentDetails && (
             <div className="grid grid-cols-1 gap-4">
               <div className="space-y-2">
-                <Label>Account #</Label>
+                <Label>{t('loans:actionPages.fields.accountNumber')}</Label>
                 <Input
                   value={accountNumber}
                   onChange={e => setAccountNumber(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Cheque #</Label>
+                <Label>{t('loans:actionPages.fields.chequeNumber')}</Label>
                 <Input
                   value={checkNumber}
                   onChange={e => setCheckNumber(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Routing Code</Label>
+                <Label>{t('loans:actionPages.fields.routingCode')}</Label>
                 <Input
                   value={routingCode}
                   onChange={e => setRoutingCode(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Receipt #</Label>
+                <Label>{t('loans:actionPages.fields.receiptNumber')}</Label>
                 <Input
                   value={receiptNumber}
                   onChange={e => setReceiptNumber(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Bank #</Label>
+                <Label>{t('loans:actionPages.fields.bankNumber')}</Label>
                 <Input
                   value={bankNumber}
                   onChange={e => setBankNumber(e.target.value)}
@@ -254,7 +260,7 @@ const PrepayLoan = () => {
 
           {/* note */}
           <div className="space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <textarea
               value={note}
               onChange={e => setNote(e.target.value)}
@@ -276,14 +282,14 @@ const PrepayLoan = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

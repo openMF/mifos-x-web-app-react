@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ import { useLoanViewPath } from '@/pages/loans/loans-view/loan-view-shared'
  * held funds, like the confirm dialog of the Angular web app.
  */
 const RecoverFromGuarantor = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const navigate = useNavigate()
   const { loanId } = useParams()
   const loanViewPath = useLoanViewPath()
@@ -39,8 +41,7 @@ const RecoverFromGuarantor = () => {
     } catch (e) {
       console.error('recover from guarantor failed', e)
       setError(
-        datatableErrorMessage(e) ??
-          'Could not recover from the guarantors. Please try again.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.recover')
       )
     } finally {
       setSaving(false)
@@ -48,11 +49,10 @@ const RecoverFromGuarantor = () => {
   }
 
   return (
-    <LoanActionLayout title="Recover From Guarantor">
-      <p>
-        Are you sure you want to recover from the guarantors? The overdue amount
-        is taken from the funds the guarantors have on hold for this loan.
-      </p>
+    <LoanActionLayout
+      title={t('loans:actionPages.titles.recoverFromGuarantor')}
+    >
+      <p>{t('loans:actionPages.messages.recoverConfirm')}</p>
 
       {error && <ErrorMessage>{error}</ErrorMessage>}
 
@@ -63,7 +63,7 @@ const RecoverFromGuarantor = () => {
           onClick={() => navigate(-1)}
           disabled={saving}
         >
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           type="button"
@@ -71,7 +71,9 @@ const RecoverFromGuarantor = () => {
           onClick={onConfirm}
           disabled={!loanId || saving}
         >
-          {saving ? 'Recovering...' : 'Confirm'}
+          {saving
+            ? t('loans:actionPages.buttons.recovering')
+            : t('loans:delinquencyTags.confirm')}
         </Button>
       </div>
     </LoanActionLayout>

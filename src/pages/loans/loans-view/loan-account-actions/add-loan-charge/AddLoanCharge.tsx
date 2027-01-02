@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -16,7 +17,10 @@ import { Input } from '@/components/ui/input'
 import AppSelect from '@/components/custom/select/AppSelect'
 
 const AddLoanCharge = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Add Loan Charge' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:addLoanCharge'),
+  })
   const navigate = useNavigate()
 
   // form state
@@ -65,14 +69,18 @@ const AddLoanCharge = () => {
 
       {/* centered form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Add Loan Charge</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('loans:addLoanCharge')}
+        </h2>
 
         <div className="space-y-6">
           {/* Charge dropdown */}
           <div className="w-full space-y-2">
             <AppSelect
-              selectLabel="Charge"
-              selectPlaceholder="Select charge"
+              selectLabel={t('loans:actionPages.fields.charge')}
+              selectPlaceholder={t(
+                'loans:actionPages.placeholders.selectCharge'
+              )}
               selectValue={chargeId}
               selectOnChange={onChangeCharge}
               selectOptions={[]}
@@ -82,12 +90,12 @@ const AddLoanCharge = () => {
 
           {/* Amount input */}
           <div className="w-full space-y-2">
-            <Label>Amount*</Label>
+            <Label>{t('loans:actionPages.fields.amount')}*</Label>
             <Input
               type="number"
               value={amount}
               onChange={e => setAmount(e.target.value)}
-              placeholder="Enter amount"
+              placeholder={t('loans:actionPages.placeholders.enterAmount')}
               className="w-full"
               min="0"
               step="0.01"
@@ -96,20 +104,20 @@ const AddLoanCharge = () => {
 
           {/* Charge Calculation */}
           <div className="w-full space-y-2">
-            <Label>Charge Calculation</Label>
+            <Label>{t('loans:actionPages.fields.chargeCalculation')}</Label>
             <Input value={chargeCalculation} readOnly className="w-full" />
           </div>
 
           {/* Charge Time */}
           <div className="w-full space-y-2">
-            <Label>Charge Time</Label>
+            <Label>{t('loans:actionPages.fields.chargeTime')}</Label>
             <Input value={chargeTime} readOnly className="w-full" />
           </div>
 
           {/* Due On (only if needed) */}
           {needsDueDate && (
             <div className="w-full space-y-2">
-              <Label>Due On*</Label>
+              <Label>{t('loans:actionPages.fields.dueOn')}*</Label>
               <Input
                 type="date"
                 value={dueOn}
@@ -127,14 +135,14 @@ const AddLoanCharge = () => {
               className="cursor-pointer"
               onClick={() => navigate(-1)}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white cursor-pointer"
               onClick={onSubmit}
               disabled={!canSubmit}
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </div>

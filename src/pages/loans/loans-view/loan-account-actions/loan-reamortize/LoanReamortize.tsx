@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -14,7 +15,10 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
 const LoanReamortize = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Re-Amortize' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('loans:reAmortize'),
+  })
   const navigate = useNavigate()
 
   // form state
@@ -34,18 +38,18 @@ const LoanReamortize = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Re-Amortize</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t('loans:reAmortize')}</h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* reason */}
           <div className="space-y-2">
-            <Label>Reason</Label>
+            <Label>{t('loans:actionPages.fields.reason')}</Label>
             <Input value={reason} onChange={e => setReason(e.target.value)} />
           </div>
 
           {/* external id */}
           <div className="space-y-2">
-            <Label>External Id</Label>
+            <Label>{t('loans:list.fields.externalId')}</Label>
             <Input
               value={externalId}
               onChange={e => setExternalId(e.target.value)}
@@ -59,13 +63,13 @@ const LoanReamortize = () => {
               variant="outline"
               onClick={() => navigate(-1)}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

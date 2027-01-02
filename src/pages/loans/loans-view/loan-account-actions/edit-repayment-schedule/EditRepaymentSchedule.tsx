@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
@@ -78,11 +80,12 @@ const DATE_FORMAT = 'dd MMMM yyyy'
  * check the result, then save it, like the Angular web app.
  */
 const EditRepaymentSchedule = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const navigate = useNavigate()
   const { loanId } = useParams()
   const loanViewPath = useLoanViewPath()
   const breadcrumbs = useAccountBreadcrumbs({
-    actionLabel: 'Edit Repayment Schedule',
+    actionLabel: t('loans:actionPages.titles.editSchedule'),
   })
 
   const [schedule, setSchedule] = useState<Schedule | null>(null)
@@ -111,7 +114,8 @@ const EditRepaymentSchedule = () => {
     } catch (e) {
       console.error('repayment schedule load failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Could not load the repayment schedule.'
+        datatableErrorMessage(e) ??
+          i18next.t('loans:actionPages.errors.loadSchedule')
       )
     } finally {
       setLoading(false)
@@ -215,7 +219,8 @@ const EditRepaymentSchedule = () => {
     } catch (e) {
       console.error('schedule calculation failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Could not calculate the new schedule.'
+        datatableErrorMessage(e) ??
+          t('loans:actionPages.errors.calculateSchedule')
       )
     } finally {
       setBusy(false)
@@ -231,7 +236,7 @@ const EditRepaymentSchedule = () => {
     } catch (e) {
       console.error('schedule variations failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Could not save the schedule changes.'
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.saveSchedule')
       )
       setBusy(false)
     }
@@ -249,7 +254,8 @@ const EditRepaymentSchedule = () => {
     } catch (e) {
       console.error('schedule reset failed', e)
       setError(
-        datatableErrorMessage(e) ?? 'Could not recover the original schedule.'
+        datatableErrorMessage(e) ??
+          t('loans:actionPages.errors.recoverSchedule')
       )
     } finally {
       setBusy(false)
@@ -264,18 +270,26 @@ const EditRepaymentSchedule = () => {
       <AppBreadCrumbs items={breadcrumbs} />
 
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-6xl mx-auto space-y-6">
-        <h2 className="text-2xl font-semibold">Edit Repayment Schedule</h2>
+        <h2 className="text-2xl font-semibold">
+          {t('loans:actionPages.titles.editSchedule')}
+        </h2>
 
-        {loading && <p className="text-sm text-zinc-500">Loading...</p>}
+        {loading && (
+          <p className="text-sm text-zinc-500">{t('common:ui.loading')}</p>
+        )}
 
         {!loading && schedule && (
           <>
             {/* pattern update */}
             <div className="rounded-md border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
-              <h3 className="font-medium">Pattern Update</h3>
+              <h3 className="font-medium">
+                {t('loans:actionPages.messages.patternUpdate')}
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                 <div className="space-y-2">
-                  <Label htmlFor="pattern-from">From Installment</Label>
+                  <Label htmlFor="pattern-from">
+                    {t('loans:actionPages.fields.fromInstallment')}
+                  </Label>
                   <Input
                     id="pattern-from"
                     type="number"
@@ -286,7 +300,9 @@ const EditRepaymentSchedule = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pattern-to">To Installment</Label>
+                  <Label htmlFor="pattern-to">
+                    {t('loans:actionPages.fields.toInstallment')}
+                  </Label>
                   <Input
                     id="pattern-to"
                     type="number"
@@ -297,7 +313,9 @@ const EditRepaymentSchedule = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pattern-amount">Installment Amount</Label>
+                  <Label htmlFor="pattern-amount">
+                    {t('loans:actionPages.fields.installmentAmount')}
+                  </Label>
                   <Input
                     id="pattern-amount"
                     type="number"
@@ -315,7 +333,7 @@ const EditRepaymentSchedule = () => {
                     busy || !patternFrom || !patternTo || !patternAmount
                   }
                 >
-                  Apply
+                  {t('loans:actionPages.buttons.apply')}
                 </Button>
               </div>
             </div>
@@ -325,13 +343,25 @@ const EditRepaymentSchedule = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>#</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead>New Due Date</TableHead>
-                  <TableHead className="text-right">Principal</TableHead>
-                  <TableHead className="text-right">Interest</TableHead>
-                  <TableHead className="text-right">Installment</TableHead>
-                  <TableHead>New Installment Amount</TableHead>
-                  <TableHead className="text-center">Delete</TableHead>
+                  <TableHead>{t('loans:actionPages.fields.dueDate')}</TableHead>
+                  <TableHead>
+                    {t('loans:actionPages.fields.newDueDate')}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t('loans:list.principal')}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t('loans:dashboard.interest')}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t('loans:actionPages.fields.installment')}
+                  </TableHead>
+                  <TableHead>
+                    {t('loans:actionPages.fields.newInstallmentAmount')}
+                  </TableHead>
+                  <TableHead className="text-center">
+                    {t('common:actions.delete')}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -354,7 +384,10 @@ const EditRepaymentSchedule = () => {
                       <TableCell>
                         <Input
                           type="date"
-                          aria-label={`New due date for installment ${p.period}`}
+                          aria-label={t(
+                            'loans:actionPages.messages.newDueDateFor',
+                            { number: p.period }
+                          )}
                           className="w-40"
                           value={change.modifiedDueDate ?? ''}
                           disabled={busy || change.deleted}
@@ -382,7 +415,10 @@ const EditRepaymentSchedule = () => {
                           type="number"
                           min="0"
                           step="0.01"
-                          aria-label={`New amount for installment ${p.period}`}
+                          aria-label={t(
+                            'loans:actionPages.messages.newAmountFor',
+                            { number: p.period }
+                          )}
                           className="w-36"
                           value={change.installmentAmount ?? ''}
                           disabled={busy || change.deleted}
@@ -396,7 +432,10 @@ const EditRepaymentSchedule = () => {
                       <TableCell className="text-center">
                         <input
                           type="checkbox"
-                          aria-label={`Delete installment ${p.period}`}
+                          aria-label={t(
+                            'loans:actionPages.messages.deleteInstallment',
+                            { number: p.period }
+                          )}
                           checked={Boolean(change.deleted)}
                           disabled={busy}
                           onChange={e =>
@@ -415,18 +454,30 @@ const EditRepaymentSchedule = () => {
             {/* the schedule Fineract calculates from the changes */}
             {preview && (
               <div className="space-y-2">
-                <h3 className="font-medium">New Schedule</h3>
+                <h3 className="font-medium">
+                  {t('loans:actionPages.messages.newSchedule')}
+                </h3>
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>#</TableHead>
-                      <TableHead>Due Date</TableHead>
-                      <TableHead className="text-right">Principal</TableHead>
-                      <TableHead className="text-right">Interest</TableHead>
-                      <TableHead className="text-right">Fees</TableHead>
-                      <TableHead className="text-right">Installment</TableHead>
+                      <TableHead>
+                        {t('loans:actionPages.fields.dueDate')}
+                      </TableHead>
                       <TableHead className="text-right">
-                        Balance of Loan
+                        {t('loans:list.principal')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('loans:dashboard.interest')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('loans:actionPages.fields.fees')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('loans:actionPages.fields.installment')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('loans:actionPages.fields.balanceOfLoan')}
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -459,9 +510,12 @@ const EditRepaymentSchedule = () => {
 
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               {changeCount
-                ? `${changeCount} installment${changeCount === 1 ? '' : 's'} changed. Validate to see the new schedule before you submit.`
-                : 'Change an installment’s due date or amount, or delete it.'}
-              {currency ? ` Amounts are in ${currency}.` : ''}
+                ? t('loans:actionPages.messages.changedCount', {
+                    count: changeCount,
+                  })
+                : t('loans:actionPages.messages.changeHint')}
+              {currency &&
+                ` ${t('loans:actionPages.messages.amountsIn', { currency })}`}
             </p>
           </>
         )}
@@ -475,7 +529,7 @@ const EditRepaymentSchedule = () => {
             onClick={() => navigate(-1)}
             disabled={busy}
           >
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             type="button"
@@ -483,7 +537,7 @@ const EditRepaymentSchedule = () => {
             onClick={() => setConfirmReset(true)}
             disabled={busy || loading}
           >
-            Recover Original Schedule
+            {t('loans:actionPages.buttons.recoverOriginal')}
           </Button>
           <Button
             type="button"
@@ -491,7 +545,7 @@ const EditRepaymentSchedule = () => {
             onClick={onValidate}
             disabled={busy || !changeCount}
           >
-            Validate
+            {t('loans:actionPages.buttons.validate')}
           </Button>
           <Button
             type="button"
@@ -499,7 +553,9 @@ const EditRepaymentSchedule = () => {
             onClick={onSubmit}
             disabled={busy || !changeCount || !preview}
           >
-            {busy ? 'Working...' : 'Submit'}
+            {busy
+              ? t('loans:actionPages.buttons.working')
+              : t('common:actions.submit')}
           </Button>
         </div>
       </div>
@@ -507,15 +563,18 @@ const EditRepaymentSchedule = () => {
       <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Recover Original Schedule</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t('loans:actionPages.buttons.recoverOriginal')}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to recover the original schedule? All saved
-              changes to the installments are removed.
+              {t('loans:actionPages.messages.recoverOriginalConfirm')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={onReset}>Confirm</AlertDialogAction>
+            <AlertDialogCancel>{t('common:actions.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={onReset}>
+              {t('loans:delinquencyTags.confirm')}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

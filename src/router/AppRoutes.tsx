@@ -1244,33 +1244,19 @@ const AppRoutes = () => {
 
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/GoodwillCredit"
-            element={
-              <MakeRepayment command="goodwillCredit" title="Goodwill Credit" />
-            }
+            element={<MakeRepayment command="goodwillCredit" />}
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/InterestPaymentWaiver"
-            element={
-              <MakeRepayment
-                command="interestPaymentWaiver"
-                title="Interest Payment Waiver"
-              />
-            }
+            element={<MakeRepayment command="interestPaymentWaiver" />}
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/PayoutRefund"
-            element={
-              <MakeRepayment command="payoutRefund" title="Payout Refund" />
-            }
+            element={<MakeRepayment command="payoutRefund" />}
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/MerchantIssuedRefund"
-            element={
-              <MakeRepayment
-                command="merchantIssuedRefund"
-                title="Merchant Issued Refund"
-              />
-            }
+            element={<MakeRepayment command="merchantIssuedRefund" />}
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/AddLoanCharge"
@@ -1409,7 +1395,6 @@ const AppRoutes = () => {
             element={
               <MakeRepayment
                 command="creditBalanceRefund"
-                title="Credit Balance Refund"
                 prefillAmount
                 showPaymentType={false}
               />
@@ -1417,13 +1402,7 @@ const AppRoutes = () => {
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/RecoveryPayment"
-            element={
-              <MakeRepayment
-                command="recoverypayment"
-                title="Recovery Payment"
-                prefillAmount
-              />
-            }
+            element={<MakeRepayment command="recoverypayment" prefillAmount />}
           />
           <Route
             path="/clients/:clientId/loans-accounts/:loanId/actions/UndoWriteOff"
@@ -1568,33 +1547,19 @@ const AppRoutes = () => {
 
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/GoodwillCredit"
-            element={
-              <MakeRepayment command="goodwillCredit" title="Goodwill Credit" />
-            }
+            element={<MakeRepayment command="goodwillCredit" />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/InterestPaymentWaiver"
-            element={
-              <MakeRepayment
-                command="interestPaymentWaiver"
-                title="Interest Payment Waiver"
-              />
-            }
+            element={<MakeRepayment command="interestPaymentWaiver" />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/PayoutRefund"
-            element={
-              <MakeRepayment command="payoutRefund" title="Payout Refund" />
-            }
+            element={<MakeRepayment command="payoutRefund" />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/MerchantIssuedRefund"
-            element={
-              <MakeRepayment
-                command="merchantIssuedRefund"
-                title="Merchant Issued Refund"
-              />
-            }
+            element={<MakeRepayment command="merchantIssuedRefund" />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/AddLoanCharge"
@@ -1729,7 +1694,6 @@ const AppRoutes = () => {
             element={
               <MakeRepayment
                 command="creditBalanceRefund"
-                title="Credit Balance Refund"
                 prefillAmount
                 showPaymentType={false}
               />
@@ -1737,13 +1701,7 @@ const AppRoutes = () => {
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/RecoveryPayment"
-            element={
-              <MakeRepayment
-                command="recoverypayment"
-                title="Recovery Payment"
-                prefillAmount
-              />
-            }
+            element={<MakeRepayment command="recoverypayment" prefillAmount />}
           />
           <Route
             path="/groups/:groupId/loans-accounts/:loanId/actions/UndoWriteOff"

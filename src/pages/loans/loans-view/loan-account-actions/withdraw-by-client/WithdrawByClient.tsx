@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -20,8 +21,9 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 const loansApi = new LoansApi(getConfiguration())
 
 const WithdrawByClient = () => {
+  const { t } = useTranslation(['loans', 'common'])
   const breadcrumbs = useAccountBreadcrumbs({
-    actionLabel: 'Withdrawn by Client',
+    actionLabel: t('loans:actionPages.titles.withdrawnByClient'),
   })
   const navigate = useNavigate()
   const { loanId } = useParams()
@@ -56,7 +58,9 @@ const WithdrawByClient = () => {
       navigate(-1)
     } catch (e) {
       console.error('withdraw failed', e)
-      setError(datatableErrorMessage(e) ?? 'Withdraw failed. Please try again.')
+      setError(
+        datatableErrorMessage(e) ?? t('loans:actionPages.errors.withdraw')
+      )
     } finally {
       setSaving(false)
     }
@@ -69,12 +73,14 @@ const WithdrawByClient = () => {
 
       {/* form card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Withdrawn by Client</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('loans:actionPages.titles.withdrawnByClient')}
+        </h2>
 
         <form onSubmit={onSubmit} className="space-y-6">
           {/* withdrawn on */}
           <div className="w-full space-y-2">
-            <Label>Withdrawn On*</Label>
+            <Label>{t('loans:actionPages.fields.withdrawnOn')}*</Label>
             <Input
               type="date"
               value={withdrawnOn}
@@ -87,7 +93,7 @@ const WithdrawByClient = () => {
 
           {/* note */}
           <div className="w-full space-y-2">
-            <Label>Note</Label>
+            <Label>{t('loans:actionPages.fields.note')}</Label>
             <Input
               value={note}
               onChange={e => {
@@ -111,14 +117,14 @@ const WithdrawByClient = () => {
               onClick={() => navigate(-1)}
               disabled={saving}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!canSubmit || saving}
               className="bg-[#1074b9] hover:bg-[#1074c9] text-white"
             >
-              Submit
+              {t('common:actions.submit')}
             </Button>
           </div>
         </form>

@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { useEffect, useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppBreadCrumbs } from '@/components/custom/breadcrumbs/AppBreadCrumbs'
 import { useAccountBreadcrumbs } from '@/components/custom/breadcrumbs/accountBreadcrumbs'
@@ -17,7 +19,10 @@ import { getConfiguration } from '@/lib/fineract-openapi'
 const loansApi = new LoansApi(getConfiguration())
 
 const DeleteLoan = () => {
-  const breadcrumbs = useAccountBreadcrumbs({ actionLabel: 'Delete' })
+  const { t } = useTranslation(['loans', 'common'])
+  const breadcrumbs = useAccountBreadcrumbs({
+    actionLabel: t('common:actions.delete'),
+  })
   const navigate = useNavigate()
   const { loanId, clientId, groupId } = useParams()
 
@@ -41,7 +46,10 @@ const DeleteLoan = () => {
       .catch(e => {
         if (cancelled) return
         console.error('loan load failed', e)
-        setError(datatableErrorMessage(e) ?? 'Could not load the loan.')
+        setError(
+          datatableErrorMessage(e) ??
+            i18next.t('loans:actionPages.errors.loadLoan')
+        )
       })
 
     return () => {
@@ -66,7 +74,7 @@ const DeleteLoan = () => {
       navigate(ownerPage, { replace: true })
     } catch (e) {
       console.error('delete failed', e)
-      setError(datatableErrorMessage(e) ?? 'Delete failed. Please try again.')
+      setError(datatableErrorMessage(e) ?? t('loans:actionPages.errors.delete'))
     } finally {
       setDeleting(false)
     }
@@ -79,12 +87,17 @@ const DeleteLoan = () => {
 
       {/* confirm card */}
       <div className="bg-white dark:bg-zinc-800 shadow-md rounded-lg p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">Delete</h2>
+        <h2 className="text-2xl font-semibold mb-6">
+          {t('common:actions.delete')}
+        </h2>
 
         <div className="space-y-6">
           <p>
-            Are you sure you want to delete the loan application
-            {loan?.accountNo ? ` ${loan.accountNo}` : ''}? This can't be undone.
+            {loan?.accountNo
+              ? t('loans:actionPages.messages.deleteConfirmAccount', {
+                  account: loan.accountNo,
+                })
+              : t('loans:actionPages.messages.deleteConfirm')}
           </p>
 
           {error && (
@@ -101,7 +114,7 @@ const DeleteLoan = () => {
               onClick={() => navigate(-1)}
               disabled={deleting}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="button"
@@ -109,7 +122,7 @@ const DeleteLoan = () => {
               onClick={onDelete}
               disabled={!ownerPage || deleting}
             >
-              Delete
+              {t('common:actions.delete')}
             </Button>
           </div>
         </div>
