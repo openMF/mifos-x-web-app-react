@@ -343,7 +343,8 @@
     "collectionSheet": "Hoja de cobro",
     "groups": "Grupos",
     "clients": "Clientes",
-    "centers": "Centros"
+    "centers": "Centros",
+    "configurationWizard": "Asistente de configuración"
   },
   "pagination": {
     "itemsPerPage": "Elementos por página",

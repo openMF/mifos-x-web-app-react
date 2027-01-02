@@ -19,6 +19,7 @@ import {
   Banknote,
   ChartBar,
   Shield,
+  Info,
   Search,
   Bell,
   Moon,
@@ -27,8 +28,16 @@ import {
   Menu,
   X,
 } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { type FormEvent, type ReactNode, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -42,6 +51,8 @@ import { LogoutConfirmDialog } from '@/components/custom/logout/LogoutConfirmDia
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/custom/language-switcher/LanguageSwitcher'
 import { useTheme } from '@/hooks/use-theme'
+import { usePermissions } from '@/hooks/use-permissions'
+import { CONFIG_WIZARD_PERMISSION } from '@/lib/route-permissions'
 
 // Icon-only controls get a visible hover/focus label next to their aria-label.
 // The label already names the control, so the trigger skips Radix's
@@ -66,7 +77,7 @@ const MfNavbar = () => {
   const { pathname } = useLocation()
   const handleLogout = useLogout()
   const [logoutOpen, setLogoutOpen] = useState(false)
-  const { t } = useTranslation([
+  const { t, i18n } = useTranslation([
     'common',
     'accounting',
     'clients',
@@ -119,11 +130,15 @@ const MfNavbar = () => {
     },
   ]
 
+  const { can } = usePermissions()
   const activePath = findActivePath(
     pathname,
-    [...institutionOptions, ...reportOptions, ...adminOptions].map(
-      option => option.path
-    )
+    [
+      ...institutionOptions,
+      ...reportOptions,
+      ...adminOptions,
+      { path: 'configuration-wizard' },
+    ].map(option => option.path)
   )
   const belongsTo = (options: { path: string }[]) =>
     options.some(option => option.path === activePath)
@@ -134,6 +149,79 @@ const MfNavbar = () => {
     !isAccountingActive && belongsTo(institutionOptions)
   const isReportsActive = belongsTo(reportOptions)
   const isAdminActive = belongsTo(adminOptions)
+  const isConfigWizardActive = isPathActive(pathname, 'configuration-wizard')
+  const isConfigWizardOverview =
+    pathname.toLowerCase() === '/configuration-wizard'
+  const showConfigWizard = can(CONFIG_WIZARD_PERMISSION)
+
+  const barRef = useRef<HTMLDivElement>(null)
+  const sidebarWrapRef = useRef<HTMLSpanElement>(null)
+  const desktopNavRef = useRef<HTMLDivElement>(null)
+  const rightIconsRef = useRef<HTMLDivElement>(null)
+  const requiredBarWidthRef = useRef<number | null>(null)
+  const [isCompactByWidth, setIsCompactByWidth] = useState(false)
+
+  const evaluateNavbarFit = useCallback(() => {
+    const bar = barRef.current
+    const rightIcons = rightIconsRef.current
+    if (!bar || !rightIcons) return
+    const barWidth = bar.clientWidth
+    if (barWidth === 0) return
+
+    const desktopNav = desktopNavRef.current
+    if (desktopNav && desktopNav.offsetWidth > 0) {
+      const navRect = desktopNav.getBoundingClientRect()
+      const rightRect = rightIcons.getBoundingClientRect()
+      const linkOverflow = Math.max(
+        0,
+        desktopNav.scrollWidth - desktopNav.clientWidth
+      )
+      const visualOverlap = Math.max(0, navRect.right + 12 - rightRect.left)
+      const horizontalOverflow = Math.max(0, bar.scrollWidth - barWidth)
+      const overflowPx = Math.max(
+        linkOverflow,
+        visualOverlap,
+        horizontalOverflow
+      )
+      if (overflowPx > 0) {
+        requiredBarWidthRef.current = barWidth + Math.ceil(overflowPx) + 16
+        setIsCompactByWidth(true)
+      } else {
+        requiredBarWidthRef.current =
+          barWidth -
+          Math.max(0, Math.floor(rightRect.left - navRect.right - 12))
+        setIsCompactByWidth(false)
+      }
+    } else if (requiredBarWidthRef.current !== null) {
+      if (barWidth >= requiredBarWidthRef.current) {
+        setIsCompactByWidth(false)
+      }
+    }
+  }, [])
+
+  // Re-measure single-row fit whenever locale or permission visibility changes.
+  useLayoutEffect(() => {
+    requiredBarWidthRef.current = null
+    setIsCompactByWidth(false)
+  }, [i18n.language, showConfigWizard])
+
+  useLayoutEffect(() => {
+    evaluateNavbarFit()
+  }, [evaluateNavbarFit, i18n.language, showConfigWizard, isCompactByWidth])
+
+  useEffect(() => {
+    const bar = barRef.current
+    if (!bar || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      evaluateNavbarFit()
+    })
+    observer.observe(bar)
+    window.addEventListener('resize', evaluateNavbarFit)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', evaluateNavbarFit)
+    }
+  }, [evaluateNavbarFit])
 
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -153,17 +241,25 @@ const MfNavbar = () => {
   }
 
   return (
-    <div className="relative flex justify-between items-center h-auto bg-[#1074b9] px-4 py-2 shadow-3xl text-base text-white">
+    <div
+      ref={barRef}
+      data-testid="mf-navbar"
+      className="relative flex justify-between items-center gap-2 h-auto bg-[#1074b9] px-2 sm:px-4 py-2 shadow-3xl text-base text-white"
+    >
       {/* Left Menu & Sections */}
-      <div className="flex items-center gap-2 lg:gap-3 min-w-0">
-        <NavTooltip label={t('common:accessibility.toggleSidebar')}>
-          <SidebarTrigger
-            aria-label={t('common:accessibility.toggleSidebar')}
-          />
-        </NavTooltip>
+      <div className="flex shrink-0 xl:flex-1 xl:min-w-0 items-center gap-2">
+        <span ref={sidebarWrapRef} className="inline-flex shrink-0">
+          <NavTooltip label={t('common:accessibility.toggleSidebar')}>
+            <SidebarTrigger
+              aria-label={t('common:accessibility.toggleSidebar')}
+            />
+          </NavTooltip>
+        </span>
 
-        {/* Compact Menu for small screens */}
-        <div className="lg:hidden">
+        {/* Compact Menu when width cannot fit all items on a single row */}
+        <div
+          className={isCompactByWidth ? 'block shrink-0' : 'xl:hidden shrink-0'}
+        >
           <DropDown
             name={
               <span className="flex items-center gap-2">
@@ -174,6 +270,8 @@ const MfNavbar = () => {
               </span>
             }
             tooltip={t('common:accessibility.openNavigationMenu')}
+            triggerSize="icon"
+            triggerClassName="p-0 size-8 min-[375px]:size-9"
             options={[
               {
                 label: t('common:nav.institution'),
@@ -182,14 +280,26 @@ const MfNavbar = () => {
               { label: t('accounting:title'), path: 'accounting' },
               { label: t('common:nav.reports'), children: reportOptions },
               { label: t('common:nav.admin'), children: adminOptions },
+              {
+                label: t('common:nav.configurationWizard'),
+                path: 'configuration-wizard',
+                permission: CONFIG_WIZARD_PERMISSION,
+              },
             ]}
             onSelect={handleNavigate}
             activePath={activePath}
           />
         </div>
 
-        {/* Full Menu for larger screens */}
-        <div className="hidden lg:flex lg:items-center lg:gap-3">
+        {/* Full Single-Row Menu for larger screens */}
+        <div
+          ref={desktopNavRef}
+          className={
+            isCompactByWidth
+              ? 'hidden'
+              : 'hidden xl:flex xl:items-center xl:gap-2 whitespace-nowrap'
+          }
+        >
           <DropDown
             name={
               <span className="flex items-center gap-2">
@@ -233,11 +343,32 @@ const MfNavbar = () => {
             active={isAdminActive}
             activePath={activePath}
           />
+          {showConfigWizard && (
+            <Button
+              asChild
+              variant="ghost"
+              className={cn(
+                'flex items-center gap-2 px-4 py-2 text-base font-medium text-white bg-[#1074b9] hover:bg-[#0e6aa5] hover:text-white rounded-md transition duration-150',
+                isConfigWizardActive && navActiveClassName
+              )}
+            >
+              <Link
+                to="/configuration-wizard"
+                aria-current={isConfigWizardOverview ? 'page' : undefined}
+              >
+                <Info aria-hidden="true" />
+                {t('common:nav.configurationWizard')}
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Right Icons */}
-      <div className="flex items-center gap-2 lg:gap-4 flex-shrink-0">
+      <div
+        ref={rightIconsRef}
+        className="flex items-center gap-0 min-[360px]:gap-2 2xl:gap-4 shrink-0"
+      >
         {/* The input opens below the icon so the navbar row never widens.
             On small screens it spans the navbar width instead. */}
         <div className="md:relative">
@@ -250,8 +381,9 @@ const MfNavbar = () => {
           >
             <Button
               ref={searchButtonRef}
+              size="icon"
               variant="ghost"
-              className="hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer p-2"
+              className="size-8 min-[375px]:size-9 hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer"
               onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
               aria-label={
                 searchOpen
@@ -291,11 +423,12 @@ const MfNavbar = () => {
             </form>
           )}
         </div>
-        <LanguageSwitcher className="w-[130px] bg-[#1074b9] border-white text-white hover:bg-[#0e6aa5]" />
+        <LanguageSwitcher className="w-24 min-[400px]:w-28 sm:w-[130px] px-2 py-2 gap-2 bg-[#1074b9] border-white text-white hover:bg-[#0e6aa5]" />
         <NavTooltip label={t('common:accessibility.notifications')}>
           <Button
+            size="icon"
             variant="ghost"
-            className="hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer p-2"
+            className="size-8 min-[375px]:size-9 hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer"
             aria-label={t('common:accessibility.notifications')}
           >
             <Bell className="w-5 h-5" />
@@ -309,8 +442,9 @@ const MfNavbar = () => {
           }
         >
           <Button
+            size="icon"
             variant="ghost"
-            className="hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer p-2"
+            className="size-8 min-[375px]:size-9 hover:text-gray-200 transition-colors hover:bg-transparent dark:hover:bg-transparent cursor-pointer"
             onClick={toggleTheme}
             aria-label={
               !darkThemeActive
@@ -350,6 +484,8 @@ const MfNavbar = () => {
           ]}
           onSelect={handleNavigate}
           tooltip={t('common:accessibility.userMenu')}
+          triggerSize="icon"
+          triggerClassName="p-0 size-8 min-[375px]:size-9"
         />
       </div>
       <LogoutConfirmDialog

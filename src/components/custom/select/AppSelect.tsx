@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { Ref } from 'react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -32,6 +33,7 @@ interface SelectProps {
   selectInvalid?: boolean
   /** Id of the message that explains the error */
   selectDescribedBy?: string
+  triggerRef?: Ref<HTMLButtonElement>
 }
 
 const AppSelect = ({
@@ -46,6 +48,7 @@ const AppSelect = ({
   selectRequired,
   selectInvalid,
   selectDescribedBy,
+  triggerRef,
 }: SelectProps) => {
   const { t } = useTranslation('common')
   const selectId = useId()
@@ -60,6 +63,7 @@ const AppSelect = ({
       >
         <SelectTrigger
           id={selectId}
+          ref={triggerRef}
           className="w-full"
           aria-required={selectRequired || undefined}
           aria-invalid={selectInvalid || undefined}

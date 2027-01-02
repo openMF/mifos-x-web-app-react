@@ -66,6 +66,13 @@ describe('routePermission', () => {
     ['/centers/4/edit', 'UPDATE_CENTER'],
     ['/products/breach-configurations/create', 'CREATE_WORKINGCAPITALBREACH'],
     ['/products/breach-configurations/4/edit', 'UPDATE_WORKINGCAPITALBREACH'],
+    ['/configuration-wizard', 'READ_CONFIG_WIZARD'],
+    ['/configuration-wizard/offices', 'READ_CONFIG_WIZARD'],
+    ['/configuration-wizard/currencies', 'READ_CONFIG_WIZARD'],
+    ['/configuration-wizard/holidays', 'READ_CONFIG_WIZARD'],
+    ['/configuration-wizard/employees', 'READ_CONFIG_WIZARD'],
+    ['/configuration-wizard/working-days', 'READ_CONFIG_WIZARD'],
+    ['/configuration-wizard/summary', 'READ_CONFIG_WIZARD'],
   ])('%s needs %s', (pathname, permission) => {
     expect(routePermission(pathname)).toBe(permission)
   })

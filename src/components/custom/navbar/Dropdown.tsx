@@ -5,7 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { Button } from '@/components/ui/button'
+import { Button, type buttonVariants } from '@/components/ui/button'
+import type { VariantProps } from 'class-variance-authority'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +40,8 @@ interface DropdownProps {
   // Path of the option that matches the current page
   activePath?: string
   tooltip?: string
+  triggerClassName?: string
+  triggerSize?: VariantProps<typeof buttonVariants>['size']
 }
 
 const itemClassName =
@@ -52,6 +55,8 @@ const Dropdown = ({
   active = false,
   activePath,
   tooltip,
+  triggerClassName,
+  triggerSize,
 }: DropdownProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation('common')
@@ -74,8 +79,10 @@ const Dropdown = ({
       <Button
         className={cn(
           'flex items-center gap-2 px-4 py-2 text-base font-medium text-white bg-[#1074b9] hover:bg-[#0e6aa5] hover:text-white rounded-md transition duration-150',
+          triggerClassName,
           active && navActiveClassName
         )}
+        size={triggerSize}
         variant="ghost"
       >
         {name}
